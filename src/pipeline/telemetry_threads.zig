@@ -291,6 +291,25 @@ pub fn fimThread(watcher: *fim_mod.FimWatcher) void {
         return;
     };
     defer watcher.stopAll();
+
+    // A 64 KiB notification buffer can contain at most 5,461 minimum-size
+    // records. The bounded exact-key index is sized to 8,192 entries; retain
+    // each UTF-8 path in heap scratch so hash collisions cannot drop events.
+    const probe_capacity = 8192;
+    const probe_entries = std.heap.page_allocator.alloc(fim_dedup.Entry, probe_capacity) catch {
+        diag.critical("FIM coalescer entry allocation failed", .{});
+        state.markWorkerFailure(.fim);
+        return;
+    };
+    defer std.heap.page_allocator.free(probe_entries);
+    const path_storage = std.heap.page_allocator.alloc(u8, probe_capacity * 512) catch {
+        diag.critical("FIM coalescer path storage allocation failed", .{});
+        state.markWorkerFailure(.fim);
+        return;
+    };
+    defer std.heap.page_allocator.free(path_storage);
+    var probe = fim_dedup.Probe.init(probe_entries, path_storage);
+
     state.g_fim_ready.store(true, .release);
     defer state.g_fim_ready.store(false, .release);
 
@@ -299,12 +318,6 @@ pub fn fimThread(watcher: *fim_mod.FimWatcher) void {
         const data = watcher.poll();
         if (data.len > 0) {
             var offset: usize = 0;
-            // ADR-0012 measurement: one probe per poll batch. The 64 KiB poll
-            // buffer can hold at most 5,461 minimum-size notify records, so
-            // 8,192 keys represent any real batch; overflow is counted, never
-            // silently evicted.
-            var probe_store: [8192]fim_dedup.Entry = undefined;
-            var probe = fim_dedup.Probe.init(&probe_store);
             probe.beginBatch();
             var overflow_counted = false;
             while (offset < data.len) {
@@ -324,16 +337,20 @@ pub fn fimThread(watcher: *fim_mod.FimWatcher) void {
                     continue;
                 };
                 const path = fim_event.path[0..fim_event.path_len];
-                // ADR-0012 probe (measurement only; nothing is suppressed).
                 _ = state.g_fim_batch_records.fetchAdd(1, .monotonic);
                 _ = state.g_fim_poll_batch_records.fetchAdd(1, .monotonic);
-                if (probe.observe(path, @intFromEnum(fim_event.kind), 0, 0)) {
-                    _ = state.g_fim_batch_duplicates.fetchAdd(1, .monotonic);
-                    _ = state.g_fim_poll_batch_duplicates.fetchAdd(1, .monotonic);
-                }
+                const duplicate = probe.observe(path, @intFromEnum(fim_event.kind), 0, 0);
                 if (probe.overflowed and !overflow_counted) {
                     overflow_counted = true;
                     _ = state.g_fim_batch_overflow.fetchAdd(1, .monotonic);
+                }
+                if (duplicate) {
+                    _ = state.g_fim_batch_duplicates.fetchAdd(1, .monotonic);
+                    _ = state.g_fim_poll_batch_duplicates.fetchAdd(1, .monotonic);
+                    _ = state.g_fim_coalesced_total.fetchAdd(1, .monotonic);
+                    if (used == 0) break;
+                    offset += used;
+                    continue;
                 }
                 var ev = event.IpcEvent.init(.fim_change);
                 ev.source = .capture_fim;

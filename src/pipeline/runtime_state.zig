@@ -256,33 +256,21 @@ pub var g_source_quota_shed = std.atomic.Value(u64).init(0);
 /// system tree. Exposed so an operator can see that the reserved slice is
 /// actually carrying protection rather than sitting unused.
 pub var g_critical_pushed = std.atomic.Value(u64).init(0);
-/// ADR-0012 measurement gate: FIM observations probed for an exact duplicate
-/// `(path, kind)` inside the same poll batch, how many of those repeated an
-/// observation already seen in that batch, and how often the bounded probe
-/// table filled (a full table under-reports duplicates, so it is counted).
-/// Measurement only: no event is suppressed by these counters.
+/// ADR-0012: FIM rows intentionally coalesced within their source batch.
+/// Every suppression is counted; overflow is fail-open and separately visible.
+pub var g_fim_coalesced_total = std.atomic.Value(u64).init(0);
 pub var g_fim_batch_records = std.atomic.Value(u64).init(0);
 pub var g_fim_batch_duplicates = std.atomic.Value(u64).init(0);
 pub var g_fim_batch_overflow = std.atomic.Value(u64).init(0);
-/// The same probe split by ingress path, because the fix (coalesce where the
-/// duplicates actually are) needs to know which sensor produced them: the
-/// minifilter pull (`\AegisMinifilterPort`, file-create records) or the
-/// ReadDirectoryChangesW poll batch.
+/// Coalescing split by ingress path: minifilter pull or native poll batch.
 pub var g_fim_minifilter_batch_records = std.atomic.Value(u64).init(0);
 pub var g_fim_minifilter_batch_duplicates = std.atomic.Value(u64).init(0);
 pub var g_fim_poll_batch_records = std.atomic.Value(u64).init(0);
 pub var g_fim_poll_batch_duplicates = std.atomic.Value(u64).init(0);
-/// Repeat observations under a coalescing identity that keeps attribution:
-/// (path, kind, pid) instead of (path, kind). The gap between this and the
-/// raw duplicate count is the volume a coalescer would have to sacrifice
-/// process attribution to remove - the fact ADR-0012 actually needs.
+/// Minifilter rows coalesced under the attribution-preserving key
+/// `(path, kind, pid)`. The poll source has no process id and uses pid=0.
 pub var g_fim_batch_duplicates_per_pid = std.atomic.Value(u64).init(0);
 pub var g_fim_minifilter_batch_duplicates_per_pid = std.atomic.Value(u64).init(0);
-/// Repeats that also share the kernel timestamp, i.e. the same callback
-/// delivered twice rather than the same path opened twice. Non-zero here
-/// means duplication exists below the driver callback, which coalescing
-/// would hide rather than fix.
-pub var g_fim_minifilter_batch_duplicates_same_ts = std.atomic.Value(u64).init(0);
 // Canonical Go Nose -> Zig reader counters. These are deliberately separate
 // from process liveness: RUNNING does not imply that the data plane is active.
 pub var g_nose_connected = std.atomic.Value(bool).init(false);

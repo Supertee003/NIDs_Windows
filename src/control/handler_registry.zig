@@ -690,7 +690,7 @@ const handlers = struct {
         var out = std.ArrayList(u8).init(a);
         errdefer out.deinit();
         var writer = out.writer();
-        writer.print("{{\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"shed_overload\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
+        writer.print("{{\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"fim_coalesced_total\":{},\"shed_overload\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
             event_queue.PIPELINE_QUEUE_SIZE,
             event_queue.queueDepth(),
             event_queue.queuePeakDepth(),
@@ -703,6 +703,7 @@ const handlers = struct {
             pushed_total,
             dropped_total,
             state_mod.g_minifilter_pipeline_dropped.load(.acquire),
+            state_mod.g_fim_coalesced_total.load(.acquire),
             telemetry.g_shed_overload.load(.acquire),
             state_mod.g_fim_batch_records.load(.acquire),
             state_mod.g_fim_batch_duplicates.load(.acquire),
@@ -711,7 +712,6 @@ const handlers = struct {
             state_mod.g_fim_minifilter_batch_records.load(.acquire),
             state_mod.g_fim_minifilter_batch_duplicates.load(.acquire),
             state_mod.g_fim_minifilter_batch_duplicates_per_pid.load(.acquire),
-            state_mod.g_fim_minifilter_batch_duplicates_same_ts.load(.acquire),
             state_mod.g_fim_poll_batch_records.load(.acquire),
             state_mod.g_fim_poll_batch_duplicates.load(.acquire),
         }) catch return null;
@@ -2618,8 +2618,8 @@ test "queueStats emits parseable JSON with shed and etw keys (GAP-015)" {
     try std.testing.expectEqual(@as(i64, @intCast(event_queue.RESERVED_NETWORK_SLOTS)), root.get("reserved_network_slots").?.integer);
     try std.testing.expect(root.get("reserved_tail_shed").?.integer >= 0);
     try std.testing.expect(root.contains("shed_overload"));
-    // ADR-0012 measurement gate: the duplicate probe is always reported, so
-    // the gate's ratio is read from the daemon, not inferred from a log.
+    // ADR-0012: intentional coalescing and its total are always reported.
+    try std.testing.expect(root.contains("fim_coalesced_total"));
     try std.testing.expect(root.contains("fim_probe"));
     const fim_probe = root.get("fim_probe").?.object;
     try std.testing.expect(fim_probe.contains("batch_records"));
@@ -2627,7 +2627,6 @@ test "queueStats emits parseable JSON with shed and etw keys (GAP-015)" {
     try std.testing.expect(fim_probe.contains("batch_duplicates_per_pid"));
     try std.testing.expect(fim_probe.contains("batch_overflow"));
     try std.testing.expect(fim_probe.get("minifilter").?.object.contains("duplicates_per_pid"));
-    try std.testing.expect(fim_probe.get("minifilter").?.object.contains("duplicates_same_ts"));
     try std.testing.expect(fim_probe.get("minifilter").?.object.contains("duplicates"));
     try std.testing.expect(fim_probe.get("native_poll").?.object.contains("duplicates"));
     try std.testing.expect(root.contains("minifilter_pipeline_dropped"));

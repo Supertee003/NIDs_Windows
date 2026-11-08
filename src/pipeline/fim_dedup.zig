@@ -1,191 +1,201 @@
-﻿//! fim_dedup.zig â€” ADR-0012 measurement probe for FIM ingress volume.
+//! Bounded exact-key coalescer for FIM event batches.
 //!
-//! Measurement only: this module never suppresses, reorders or mutates an
-//! event. It answers one question per poll batch â€” "how many of the
-//! observations in this batch repeat a `(path, kind)` already seen in the
-//! same batch?" â€” so the duplicate ratio that gates ADR-0012 can be read
-//! from `queue.stats` instead of guessed.
+//! The caller starts a fresh batch for each minifilter pull or native poll.
+//! Keys include path, event kind, and process id. A poll source without a pid
+//! passes 0. First occurrences are retained; repeats are counted by callers.
 //!
-//! Identity is `Wyhash(kind, path_bytes)` plus the path length. A hash
-//! collision would count a distinct path as a duplicate (over-count); with
-//! 64-bit keys and batches bounded by the ingress buffers (256 KiB
-//! minifilter pull, 64 KiB poll) the chance is ~n^2/2^65 and it cannot
-//! under-count, so the measured ratio is an upper bound on the duplicates
-//! coalescing could remove. That direction is the safe one for a gate: it can
-//! never make coalescing look better than it is.
-//!
-//! A full table stops adding keys (and sets `overflowed`) rather than
-//! evicting: an evicted key would re-count a repeat as distinct (under-count)
-//! and lose exactly the fact being measured. Callers count overflow and
-//! report it, so a truncated measurement is visible, never silent.
+//! Hashes select an open-addressed slot only. Equality always compares the
+//! full path bytes and metadata, so a hash collision can never suppress a
+//! distinct event. When either bounded store fills, the probe fails open for
+//! the rest of that batch: it reports overflow and returns false for each
+//! remaining observation so callers continue submitting events.
 
 const std = @import("std");
 
 pub const Entry = struct {
-    hash: u64,
-    kind: u32,
-    len: u32,
-    /// Observed process id, or 0 when the caller has no pid (the
-    /// ReadDirectoryChangesW poll path). Part of the identity, so two probes
-    /// can answer the two different questions ADR-0012 has to separate:
-    /// "how many repeats share path+kind" (pid = 0, the raw redundancy) and
-    /// "how many repeats share path+kind+process" (what a coalescer that
-    /// preserves attribution could actually remove).
-    pid: u32,
-    /// Kernel event timestamp (100 ns FILETIME). Two records for the same
-    /// callback carry the same timestamp; two distinct opens do not. Used by
-    /// the third probe to tell a duplicate delivery apart from a genuine
-    /// repeat open.
-    ts: i64,
+    hash: u64 = 0,
+    generation: u32 = 0,
+    kind: u32 = 0,
+    pid: u32 = 0,
+    ts: i64 = 0,
+    path_offset: usize = 0,
+    path_len: usize = 0,
 };
+
+fn keyHash(path: []const u8, kind: u32, pid: u32, ts: i64) u64 {
+    const metadata_seed = (@as(u64, kind) << 32) ^ @as(u64, pid) ^ @as(u64, @bitCast(ts));
+    return std.hash.Wyhash.hash(metadata_seed, path);
+}
 
 pub const Probe = struct {
     entries: []Entry,
+    path_storage: []u8,
+    generation: u32 = 0,
     count: usize = 0,
-    /// Set when the table filled and further keys were not recorded. The
-    /// caller must surface this: a full table under-reports duplicates.
+    path_used: usize = 0,
     overflowed: bool = false,
 
-    pub fn init(entries: []Entry) Probe {
-        return .{ .entries = entries };
+    pub fn init(entries: []Entry, path_storage: []u8) Probe {
+        @memset(entries, std.mem.zeroes(Entry));
+        return .{ .entries = entries, .path_storage = path_storage };
     }
 
-    /// Start a new poll batch. The previous batch's keys are dropped, and the
-    /// overflow flag is cleared: it describes this batch, not the probe's
-    /// lifetime. Leaving it set would report every later batch as truncated
-    /// and make the contract that "stats measure what they name" false.
+    /// Start a batch. Entries are generation-tagged so this does not clear the
+    /// whole hash table on every 500 ms poll/pull.
     pub fn beginBatch(self: *Probe) void {
+        if (self.generation == std.math.maxInt(u32)) {
+            @memset(self.entries, std.mem.zeroes(Entry));
+            self.generation = 1;
+        } else {
+            self.generation += 1;
+        }
         self.count = 0;
+        self.path_used = 0;
         self.overflowed = false;
     }
 
-    /// Record one observation. Returns true when the same key was already
-    /// observed in this batch.
+    /// Record one observation. Returns true only for an exact repeat in this
+    /// batch. Overflow is fail-open: after it occurs, no further row is
+    /// suppressed until the next batch.
     pub fn observe(self: *Probe, path: []const u8, kind: u32, pid: u32, ts: i64) bool {
-        if (self.entries.len == 0) {
+        if (self.generation == 0 or self.entries.len == 0 or path.len == 0) {
             self.overflowed = true;
             return false;
         }
-        const key: Entry = .{
-            .hash = std.hash.Wyhash.hash(kind, path),
-            .kind = kind,
-            .len = @intCast(@min(path.len, std.math.maxInt(u32))),
-            .pid = pid,
-            .ts = ts,
-        };
-        var i: usize = 0;
-        while (i < self.count) : (i += 1) {
-            const seen = self.entries[i];
-            if (seen.hash == key.hash and seen.kind == key.kind and
-                seen.len == key.len and seen.pid == key.pid and seen.ts == key.ts)
+        if (self.overflowed) return false;
+
+        const hash = keyHash(path, kind, pid, ts);
+        var slot = @as(usize, @intCast(hash % self.entries.len));
+        var probes: usize = 0;
+        while (probes < self.entries.len) : (probes += 1) {
+            const entry = &self.entries[slot];
+            if (entry.generation != self.generation) break;
+
+            if (entry.hash == hash and entry.kind == kind and entry.pid == pid and entry.ts == ts and
+                entry.path_len == path.len and
+                std.mem.eql(u8, path, self.path_storage[entry.path_offset .. entry.path_offset + entry.path_len]))
             {
                 return true;
             }
+            slot = (slot + 1) % self.entries.len;
         }
-        if (self.count >= self.entries.len) {
+
+        if (probes == self.entries.len or path.len > self.path_storage.len - self.path_used) {
             self.overflowed = true;
             return false;
         }
-        self.entries[self.count] = key;
+
+        @memcpy(self.path_storage[self.path_used .. self.path_used + path.len], path);
+        self.entries[slot] = .{
+            .hash = hash,
+            .generation = self.generation,
+            .kind = kind,
+            .pid = pid,
+            .ts = ts,
+            .path_offset = self.path_used,
+            .path_len = path.len,
+        };
+        self.path_used += path.len;
         self.count += 1;
         return false;
     }
 };
 
-test "observe finds exact repeats and separates kinds and paths" {
-    var store: [8]Entry = undefined;
-    var probe = Probe.init(&store);
+test "coalescer recognizes exact repeats and separates path and kind" {
+    var entries: [8]Entry = undefined;
+    var paths: [128]u8 = undefined;
+    var probe = Probe.init(&entries, &paths);
     probe.beginBatch();
 
     try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 1, 0, 0));
     try std.testing.expect(!probe.observe("C:\\a\\y.tmp", 1, 0, 0));
-    try std.testing.expect(probe.observe("C:\\a\\x.tmp", 1, 0, 0)); // same path+kind
-    try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 2, 0, 0)); // same path, other kind
     try std.testing.expect(probe.observe("C:\\a\\x.tmp", 1, 0, 0));
+    try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 2, 0, 0));
+    try std.testing.expectEqual(@as(usize, 3), probe.count);
     try std.testing.expect(!probe.overflowed);
 }
 
-test "pid is part of the identity only when the caller supplies one" {
-    var store: [8]Entry = undefined;
-
-    // Raw redundancy (what the minifilter loop records for the aggregate
-    // probe): pid is passed as 0, so the same path opened twice by two
-    // processes is one duplicate.
-    var raw = Probe.init(&store);
-    raw.beginBatch();
-    try std.testing.expect(!raw.observe("C:\\a\\x.tmp", 1, 0, 0));
-    try std.testing.expect(raw.observe("C:\\a\\x.tmp", 1, 0, 0));
-
-    // Attribution-preserving redundancy (the second probe): the same two
-    // observations are distinct, so coalescing that keeps process identity
-    // would remove nothing here.
-    var per_pid = Probe.init(&store);
-    per_pid.beginBatch();
-    try std.testing.expect(!per_pid.observe("C:\\a\\x.tmp", 1, 100, 0));
-    try std.testing.expect(!per_pid.observe("C:\\a\\x.tmp", 1, 200, 0));
-    try std.testing.expect(per_pid.observe("C:\\a\\x.tmp", 1, 100, 0));
-}
-
-test "timestamp separates one callback reported twice from two opens" {
-    var store: [8]Entry = undefined;
-    var probe = Probe.init(&store);
+test "process id is part of the key so a coalescer preserves actor attribution" {
+    var entries: [8]Entry = undefined;
+    var paths: [128]u8 = undefined;
+    var probe = Probe.init(&entries, &paths);
     probe.beginBatch();
 
-    // Same path, same process, different kernel timestamps: two separate
-    // opens. Not a duplicate under the timestamp-bearing identity.
+    try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 1, 100, 0));
+    try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 1, 200, 0));
+    try std.testing.expect(probe.observe("C:\\a\\x.tmp", 1, 100, 0));
+}
+
+test "timestamp can distinguish otherwise identical observations when requested" {
+    var entries: [8]Entry = undefined;
+    var paths: [128]u8 = undefined;
+    var probe = Probe.init(&entries, &paths);
+    probe.beginBatch();
+
     try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 1, 100, 1000));
     try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 1, 100, 2000));
-    // Same timestamp: the identical record seen twice.
     try std.testing.expect(probe.observe("C:\\a\\x.tmp", 1, 100, 1000));
 }
 
-test "beginBatch resets identity between poll batches" {
-    var store: [4]Entry = undefined;
-    var probe = Probe.init(&store);
+test "batch boundary resets keys and path storage" {
+    var entries: [4]Entry = undefined;
+    var paths: [16]u8 = undefined;
+    var probe = Probe.init(&entries, &paths);
 
     probe.beginBatch();
-    try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 1, 0, 0));
-    try std.testing.expect(probe.observe("C:\\a\\x.tmp", 1, 0, 0));
-
-    probe.beginBatch();
-    try std.testing.expect(!probe.observe("C:\\a\\x.tmp", 1, 0, 0));
-}
-
-test "a full table reports overflow instead of evicting keys" {
-    var store: [2]Entry = undefined;
-    var probe = Probe.init(&store);
-    probe.beginBatch();
-
     try std.testing.expect(!probe.observe("C:\\a", 1, 0, 0));
-    try std.testing.expect(!probe.observe("C:\\b", 1, 0, 0));
-    try std.testing.expect(!probe.overflowed);
-    // Third distinct key cannot be stored: not a duplicate, but visible.
-    try std.testing.expect(!probe.observe("C:\\c", 1, 0, 0));
-    try std.testing.expect(probe.overflowed);
-    // Stored keys are still recognised: eviction would lose this.
     try std.testing.expect(probe.observe("C:\\a", 1, 0, 0));
+    probe.beginBatch();
+    try std.testing.expect(!probe.overflowed);
+    try std.testing.expect(!probe.observe("C:\\a", 1, 0, 0));
 }
 
-test "beginBatch clears the overflow flag so it describes one batch" {
-    var store: [2]Entry = undefined;
-    var probe = Probe.init(&store);
-
+test "hash collision cannot suppress a different exact path" {
+    var entries: [1]Entry = undefined;
+    var paths: [32]u8 = undefined;
+    var probe = Probe.init(&entries, &paths);
     probe.beginBatch();
+    try std.testing.expect(!probe.observe("C:\\a", 1, 7, 0));
+
+    // Force the stored key to share the second path's hash. Exact byte
+    // equality must still reject it as a duplicate.
+    entries[0].hash = keyHash("C:\\b", 1, 7, 0);
+    try std.testing.expect(!probe.observe("C:\\b", 1, 7, 0));
+    try std.testing.expect(probe.overflowed); // one slot was occupied, fail-open
+}
+
+test "full table and path storage overflow fail open for the rest of a batch" {
+    var entries: [2]Entry = undefined;
+    var paths: [8]u8 = undefined;
+    var probe = Probe.init(&entries, &paths);
+    probe.beginBatch();
+
     try std.testing.expect(!probe.observe("C:\\a", 1, 0, 0));
     try std.testing.expect(!probe.observe("C:\\b", 1, 0, 0));
     try std.testing.expect(!probe.observe("C:\\c", 1, 0, 0));
     try std.testing.expect(probe.overflowed);
-
-    // A later, small batch is NOT truncated; reporting it as such would make
-    // the overflow counter meaningless.
-    probe.beginBatch();
-    try std.testing.expect(!probe.overflowed);
     try std.testing.expect(!probe.observe("C:\\a", 1, 0, 0));
-    try std.testing.expect(!probe.overflowed);
+
+    var path_entries: [4]Entry = undefined;
+    var tiny_paths: [2]u8 = undefined;
+    var path_probe = Probe.init(&path_entries, &tiny_paths);
+    path_probe.beginBatch();
+    try std.testing.expect(!path_probe.observe("long", 1, 0, 0));
+    try std.testing.expect(path_probe.overflowed);
+    try std.testing.expect(!path_probe.observe("x", 1, 0, 0));
 }
 
-test "an empty table is always overflow" {
-    var probe = Probe.init(&[_]Entry{});
+test "empty path fails open and reports overflow" {
+    var entries: [4]Entry = undefined;
+    var paths: [16]u8 = undefined;
+    var probe = Probe.init(&entries, &paths);
+    probe.beginBatch();
+    try std.testing.expect(!probe.observe("", 1, 0, 0));
+    try std.testing.expect(probe.overflowed);
+}
+
+test "zero-capacity table fails open" {
+    var probe = Probe.init(&[_]Entry{}, &[_]u8{});
     probe.beginBatch();
     try std.testing.expect(!probe.observe("C:\\a", 1, 0, 0));
     try std.testing.expect(probe.overflowed);

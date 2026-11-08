@@ -1,4 +1,4 @@
-﻿//! minifilter_reader.zig - AEGIS NIDS Minifilter Reader (Thread 4)
+//! minifilter_reader.zig - AEGIS NIDS Minifilter Reader (Thread 4)
 //!
 //! Kernel host telemetry consumer for the AegisMinifilter driver
 //! (drivers/minifilter/). PULL model, deliberately:
@@ -219,6 +219,17 @@ fn markUnavailable() void {
     );
 }
 
+fn shouldCoalesceMinifilterRecord(process_id: u32) bool {
+    // PID 0 has no actor attribution, so preserving both rows is safer than
+    // merging records whose producing process is unknown.
+    return process_id != 0;
+}
+
+test "minifilter coalescing requires known process attribution" {
+    try std.testing.expect(shouldCoalesceMinifilterRecord(4));
+    try std.testing.expect(!shouldCoalesceMinifilterRecord(0));
+}
+
 /// Convert one kernel record into a canonical host event and submit it to
 /// the pipeline queue. Returns false when the queue is full (row dropped
 /// at ingress; counted).
@@ -252,15 +263,26 @@ fn pollKernelStats(hPort: HANDLE) void {
 pub fn minifilterReaderLoop() void {
     diag.info("[MINI] Thread 4 started - minifilter host telemetry (pull model)", .{});
 
-    // ADR-0012 measurement: one probe per pull batch. READ_BUF_SIZE is
-    // 256 KiB = at most 554 fixed records per pull, so 1,024 keys represent
-    // any real batch; overflow is counted, never silently evicted.
-    var probe_store: [1024]fim_dedup.Entry = undefined;
-    var probe = fim_dedup.Probe.init(&probe_store);
-    var probe_pid_store: [1024]fim_dedup.Entry = undefined;
-    var probe_pid = fim_dedup.Probe.init(&probe_pid_store);
-    var probe_ts_store: [1024]fim_dedup.Entry = undefined;
-    var probe_ts = fim_dedup.Probe.init(&probe_ts_store);
+    // READ_BUF_SIZE is 256 KiB / 472 bytes = at most 554 records per pull.
+    // Heap scratch stores exact UTF-8 paths so a hash collision can never
+    // suppress a distinct path. On allocation failure, stop this worker and
+    // report it; never silently disable the configured coalescing contract.
+    const probe_capacity = 1024;
+    const probe_entries = std.heap.page_allocator.alloc(fim_dedup.Entry, probe_capacity) catch {
+        diag.critical("[MINI] FIM coalescer entry allocation failed", .{});
+        markUnavailable();
+        runtime_state.markWorkerFailure(.fim);
+        return;
+    };
+    defer std.heap.page_allocator.free(probe_entries);
+    const path_storage = std.heap.page_allocator.alloc(u8, probe_capacity * PATH_UTF8_MAX) catch {
+        diag.critical("[MINI] FIM coalescer path storage allocation failed", .{});
+        markUnavailable();
+        runtime_state.markWorkerFailure(.fim);
+        return;
+    };
+    defer std.heap.page_allocator.free(path_storage);
+    var probe = fim_dedup.Probe.init(probe_entries, path_storage);
 
     while (!stopRequested()) {
         // ---- connect (retry while the driver is absent/not loaded) ----
@@ -304,8 +326,6 @@ pub fn minifilterReaderLoop() void {
             } else {
                 var off: usize = 0;
                 probe.beginBatch();
-                probe_pid.beginBatch();
-                probe_ts.beginBatch();
                 var overflow_counted = false;
                 while (off + RECORD_SIZE <= @as(usize, out_len)) : (off += RECORD_SIZE) {
                     const rec = recordAt(ring[0..out_len], off);
@@ -316,29 +336,27 @@ pub fn minifilterReaderLoop() void {
                     }
                     var path_buf: [PATH_UTF8_MAX]u8 = undefined;
                     const path = pathToUtf8(rec, &path_buf);
-                    // ADR-0012 probe (measurement only; nothing is suppressed).
-                    // Two identities: raw (path, kind) and attributed
-                    // (path, kind, pid). The driver emits one event per
-                    // IRP_MJ_CREATE completion, i.e. per file *open*, so a
-                    // same-path repeat is not necessarily redundant.
                     _ = runtime_state.g_fim_batch_records.fetchAdd(1, .monotonic);
                     _ = runtime_state.g_fim_minifilter_batch_records.fetchAdd(1, .monotonic);
-                    if (probe.observe(path, rec.event_type, 0, 0)) {
-                        _ = runtime_state.g_fim_batch_duplicates.fetchAdd(1, .monotonic);
-                        _ = runtime_state.g_fim_minifilter_batch_duplicates.fetchAdd(1, .monotonic);
-                    }
-                    if (probe_pid.observe(path, rec.event_type, rec.process_id, 0)) {
-                        _ = runtime_state.g_fim_batch_duplicates_per_pid.fetchAdd(1, .monotonic);
-                        _ = runtime_state.g_fim_minifilter_batch_duplicates_per_pid.fetchAdd(1, .monotonic);
-                    }
-                    // Same path, same process, same kernel timestamp: the
-                    // identical callback delivered twice, not two opens.
-                    if (probe_ts.observe(path, rec.event_type, rec.process_id, rec.timestamp)) {
-                        _ = runtime_state.g_fim_minifilter_batch_duplicates_same_ts.fetchAdd(1, .monotonic);
-                    }
-                    if ((probe.overflowed or probe_pid.overflowed or probe_ts.overflowed) and !overflow_counted) {
+                    // PID 0 has no actor attribution, so do not merge its rows.
+                    // The poll source is different: it has no PID by contract
+                    // and coalesces by (path, kind) as defined in ADR-0012.
+                    const duplicate = shouldCoalesceMinifilterRecord(rec.process_id) and
+                        probe.observe(path, rec.event_type, rec.process_id, 0);
+                    if (probe.overflowed and !overflow_counted) {
                         overflow_counted = true;
                         _ = runtime_state.g_fim_batch_overflow.fetchAdd(1, .monotonic);
+                    }
+                    if (duplicate) {
+                        _ = runtime_state.g_fim_batch_duplicates.fetchAdd(1, .monotonic);
+                        _ = runtime_state.g_fim_minifilter_batch_duplicates.fetchAdd(1, .monotonic);
+                        _ = runtime_state.g_fim_batch_duplicates_per_pid.fetchAdd(1, .monotonic);
+                        _ = runtime_state.g_fim_minifilter_batch_duplicates_per_pid.fetchAdd(1, .monotonic);
+                        _ = runtime_state.g_fim_coalesced_total.fetchAdd(1, .monotonic);
+                        // The record was consumed from the kernel ring, but
+                        // its duplicate evidence is represented by the
+                        // counted coalesced total. Preserve the first row.
+                        continue;
                     }
                     if (submitRecord(rec, path)) {
                         g_events_processed += 1;
