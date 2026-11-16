@@ -93,16 +93,22 @@ pub fn build(b: *std.Build) void {
         std.debug.print("WARNING: target/release/aegis_pep.dll.lib not found; run `cargo build --release` first\n", .{});
     }
 
-    // ----- Native helper import libraries (REBUILD-003: exe links helpers too) -----
+    // ----- Native helper libraries (CMake's real DLLs and import libraries) -----
     // src/main.zig pulls fim.zig + etw_realtime.zig, which declare
-    // extern "aegis_fim_helper" / "aegis_etw_helper" symbols. The import
-    // libraries come from CMake (target/helpers) or the zig-cc stubs.
+    // extern "aegis_fim_helper" / "aegis_etw_helper" symbols. CI may stage
+    // CMake outputs under target/helpers; local CMake builds use build/Release.
     const target_helper_exists = blk: {
         std.fs.cwd().access("target/helpers/aegis_fim_helper.lib", .{}) catch break :blk false;
+        std.fs.cwd().access("target/helpers/aegis_etw_helper.lib", .{}) catch break :blk false;
+        std.fs.cwd().access("target/helpers/aegis_fim_helper.dll", .{}) catch break :blk false;
+        std.fs.cwd().access("target/helpers/aegis_etw_helper.dll", .{}) catch break :blk false;
         break :blk true;
     };
     const cmake_helper_exists = blk: {
         std.fs.cwd().access("build/Release/aegis_fim_helper.lib", .{}) catch break :blk false;
+        std.fs.cwd().access("build/Release/aegis_etw_helper.lib", .{}) catch break :blk false;
+        std.fs.cwd().access("build/Release/aegis_fim_helper.dll", .{}) catch break :blk false;
+        std.fs.cwd().access("build/Release/aegis_etw_helper.dll", .{}) catch break :blk false;
         break :blk true;
     };
     const helper_dir: ?[]const u8 = if (target_helper_exists)
@@ -115,8 +121,10 @@ pub fn build(b: *std.Build) void {
         exe.addLibraryPath(.{ .cwd_relative = dir });
         exe.linkSystemLibrary("aegis_fim_helper");
         exe.linkSystemLibrary("aegis_etw_helper");
+        b.installBinFile(b.pathJoin(&.{ dir, "aegis_fim_helper.dll" }), "aegis_fim_helper.dll");
+        b.installBinFile(b.pathJoin(&.{ dir, "aegis_etw_helper.dll" }), "aegis_etw_helper.dll");
     } else {
-        std.debug.print("WARNING: target/helpers/aegis_*_helper.lib not found; run cmake or build zig-cc stubs\n", .{});
+        std.debug.print("WARNING: real ETW/FIM helper DLLs and import libraries not found; run cmake -B build -S . && cmake --build build --config Release\n", .{});
     }
 
     // ----- Run Step -----
@@ -162,7 +170,7 @@ pub fn build(b: *std.Build) void {
         tests.linkSystemLibrary("aegis_etw_helper");
         tests.linkSystemLibrary("aegis_fim_helper");
     } else {
-        std.debug.print("WARNING: target/helpers/aegis_*_helper.lib not found; build test stubs via zig cc\n", .{});
+        std.debug.print("WARNING: real ETW/FIM helper DLLs and import libraries not found; run cmake -B build -S . && cmake --build build --config Release\n", .{});
     }
 
     // Rust PEP import library (pep_bindings.zig is reached by unit tests
@@ -208,6 +216,7 @@ pub fn build(b: *std.Build) void {
     const run_tests = b.addRunArtifact(tests);
     run_tests.addPathDir(b.pathFromRoot("target/helpers"));
     run_tests.addPathDir(b.pathFromRoot("target/release"));
+    if (helper_dir) |dir| run_tests.addPathDir(b.pathFromRoot(dir));
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
 
@@ -263,6 +272,7 @@ pub fn build(b: *std.Build) void {
     const run_out_of_unit = b.addRunArtifact(out_of_unit_tests);
     run_out_of_unit.addPathDir(b.pathFromRoot("target/helpers"));
     run_out_of_unit.addPathDir(b.pathFromRoot("target/release"));
+    if (helper_dir) |dir| run_out_of_unit.addPathDir(b.pathFromRoot(dir));
     const out_of_unit_step = b.step("test-out-of-unit", "Run integration/proof harness tests (operator scope)");
     out_of_unit_step.dependOn(&run_out_of_unit.step);
     // SCOPE-103: the harnesses run in ~1s, so they belong in the default gate

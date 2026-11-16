@@ -59,6 +59,18 @@ fn shouldAssignFlowId(source: event.EventSource) bool {
     return !isHostTelemetrySource(source);
 }
 
+fn isKernelProcessRuleEvent(ev: *const event.IpcEvent) bool {
+    return ev.source == .capture_etw and ev.kind == .etw_process_create;
+}
+
+fn matchPayloadRule(
+    ac: *sig.AhoCorasick,
+    ev: *const event.IpcEvent,
+    payload: []const u8,
+) ?sig.AhoCorasick.Match {
+    return ac.matchFirstScoped(payload, isKernelProcessRuleEvent(ev));
+}
+
 /// XDR-WIRE-001 advisory entity key. Full v6 identity wins when the queue
 /// sidecar carries it (never the documented prefix-as-address wart);
 /// otherwise the v4 dotted source address; a zero address is refused.
@@ -285,7 +297,7 @@ fn processEvent(
             // heap-allocating full enumeration is pure tail latency: one
             // page-allocator ArrayList growth plus free, per event, at
             // hundreds of events/sec on the single consumer thread.
-            if (the_ac.matchFirst(payload_slice)) |first| {
+            if (matchPayloadRule(the_ac, ev, payload_slice)) |first| {
                 matched_rule_id = first.rule_id;
                 // Persist the detector result onto the canonical event before
                 // policy, audit, and forensic stages. Previously the local
@@ -332,13 +344,12 @@ fn processEvent(
         }
     }
 
-    // IDS-L7-003: direct Npcap is the only ingress with a full Ethernet
-    // payload. Extract the transport payload defensively and run the existing
-    // protocol checks as observe-only evidence. Do not populate
-    // matched_rule_id: protocol anomalies must not enter policy, PEP, or
-    // ActionDispatcher. Their stable rule ID is carried by the event and IDS
-    // Evidence Receipt/forensic path only.
-    if (ev.source == .capture_npcap and qe.payload_len > 0) {
+    // IDS-L7-003: only Ethernet-framed Npcap payloads enter the Ethernet
+    // extractor. Other DLT bytes remain available to packet signatures and
+    // forensics but are never guessed into Ethernet protocol evidence.
+    // Protocol anomalies remain observe-only and never enter policy, PEP,
+    // or ActionDispatcher.
+    if (ev.source == .capture_npcap and qe.capture_is_ethernet and qe.payload_len > 0) {
         if (l7_payload.extractEthernet(qe.payload[0..qe.payload_len])) |payload| {
             var dns_name_scratch: [256]u8 = undefined;
             if (proto_anomaly.inspect(ev.protocol, ev.src_port, ev.dst_port, payload, &dns_name_scratch)) |anomaly| {
@@ -1083,6 +1094,28 @@ test "host telemetry cannot contribute to network correlation windows" {
     inline for (.{ event.EventSource.capture_npcap, .capture_pipe_monitor, .capture_wfp, .detection_brain }) |source| {
         try std.testing.expect(shouldObserveCorrelation(source));
     }
+}
+
+test "RULE-LAYER-SCOPE-001: process rules match only ETW process-create payloads" {
+    var ac = try sig.AhoCorasick.init(std.testing.allocator, 100);
+    defer ac.deinit();
+    try ac.addPatternWithScope(2001, "mimikatz", .kernel_process);
+    try ac.addPattern(56, "GET /");
+    try ac.build();
+
+    const tls_like_payload = "\x17\x03\x03\x00\x08mimikatz";
+    var packet = event.IpcEvent.init(.packet_captured);
+    packet.source = .capture_npcap;
+    try std.testing.expect(matchPayloadRule(&ac, &packet, tls_like_payload) == null);
+    try std.testing.expectEqual(@as(u32, 56), matchPayloadRule(&ac, &packet, "GET /index.html").?.rule_id);
+
+    var process = event.IpcEvent.init(.etw_process_create);
+    process.source = .capture_etw;
+    try std.testing.expectEqual(@as(u32, 2001), matchPayloadRule(&ac, &process, "mimikatz.exe").?.rule_id);
+
+    var other_etw = event.IpcEvent.init(.etw_file_write);
+    other_etw.source = .capture_etw;
+    try std.testing.expect(matchPayloadRule(&ac, &other_etw, "mimikatz.exe") == null);
 }
 
 /// Main pipeline loop: pops events from queue and processes them.

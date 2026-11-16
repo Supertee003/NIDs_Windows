@@ -122,6 +122,9 @@ pub const QueuedEvent = struct {
     /// flag evidence" (L4 flags rules do not match), not "flags are zero
     /// on the wire".
     tcp_flags: u8 = 0,
+    /// True only when captured bytes start with an Ethernet header. The L7
+    /// extractor is Ethernet-specific and must not guess other Npcap DLTs.
+    capture_is_ethernet: bool = true,
     /// Direction from a canonical network event. Null means the producer
     /// did not provide direction metadata; keep it distinct from inbound.
     direction: ?u8 = null,
@@ -199,13 +202,26 @@ pub fn sourceOccupancy(source: event.EventSource) u64 {
 /// Push an event + optional payload into the pipeline queue.
 /// Returns true if accepted, false if queue is full (event dropped).
 pub fn pushEvent(ev: event.IpcEvent, payload: []const u8) bool {
-    return pushEventFull(ev, payload, null, null, 0, null);
+    return pushEventFull(ev, payload, null, null, 0, null, true);
 }
 
 /// pushEvent with the TCP flags observed by the direct Npcap parser.
 /// The sidecar is in-memory only and is consumed by layer=="L4" matching.
 pub fn pushEventWithTcpFlags(ev: event.IpcEvent, payload: []const u8, tcp_flags: u8) bool {
-    return pushEventFull(ev, payload, null, null, tcp_flags, null);
+    return pushEventFull(ev, payload, null, null, tcp_flags, null, true);
+}
+
+/// Direct Npcap variant that preserves capture metadata needed downstream:
+/// full IPv6 identity and whether payload bytes have Ethernet framing.
+pub fn pushEventWithCaptureMetadata(
+    ev: event.IpcEvent,
+    payload: []const u8,
+    src_ipv6: ?[16]u8,
+    dst_ipv6: ?[16]u8,
+    tcp_flags: u8,
+    is_ethernet: bool,
+) bool {
+    return pushEventFull(ev, payload, src_ipv6, dst_ipv6, tcp_flags, null, is_ethernet);
 }
 
 /// pushEvent with v2 full-address sidecars. The sidecars are written into
@@ -214,10 +230,10 @@ pub fn pushEventWithTcpFlags(ev: event.IpcEvent, payload: []const u8, tcp_flags:
 /// sidecars (v1 frames, ETW/FIM/registry/brain sensors, tests) use
 /// pushEvent and queue exactly as before.
 pub fn pushEventWithAddrs(ev: event.IpcEvent, payload: []const u8, src_ipv6: ?[16]u8, dst_ipv6: ?[16]u8) bool {
-    return pushEventFull(ev, payload, src_ipv6, dst_ipv6, 0, null);
+    return pushEventFull(ev, payload, src_ipv6, dst_ipv6, 0, null, true);
 }
 
-fn pushEventFull(ev: event.IpcEvent, payload: []const u8, src_ipv6: ?[16]u8, dst_ipv6: ?[16]u8, tcp_flags: u8, direction: ?u8) bool {
+fn pushEventFull(ev: event.IpcEvent, payload: []const u8, src_ipv6: ?[16]u8, dst_ipv6: ?[16]u8, tcp_flags: u8, direction: ?u8, is_ethernet: bool) bool {
     g_queue_producer_mutex.lock();
     defer g_queue_producer_mutex.unlock();
     const head = g_queue_head.load(.monotonic);
@@ -283,6 +299,7 @@ fn pushEventFull(ev: event.IpcEvent, payload: []const u8, src_ipv6: ?[16]u8, dst
     qe.src_ipv6 = src_ipv6;
     qe.dst_ipv6 = dst_ipv6;
     qe.tcp_flags = tcp_flags;
+    qe.capture_is_ethernet = is_ethernet;
     qe.direction = direction;
     g_event_queue[head % PIPELINE_QUEUE_SIZE] = qe;
     // Claim the source's occupancy BEFORE the slot is published, so a consumer
@@ -495,7 +512,7 @@ pub fn pushDecodedFrame(frame: *const canonical.DecodedFrame, payload: []const u
     // sidecar the direct Npcap path already uses, so L4 FLAGS predicates
     // match on both acquisition paths. Absence stays 0 ("no evidence").
     const tcp_flags = canonical.getTcpFlags(ce) orelse 0;
-    return pushEventFull(ev, payload, frame.src_ipv6, frame.dst_ipv6, tcp_flags, ce.direction);
+    return pushEventFull(ev, payload, frame.src_ipv6, frame.dst_ipv6, tcp_flags, ce.direction, true);
 }
 
 test "pushCanonicalEventWithPayload attributes the observing sensor" {

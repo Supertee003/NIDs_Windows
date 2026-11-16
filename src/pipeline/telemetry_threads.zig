@@ -487,6 +487,35 @@ pub fn fimThread(watcher: *fim_mod.FimWatcher) void {
     state.g_fim_ready.store(true, .release);
     defer state.g_fim_ready.store(false, .release);
 
+    const coalesce_capacity: usize = 8192;
+    const coalesce_path_capacity: usize = 256 * 1024;
+    var coalesce_entries: ?[]fim_dedup.CoalesceEntry = std.heap.page_allocator.alloc(
+        fim_dedup.CoalesceEntry,
+        coalesce_capacity,
+    ) catch |err| blk: {
+        diag.warn("FIM native poll coalescing disabled: table allocation failed: {}", .{err});
+        break :blk null;
+    };
+    var coalesce_paths: ?[]u8 = null;
+    if (coalesce_entries != null) {
+        coalesce_paths = std.heap.page_allocator.alloc(u8, coalesce_path_capacity) catch |err| blk: {
+            diag.warn("FIM native poll coalescing disabled: path-store allocation failed: {}", .{err});
+            std.heap.page_allocator.free(coalesce_entries.?);
+            coalesce_entries = null;
+            break :blk null;
+        };
+    }
+    defer {
+        if (coalesce_entries) |entries| std.heap.page_allocator.free(entries);
+        if (coalesce_paths) |paths| std.heap.page_allocator.free(paths);
+    }
+    var coalescer: ?fim_dedup.BatchCoalescer = null;
+    if (coalesce_entries) |entries| {
+        if (coalesce_paths) |paths| {
+            coalescer = fim_dedup.BatchCoalescer.init(entries, paths);
+        }
+    }
+
     while (!state.g_stop_requested.load(.acquire)) {
         state.g_wd.beatLazy(&state.g_wd_fim_slot, .host_telemetry, "fim");
         const data = watcher.poll();
@@ -500,6 +529,8 @@ pub fn fimThread(watcher: *fim_mod.FimWatcher) void {
             var probe = fim_dedup.Probe.init(&probe_store);
             probe.beginBatch();
             var overflow_counted = false;
+            var coalesce_overflow_counted = false;
+            if (coalescer) |*batch_coalescer| batch_coalescer.beginBatch();
             while (offset < data.len) {
                 var fim_event: fim_mod.FimEvent = .{ .kind = .modified };
                 const used = fim_mod.parseNotifyRecord(data[offset..], &fim_event) catch |err| {
@@ -517,7 +548,8 @@ pub fn fimThread(watcher: *fim_mod.FimWatcher) void {
                     continue;
                 };
                 const path = fim_event.path[0..fim_event.path_len];
-                // ADR-0012 probe (measurement only; nothing is suppressed).
+                // The probe measures candidates; the separate coalescer below
+                // suppresses only exact native-poll repeats.
                 _ = state.g_fim_batch_records.fetchAdd(1, .monotonic);
                 _ = state.g_fim_poll_batch_records.fetchAdd(1, .monotonic);
                 if (probe.observe(path, @intFromEnum(fim_event.kind), 0, 0)) {
@@ -527,6 +559,20 @@ pub fn fimThread(watcher: *fim_mod.FimWatcher) void {
                 if (probe.overflowed and !overflow_counted) {
                     overflow_counted = true;
                     _ = state.g_fim_batch_overflow.fetchAdd(1, .monotonic);
+                }
+                var coalesced = false;
+                if (coalescer) |*batch_coalescer| {
+                    coalesced = batch_coalescer.observe(path, @intFromEnum(fim_event.kind));
+                    if (batch_coalescer.overflowed and !coalesce_overflow_counted) {
+                        coalesce_overflow_counted = true;
+                        _ = state.g_fim_poll_coalesce_overflow.fetchAdd(1, .monotonic);
+                    }
+                }
+                if (coalesced) {
+                    _ = state.g_fim_coalesced_total.fetchAdd(1, .monotonic);
+                    if (used == 0) break;
+                    offset += used;
+                    continue;
                 }
                 var ev = event.IpcEvent.init(.fim_change);
                 ev.source = .capture_fim;

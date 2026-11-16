@@ -201,6 +201,13 @@ pub fn classifyRule(
     return .{ .verdict = .load, .reason = .malformed, .id = id, .pattern = pat_val.string };
 }
 
+fn patternScope(rule_val: std.json.Value) sig.PatternScope {
+    if (rule_val != .object) return .any;
+    const layer = rule_val.object.get("layer") orelse return .any;
+    if (layer != .string) return .any;
+    return if (std.mem.eql(u8, layer.string, "KERNEL_PROCESS")) .kernel_process else .any;
+}
+
 /// JSON-escape one string into a writer (rule IDs are operator-controlled;
 /// a quote in an ID must not break the control response).
 pub fn writeJsonString(writer: anytype, s: []const u8) void {
@@ -319,7 +326,7 @@ pub fn reloadRules() ReloadReport {
                 continue;
             }
             const rule_id = hashRuleId(c.id.?);
-            heap_ac.addPattern(rule_id, c.pattern.?) catch |err| {
+            heap_ac.addPatternWithScope(rule_id, c.pattern.?, patternScope(rule_val)) catch |err| {
                 diag.warn("reload: failed to add pattern for {s}: {}", .{ c.id.?, err });
                 report.recordSkip(.add_failed, c.id);
                 continue;
@@ -431,7 +438,7 @@ pub fn loadRulesInto(ac: *sig.AhoCorasick, bytes: []const u8, rules_path: []cons
                 continue;
             }
             const rule_id = hashRuleId(c.id.?);
-            ac.addPattern(rule_id, c.pattern.?) catch |err| {
+            ac.addPatternWithScope(rule_id, c.pattern.?, patternScope(rule_val)) catch |err| {
                 diag.warn("failed to add pattern for {s}: {}", .{ c.id.?, err });
                 report.recordSkip(.add_failed, c.id);
                 continue;
@@ -606,6 +613,37 @@ test "L4 rules load into the predicate table, never the payload AC" {
     try std.testing.expectEqual(hashRuleId("R9006"), syn.rule_id);
     try std.testing.expect(l4.matches(&syn, 40000, 445, 6, 0x02));
     try std.testing.expect(!l4.matches(&syn, 40000, 445, 6, 0x12));
+}
+
+test "RULE-LAYER-SCOPE-001: loader scopes KERNEL_PROCESS patterns" {
+    const doc =
+        \\{"nids_rules": [
+        \\ {"rule_id": "RPSCOPE1", "layer": "KERNEL_PROCESS", "match_pattern": "mimikatz"},
+        \\ {"rule_id": "RLSCOPE1", "layer": "L7", "match_pattern": "GET /"}
+        \\]}
+    ;
+    var ac = try sig.AhoCorasick.init(std.testing.allocator, 100);
+    defer ac.deinit();
+    defer {
+        state.g_ac_mutex.lock();
+        state.g_l4_rules = l4.empty_rules;
+        state.g_l4_rule_count = 0;
+        state.g_ac_mutex.unlock();
+    }
+
+    const report = loadRulesInto(&ac, doc, "test-layer-scope-rules.json");
+    try std.testing.expectEqual(@as(u32, 2), report.loaded);
+
+    const tls_like_payload = "\x17\x03\x03\x00\x08mimikatz";
+    try std.testing.expect(ac.matchFirstScoped(tls_like_payload, false) == null);
+    try std.testing.expectEqual(
+        hashRuleId("RPSCOPE1"),
+        ac.matchFirstScoped("mimikatz", true).?.rule_id,
+    );
+    try std.testing.expectEqual(
+        hashRuleId("RLSCOPE1"),
+        ac.matchFirstScoped("GET /index.html", false).?.rule_id,
+    );
 }
 
 test "BE-DRIFT-098: writeJsonString escapes operator-controlled IDs" {
