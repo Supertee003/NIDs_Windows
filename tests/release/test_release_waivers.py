@@ -24,16 +24,16 @@ import final_audit  # noqa: E402
 
 
 def _gate(ok: bool = False) -> dict:
-    return {"id": "soak_24h", "ok": ok, "owner": "time", "detail": "IN_PROGRESS"}
+    return {"id": "soak_12h", "ok": ok, "owner": "time", "detail": "IN_PROGRESS"}
 
 
 def _waiver(**overrides) -> dict:
     entry = {
-        "gate_id": "soak_24h",
+        "gate_id": "soak_12h",
         "reason": "owner ships without the window",
         "accepted_by": "owner",
         "accepted_at": "2026-11-14T22:35:00",
-        "not_proven": ["24 h was never observed"],
+        "not_proven": ["12 h was never observed"],
     }
     entry.update(overrides)
     return entry
@@ -50,7 +50,7 @@ def test_a_waiver_never_turns_a_gate_into_pass(tmp_path: Path) -> None:
     gate = final_audit.apply_waivers([_gate()], waivers)[0]
     assert gate["ok"] is False
     assert gate["waived"] is True
-    assert gate["waiver"]["not_proven"] == ["24 h was never observed"]
+    assert gate["waiver"]["not_proven"] == ["12 h was never observed"]
     assert gate["detail"].startswith("WAIVED by owner")
 
 
@@ -79,7 +79,7 @@ def test_an_expired_waiver_is_ignored(tmp_path: Path) -> None:
 
 def test_a_future_expiry_is_accepted(tmp_path: Path) -> None:
     live = _waiver(expires_at="2099-01-01T00:00:00")
-    assert "soak_24h" in final_audit.load_waivers(_write(tmp_path, [live]))
+    assert "soak_12h" in final_audit.load_waivers(_write(tmp_path, [live]))
 
 
 def test_the_verdict_separates_shippable_from_waived(tmp_path: Path) -> None:
@@ -89,7 +89,7 @@ def test_the_verdict_separates_shippable_from_waived(tmp_path: Path) -> None:
     verdict = final_audit.release_verdict(gates)
     assert verdict["shippable"] is False
     assert verdict["shippable_with_waiver"] is True
-    assert verdict["waived"] == ["soak_24h"]
+    assert verdict["waived"] == ["soak_12h"]
     assert verdict["unwaived"] == []
 
 
@@ -106,3 +106,8 @@ def test_an_unwaived_open_gate_blocks_even_with_the_flag(tmp_path: Path) -> None
 
 def test_no_waivers_file_means_no_waivers(tmp_path: Path) -> None:
     assert final_audit.load_waivers(tmp_path / "absent.json") == {}
+
+
+def test_legacy_24_hour_waiver_does_not_waive_the_12_hour_gate(tmp_path: Path) -> None:
+    legacy = _waiver(gate_id="soak_24h")
+    assert final_audit.load_waivers(_write(tmp_path, [legacy])) == {}

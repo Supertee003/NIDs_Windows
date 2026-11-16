@@ -38,9 +38,11 @@ def test_runbook_wires_the_two_gates_it_claims() -> None:
     assert "--min-uptime-min" in SOURCE, "a boot check without an uptime floor proves nothing"
     assert "host_soak_check.py" in SOURCE
     assert "--baseline" in SOURCE and "auto" in SOURCE, (
-        "the 24 h window must be anchored on a counter snapshot, or a deploy "
+        "the 12 h window must be anchored on a counter snapshot, or a deploy "
         "burst spends the budget before the window starts (SOAK-BASELINE-001)"
     )
+    assert "'--hours', '12'" in SOURCE
+    assert 'soak-12h-$stamp.json' in SOURCE
 
 
 def test_runbook_refuses_to_claim_a_verdict_in_dry_run() -> None:

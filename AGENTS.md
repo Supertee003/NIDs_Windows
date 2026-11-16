@@ -1,7 +1,7 @@
 # AGENTS.md — AEGIS NIDS Windows
 ## Version 2.0 — Current-HEAD Vertical Slice Workflow
 
-**HEAD:** `2102a5edacc4b5eaca93c00207d6703a7134d0c3` (build source commit; see ADR-0008)
+**Baseline policy:** This is a workflow contract, not a live branch or release-status report. Use the dated checkout and release snapshot below, then verify the actual worktree before acting.
 **Applies to:** All human + AI agents contributing to AEGIS NIDS Windows
 
 ---
@@ -62,6 +62,46 @@ When sources disagree, use this order:
 Never treat an old report as current truth. If a report's recorded source commit is not the current build source commit, mark it HISTORICAL.
 
 ---
+
+## CHECKOUT AND RELEASE BASELINE - snapshot 2026-11-16
+
+This is a dated audit snapshot, not a live status. Confirm the actual worktree
+and refresh evidence before relying on it.
+
+- The active source folder is `D:\NIDs_Windows`, branch
+  `codex/o2-etw-context`, commit `f30a8ee`. This is the current release
+  workline; its build source commit is `7c604d5`.
+- GitHub's public default branch `main` is a separate line at `daf9088`.
+  The clean checkout at `C:\Users\User\.copilot\repos\NIDs_Windows` is also
+  on `main`, not the active source folder or codex release workline.
+- A worktree created from the codex line is isolated; verify its own branch,
+  path, and HEAD before making changes. Do not switch to `main` as a shortcut
+  or treat it as the continuation of codex work.
+- Do not merge or promote the codex workline to `main` automatically.
+  Integration and promotion remain unresolved decisions requiring an explicit
+  owner decision and fresh evidence.
+- The 02:05+07 release snapshot recorded five of six gates passing and the
+  original `soak_24h` window `IN_PROGRESS`. That window later returned `FAIL`
+  (24.95 h elapsed, daemon uptime 16.03 h); preserve its raw artifact and status.
+  On 2026-11-16 the owner changed the active release soak requirement to
+  12 h (`soak_12h`). The original 24 h artifact remains FAIL. At the owner's
+  later direction, a distinct retrospective record evaluates the post-reboot
+  16.03 h run as a 12 h PASS using source-defined zero counter initialization
+  and conservative absolute-counter bounds. The separate 22:43 baseline
+  attempt remains IN_PROGRESS and is superseded for the gate; neither raw
+  artifact is altered. The latest audit has `component_audit` PASS after both
+  documented WDK outputs were built in this worktree; `release_signature` and
+  `clean_host_e5` remain open. See
+  `analysis/current-head/GAP-TRIAGE-20261116.md` and
+  `analysis/current-head/SOAK2-CLOSEOUT-20261116.md`.
+- T20 figures are timestamped snapshots, not live gate results: the 6.32-hour
+  sample is from 23:09 and the later 7.85-hour sample from 00:42. Do not infer
+  a current verdict from either sample or from an older generated gate report.
+- `AI_CONTEXT.md` is provenance-stamped by `tools/rebuild_truth.py`; its
+  `Current Operational Truth - 2026-10-31` section is historical and
+  superseded for this release snapshot. Use the current-head records above and
+  `docs/ai-context/10-current-phase.md` for the dated phase context. Edit the
+  source documents, not generated context or manifests by hand.
 
 ## MACHINE-READABLE TRUTH
 

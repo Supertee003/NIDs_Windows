@@ -44,11 +44,11 @@ def zero_integrity(**over) -> dict:
 
 def base_kwargs(**over):
     kwargs = dict(
-        elapsed_h=25.0,
-        required_h=24.0,
+        elapsed_h=12.5,
+        required_h=12.0,
         states=dict(RUNNING),
         expect=tuple(RUNNING),
-        status={"state": "RUNNING", "uptime_ms": 25 * 3_600_000},
+        status={"state": "RUNNING", "uptime_ms": 12.5 * 3_600_000},
         health={"state": "RUNNING", "degraded": False, "data_integrity": zero_integrity()},
         queue={"shed_overload": 0},
         restarts=[],

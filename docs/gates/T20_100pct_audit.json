@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "6af61c8",
+  "commit": "f30a8ee",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -18,20 +18,25 @@
     "Rollback-Verified": true,
     "Fail-Safe-Verified": true
   },
+  "part_ii_details": {
+    "Windows-Verified": "both canonical WDK driver outputs are present"
+  },
   "part_iii_golden_path_declared": true,
   "component_audit_complete": true,
   "release": {
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "soak_24h"
+      "release_signature",
+      "clean_host_e5"
     ],
     "waived": [],
     "unwaived": [
-      "soak_24h"
+      "release_signature",
+      "clean_host_e5"
     ],
     "owners": [
-      "time"
+      "owner"
     ],
     "gates": [
       {
@@ -48,21 +53,21 @@
       },
       {
         "id": "release_signature",
-        "ok": true,
+        "ok": false,
         "owner": "owner",
-        "detail": "release\\T20-final\\9ebee9b\\signatures.json signs SHA256SUMS (9F87BF36D28149F5...) with a ed25519 key; commit 9ebee9b contains runtime 7c604d5"
+        "detail": "release\\T20-final\\9ebee9b\\signatures.json signs 9F87BF36D28149F5... but SHA256SUMS hashes to 668C26B10FA24BBC..."
       },
       {
         "id": "clean_host_e5",
-        "ok": true,
+        "ok": false,
         "owner": "owner",
-        "detail": "admin-evidence\\e5-clean-host-20261114-222014\\preflight-20261114-222014.json PASS with the loader under C:\\Program Files\\AEGIS NIDS"
+        "detail": "no post-install preflight artifact exists"
       },
       {
-        "id": "soak_24h",
-        "ok": false,
+        "id": "soak_12h",
+        "ok": true,
         "owner": "time",
-        "detail": "admin-evidence\\e5-clean-host-20261115-soak2\\soak-24h-delta-latest.json is IN_PROGRESS at 6.32/24.0 h"
+        "detail": "admin-evidence\\e5-clean-host-20261115-soak2\\soak-12h-derived-post-reboot.json is PASS at 16.03/12.0 h with no problems"
       },
       {
         "id": "evidence_debt",

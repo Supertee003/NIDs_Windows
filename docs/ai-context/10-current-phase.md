@@ -1,14 +1,45 @@
 # 10 - Current Phase
 
-## Status: Kernel NIDS Consolidation and Evidence Closure
+## Status: Release closeout snapshot - 2026-11-16 02:05+07:00
 
-G1-G21 rewrite complete. G22 final polish complete. G23 consolidation is being
-closed against the current Kernel NIDS source and live evidence. The production
-product is detection-only; enforcement activation is permanently out of scope.
+This is a dated snapshot, not live status. The active source folder is
+`D:\NIDs_Windows` on `codex/o2-etw-context` at `f30a8ee`; the build source is
+`7c604d5`. GitHub's default `main` at `daf9088` and the separate clean checkout
+at `C:\Users\User\.copilot\repos\NIDs_Windows` are not the active release
+workline. At the GitHub inspection snapshot, `main` and
+`codex/o2-etw-context` shared base `bdd9dc7`; `main` had 1 commit after that
+base and codex had 940. The D-drive local `main` at `2d19381` was an ancestor
+of codex, which had 441 commits after it. The GitHub inventory showed no open
+issues, PRs, releases, or tags. This ancestry and lack of an open PR do not
+imply merge intent; integration and promotion to `main` remain undecided and
+are not automatic.
 
-Provider readiness, WFP transport, and retained PEP boundaries may exist for
-diagnostics, fail-closed behavior, or historical/lab evidence, but they do not
-authorize a production host effect.
+At this snapshot, the release audit recorded five of six gates passing and the
+original `soak_24h` window in progress, scheduled to close at
+`2026-11-16T16:50:31+07:00`. The later raw artifact returned `FAIL` at 24.95 h
+elapsed with daemon uptime 16.03 h; it remains unchanged and is not a PASS. See
+`analysis/current-head/SOAK2-CLOSEOUT-20261116.md`. T20 figures in the original
+snapshot are timestamped samples, not a live verdict: 6.32 h at 23:09 and
+7.85 h at 00:42.
+
+## Owner policy decision — 12 h soak (2026-11-16)
+
+The owner selected a 12 h release soak requirement as the sole active duration
+(`soak_12h`).
+The original 24 h artifact remains FAIL and unchanged. At the owner's later
+direction, `admin-evidence/e5-clean-host-20261115-soak2/soak-12h-derived-post-reboot.json`
+records a distinct retrospective 12 h PASS from the 16.03 h post-reboot run,
+using source-defined zero counter initialization and conservative absolute
+counter bounds. The separate baseline attempt at `2026-11-16T22:43:50+07:00`
+remains IN_PROGRESS and is superseded for the gate; its artifacts are
+unchanged. The prior waiver audit's T20 was superseded by the new audit output.
+The regenerated board reports the soak and component audit PASS but remains
+NOT SHIPPABLE: `release_signature` and `clean_host_e5` are open.
+
+The dated entries below are historical evidence snapshots. Use the linked
+current-head records for the release snapshot, and refresh evidence before
+making a live status claim. Production behavior remains detection-only;
+enforcement activation is out of scope.
 
 ## QLOSS Loss Closure — 4 MiB Ring (`05ebba0`) — 2026-11-06
 

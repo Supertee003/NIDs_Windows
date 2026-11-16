@@ -5,6 +5,21 @@
   "removed": [
     {
       "gate_id": "soak_24h",
+      "reason": "One-time owner exception for admin-evidence/e5-clean-host-20261115-soak2/soak-24h-delta-latest.json only. The artifact is FAIL at 24.95 elapsed hours because daemon uptime was 16.03 hours after a mid-window restart.",
+      "accepted_by": "repository owner (user authorization relayed by coordinator)",
+      "accepted_at": "2026-11-16T21:52:43+07:00",
+      "expires_at": "2026-11-16T23:59:59+07:00",
+      "removed_at": "2026-11-16T22:39:47+07:00",
+      "removed_because": "The owner changed the prospective release requirement to a distinct 12 h gate. This one-time waiver no longer applies; the original 24 h artifact remains FAIL and unchanged.",
+      "not_proven": [
+        "The daemon did not remain continuously up for the 24.95-hour elapsed window; measured uptime was 16.03 hours.",
+        "A clean uninterrupted 24-hour daemon soak has not been demonstrated for this candidate.",
+        "The cause of the host reboot and daemon restart during the window remains unknown.",
+        "Any shorter stability check is supplemental evidence only and cannot satisfy the 24-hour gate."
+      ]
+    },
+    {
+      "gate_id": "soak_24h",
       "reason": "Owner decided not to wait for the 24 h window and to ship on the evidence collected so far.",
       "accepted_by": "owner",
       "accepted_at": "2026-11-14T22:35:00",

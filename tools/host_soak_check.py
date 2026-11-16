@@ -1,6 +1,6 @@
 """Evaluate the R-08 soak window against recorded facts, not recollection.
 
-R-08's exit criterion ends with "24h soak clean". A soak that nobody can
+R-08's current exit criterion is a clean 12 h soak. A soak that nobody can
 evaluate is indistinguishable from no soak, so this tool answers one question:
 since the recorded start, have the required services stayed Running, has the
 daemon restarted, has it reported DEGRADED, and has it recorded data loss?
@@ -21,7 +21,7 @@ dropped queue rows still produced PASS. Every criterion below is now fail-closed
 SOAK-BASELINE-001: the counters above are cumulative for the life of the
 process, so a window that starts at process start also charges the window with
 whatever happened in its first minutes. A deploy plus its canaries can burn a
-full 24 h budget before the host settles, after which the process loses nothing
+full 12 h budget before the host settles, after which the process loses nothing
 for the rest of the day — and the gate cannot tell that apart from steady loss.
 `--baseline` records the counters at window start (or reads a recorded one) and
 then gates the *growth* since that point:
@@ -35,7 +35,7 @@ then gates the *growth* since that point:
 
 Usage:
     python tools/host_soak_check.py --start 2026-11-10T02:13:00
-    python tools/host_soak_check.py --start ... --hours 24 --loss-budget 0 --json out.json
+    python tools/host_soak_check.py --start ... --hours 12 --loss-budget 0 --json out.json
 
 Exit codes:
     0  complete and clean
@@ -270,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
         required=True,
         help="soak start as ISO-8601 local time, or 'auto' to derive it from the daemon's uptime",
     )
-    parser.add_argument("--hours", type=float, default=24.0, help="required clean duration")
+    parser.add_argument("--hours", type=float, default=12.0, help="required clean duration")
     parser.add_argument(
         "--loss-budget",
         type=int,

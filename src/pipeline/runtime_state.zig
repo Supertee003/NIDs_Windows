@@ -311,6 +311,11 @@ pub var g_fim_minifilter_batch_records = std.atomic.Value(u64).init(0);
 pub var g_fim_minifilter_batch_duplicates = std.atomic.Value(u64).init(0);
 pub var g_fim_poll_batch_records = std.atomic.Value(u64).init(0);
 pub var g_fim_poll_batch_duplicates = std.atomic.Value(u64).init(0);
+/// Native ReadDirectoryChangesW rows suppressed as exact (path, kind)
+/// repeats within one poll batch. Minifilter rows are never coalesced.
+pub var g_fim_coalesced_total = std.atomic.Value(u64).init(0);
+/// Number of native poll batches where the bounded coalescer failed open.
+pub var g_fim_poll_coalesce_overflow = std.atomic.Value(u64).init(0);
 /// Repeat observations under a coalescing identity that keeps attribution:
 /// (path, kind, pid) instead of (path, kind). The gap between this and the
 /// raw duplicate count is the volume a coalescer would have to sacrifice

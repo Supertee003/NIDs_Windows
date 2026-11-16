@@ -61,6 +61,7 @@ pub const pcap_pkthdr = extern struct {
 pub const DLT_EN10MB: c_int = 1; // Ethernet
 pub const DLT_RAW: c_int = 12; // Raw IP
 pub const DLT_NULL: c_int = 0;
+pub const DLT_LOOP: c_int = 108; // BSD loopback; address family in network byte order
 
 // ============================================================================
 // CaptureConfig
@@ -395,6 +396,13 @@ test "interfaceSelectorsDisjoint fails closed for missing or overlapping selecto
     try std.testing.expect(!interfaceSelectorsDisjoint("Ethernet 2", "Ethernet"));
     try std.testing.expect(interfaceSelectorsDisjoint("VMnet1", "Ethernet 2"));
     try std.testing.expect(interfaceSelectorsDisjoint("Wi-Fi", "Ethernet"));
+}
+
+test "Npcap loopback capture requires an explicit disjoint pin" {
+    const loopback_name = "\\Device\\NPF_{A0B1C2D3-E4F5-4678-9012-3456789ABCDE}";
+    try std.testing.expect(deviceMatchesFilter(loopback_name, "Npcap Loopback Adapter", "Npcap Loopback"));
+    try std.testing.expect(interfaceSelectorsDisjoint("Npcap Loopback", loopback_name));
+    try std.testing.expect(!interfaceSelectorsDisjoint(loopback_name, loopback_name));
 }
 
 test "Windows pcap_pkthdr matches Npcap ABI" {

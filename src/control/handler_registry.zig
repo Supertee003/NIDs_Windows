@@ -698,7 +698,7 @@ const handlers = struct {
         var out = std.ArrayList(u8).init(a);
         errdefer out.deinit();
         var writer = out.writer();
-        writer.print("{{\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"shed_overload\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
+        writer.print("{{\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"shed_overload\":{},\"fim_coalesced_total\":{},\"fim_poll_coalesce_overflow\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
             event_queue.PIPELINE_QUEUE_SIZE,
             event_queue.queueDepth(),
             event_queue.queuePeakDepth(),
@@ -712,6 +712,8 @@ const handlers = struct {
             dropped_total,
             state_mod.g_minifilter_pipeline_dropped.load(.acquire),
             telemetry.g_shed_overload.load(.acquire),
+            state_mod.g_fim_coalesced_total.load(.acquire),
+            state_mod.g_fim_poll_coalesce_overflow.load(.acquire),
             state_mod.g_fim_batch_records.load(.acquire),
             state_mod.g_fim_batch_duplicates.load(.acquire),
             state_mod.g_fim_batch_duplicates_per_pid.load(.acquire),
@@ -2449,6 +2451,8 @@ test "queueStats emits parseable JSON with shed and etw keys (GAP-015)" {
     try std.testing.expectEqual(@as(i64, @intCast(event_queue.RESERVED_NETWORK_SLOTS)), root.get("reserved_network_slots").?.integer);
     try std.testing.expect(root.get("reserved_tail_shed").?.integer >= 0);
     try std.testing.expect(root.contains("shed_overload"));
+    try std.testing.expect(root.contains("fim_coalesced_total"));
+    try std.testing.expect(root.contains("fim_poll_coalesce_overflow"));
     // ADR-0012 measurement gate: the duplicate probe is always reported, so
     // the gate's ratio is read from the daemon, not inferred from a log.
     try std.testing.expect(root.contains("fim_probe"));

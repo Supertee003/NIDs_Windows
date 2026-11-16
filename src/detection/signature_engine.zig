@@ -23,6 +23,17 @@ pub const RuleAction = enum(u8) {
     pass = 4,
 };
 
+pub const PatternScope = enum(u8) {
+    any = 0,
+    kernel_process = 1,
+};
+
+const PatternOutput = struct {
+    rule_id: u32,
+    scope: PatternScope,
+    next: ?u32 = null,
+};
+
 pub const Rule = struct {
     id: u32,
     pattern: []const u8,
@@ -43,6 +54,7 @@ pub const State = struct {
     goto: [ALPHABET]u32 = [_]u32{0} ** ALPHABET, // 0 = no transition (or root)
     failure: u32 = 0,
     output: u32 = 0, // index of first rule in this state's output list
+    output_tail: u32 = 0,
     output_count: u8 = 0,
     depth: u8 = 0,
 };
@@ -50,7 +62,7 @@ pub const State = struct {
 pub const AhoCorasick = struct {
     states: []State,
     state_count: u32 = 1, // root is 0
-    output_lists: std.ArrayList(u32), // rule IDs
+    output_lists: std.ArrayList(PatternOutput),
     allocator: std.mem.Allocator,
     built: bool = false,
     pattern_count: u32 = 0,
@@ -60,7 +72,7 @@ pub const AhoCorasick = struct {
         for (states) |*s| s.* = .{};
         return .{
             .states = states,
-            .output_lists = std.ArrayList(u32).init(allocator),
+            .output_lists = std.ArrayList(PatternOutput).init(allocator),
             .allocator = allocator,
         };
     }
@@ -71,6 +83,15 @@ pub const AhoCorasick = struct {
     }
 
     pub fn addPattern(self: *AhoCorasick, rule_id: u32, pattern: []const u8) !void {
+        return self.addPatternWithScope(rule_id, pattern, .any);
+    }
+
+    pub fn addPatternWithScope(
+        self: *AhoCorasick,
+        rule_id: u32,
+        pattern: []const u8,
+        scope: PatternScope,
+    ) !void {
         std.debug.assert(!self.built);
         if (pattern.len == 0) return error.EmptyPattern;
         // State.depth is u8: longer patterns would silently wrap the match
@@ -89,15 +110,16 @@ pub const AhoCorasick = struct {
         }
         // output_count is u8 for the same reason: alias overflow would wrap.
         if (self.states[cur].output_count == std.math.maxInt(u8)) return error.TooManyAliases;
-        // Append rule_id to output list
+        // Keep per-state outputs linked: patterns with the same terminal
+        // state need not be adjacent in the global output storage.
         const idx: u32 = @intCast(self.output_lists.items.len);
-        try self.output_lists.append(rule_id);
-        // If this state already had output, we need a "linked list" â€” for simplicity
-        // we use a packed output_count + output starting index. For multiple rules
-        // in same state, we append.
+        try self.output_lists.append(.{ .rule_id = rule_id, .scope = scope });
         if (self.states[cur].output_count == 0) {
             self.states[cur].output = idx;
+        } else {
+            self.output_lists.items[self.states[cur].output_tail].next = idx;
         }
+        self.states[cur].output_tail = idx;
         self.states[cur].output_count += 1;
         self.pattern_count += 1;
     }
@@ -159,14 +181,15 @@ pub const AhoCorasick = struct {
             var out_state: u32 = cur;
             while (true) {
                 if (self.states[out_state].output_count > 0) {
-                    var k: u8 = 0;
-                    while (k < self.states[out_state].output_count) : (k += 1) {
-                        const rid = self.output_lists.items[self.states[out_state].output + k];
+                    var output_index: ?u32 = self.states[out_state].output;
+                    while (output_index) |index| {
+                        const output = self.output_lists.items[index];
                         try results.append(.{
-                            .rule_id = rid,
+                            .rule_id = output.rule_id,
                             .offset = i + 1 - self.states[out_state].depth,
                             .length = self.states[out_state].depth,
                         });
+                        output_index = output.next;
                     }
                 }
                 if (out_state == 0) break;
@@ -177,6 +200,13 @@ pub const AhoCorasick = struct {
     }
 
     pub fn matchFirst(self: *AhoCorasick, text: []const u8) ?Match {
+        return self.matchFirstScoped(text, true);
+    }
+
+    /// Process-layer rules are meaningful only on ETW process-create events.
+    /// The caller sets allow_kernel_process from the event's trusted source
+    /// and kind; generic rules retain their existing matching behavior.
+    pub fn matchFirstScoped(self: *AhoCorasick, text: []const u8, allow_kernel_process: bool) ?Match {
         if (!self.built) return null;
         var cur: u32 = 0;
         for (text, 0..) |b, i| {
@@ -188,11 +218,17 @@ pub const AhoCorasick = struct {
             var out_state: u32 = cur;
             while (true) {
                 if (self.states[out_state].output_count > 0) {
-                    return .{
-                        .rule_id = self.output_lists.items[self.states[out_state].output],
-                        .offset = i + 1 - self.states[out_state].depth,
-                        .length = self.states[out_state].depth,
-                    };
+                    var output_index: ?u32 = self.states[out_state].output;
+                    while (output_index) |index| {
+                        const output = self.output_lists.items[index];
+                        output_index = output.next;
+                        if (!allow_kernel_process and output.scope == .kernel_process) continue;
+                        return .{
+                            .rule_id = output.rule_id,
+                            .offset = i + 1 - self.states[out_state].depth,
+                            .length = self.states[out_state].depth,
+                        };
+                    }
                 }
                 if (out_state == 0) break;
                 out_state = self.states[out_state].failure;
@@ -317,4 +353,16 @@ test "AhoCorasick matchFirst" {
     const m = ac.matchFirst("find the needle in haystack").?;
     try std.testing.expectEqual(@as(u32, 7), m.rule_id);
     try std.testing.expectEqual(@as(usize, 9), m.offset);
+}
+
+test "AhoCorasick scoped match skips disallowed process rules and continues" {
+    var ac = try AhoCorasick.init(std.testing.allocator, 1000);
+    defer ac.deinit();
+    try ac.addPatternWithScope(1, "mimikatz", .kernel_process);
+    try ac.addPattern(2, "other");
+    try ac.addPattern(3, "mimikatz");
+    try ac.build();
+
+    try std.testing.expectEqual(@as(u32, 1), ac.matchFirstScoped("mimikatz", true).?.rule_id);
+    try std.testing.expectEqual(@as(u32, 3), ac.matchFirstScoped("mimikatz", false).?.rule_id);
 }

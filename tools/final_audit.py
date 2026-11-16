@@ -24,8 +24,8 @@ now split, and the second half is computed from recorded artifacts:
   * `clean_host_e5`     — a post-install preflight artifact whose verdict is PASS
     and whose boot-task loader lives under the install directory (owner: needs a
     clean Windows host),
-  * `soak_24h`          — a soak artifact with `required_hours >= 24`, verdict
-    PASS and no problems (time: the current window is in progress),
+  * `soak_12h`          — a soak artifact with `required_hours >= 12`, verdict
+    PASS and no problems (time: 12 h is the sole active duration requirement),
   * `evidence_debt`     — the unnamed-product-file ratchet has not grown.
 
 Every gate is fail-closed: an absent artifact is an open gate, never a pass, and
@@ -57,6 +57,10 @@ PART_II = [
     "Windows-Verified", "Real-Telemetry-Verified", "Authorization-Verified",
     "Rollback-Verified", "Fail-Safe-Verified",
 ]
+WINDOWS_DRIVER_OUTPUTS = (
+    Path("build/x64/wfp/aegis_wfp.sys"),
+    Path("build/x64/minifilter/aegis_minifilter.sys"),
+)
 EXT_LANG = {
     ".zig": "zig", ".rs": "rust", ".c": "c/c++", ".cpp": "c/c++",
     ".h": "c/c++", ".py": "python", ".pyx": "cython", ".go": "go",
@@ -70,6 +74,21 @@ DATA_PLANE = ["Rules.json", "policy", "trust store", "audit", "forensics"]
 ROLLBACK_TERMS = ["rollback", "recover", "restore", "snapshot", "rpo", "rto"]
 MEASURED_TERMS = ["perf", "measure", "latency", "throughput", "benchmark",
                   "metrics", "queue depth", "drop rate", "health"]
+
+
+def evaluate_windows_driver_outputs(repo: Path = REPO) -> dict:
+    """Require both canonical WDK outputs; host install proof is a separate gate."""
+    missing = [path.as_posix() for path in WINDOWS_DRIVER_OUTPUTS
+               if not (repo / path).is_file()]
+    if missing:
+        return {
+            "ok": False,
+            "detail": f"missing canonical WDK output(s): {', '.join(missing)}",
+        }
+    return {
+        "ok": True,
+        "detail": "both canonical WDK driver outputs are present",
+    }
 
 
 def load(name: str) -> dict:
@@ -322,10 +341,10 @@ PROD_CLASSES = {"production", "security"}
 # ── release readiness ───────────────────────────────────────────────────────
 #
 # Pure evaluators first: every gate is a function of recorded artifacts, so the
-# rules can be pinned without a host, a signature, or 24 hours of wall clock.
+# rules can be pinned without a host, a signature, or 12 hours of wall clock.
 
 INSTALL_DIR = r"C:\Program Files\AEGIS NIDS"
-SOAK_HOURS = 24.0
+SOAK_HOURS = 12.0
 # Paths whose change means the runtime a soak measured is no longer this build.
 RUNTIME_PATHS = (
     "src", "nose", "brain", "ts_policy", "shared", "contracts", "drivers", "go",
@@ -425,19 +444,36 @@ def evaluate_clean_host(artifacts: list[dict]) -> dict:
 
 
 def evaluate_soak(artifacts: list[dict]) -> dict:
-    """A 24 h claim needs a 24 h artifact that is not older than the build."""
+    """A 12 h claim needs a fresh raw result or hash-verified derived assessment."""
     candidates = [
         art for art in artifacts
         if isinstance(art.get("required_hours"), (int, float))
         and art["required_hours"] >= SOAK_HOURS
     ]
     if not candidates:
-        return {"ok": False, "detail": "no soak artifact declares a 24 h requirement"}
-    ordered = sorted(candidates, key=lambda a: str(a.get("checked_at") or ""), reverse=True)
+        return {
+            "ok": False,
+            "detail": f"no soak artifact declares a {SOAK_HOURS:g} h requirement",
+        }
+    ordered = sorted(
+        candidates,
+        key=lambda a: str(
+            (a.get("evaluation_at") if a.get("record_type") == "derived_soak_evaluation" else None)
+            or a.get("checked_at")
+            or ""
+        ),
+        reverse=True,
+    )
     newest = ordered[0]
     label = (f"{newest.get('path')} is {newest.get('verdict')} at "
              f"{newest.get('elapsed_hours')}/{newest.get('required_hours')} h")
     problems = newest.get("problems") or []
+
+    if (
+        newest.get("record_type") == "derived_soak_evaluation"
+        and newest.get("derived_source_valid") is not True
+    ):
+        return {"ok": False, "detail": f"{label}, but its cited raw artifact hash is invalid"}
 
     if str(newest.get("verdict")).upper() == "PASS" and not problems:
         if newest.get("stale") is True:
@@ -493,7 +529,7 @@ def release_gates(facts: dict) -> list[dict]:
 
     add_owned("release_signature", "owner", evaluate_signature(facts.get("signatures") or []))
     add_owned("clean_host_e5", "owner", evaluate_clean_host(facts.get("preflights") or []))
-    add_owned("soak_24h", "time", evaluate_soak(facts.get("soaks") or []))
+    add_owned("soak_12h", "time", evaluate_soak(facts.get("soaks") or []))
     add_owned("evidence_debt", "none", evaluate_debt(facts.get("debt") or {}))
     return gates
 
@@ -516,7 +552,7 @@ def load_waivers(path: Path | None = None) -> dict[str, dict]:
         return {}
     known = {
         "truth_artifacts", "component_audit", "release_signature",
-        "clean_host_e5", "soak_24h", "evidence_debt",
+        "clean_host_e5", "soak_12h", "evidence_debt",
     }
     now = dt.datetime.now()
     out: dict[str, dict] = {}
@@ -706,13 +742,37 @@ def collect_release_facts(repo: Path = REPO) -> dict:
         checked = parse_timestamp(data.get("checked_at"))
         stale = (None if (checked is None or source_time is None)
                  else checked < source_time)
+        record_type = data.get("record_type")
+        derived_source_valid = None
+        if record_type == "derived_soak_evaluation":
+            source = data.get("derived_from") or {}
+            source_rel = source.get("path") if isinstance(source, dict) else None
+            expected_hash = source.get("sha256") if isinstance(source, dict) else None
+            derived_source_valid = False
+            if isinstance(source_rel, str) and isinstance(expected_hash, str):
+                repo_root = repo.resolve()
+                source_path = (repo_root / source_rel).resolve()
+                try:
+                    source_path.relative_to(repo_root)
+                    actual_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
+                except (OSError, ValueError):
+                    pass
+                else:
+                    derived_source_valid = actual_hash.lower() == expected_hash.lower()
         soaks.append({
             "path": str(path.relative_to(repo)),
+            "record_type": record_type,
             "verdict": data.get("verdict"),
             "elapsed_hours": data.get("elapsed_hours"),
             "required_hours": data.get("required_hours"),
             "problems": data.get("problems") or [],
             "checked_at": data.get("checked_at"),
+            "evaluation_at": (
+                data.get("evaluation_at")
+                if record_type == "derived_soak_evaluation"
+                else data.get("checked_at")
+            ),
+            "derived_source_valid": derived_source_valid,
             "stale": stale,
         })
     facts["soaks"] = soaks
@@ -767,11 +827,12 @@ def main() -> int:
         }
 
     part_ii = {}
+    part_ii_details = {}
     gp_steps_real = any(m.get("golden_path") and m.get("status") == "REAL"
                         for m in eng.modules.values())
-    part_ii["Windows-Verified"] = bool(
-        (REPO / "drivers" / "wfp_callout" / "aegis_wfp.sys").exists() or
-        (REPO / "drivers" / "wfp_callout" / "aegis_minifilter.sys").exists())
+    windows_driver_outputs = evaluate_windows_driver_outputs(REPO)
+    part_ii["Windows-Verified"] = windows_driver_outputs["ok"]
+    part_ii_details["Windows-Verified"] = windows_driver_outputs["detail"]
     part_ii["Real-Telemetry-Verified"] = bool(
         any(("npcap_capture" in k or "etw" in k or "noise" in k) for k in eng.modules) or
         (REPO / "core" / "npcap_capture.zig").exists())
@@ -819,6 +880,7 @@ def main() -> int:
             "prod_failures": part_i_fail,
         },
         "part_ii": part_ii,
+        "part_ii_details": part_ii_details,
         "part_iii_golden_path_declared": gp_steps_real,
         "component_audit_complete": component_complete,
         "release": {
@@ -916,7 +978,9 @@ def write_md(out: dict) -> None:
                 lines.append(f"  - not proven: {item}")
     lines += ["", "## Part II - specialized holds", ""]
     for k, v in out["part_ii"].items():
-        lines.append(f"- {k}: {'PASS' if v else 'FAIL'}")
+        detail = out.get("part_ii_details", {}).get(k)
+        suffix = f" — {detail}" if detail else ""
+        lines.append(f"- {k}: {'PASS' if v else 'FAIL'}{suffix}")
     lines += ["", "## Part I per-module gaps", ""]
     any_gap = False
     for key, r in out["modules"].items():

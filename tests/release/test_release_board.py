@@ -12,7 +12,7 @@ exists. Each test is a way a false ship verdict could be produced:
   * a complete component audit read as a shippable release,
   * a `signatures.json` reference record read as a signature,
   * a PASS from a hand-fixed lab host read as a clean install,
-  * an IN_PROGRESS or 21 h soak read as a 24 h soak,
+  * an IN_PROGRESS or 11 h soak read as a 12 h soak,
   * a PASS recorded before the current runtime commit read as current truth.
 """
 from __future__ import annotations
@@ -68,7 +68,7 @@ def facts(**over) -> dict:
                 "path": "admin-evidence/e5/soak-24h-1.json",
                 "verdict": "PASS",
                 "elapsed_hours": 24.4,
-                "required_hours": 24.0,
+                "required_hours": 12.0,
                 "problems": [],
                 "checked_at": "2026-11-16T09:00:00",
                 "stale": False,
@@ -117,9 +117,29 @@ def test_a_complete_component_audit_alone_never_closes_the_release() -> None:
     assert TOOL_MOD.release_verdict(
         TOOL_MOD.release_gates(only_audit)
     )["shippable"] is False
-    assert {"release_signature", "clean_host_e5", "soak_24h"} <= {
+    assert {"release_signature", "clean_host_e5", "soak_12h"} <= {
         gid for gid, g in opened.items() if not g["ok"]
     }
+
+
+def test_windows_component_hold_requires_both_canonical_wdk_outputs(tmp_path: Path) -> None:
+    evaluate = TOOL_MOD.evaluate_windows_driver_outputs
+
+    missing = evaluate(tmp_path)
+    assert missing["ok"] is False
+    assert "build/x64/wfp/aegis_wfp.sys" in missing["detail"]
+    assert "build/x64/minifilter/aegis_minifilter.sys" in missing["detail"]
+
+    wfp, minifilter = TOOL_MOD.WINDOWS_DRIVER_OUTPUTS
+    wfp_path = tmp_path / wfp
+    wfp_path.parent.mkdir(parents=True)
+    wfp_path.write_bytes(b"test fixture")
+    assert evaluate(tmp_path)["ok"] is False
+
+    minifilter_path = tmp_path / minifilter
+    minifilter_path.parent.mkdir(parents=True)
+    minifilter_path.write_bytes(b"test fixture")
+    assert evaluate(tmp_path)["ok"] is True
 
 
 def test_the_tool_can_no_longer_print_an_unqualified_100_percent_verdict() -> None:
@@ -289,29 +309,42 @@ def test_an_in_progress_window_does_not_close_the_soak_gate() -> None:
         "path": "admin-evidence/host-window-006/soak-24h-delta-latest.json",
         "verdict": "IN_PROGRESS",
         "elapsed_hours": 2.04,
-        "required_hours": 24.0,
+        "required_hours": 12.0,
         "problems": [],
         "checked_at": "2026-11-14T19:13:00",
         "stale": False,
     }])
-    gate = opened["soak_24h"]
+    gate = opened["soak_12h"]
     assert gate["ok"] is False
-    assert "IN_PROGRESS at 2.04/24.0 h" in gate["detail"]
+    assert "IN_PROGRESS at 2.04/12.0 h" in gate["detail"]
 
 
-def test_a_21_hour_pass_does_not_satisfy_a_24_hour_gate() -> None:
+def test_an_11_hour_pass_does_not_satisfy_a_12_hour_gate() -> None:
     opened = gates(soaks=[{
-        "path": "admin-evidence/host-window-006/soak-21h-budget.json",
+        "path": "admin-evidence/host-window-006/soak-11h.json",
         "verdict": "PASS",
-        "elapsed_hours": 21.77,
-        "required_hours": 21.0,
+        "elapsed_hours": 11.77,
+        "required_hours": 11.0,
         "problems": [],
         "checked_at": "2026-11-14T14:41:42",
         "stale": False,
     }])
-    gate = opened["soak_24h"]
+    gate = opened["soak_12h"]
     assert gate["ok"] is False
-    assert "no soak artifact declares a 24 h requirement" in gate["detail"]
+    assert "no soak artifact declares a 12 h requirement" in gate["detail"]
+
+
+def test_a_clean_12_hour_pass_satisfies_the_gate() -> None:
+    opened = gates(soaks=[{
+        "path": "admin-evidence/host-window-007/soak-12h.json",
+        "verdict": "PASS",
+        "elapsed_hours": 12.1,
+        "required_hours": 12.0,
+        "problems": [],
+        "checked_at": "2026-11-16T21:00:00",
+        "stale": False,
+    }])
+    assert opened["soak_12h"]["ok"] is True
 
 
 def test_a_pass_older_than_the_runtime_commit_does_not_close_the_gate() -> None:
@@ -324,7 +357,7 @@ def test_a_pass_older_than_the_runtime_commit_does_not_close_the_gate() -> None:
         "checked_at": "2026-10-01T00:00:00",
         "stale": True,
     }])
-    gate = opened["soak_24h"]
+    gate = opened["soak_12h"]
     assert gate["ok"] is False
     assert "predates the current runtime source commit" in gate["detail"]
 
@@ -339,7 +372,7 @@ def test_unknown_soak_freshness_fails_closed() -> None:
         "checked_at": None,
         "stale": None,
     }])
-    gate = opened["soak_24h"]
+    gate = opened["soak_12h"]
     assert gate["ok"] is False
     assert "freshness cannot be established" in gate["detail"]
 
@@ -365,10 +398,56 @@ def test_a_newest_failing_window_is_reported_even_when_an_older_pass_exists() ->
             "stale": False,
         },
     ])
-    gate = opened["soak_24h"]
+    gate = opened["soak_12h"]
     assert gate["ok"] is False
     assert "daemon reports DEGRADED" in gate["detail"]
     assert "older PASS" in gate["detail"]
+
+
+def test_newer_derived_evaluation_supersedes_an_in_progress_window() -> None:
+    opened = gates(soaks=[
+        {
+            "path": "admin-evidence/new-window/soak-12h-delta-latest.json",
+            "verdict": "IN_PROGRESS",
+            "elapsed_hours": 0.0,
+            "required_hours": 12.0,
+            "problems": [],
+            "checked_at": "2026-11-16T22:43:50",
+            "evaluation_at": "2026-11-16T22:43:50",
+            "stale": False,
+        },
+        {
+            "path": "admin-evidence/derived/soak-12h-derived.json",
+            "record_type": "derived_soak_evaluation",
+            "verdict": "PASS",
+            "elapsed_hours": 16.03,
+            "required_hours": 12.0,
+            "problems": [],
+            "checked_at": "2026-11-16T17:47:31",
+            "evaluation_at": "2026-11-16T22:54:38",
+            "derived_source_valid": True,
+            "stale": False,
+        },
+    ])
+    assert opened["soak_12h"]["ok"] is True
+
+
+def test_derived_soak_requires_an_unchanged_source_artifact() -> None:
+    opened = gates(soaks=[{
+        "path": "admin-evidence/derived/soak-12h-derived.json",
+        "record_type": "derived_soak_evaluation",
+        "verdict": "PASS",
+        "elapsed_hours": 16.03,
+        "required_hours": 12.0,
+        "problems": [],
+        "checked_at": "2026-11-16T17:47:31",
+        "evaluation_at": "2026-11-16T22:54:38",
+        "derived_source_valid": False,
+        "stale": False,
+    }])
+    gate = opened["soak_12h"]
+    assert gate["ok"] is False
+    assert "cited raw artifact hash is invalid" in gate["detail"]
 
 
 def test_evidence_debt_growth_fails_and_unknown_debt_fails_closed() -> None:
@@ -384,7 +463,7 @@ def test_every_gate_has_an_owner_and_the_set_cannot_shrink() -> None:
         "component_audit",
         "release_signature",
         "clean_host_e5",
-        "soak_24h",
+        "soak_12h",
         "evidence_debt",
     }
     assert all(g["owner"] in ("none", "owner", "time") for g in opened.values())

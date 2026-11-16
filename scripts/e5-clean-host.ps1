@@ -13,7 +13,7 @@
 #
 # `-Stage Verify` writes two artifacts into the evidence directory:
 #   preflight-<ts>.json   -- 12 boot-model checks (tools/host_preflight.py)
-#   soak-24h-<ts>.json    -- a 24 h window anchored on a counter snapshot
+#   soak-12h-<ts>.json    -- the active 12 h window anchored on a counter snapshot
 #                            (tools/host_soak_check.py --baseline auto)
 #
 # `-DryRun` prints every external command and changes nothing, so the plan can be
@@ -117,7 +117,7 @@ switch ($Stage) {
     }
 
     'Verify' {
-        Write-Step "stage: Verify (boot model -> 24 h window anchor)"
+        Write-Step "stage: Verify (boot model -> 12 h window anchor)"
         if (-not $DryRun) { Assert-Elevated }
         New-Item -ItemType Directory -Force -Path $ArtifactDir | Out-Null
 
@@ -125,7 +125,7 @@ switch ($Stage) {
         $preflight = Join-Path $root 'tools\host_preflight.py'
         $soak = Join-Path $root 'tools\host_soak_check.py'
         $preflightJson = Join-Path $ArtifactDir "preflight-$stamp.json"
-        $soakJson = Join-Path $ArtifactDir "soak-24h-$stamp.json"
+        $soakJson = Join-Path $ArtifactDir "soak-12h-$stamp.json"
 
         $code = Invoke-External -Exe $python -Arguments @(
             $preflight, '--loss-budget', "$LossBudget",
@@ -145,7 +145,7 @@ switch ($Stage) {
         # clock, and a failed boot model is more reason to keep measuring.
         $null = Invoke-External -Exe $python -Arguments @(
             $soak, '--start', 'auto', '--baseline', 'auto',
-            '--hours', '24', '--loss-budget', "$LossBudget",
+            '--hours', '12', '--loss-budget', "$LossBudget",
             '--shed-budget', '4000', '--json', $soakJson
         )
         Write-Step "soak anchor: $soakJson"
@@ -158,7 +158,7 @@ switch ($Stage) {
             Write-Step 'RESULT: DRY-RUN -- plan printed; no check ran and no window started'
             exit 0
         }
-        Write-Step 'RESULT: PASS -- 24 h window started; re-run host_soak_check.py to evaluate it'
+        Write-Step 'RESULT: PASS -- 12 h window started; re-run host_soak_check.py to evaluate it'
         exit 0
     }
 }

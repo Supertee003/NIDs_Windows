@@ -1,30 +1,32 @@
-"""E4-FLOW-001: the first system-integration gate for the live product.
+"""E4-FLOW-001: read-only system checks for the live product.
 
-Every other check in the suite is unit- or component-level (E2/E3). "Does a real
-packet on a real interface reach the forensic ring and come back out through the
-operator CLI" was not asserted anywhere, and that is the one claim a NIDS has to
-keep.
+This gate checks the running daemon's forensic and health surfaces through its
+CLI. It does not prove that a generated packet caused a forensic record or that
+loopback traffic reached Npcap. The Ethernet/Npcap capture proof is separate.
 
 These tests talk to the **running** product through its own CLI
 (`tools/aegisctl.py`), never to internals:
 
 * status answers and the daemon has been up and capturing;
 * the forensic ring verifies its own hash chain;
-* real loopback traffic makes the ring grow and the pipeline count it;
-* the pipeline drops nothing while doing so;
+* the forensic ring accepts records during a passive liveness window;
+* queue loss is reported independently from that liveness observation;
 * every record read back is a canonical-space record marked verified.
+
+The passive ring-growth check does not attribute records to loopback traffic.
+Packet-capture evidence must be source-attributed to `npcap_sensor`; the
+Ethernet/Npcap positive evidence is tracked separately from loopback scoring.
 
 They skip when no daemon answers, so a machine without the product installed
 reports a skip rather than a failure - and a skip is visible, not a pass.
 
 What this proves and does not prove is written in
-`analysis/current-head/E4-FLOW-001-20261114.md`: it is an integration *flow*
-check on one host, not an attack-detection test and not a second-host check.
+`analysis/current-head/E4-FLOW-001-20261114.md`: it is an integration check on
+one host, not an attack-detection test and not a second-host check.
 """
 from __future__ import annotations
 
 import json
-import socket
 import subprocess
 import sys
 import time
@@ -102,35 +104,7 @@ def test_records_read_back_are_canonical_and_verified() -> None:
         assert record.get("source_name"), record
 
 
-SCAN_PORTS = 150
 SETTLE_SECONDS = 5.0
-
-
-def _head_seq() -> int:
-    listing = _json("forensics", "list", "--limit", "1000", "--all")
-    records = listing.get("records") or []
-    assert records, "the forensic ring is empty; nothing to measure against"
-    return max(int(record["record_seq"]) for record in records)
-
-
-def _npcap_records_since(seq: int) -> int:
-    listing = _json("forensics", "list", "--after", str(seq), "--limit", "1000")
-    return sum(
-        1 for record in (listing.get("records") or [])
-        if record.get("source_name") == "npcap_sensor"
-    )
-
-
-def _scan() -> None:
-    for port in range(1, SCAN_PORTS + 1):
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(0.05)
-        try:
-            sock.connect(("127.0.0.1", port))
-        except OSError:
-            pass
-        finally:
-            sock.close()
 
 
 @needs_daemon

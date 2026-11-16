@@ -1,9 +1,9 @@
-# SOAK2-CLOSEOUT-20261116 - the 24 h window, closed against the host gate
+# SOAK2-CLOSEOUT-20261116 - failed 24 h result and derived 12 h assessment
 
-> **DRAFT - NOT EVIDENCE YET.** Every `PENDING-GATE` value below must be copied
-> from the gate artifact written by the command in §1 after the window closes at
-> `2026-11-16T16:50:31`. Do not cite this file as proof until the banner says
-> CLOSED. The intermediate samples are observations, not the verdict.
+> **DRAFT - 24 H RAW GATE FAIL; DERIVED 12 H RESULT PASS; RELEASE AUDIT BLOCKED.**
+> The values below preserve the authoritative 24 h failure. A distinct derived
+> record evaluates the post-reboot interval under the later 12 h policy; it does
+> not change the 24 h verdict or close the other release gates.
 
 **Created:** 2026-11-16T00:41+07:00
 **Window:** `2026-11-15T16:50:31` -> `2026-11-16T16:50:31` (24 h)
@@ -25,17 +25,22 @@ python tools/host_soak_check.py `
 
 | Fact | Value |
 |---|---|
-| Verdict | `PENDING-GATE` |
-| Elapsed | `PENDING-GATE` h |
-| `problems` | `PENDING-GATE` |
-| SCM restarts (7031/7034) | `PENDING-GATE` |
-| Services | `PENDING-GATE` |
-| Gate artifact | `PENDING-GATE` |
+| Verdict | `FAIL` |
+| Elapsed | `24.95` h |
+| Daemon uptime | `16.03` h |
+| `problems` | `["daemon uptime 16.03h is shorter than the soak 24.95h (process restarted mid-soak)"]` |
+| SCM restarts (7031/7034) | `[]` |
+| Services | All four (`AegisNids`, `AegisAggregator`, `AegisWfp`, `AegisMinifilter`) `RUNNING` |
+| Loss counters | All reported loss counters `0` (loss budget `3500`) |
+| `shed_overload` | `656` (shed budget `20000`) |
+| Gate artifact | `admin-evidence/e5-clean-host-20261115-soak2/soak-24h-delta-latest.json` |
 
 `PASS` requires: both required services RUNNING, daemon reachable with uptime at
 least the window, `state` not DEGRADED, every loss counter within 3,500, policy
-shed within 20,000, and no SCM restart inside the window. A check that did not
-execute must not print PASS; if the gate cannot run, this file stays DRAFT.
+shed within 20,000, and no SCM restart inside the window. The elapsed duration
+met the required hours, but daemon uptime did not; the raw gate remains `FAIL`.
+The observed counters after the restart do not prove counter continuity across
+the whole window.
 
 ## 2. Counter ledger
 
@@ -44,17 +49,21 @@ Baseline at `2026-11-15T16:50:31` (tool-captured): every loss counter 0,
 
 | Counter | At 23:09 (6.32 h) | Live at 00:42 (7.85 h) | At gate |
 |---|---:|---:|---:|
-| `queue_dropped_total` | 1,387 | 1,387 | `PENDING-GATE` |
-| `source_quota_shed` | 1,387 | 1,387 | `PENDING-GATE` |
-| `shed_overload` | 0 | 1,094 | `PENDING-GATE` |
-| `reserved_tail_shed` | - | 0 | `PENDING-GATE` |
-| `depth_peak` | - | 7,168 | `PENDING-GATE` |
-| nose rejected/dropped/pipe errors | 0/0/0 | 0/0/0 | `PENDING-GATE` |
-| minifilter ring/pipeline dropped | 0/0 | 0/0 | `PENDING-GATE` |
+| `queue_dropped_total` | 1,387 | 1,387 | 0 |
+| `source_quota_shed` | 1,387 | 1,387 | Not reported |
+| `shed_overload` | 0 | 1,094 | 656 |
+| `reserved_tail_shed` | - | 0 | Not reported |
+| `depth_peak` | - | 7,168 | Not reported |
+| nose rejected/dropped/pipe errors | 0/0/0 | 0/0/0 | 0/0/0 |
+| minifilter ring/pipeline dropped | 0/0 | 0/0 | 0/0 |
 
 Intermediate sources are recorded so the gate verdict cannot be rewritten from
 memory: the 23:09 sample is `admin-evidence/.../soak-24h-delta-latest.json`
 (`IN_PROGRESS`), the 00:42 sample is `aegisctl.py queue --json`.
+
+“Not reported” means the raw gate artifact has no field for that counter; no
+value is inferred. The daemon restarted during the window, so final counter
+deltas are not evidence of uninterrupted counter history.
 
 The 1,387 dropped rows are all `capture_etw` / kind `reg_change`, counted as
 `source_quota_shed` - the bounded ETW source share rejected them before the
@@ -98,8 +107,8 @@ Artifacts and the full argument are in
 `analysis/current-head/DETECT-L4-001-20261116.md` and
 `admin-evidence/lab-l4-testnet-20261116/`,
 `admin-evidence/lab-l4-testnet-negative-20261116/`. The owner decision was to
-keep the window and disclose the deviation rather than restart for a third 24 h
-window; that decision is recorded in `GAP-TRIAGE-20261116.md` §6.
+keep the original window and disclose the deviation rather than restart it;
+that decision is recorded in `GAP-TRIAGE-20261116.md` §6.
 
 ## 5. Adjacent findings carried out of this window
 
@@ -121,22 +130,150 @@ window; that decision is recorded in `GAP-TRIAGE-20261116.md` §6.
   scored assertion against `CAPTURE-LOOPBACK-001`. The host-effect test in the
   same file stays valid as an invariant; it is not a detection proof.
 
-## 6. Closeout checklist
+## 6. Retrospective 12 h assessment and authority
 
-- [ ] Gate command above returns `PASS`, elapsed >= 24 h, `problems []`, no restarts
-- [ ] `python tools/final_audit.py --release-check` exits 0 (6/6)
-- [ ] Evidence entry added and `EVIDENCE_INDEX.json` count updated
-- [ ] `docs/gates/T20_100pct_audit.*` regenerated at this HEAD
-- [ ] `rebuild_truth.py` then `truth.py verify` = `TRUTH_VALID`
-- [ ] `release_engineering.py --refresh-digests` then `--verify`
-- [ ] Commit, patch `head_sha`, push `codex/o2-etw-context`
+The original 24 h artifact remains `FAIL` and its one-time waiver remains
+retired. At the owner's direction, a distinct derived record evaluates a
+post-reboot 16.03 h daemon run against the 12 h gate:
+`admin-evidence/e5-clean-host-20261115-soak2/soak-12h-derived-post-reboot.json`.
+It cites the exact 24 h raw artifact and SHA-256, records the source-defined
+zero counter initialization, and uses absolute endpoint counters as
+conservative bounds; it does not rewrite the raw failure or claim exact
+12 h counter deltas.
+
+The separate baseline attempt started at `22:43:50+07:00` and remains
+`IN_PROGRESS` in its unchanged artifact. The owner selected the earlier
+measurement instead; the derived evaluation is the later gate assessment and
+supersedes that attempt for `soak_12h`. No new soak or machine setting change
+was made. A read-only System event query for SCM IDs 7031/7034/7036 in the
+derived 12 h interval returned no matching records.
+
+1. **Verify the derived source.** The release audit checks the derived record's
+   SHA-256 reference against the unchanged raw JSON and sorts this assessment
+   by its `evaluation_at`; ordinary soak records continue to sort by
+   `checked_at`.
+2. **Read the release board.** `python tools/final_audit.py --release-check`
+   was rerun after the offline WDK builds. Both documented scripts succeeded:
+   `wdk_build_production.ps1` produced
+   `build/x64/wfp/aegis_wfp.sys` (SHA-256
+   `2ECE7D52DEBFD45DC15FF381B659CE7391C4A4DF89B65746D8F4B5103988C71C`),
+   and `wdk_build_minifilter.ps1` produced
+   `build/x64/minifilter/aegis_minifilter.sys` (SHA-256
+   `2D9016F2CAB4DD340E705B5D8D6F0609A644299B7872B95F750DD8864F76C497`).
+   The WFP build emitted two `ExAllocatePoolWithTag` deprecation warnings.
+   No driver signing, installation, or loading was performed. The generated
+   T20 JSON is authoritative for the six-gate rollup; its Markdown is the
+   rendered summary. It reports `component_audit` and `soak_12h` PASS, and
+   exits 1 with two gates open.
+3. **Resolve remaining gates.** `release_signature` is open because the
+   signature digest prefix `9F87BF36D28149F5...` differs from the current
+   `SHA256SUMS` prefix `668C26B10FA24BBC...`. The owner must authorize the
+   release-tree/digest decision, then sign the exact current sums with the
+   authorized release key and update its signature record. `clean_host_e5`
+   remains open because there is no post-install preflight artifact; it needs a
+   clean/restored Windows installation, reboot, and PASS preflight with the
+   boot-task loader under `C:\Program Files\AEGIS NIDS`. The WDK builds do not
+   substitute for this host proof.
+4. **Preserve authority and scope.** Keep both raw soak artifacts unchanged.
+   No digest refresh, commit, push, merge, or tag is authorized by this
+   assessment.
 
 ## 7. Limits
 
-1. One host, one build, one 24 h window. It says this daemon did not regress on
-   this machine; it says nothing about a second host or a different workload.
+1. Historical scope of the original 24 h window: one host, one build. It says
+   nothing about a second host or a different workload; the active release
+   soak requirement is 12 h.
 2. The window has no *authorized* gate activity except the disclosed L4 proof.
    It does not prove detection under sustained load; that is the E4/E6 battery,
    run after the window on the frozen artifact.
 3. The 20,000 shed budget remains an owner-level policy decision, not a claim
    that 20,000 discarded rows are free. The observed 1,094 are ETW-only.
+
+## 8. One-time owner waiver for the failed artifact
+
+At `2026-11-16T21:52:43+07:00`, the repository owner authorized a one-time
+exception for the exact failed artifact listed in §1. This supersedes the
+earlier policy statement in `SOAK-SHED-001` that a waiver could not apply after
+a failed measurement, solely to permit a release review with short checks as
+supporting evidence. Its entry in `docs/gates/waivers.json` was set to expire
+at `2026-11-16T23:59:59+07:00`; it was subsequently removed when the owner
+chose the prospective 12 h policy. There is no active waiver for `soak_12h`.
+
+The exception did **not** make this a 24 h PASS: the raw artifact remains
+`FAIL`, with 24.95 h elapsed and only 16.03 h daemon uptime. The reboot cause
+remains unknown; the 24 h claim is historical and is not the active gate.
+The prior waiver audit reported the soak as `WAIVED` and exited 1 because three
+other gates remained open (§6). Its generated T20 report predates the 12 h
+policy and is not the current gate verdict.
+
+## 9. Later owner decision — 12 h policy
+
+On `2026-11-16`, the owner selected a 12 h release soak requirement. The audit
+gate is now `soak_12h`, the sole active duration requirement; this policy does
+not change the failed 24 h artifact
+above. The initial implementation required a fresh baseline and a separate
+output directory:
+`admin-evidence/e5-clean-host-20261116-soak12h/`. The prior one-time waiver
+applied only to the 24 h gate and is retired by this policy change. A 12 h
+raw result closes the gate only after an uninterrupted window meets every
+service, uptime, loss, shed, and restart criterion. The separately identified
+retrospective assessment in §6 was explicitly owner-directed and is not a new
+raw 12 h window.
+
+This is a release-policy reduction, not evidence that 12 h provides the same
+coverage as the historical 24 h duration. The prior 24 h failure remains
+visible and unchanged.
+
+### Temporary host protections and restore plan
+
+The designated host was confirmed as `LAPTOP-PPN`. Before any temporary change,
+the active `Acer` plan reported sleep-after `0` (Never) on AC and DC,
+hibernate-after `43,200` seconds (12 h) on AC and `10,800` seconds (3 h) on DC.
+The host was on AC at 100%; Windows Update active hours were start `11`, end
+`3`. No Windows Update or component-servicing reboot-pending marker was found,
+and no domain Windows Update policy key was present. The device is
+Workplace-joined and exposes an MDM enrollment URL; no current device Update or
+Power PolicyManager values were visible. Do not override any policy that
+appears during the window.
+
+For the 12 h window, the temporary reversible settings are hibernate-after `0`
+(Never) on AC and active hours `22` to `11`, covering the expected window with
+an hour of margin. Sleep-after remains `0` and DC hibernate remains `10,800`
+seconds. Restore the original values after evaluation:
+
+```powershell
+powercfg /change -hibernate-timeout-ac 720
+Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' `
+  -Name ActiveHoursStart -Value 11
+Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' `
+  -Name ActiveHoursEnd -Value 3
+```
+
+Verified applied during the 2026-11-16 pre-window setup at `22:43:31+07:00`:
+AC hibernate `0` (Never), active hours start `22`, end `11`; sleep-after
+remains `0` on AC/DC, and DC hibernate remains `10,800` seconds. The host was
+on AC at 100%.
+
+The fresh baseline and first `IN_PROGRESS` result were recorded at
+`admin-evidence/e5-clean-host-20261116-soak12h/soak-12h.baseline.json` and
+`admin-evidence/e5-clean-host-20261116-soak12h/soak-12h-delta-latest.json`.
+The window started at `2026-11-16T22:43:50.132711+07:00`; its earliest
+12 h close is `2026-11-17T10:43:50.132711+07:00`. The initial probe showed all
+four services RUNNING, daemon uptime 20.97 h, all reported loss counters 0,
+`shed_overload` baseline 984 (delta 0), no SCM restarts, and `problems: []`.
+This was only a start snapshot, not a PASS; the owner later selected the
+retrospective assessment above. Preserve this `IN_PROGRESS` artifact unchanged.
+
+After the window ends, evaluate with:
+
+```powershell
+python tools/host_soak_check.py `
+  --start 2026-11-16T22:43:50.132711 `
+  --baseline admin-evidence\e5-clean-host-20261116-soak12h\soak-12h.baseline.json `
+  --hours 12 --loss-budget 3500 --shed-budget 20000 `
+  --json admin-evidence\e5-clean-host-20261116-soak12h\soak-12h-delta-latest.json
+```
+
+No stress, integration, release-audit, or unrelated live checks are authorized
+during the window. Restore the temporary settings after evaluation using the
+commands above.
