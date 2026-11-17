@@ -9,7 +9,7 @@
       "Organization: AEGIS",
       "Tool: release_engineering.py"
     ],
-    "created": "2026-10-17T08:47:42.010885+00:00"
+    "created": "2026-11-17T17:36:40.576742+00:00"
   },
   "packages": [
     {
@@ -25,7 +25,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9986d8badfda5bd7524bb1b20953de5ab49aee38e257ed6beef5b28eb09a2feb"
+          "checksumValue": "22878fc48bf740d7a04bdbdf079d85c20e24a81a8ef31922b0036b11ada82302"
         }
       ],
       "filePath": ".github/workflows/ci.yml"
@@ -61,7 +61,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ba25710bbc09f84dcfd94c1b3db60a9e080dd0dd2895deac216b9eef364d760c"
+          "checksumValue": "3ecbce5c7ab74732ae2a5602b21615035a4ef04d3138f310bd731f65c6eeaa2a"
         }
       ],
       "filePath": ".gitignore"
@@ -79,7 +79,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "cbdcace9a190a974e8615638fd292da24264d08b3df487129c1b268cdbc4f270"
+          "checksumValue": "c961c326b1410e0730f29c1a024bebfe9972a0c06c7f8173f3d033ae27e5ac23"
         }
       ],
       "filePath": "CMakeLists.txt"
@@ -115,7 +115,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f519aedcdd6be5ce93589f6d72a79aa50a51ad49bf50302866c600911fba5ea6"
+          "checksumValue": "64db8472cf72ed128e6553290cba66de1d2c78f534653192fe78e9568c51cc36"
         }
       ],
       "filePath": "ROADMAP.md"
@@ -151,7 +151,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6d21209a3d8549c9b531f012a2a9e00c3799bac919960be41a0217dec894bab4"
+          "checksumValue": "aa54d5f16ad87f5d2b061a22650555180059c3f8e1b6eb8a3df980623b4d787b"
         }
       ],
       "filePath": "brain/acceptance_gates.py"
@@ -205,7 +205,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "82d373e112762d0b3602f19d26f6a9849dc05de7613665d417c8b912aa31d4e0"
+          "checksumValue": "1805379cc88dd07682b97737df204dbc93e9877d1779cadf9a47acff96b298e8"
         }
       ],
       "filePath": "brain/aegis_brain_cython/bridge.py"
@@ -295,7 +295,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5a9ce1aca99aec7ad014ea0f89c688e0aadb584d871415c83f319fc24de8459e"
+          "checksumValue": "8c529a3aa2d6f9ace44435c21f9427d6858c449fc223b94bfbf52085b6ea5745"
         }
       ],
       "filePath": "brain/canonical_event.py"
@@ -313,7 +313,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "47676674267bd7d3f71a145780c15c6cff94006e65cadefae1803bd09b9e0c7c"
+          "checksumValue": "4d7df49d0928466133dba3a7af691d20cf9f4da1ebde407e7d36c76bf716e0e1"
         }
       ],
       "filePath": "brain/core_routing.py"
@@ -511,7 +511,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2d056ee5b4d2374932929f05b453397fb59ca5c33e8e4f4fccd03dc35339d479"
+          "checksumValue": "bf0b1f4dbf6b2304dd7edde4eb81a3063c341b8bcbbdc51d9b9332224e00b3ee"
         }
       ],
       "filePath": "brain/enforcement_pipeline.py"
@@ -529,7 +529,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "14a5d3ab42c42084df054097f5e5ac979527d1922cbc53265d6a085ff711106d"
+          "checksumValue": "8c5eb4750b1116b7cff70cad909ab5cdca67ad49563f1af5ad7b14b69c849213"
         }
       ],
       "filePath": "brain/enforcement_receipt.py"
@@ -547,7 +547,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a391bbf346a528b16dd0472d7af12b5a1e2585bf033e3daa7d69a72b838356b1"
+          "checksumValue": "9ec42a6800260ed4eca30eed3fe3662beef9cbae89b76754d9a97d623274783e"
         }
       ],
       "filePath": "brain/forensic_evidence.py"
@@ -565,7 +565,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a1724779b3711eea49490be85ac67cdb213ea6741ca6f0cc5ca77d34e7c484dd"
+          "checksumValue": "f09afb49d775f53c539fb05fefb83d748885bbc442daab14fad10e7c46ccc8ea"
         }
       ],
       "filePath": "brain/pep_receipt.py"
@@ -583,7 +583,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3d94472e33e98cc33a0dc96632581c0778dd61180c969bd012ec4b4da97f9de2"
+          "checksumValue": "1f7e8d08880e3d43f568d67cf15182ab2cfd9635ab40e5d2af3ad8a86dcf4cba"
         }
       ],
       "filePath": "brain/pep_request.py"
@@ -601,7 +601,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "abaedbf40e417bbfdb0b94cf2cc699ce4b227abd2141bf032590284501024d82"
+          "checksumValue": "d9b1993acc2e679a6ee4c1a63ef447df812bc4ed12926d925ae10e64e5a66eeb"
         }
       ],
       "filePath": "brain/policy_decision.py"
@@ -907,7 +907,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2fc6f0a0552a925f74063c77c39daf098929a3ac8058431f05c8267d8b4e4aec"
+          "checksumValue": "7bd1df83d6b38dd031a09ee0a62ba3bd77415dbd2c976995e6cd006fbfee4955"
         }
       ],
       "filePath": "brain/tier_routing.py"
@@ -925,7 +925,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "233fe7afe779a26128825557ab329c174b42152e749b83ba9470fb750a94de84"
+          "checksumValue": "953600508d4e4cb51ebb9a4ea00470e9871e52e7f244b14f4c7d2f7a091d641b"
         }
       ],
       "filePath": "brain/windows_brain.py"
@@ -943,7 +943,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5f721afca1ea254aeba38560dff1671f8e6f9d8529532e44633c2e3cb307ba6f"
+          "checksumValue": "5452a0b2a799c2c2b5bcf772b10933bda9d87bf3ec89179bbdd5fb1049b9c894"
         }
       ],
       "filePath": "bridge/CMakeLists.txt"
@@ -1087,7 +1087,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "dc058dd483077785c1548b20eaa17bf278db5a209a49acd54aba4a56942ed8bc"
+          "checksumValue": "565d73d4ef6a94152ec3472bb873663b99a95fa30027fc6a4f84cf6616a1b181"
         }
       ],
       "filePath": "bridge/aegis_ipc.cpp"
@@ -1177,7 +1177,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6b566e7cfdfa009639dd0290f91f0ca4b51633e4730870c8b3cdaea9b6b52221"
+          "checksumValue": "918fba6a84aa9466e450fdf5422cf2fcb0d53a18925273745578c628cd11d793"
         }
       ],
       "filePath": "build.zig"
@@ -1195,7 +1195,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9603672013afaef31b74cf715f1caa565ac24440c59bc203bf46dbda314e94e3"
+          "checksumValue": "962e16eae3f8b95ced9fa8d39a46f7f94f445eb247c85bd69a1c5e1f1c042a29"
         }
       ],
       "filePath": "ci_coverage.json"
@@ -1213,7 +1213,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1b5e8fb3c9c935d778677e43b500062f9c5c3dcc840061a71e6454279b9fb826"
+          "checksumValue": "858c4946ab6817ebad9bebb2c8effdefdeeea0a70d89846216e4a0a15f5da727"
         }
       ],
       "filePath": "config/Rules.json"
@@ -1249,7 +1249,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1b5e8fb3c9c935d778677e43b500062f9c5c3dcc840061a71e6454279b9fb826"
+          "checksumValue": "858c4946ab6817ebad9bebb2c8effdefdeeea0a70d89846216e4a0a15f5da727"
         }
       ],
       "filePath": "configs/Rules.json"
@@ -1771,7 +1771,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3aeeac97faf996147353d41e4f5cc6d5e7c3f7ad325ef2adee5e9feedad92ca8"
+          "checksumValue": "10ef43e2f4016fd03a631e3450a838df71ebff788268310b3c01b292a6a4c1db"
         }
       ],
       "filePath": "go/aggregator/collector.go"
@@ -1879,7 +1879,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c68fde5d1e0e0878e752936199b879fabc043eeb1eff6e466a625844b3ce4a04"
+          "checksumValue": "a7d2bb5053000a584e961abf72531ed1834b77366974a158b8f8120e2122b670"
         }
       ],
       "filePath": "go/aggregator/main.go"
@@ -1897,7 +1897,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "081b6b9168ae9403eb5570ecf2e1273330607c5af1d92b4e7a4827a603fbca1e"
+          "checksumValue": "226a98e394f876c22a19b536737d4bd80757e6190514a9de290ec4be92987cd4"
         }
       ],
       "filePath": "go/aggregator/main_test.go"
@@ -1969,7 +1969,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "533a280d1b0a4e8cdfbc2f632f1f05bb7c36f6a7a9ee174362ab5f5fd5da5b81"
+          "checksumValue": "d4cbdd329846ebd49d776f0221ec852fbc1aa313e0e2e6a48713c96f25ea344d"
         }
       ],
       "filePath": "installer/aegis.nsi"
@@ -2005,7 +2005,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a3800029b314ba8b1c54df2193d620f3fc466a35572d09c76ea042925deca1e5"
+          "checksumValue": "3bc0dd7da16ada6489b56b5b132b0d8261a04740e5715a0bf32abe9376d724e4"
         }
       ],
       "filePath": "nose/canonical.go"
@@ -2023,7 +2023,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "37534f9c74f9a8409c6b5ee4815b314711073921e7515373f03846e67ed012a8"
+          "checksumValue": "761075cdd074f8ef6786f7d429190675e40c459ada41f22da75e32954d1daa8b"
         }
       ],
       "filePath": "nose/canonical_test.go"
@@ -2041,7 +2041,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0744e1d7af30e6c15dd70b4eb390f9c728225a9b758e835c32adbf2ddf3a263d"
+          "checksumValue": "2b9a2e53c11e1408f4ea535cefba7527a510e06a8d294e3b94cc6951d7c014cb"
         }
       ],
       "filePath": "nose/capture.go"
@@ -2059,7 +2059,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "da452f5fec7c33dcf4bb5f2cb3dfd99aff56bada25315717d3e77126c51f6471"
+          "checksumValue": "b6d4a8baa808a2c7c24b36b1e668cc67380cb65e50aa345af22872d5de3b3e18"
         }
       ],
       "filePath": "nose/capture_hermetic_test.go"
@@ -2095,7 +2095,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "59e9823f0cc805ef5b4e9b3c98449efffebc4c73b3e8176a0e398163d15f69b6"
+          "checksumValue": "75ad9974abe5b9232675c0502db6e4c17a50623a5030820be56e19e90b93a0da"
         }
       ],
       "filePath": "nose/cleanup_nose_mouth.bat"
@@ -2221,7 +2221,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "351515760362aaf3323c2bbd0444587b599000c9ffb3d04a71b808a4b35380ae"
+          "checksumValue": "31f3cbe4343041946ee8160af91d9db5c6a085a183be1e313ef874ca67565b5d"
         }
       ],
       "filePath": "nose/headless_test.go"
@@ -2239,46 +2239,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "42341ff1905f0817fef2116f220a2f524b0bf7cd4901336dd3b57c03a6d6bd2f"
+          "checksumValue": "641c4b235906bf571528204871dd5487c3a78980ee0196bfe839a5f94e114764"
         }
       ],
       "filePath": "nose/inject.go"
-    },
-    {
-      "name": "ipc_reader.go",
-      "SPDXID": "SPDXRef-0b690291",
-      "versionInfo": "5.0.0",
-      "supplier": "Organization: AEGIS",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "MIT",
-      "licenseDeclared": "MIT",
-      "copyrightText": "Copyright (c) 2026 AEGIS",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "ebe65dcc80ea1460f4f3c46d4ae6c5c646c08f0b7cdd6cd7534d4e5e6e05bbf9"
-        }
-      ],
-      "filePath": "nose/ipc_reader.go"
-    },
-    {
-      "name": "ipc_reader_test.go",
-      "SPDXID": "SPDXRef-89e0822e",
-      "versionInfo": "5.0.0",
-      "supplier": "Organization: AEGIS",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "MIT",
-      "licenseDeclared": "MIT",
-      "copyrightText": "Copyright (c) 2026 AEGIS",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "7f4d34f4ff1fc1eb85b4600e59ec5fa80685b7eee181a1d97b12a07f49fd66c1"
-        }
-      ],
-      "filePath": "nose/ipc_reader_test.go"
     },
     {
       "name": "main.go",
@@ -2293,10 +2257,28 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f046ecd87a6d377687fdca0a26b2ecf0b65e1ccbe43c5f84eb16bcbd3f4cc598"
+          "checksumValue": "fb8b0d680a4370859295e3164d4177504459d0dfe395b1a08714228fd6e82852"
         }
       ],
       "filePath": "nose/main.go"
+    },
+    {
+      "name": "main_test.go",
+      "SPDXID": "SPDXRef-e90070be",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "15fac318042c6847ce997b4461a5d4dc364553a74305716d695b80295c0a513c"
+        }
+      ],
+      "filePath": "nose/main_test.go"
     },
     {
       "name": "model.go",
@@ -2317,6 +2299,24 @@
       "filePath": "nose/model.go"
     },
     {
+      "name": "payload_v3_test.go",
+      "SPDXID": "SPDXRef-473655aa",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "aaa4f59959df28a19074bb4bfb9199eeb064d11b9c4734450b21c46b9a272f88"
+        }
+      ],
+      "filePath": "nose/payload_v3_test.go"
+    },
+    {
       "name": "pipe_writer.go",
       "SPDXID": "SPDXRef-61a8572a",
       "versionInfo": "5.0.0",
@@ -2329,7 +2329,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9800087df7c0fe69024fc4c93740f72c6984a8e5e1961345f3ff4ef5daf5ecdd"
+          "checksumValue": "1241cb1b05fcc11c5706d9360063e8a25ca71c07b139a8f075287cbdf1a00a80"
         }
       ],
       "filePath": "nose/pipe_writer.go"
@@ -2365,46 +2365,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "434d625bfaa0340c479bd2496fddc22197dc9791610618828c57ec545542419b"
+          "checksumValue": "b901c8611ddaf05a128ed6ef51e2b3cbd9db72cfc46fc62e0d12c66d554dcf4a"
         }
       ],
       "filePath": "nose/run_nose.bat"
-    },
-    {
-      "name": "signature_classifier.go",
-      "SPDXID": "SPDXRef-57719ebe",
-      "versionInfo": "5.0.0",
-      "supplier": "Organization: AEGIS",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "MIT",
-      "licenseDeclared": "MIT",
-      "copyrightText": "Copyright (c) 2026 AEGIS",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "7f306a4b12771c09d96cb1c2757d789b3fe8738bdd2ac33abae12a0ed00a79b3"
-        }
-      ],
-      "filePath": "nose/signature_classifier.go"
-    },
-    {
-      "name": "signature_classifier_test.go",
-      "SPDXID": "SPDXRef-a1f291c5",
-      "versionInfo": "5.0.0",
-      "supplier": "Organization: AEGIS",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "MIT",
-      "licenseDeclared": "MIT",
-      "copyrightText": "Copyright (c) 2026 AEGIS",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "f1f20a9b24dd10223034be9916fc7e9b0c092ea5c8c9dfc6c5ca11e6fb72326c"
-        }
-      ],
-      "filePath": "nose/signature_classifier_test.go"
     },
     {
       "name": "styles.go",
@@ -2515,6 +2479,24 @@
       "filePath": "nose/traffic_sys_windows_test.go"
     },
     {
+      "name": "verdict_authority_test.go",
+      "SPDXID": "SPDXRef-6656fead",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "832b901430237b3975c9460770394be29dae5161577e53babba0d00d7e7ee282"
+        }
+      ],
+      "filePath": "nose/verdict_authority_test.go"
+    },
+    {
       "name": "requirements.txt",
       "SPDXID": "SPDXRef-4d7c51b1",
       "versionInfo": "5.0.0",
@@ -2545,7 +2527,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2efd5a5e6943501de6c277b7ce27fe9a9bb9689d456080948fda2221d7c88478"
+          "checksumValue": "ad460a1f305c814464070abe673d5586abdb1727e2150bbb32aff893ad942012"
         }
       ],
       "filePath": "runtime_manifest.json"
@@ -2581,7 +2563,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c73039e7aa53878732527f02bb1f860236be475da61d16613741abeebf2bc004"
+          "checksumValue": "50262d7e3fb0e9f839ef5599f81b151ef7952a04e543f9aef6897687c871d89f"
         }
       ],
       "filePath": "rust-src/lib.rs"
@@ -2603,6 +2585,24 @@
         }
       ],
       "filePath": "scripts/Dashboard.py"
+    },
+    {
+      "name": "_probe_nose_proc.ps1",
+      "SPDXID": "SPDXRef-98668e83",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "072118bd21d439343cd291ab9ccc4e55b794ccc5f183fd3ea2e68b76d33a7bf5"
+        }
+      ],
+      "filePath": "scripts/_probe_nose_proc.ps1"
     },
     {
       "name": "add_web_evidence.py",
@@ -3001,6 +3001,24 @@
       "filePath": "scripts/attack_demo.py"
     },
     {
+      "name": "boot-sequence.ps1",
+      "SPDXID": "SPDXRef-41730713",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "265aeabbb8ff450e02579be3df58b6f3e19ec900a0378407a667fd0085b68850"
+        }
+      ],
+      "filePath": "scripts/boot-sequence.ps1"
+    },
+    {
       "name": "build_all.bat",
       "SPDXID": "SPDXRef-ffbd917f",
       "versionInfo": "5.0.0",
@@ -3013,7 +3031,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e542b0ec41e78e05d11f3cd2b0e7b5e7eab5ff535cdc4e9f1bca40782a6635ac"
+          "checksumValue": "d656b41e7f81c7fd510d061c09ba4ea243c4c5fde4253fb2b6c7ba2073fa6b1f"
         }
       ],
       "filePath": "scripts/build_all.bat"
@@ -3067,10 +3085,28 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4e1a3ae50afea2ac2d4fd27b2678457109a05a3273afada8f41e4e3a487e8791"
+          "checksumValue": "48e770c03dc32678122eb15d5be1c33a9d779b4f6f39698e01ce3c1e67762385"
         }
       ],
       "filePath": "scripts/build_wfp_user_bridge.ps1"
+    },
+    {
+      "name": "c1_e5_sidecar_proof.ps1",
+      "SPDXID": "SPDXRef-7a4a20f8",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2c99c9e0451bc0c06755ea07e8868b902cfdb6cbfa748c8072b4766dda0953c0"
+        }
+      ],
+      "filePath": "scripts/c1_e5_sidecar_proof.ps1"
     },
     {
       "name": "check_brain.py",
@@ -3121,7 +3157,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6ba6a793d44dc37427fd66c04496c4378f054847adc6f49aa1c3179955f02d58"
+          "checksumValue": "0750d0c9e7cc0f2906785f2db27f7ec8bc16fc12ceac6ab5735f30a3d8b38d26"
         }
       ],
       "filePath": "scripts/check_summary.py"
@@ -3163,6 +3199,24 @@
       "filePath": "scripts/clean_aegis.bat"
     },
     {
+      "name": "cleanup_stale_aegis_firewall.ps1",
+      "SPDXID": "SPDXRef-93fc43c9",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e70bd73af583f4618802b71306ec435091f876a09438ed373127939e007e601d"
+        }
+      ],
+      "filePath": "scripts/cleanup_stale_aegis_firewall.ps1"
+    },
+    {
       "name": "create_test_vectors.py",
       "SPDXID": "SPDXRef-b61cf538",
       "versionInfo": "5.0.0",
@@ -3179,6 +3233,24 @@
         }
       ],
       "filePath": "scripts/create_test_vectors.py"
+    },
+    {
+      "name": "deploy_wfp_driver_20261024.ps1",
+      "SPDXID": "SPDXRef-67c6fc83",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "83884d01c4fe01791376038d367dedc2c7b6a01146460e48d2ae5f81ef22379e"
+        }
+      ],
+      "filePath": "scripts/deploy_wfp_driver_20261024.ps1"
     },
     {
       "name": "diag_aegis_dirs.bat",
@@ -3233,6 +3305,474 @@
         }
       ],
       "filePath": "scripts/doc_checker.py"
+    },
+    {
+      "name": "e5-clean-host.ps1",
+      "SPDXID": "SPDXRef-a0e28366",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5b3a25a3c8106ca7c66ef255ddfa148fb6a940d39e9107593e6e3e942ac0a4ef"
+        }
+      ],
+      "filePath": "scripts/e5-clean-host.ps1"
+    },
+    {
+      "name": "e5-o2-remote-sink.json",
+      "SPDXID": "SPDXRef-71ec1ce0",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1f5064d33880f2a1c547e0de710a7014ce77271c583a38208653993f2d71710a"
+        }
+      ],
+      "filePath": "scripts/e5-o2-remote-sink.json"
+    },
+    {
+      "name": "e5_arbiter_handback.ps1",
+      "SPDXID": "SPDXRef-2d7d655b",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "52ac30c12f5c793c0ed6e235a0512b5caa52a201957031f8e1ad2ac1c4db854e"
+        }
+      ],
+      "filePath": "scripts/e5_arbiter_handback.ps1"
+    },
+    {
+      "name": "e5_arbiter_redeploy.ps1",
+      "SPDXID": "SPDXRef-80155be4",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4ab1fd88dfbe2ab44ed5c1447794f5bd74181c89067b546d6e6fc345fc8b3480"
+        }
+      ],
+      "filePath": "scripts/e5_arbiter_redeploy.ps1"
+    },
+    {
+      "name": "e5_arbiter_swap_test.ps1",
+      "SPDXID": "SPDXRef-18ec0229",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2096100d11dac02dc5e34b55548002c59ec8b0f6edabf67081f9bd5803825f1f"
+        }
+      ],
+      "filePath": "scripts/e5_arbiter_swap_test.ps1"
+    },
+    {
+      "name": "e5_arbiter_swap_verified.ps1",
+      "SPDXID": "SPDXRef-f4a76de2",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d88b443cfb822b3644a5381637c2842d999676c6ae525542d19baad5b1891061"
+        }
+      ],
+      "filePath": "scripts/e5_arbiter_swap_verified.ps1"
+    },
+    {
+      "name": "e5_cdb_repro.ps1",
+      "SPDXID": "SPDXRef-97b74794",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "86d36336cb8e16fe6aaf8b1871e037370c7125e4a26a7799965f62457448afac"
+        }
+      ],
+      "filePath": "scripts/e5_cdb_repro.ps1"
+    },
+    {
+      "name": "e5_cdb_repro2.ps1",
+      "SPDXID": "SPDXRef-c7b3efc4",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "864d7d6ebe2c624e5e1498a5e2f64a7fd4057c0ed517bf300925f7bcf3dad25a"
+        }
+      ],
+      "filePath": "scripts/e5_cdb_repro2.ps1"
+    },
+    {
+      "name": "e5_deploy_abi_set.ps1",
+      "SPDXID": "SPDXRef-d2c18ac5",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1008455c96419a312dba1ff38b10f7bc27eb05b74f57d80dcf4b4b3c01ee748a"
+        }
+      ],
+      "filePath": "scripts/e5_deploy_abi_set.ps1"
+    },
+    {
+      "name": "e5_driver_swap.ps1",
+      "SPDXID": "SPDXRef-ab14427e",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "af202e7964f41b5d26a87c0ae01bbd536de4c6a4a14f6693f1d1b2c30aa8f328"
+        }
+      ],
+      "filePath": "scripts/e5_driver_swap.ps1"
+    },
+    {
+      "name": "e5_driver_swap_resume.ps1",
+      "SPDXID": "SPDXRef-4cfcd077",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bbaa40a4320e2cdddd90f412ae4410948d8c09c36f6d640a996a7ef199c61917"
+        }
+      ],
+      "filePath": "scripts/e5_driver_swap_resume.ps1"
+    },
+    {
+      "name": "e5_eventlog_probe.ps1",
+      "SPDXID": "SPDXRef-6b0f9904",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "691b2df8f3b8e78f4d192130a73e7160e9112f142a91dce743b9a786ba5b949a"
+        }
+      ],
+      "filePath": "scripts/e5_eventlog_probe.ps1"
+    },
+    {
+      "name": "e5_localdumps_repro.ps1",
+      "SPDXID": "SPDXRef-a2e5a3c0",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4df61cef1a35d42193388ed706e96c0956a2b159427465bfdde5821a931b60ef"
+        }
+      ],
+      "filePath": "scripts/e5_localdumps_repro.ps1"
+    },
+    {
+      "name": "e5_nose_parent_probe.ps1",
+      "SPDXID": "SPDXRef-a71a7cb0",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "65a87c840e212c9005a3c63a0008bad47b6041f94caeecdc498957f410593733"
+        }
+      ],
+      "filePath": "scripts/e5_nose_parent_probe.ps1"
+    },
+    {
+      "name": "e5_o2_deploy_candidate.ps1",
+      "SPDXID": "SPDXRef-0a15730c",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2808ffaa6399813b58705730c914d841516a2a9aa88eebbc61bf458429e07f36"
+        }
+      ],
+      "filePath": "scripts/e5_o2_deploy_candidate.ps1"
+    },
+    {
+      "name": "e5_o2_direction_verified.ps1",
+      "SPDXID": "SPDXRef-f297252c",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bca7e35adefebc0cf0760219b697651c1a7b0e49f6fa739ef90a70392a8f8628"
+        }
+      ],
+      "filePath": "scripts/e5_o2_direction_verified.ps1"
+    },
+    {
+      "name": "e5_o2_exit_diagnostic.ps1",
+      "SPDXID": "SPDXRef-13896b96",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "22f13661feab8279261abca18073a3150bd4734924c73e74d6b9b5b68697d2bf"
+        }
+      ],
+      "filePath": "scripts/e5_o2_exit_diagnostic.ps1"
+    },
+    {
+      "name": "e5_o2_functional_proof.ps1",
+      "SPDXID": "SPDXRef-58ee87f4",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "17bd29eaaabca689debd19970df788cec893d80d941e9d7dd8a3350730f4277c"
+        }
+      ],
+      "filePath": "scripts/e5_o2_functional_proof.ps1"
+    },
+    {
+      "name": "e5_o2_payload_offset_proof.ps1",
+      "SPDXID": "SPDXRef-0a117108",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1470b1ed755ccfbbcc2b30f8240a9b4202ad4c77db1ed76c18af12b4f4cdda98"
+        }
+      ],
+      "filePath": "scripts/e5_o2_payload_offset_proof.ps1"
+    },
+    {
+      "name": "e5_o2_remote_tcp_sink.ps1",
+      "SPDXID": "SPDXRef-3dfe964f",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "796f35d0f5376603f538c94e84b70c39c831e2a386b2055dd9fffc526aa0dfb0"
+        }
+      ],
+      "filePath": "scripts/e5_o2_remote_tcp_sink.ps1"
+    },
+    {
+      "name": "e5_o2_rollback_candidate.ps1",
+      "SPDXID": "SPDXRef-66df8831",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bbbe48aeb9dffb18bf407737a1dd4039a9c53b5714ebc364aa93e137df7d3882"
+        }
+      ],
+      "filePath": "scripts/e5_o2_rollback_candidate.ps1"
+    },
+    {
+      "name": "e5_outbound_probe.py",
+      "SPDXID": "SPDXRef-23dacfdd",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0787f0c41c3e4815bd0c5646e16165b97d75f067e4cc94d3b3cc26f114bbdcb5"
+        }
+      ],
+      "filePath": "scripts/e5_outbound_probe.py"
+    },
+    {
+      "name": "e5_pe_export_diff.py",
+      "SPDXID": "SPDXRef-0eb22246",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6ae9b0a0f82cad1c1841e9717d17345af494718e05b27f956d8be0e7994cc6b9"
+        }
+      ],
+      "filePath": "scripts/e5_pe_export_diff.py"
+    },
+    {
+      "name": "e5_repro_crash.ps1",
+      "SPDXID": "SPDXRef-4f07f593",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ab1f3957c45314561870dbac291195d422529f27d4e7aaacf150c687037be1e9"
+        }
+      ],
+      "filePath": "scripts/e5_repro_crash.ps1"
+    },
+    {
+      "name": "e5_rollback_daemon.ps1",
+      "SPDXID": "SPDXRef-e7a08804",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dc80552feae7a383ce39624ac633c5cdb5ca41337bfc1bf4f6d9e23728e4c6b6"
+        }
+      ],
+      "filePath": "scripts/e5_rollback_daemon.ps1"
+    },
+    {
+      "name": "e5_wer_dump.ps1",
+      "SPDXID": "SPDXRef-05f2e126",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c0b023ee571bc474e2b43a62f090f7cccc4a92df0988f32cccbddc476e96cecb"
+        }
+      ],
+      "filePath": "scripts/e5_wer_dump.ps1"
     },
     {
       "name": "fim_rule_canary_scan.py",
@@ -3307,6 +3847,24 @@
       "filePath": "scripts/generate_rule_qualification_matrix.py"
     },
     {
+      "name": "install-boot-task.ps1",
+      "SPDXID": "SPDXRef-978b82ec",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "080830d6cd1db83bf45d9d570e463224ca539437b4b1af2ee1e2934d44188b22"
+        }
+      ],
+      "filePath": "scripts/install-boot-task.ps1"
+    },
+    {
       "name": "install_aegis.ps1",
       "SPDXID": "SPDXRef-27e7922a",
       "versionInfo": "5.0.0",
@@ -3319,7 +3877,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1672a1e6a532516746aef82d37fc54bc2c823c7b1488d43fa0c6afaa12da801e"
+          "checksumValue": "b13f648d4cd863bb4c7be8815d9f7eab6afcc7fdc462a8195599d32f9e33e5f2"
         }
       ],
       "filePath": "scripts/install_aegis.ps1"
@@ -3379,6 +3937,42 @@
       "filePath": "scripts/kali_l7_benign_probe.sh"
     },
     {
+      "name": "minifilter_service.ps1",
+      "SPDXID": "SPDXRef-16788afa",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ce1f1b7daa3908d709404a1647e2d67ce62e3c5f7e08baebde809c24d853356e"
+        }
+      ],
+      "filePath": "scripts/minifilter_service.ps1"
+    },
+    {
+      "name": "minifilter_sign.ps1",
+      "SPDXID": "SPDXRef-4a13bafd",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e75746319194490a133fe2ccd9a590db62bdd00cb59ef4e4fe42e4610ad043f5"
+        }
+      ],
+      "filePath": "scripts/minifilter_sign.ps1"
+    },
+    {
       "name": "ml_train.py",
       "SPDXID": "SPDXRef-4890ff92",
       "versionInfo": "5.0.0",
@@ -3409,7 +4003,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5a3987577fd03738e1c2de24801faae4d9fbad578cc949caca5b94953deecbd4"
+          "checksumValue": "9215326f137a6122813357ecea094bf76751123d16aec9f42ba2a26a6e0fe6e6"
         }
       ],
       "filePath": "scripts/package_release.ps1"
@@ -3505,6 +4099,24 @@
       "filePath": "scripts/project2_runtime_gate.ps1"
     },
     {
+      "name": "rb021_current_source_preflight.ps1",
+      "SPDXID": "SPDXRef-5e5dc871",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ed2f048dbf3f4fade9c68cf80a7aed7f097126ce2fe37b68788144352d27025c"
+        }
+      ],
+      "filePath": "scripts/rb021_current_source_preflight.ps1"
+    },
+    {
       "name": "read_vectors.py",
       "SPDXID": "SPDXRef-c115e159",
       "versionInfo": "5.0.0",
@@ -3535,7 +4147,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "768c3e262a98cf66d910235d13bec647714359ac7fe60be65eb137cf0efda7eb"
+          "checksumValue": "ceb58cb8568dc2cc1d4186bf96987950d6146787b00a3db5dabc18ce1c858326"
         }
       ],
       "filePath": "scripts/release_package.ps1"
@@ -3719,6 +4331,24 @@
         }
       ],
       "filePath": "scripts/run_fim_runtime_observe_only_proof.ps1"
+    },
+    {
+      "name": "run_g2_dupfilter_proof.ps1",
+      "SPDXID": "SPDXRef-a32d5894",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4c18d9348d33c7de4dd92a53d6b7c0ed2e2dae0a5c6223156289bb6785eca982"
+        }
+      ],
+      "filePath": "scripts/run_g2_dupfilter_proof.ps1"
     },
     {
       "name": "run_host_production_preflight.ps1",
@@ -3931,7 +4561,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4fcd188193afe6b5e10ec6aa98a1ef5d3eeeb9b5a5cb575264580d6ca95a683c"
+          "checksumValue": "39858992900f6e0bc65f957e2e8d592caa7bf30748342fa05979ee159e543355"
         }
       ],
       "filePath": "scripts/run_wfp_hostonly_observe_only.ps1"
@@ -3949,7 +4579,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "192f8bb94fbf03bc9b7690ac5bf80a504a47aa670f69d297c6ba27c15c7d9153"
+          "checksumValue": "9b9b2079656455f3d7601b1bdd90db003fee974827bbc915b32a7f8167fe5002"
         }
       ],
       "filePath": "scripts/run_wfp_l4_observe_only_proof.ps1"
@@ -3989,6 +4619,24 @@
         }
       ],
       "filePath": "scripts/setup_aegis.bat"
+    },
+    {
+      "name": "sign_wfp_driver_20261024.ps1",
+      "SPDXID": "SPDXRef-666873ef",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a35b2595637861b9cd7e0cc0c10e9bc3c34072e4e8fceee234dde6ee3bdb7aa4"
+        }
+      ],
+      "filePath": "scripts/sign_wfp_driver_20261024.ps1"
     },
     {
       "name": "stop_aegis.bat",
@@ -4147,10 +4795,28 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "919991226dda527dc25a4ecdb870b3f14996fd0e13404025143f7b9cc91ed4d8"
+          "checksumValue": "2eb1b24696c71d152ed0ccd0b01f3457569e29707051f1bc8a4f416b583b41ae"
         }
       ],
       "filePath": "scripts/verify_release.ps1"
+    },
+    {
+      "name": "wdk_build_minifilter.ps1",
+      "SPDXID": "SPDXRef-b67b612d",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7437528f9f60cd654d70c17d600f9dde25a46ac739cc707f2a45fd7341af7abb"
+        }
+      ],
+      "filePath": "scripts/wdk_build_minifilter.ps1"
     },
     {
       "name": "wdk_build_production.ps1",
@@ -4165,7 +4831,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7279aae60b47da60552ddd40b3571c440cb2ac6592a9e066efa148cef3bad654"
+          "checksumValue": "3bd5b2d8d5454031f6017fe580b775ff04ef205bb5206ae1ca2eab17ce8aa27e"
         }
       ],
       "filePath": "scripts/wdk_build_production.ps1"
@@ -4237,7 +4903,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "db36538ec6c5613c01fd5b7d6f4809d6f942bcce8f70f24dce126cf941f8f18c"
+          "checksumValue": "408209074666940d5ebfd8bbd29e0967d75b317b4e11d4897f3a1f165932c394"
         }
       ],
       "filePath": "scripts/wfp_stale_evidence.ps1"
@@ -4291,14 +4957,14 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d3d74bf0c3ae8029a1cd2a7f6c247f43362b56bc05f56296335e800fe26f6457"
+          "checksumValue": "ce574f0209009f0f920a588782201f254f8ae3b267983ddcf67f2294a77dd2b9"
         }
       ],
       "filePath": "shield/src/lib.rs"
     },
     {
-      "name": "pep.rs",
-      "SPDXID": "SPDXRef-7f2ef9f7",
+      "name": "screen.rs",
+      "SPDXID": "SPDXRef-0e0607e7",
       "versionInfo": "5.0.0",
       "supplier": "Organization: AEGIS",
       "downloadLocation": "NOASSERTION",
@@ -4309,10 +4975,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4f7c828efb7ddda57a24faf782286e1e19172ed433c098f3c698d3ea6da3ffee"
+          "checksumValue": "e887ec615b688d1bfb6a9eb979bcada324d32b18f758929e120edd8d354c3292"
         }
       ],
-      "filePath": "shield/src/pep.rs"
+      "filePath": "shield/src/screen.rs"
     },
     {
       "name": "all_tests.zig",
@@ -4327,7 +4993,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "01d2640e14cc3abf8204f5a10f9f827b7eeaedbdc43279633991c7e5a77fc437"
+          "checksumValue": "db67c1680dc2a734f3c09f92d5f1de38908e2ade0b2e8b3464349b66f12d26a1"
         }
       ],
       "filePath": "src/all_tests.zig"
@@ -4381,7 +5047,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9efa4362d32d49fde6a8c7d0120ea685bc60699e735ceaf4284a8ea35c35531a"
+          "checksumValue": "5131f7ebc0208584b5a4e92a834f26772dad705f4dc955a828f23013c0c6d290"
         }
       ],
       "filePath": "src/capture/flow_types.zig"
@@ -4417,7 +5083,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "51762a1575118fa7d213981b5fb898136ce5248b25336df4478fb8db5526d503"
+          "checksumValue": "be6a8e3b0326dab89adaf6c4a6f5d35028a4a1375b6409a2ed98ab4d68280e3b"
         }
       ],
       "filePath": "src/capture/minifilter_reader.zig"
@@ -4453,7 +5119,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "47803ffefd69a137ec631d4fe0d814d321acdd4661338ab42a9af62cfc2b0859"
+          "checksumValue": "a3a7ca1d57fe3e16e31ceb34e9c0cc030d477fb8c2732292d2807b3ced0006eb"
         }
       ],
       "filePath": "src/capture/nose_pipe_reader.zig"
@@ -4471,7 +5137,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "77dfd03fc90dc04aa8adb79a67926d8ec933c236e0e3c03ed4ab7b5d2d612e0d"
+          "checksumValue": "3a20b9a2ccb1e305571dd3ea5ebf39af4dc87f0fdcba32a3702704e2f06cb841"
         }
       ],
       "filePath": "src/capture/npcap_adapter.zig"
@@ -4507,7 +5173,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f7274d9dacdba48df8ce3b4c44cbcff8a2a88a808ccde691eb0c5015a4bed137"
+          "checksumValue": "71b3a87d7869f0d4b1cc2afb3f2b361fe2689e56e945f1423605164f36814887"
         }
       ],
       "filePath": "src/capture/npcap_test_live.zig"
@@ -4549,6 +5215,24 @@
       "filePath": "src/capture/pipe_monitor.zig"
     },
     {
+      "name": "l7_payload.zig",
+      "SPDXID": "SPDXRef-8d17003d",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2cc86a6c0dfe0da6b4d53e3530614f7b20dac72f9f195f68aace11df887435f6"
+        }
+      ],
+      "filePath": "src/capture/proto/l7_payload.zig"
+    },
+    {
       "name": "parsers.zig",
       "SPDXID": "SPDXRef-88317fa6",
       "versionInfo": "5.0.0",
@@ -4565,6 +5249,24 @@
         }
       ],
       "filePath": "src/capture/proto/parsers.zig"
+    },
+    {
+      "name": "source_arbiter.zig",
+      "SPDXID": "SPDXRef-0a1b8639",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3386dde21cc25598623c1cb439b0c3434ea6be2f9ae6ab4586f43b6427cbe462"
+        }
+      ],
+      "filePath": "src/capture/source_arbiter.zig"
     },
     {
       "name": "stream_reassembly.zig",
@@ -4597,7 +5299,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8cf4e8167cb05f6eb7d499e04642ea9064aa60355c5dcde19147735e744f1508"
+          "checksumValue": "32766c8cd8c51243a165614d479614de2ca56899daddb75bc9d19c2c8e5bcd97"
         }
       ],
       "filePath": "src/capture/wfp_telemetry.zig"
@@ -4619,6 +5321,24 @@
         }
       ],
       "filePath": "src/capture/windows_capture.zig"
+    },
+    {
+      "name": "compile_only_imports.zig",
+      "SPDXID": "SPDXRef-92867e86",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1814457aea03f05ee1c76642439a879d996e905e09e45797234f8e829c073bcb"
+        }
+      ],
+      "filePath": "src/compile_only_imports.zig"
     },
     {
       "name": "abi_manifest.zig",
@@ -4651,7 +5371,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ff33e9dc13d9ab081bd0ea4fd19430cc3cafbb956c4de71c674916934c844d83"
+          "checksumValue": "6ba929fb06b8b7723d13583f5a88db2b9328afa2531854dfa7705e3506bf5101"
         }
       ],
       "filePath": "src/contract/canonical_event.zig"
@@ -4669,7 +5389,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3636aaf5e2bba227b4064a73001ff4749944f1688ff41b0b4bd1cabc69b21916"
+          "checksumValue": "22794066ea8a7c80e162443d1f67cdbc1eb626fe5d1d76d21582326c95584682"
         }
       ],
       "filePath": "src/contract/event.zig"
@@ -4723,7 +5443,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "64ab360bcbff375b9b183deb13ae0c9554c6a846de8206210b8d93efe948b64c"
+          "checksumValue": "f727dffded3dab110a3e2d658446b7714797fdfbd3f5f6914caa784a3d4dea68"
         }
       ],
       "filePath": "src/contract/runtime_manifest.zig"
@@ -4741,7 +5461,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "948ec09d509acd63e662847fe2d0e0501139c2973b4c0b5dfa628827552560dc"
+          "checksumValue": "bbcb84853eac708df998b065ec1322d97b8576ceb2ee48dd1a6768f45cf3c41b"
         }
       ],
       "filePath": "src/contract/runtime_spine.zig"
@@ -4813,7 +5533,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9f9ca403396a6814742b0dcb5e34df4e14f94199b86f3e1455a1b5678b309e07"
+          "checksumValue": "82cd62f2e487537521f8c1df7e13ea9fe7e2234274cc506e7a3c7203eed9740d"
         }
       ],
       "filePath": "src/control/authorization.zig"
@@ -4849,28 +5569,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e21e350f48299b173aaa599dfda9afee6058f177b332eff163690729c8cde31d"
+          "checksumValue": "d21cc98e5565f764ca8ea665660b7f44ab4411b75d714d24e72cde7685f56181"
         }
       ],
       "filePath": "src/control/handler_registry.zig"
-    },
-    {
-      "name": "runtime_health.zig.scaffold",
-      "SPDXID": "SPDXRef-5fc9b0fd",
-      "versionInfo": "5.0.0",
-      "supplier": "Organization: AEGIS",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "MIT",
-      "licenseDeclared": "MIT",
-      "copyrightText": "Copyright (c) 2026 AEGIS",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "0752e9defb33591fa1a205a301e85952a43930fb5b66ba7d48351c2695bd36b2"
-        }
-      ],
-      "filePath": "src/control/health/runtime_health.zig.scaffold"
     },
     {
       "name": "protocol.zig",
@@ -4885,7 +5587,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "14f2bcb63e94c6d7af0126c3ed9aa4f6e302d9a331b8814795ba3e4f83b7ac59"
+          "checksumValue": "6fcc6f34621be968b5a511d3a873dc6395740cd3a58af4c344e812b8313c75fa"
         }
       ],
       "filePath": "src/control/protocol.zig"
@@ -4903,7 +5605,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2f7b71d0998f4466fe8ebda3830b1f92fa1fd412cd629d96de1eb59a20023bcc"
+          "checksumValue": "08d0d409741fdeb35957dc186ca3073a8cffeee52888cec4692bdc9baafde8b9"
         }
       ],
       "filePath": "src/control/state_machine.zig"
@@ -4957,7 +5659,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "606475aa72823d6f9b37105bde5a232db8684fc28a3ab2ec3930267dd61f990f"
+          "checksumValue": "1303dc14ffda6087f18992ab983d71ef8044e202108cf9b239f2d272d0539e0b"
         }
       ],
       "filePath": "src/core/bridge_init.zig"
@@ -4993,7 +5695,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "791b856c5124dbb56887473b89e1cd50a91c603daf1eef956607600836f97156"
+          "checksumValue": "fc4df294d361dceef4355101b416576be761a63d9ed7c703701e19f9d8faebd9"
         }
       ],
       "filePath": "src/core/compliance_reporter.zig"
@@ -5029,7 +5731,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8ab143f1dbd969ff65392556b99af26077fa0a04912455ac32e5e86760956d4a"
+          "checksumValue": "bf69c71e2e6a433f11d4a9302657e45c6fa096e1d37139ea5d81b06b3c1c7f16"
         }
       ],
       "filePath": "src/core/contract_freeze.zig"
@@ -5047,7 +5749,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "63e3449ab5804ae80970f435adc5fc0dae513394c0c86222b10bc501ca7522c6"
+          "checksumValue": "06525c389cc2b09897aeff04bdc4a07b9d2043daebc7a6789e9d8dbba7ed29c0"
         }
       ],
       "filePath": "src/core/diagnostics.zig"
@@ -5317,7 +6019,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "dab8d0ef4137302402e495c61452fdde9b1f195c2a022d1155c52bf07b5b3d50"
+          "checksumValue": "2c56d511cc8f29ab9446f87e4c6aba9961f81993ef0ad0b62b9a2eaa47f0e6a8"
         }
       ],
       "filePath": "src/daemon.zig"
@@ -5479,7 +6181,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a916d681d184df4b21ff13197fd44853d6eed05c1e89ab986c90dc36b980642d"
+          "checksumValue": "e922c225670c73d18b3abf5d6586073a4207f8e7c28914e717e9ef5c72c7d36e"
         }
       ],
       "filePath": "src/detection/proto_anomaly.zig"
@@ -5569,7 +6271,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fc3dbf7a03a1d92f5e955eae1f9e73d0a46c08983b00f83be337de2e1ca6b7f0"
+          "checksumValue": "59356b5685b1231a96e93d69d96509175a3b0672c4ec11328a76e778d3343162"
         }
       ],
       "filePath": "src/detection/threat_tracker.zig"
@@ -5731,7 +6433,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "16dd928e9cd56b4b420d4a7aaded3a99c8a7205095e0581d7a5d8bc37759c75e"
+          "checksumValue": "1884d70255f3040142b986ead11efd5f0f5b1daee3c991c8f6c5a76d4a916982"
         }
       ],
       "filePath": "src/federation/federation_tcp.zig"
@@ -5771,6 +6473,24 @@
         }
       ],
       "filePath": "src/forensic/abi_contract.zig"
+    },
+    {
+      "name": "crc32_slicing.zig",
+      "SPDXID": "SPDXRef-be679509",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dff50a145537bdb122df64913f34318ebc80f2836f803ea0ee01398c17b5abe0"
+        }
+      ],
+      "filePath": "src/forensic/crc32_slicing.zig"
     },
     {
       "name": "decision_trace.zig",
@@ -5821,7 +6541,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5e5fdd323a0e3a78d94bc19846d7724f4bdc22ec98974ba7f49dccd5005b26bd"
+          "checksumValue": "860c87e965ff84137333311ffaa0c8bbca485e889a327adfc4974c4149bb8e9e"
         }
       ],
       "filePath": "src/forensic/forensic_log.zig"
@@ -5839,7 +6559,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d5382b0c0d6d7e1a1d7627924f113c3d8003962f5e74f5f7d317c02ff61e4186"
+          "checksumValue": "22b6b23cbfe085f7dd396787c48b77d73395c1729511ba9fa6a0fa72d19810b6"
         }
       ],
       "filePath": "src/forensic/forensic_pipeline.zig"
@@ -5863,6 +6583,24 @@
       "filePath": "src/forensic/forensics_engine.zig"
     },
     {
+      "name": "ids_evidence_receipt.zig",
+      "SPDXID": "SPDXRef-06a04ef6",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "087d03b2e7ffcae6823bcf72cb6f890d73c213587e30cdc90edab0395eb08785"
+        }
+      ],
+      "filePath": "src/forensic/ids_evidence_receipt.zig"
+    },
+    {
       "name": "installer.zig",
       "SPDXID": "SPDXRef-4ed42e8e",
       "versionInfo": "5.0.0",
@@ -5875,7 +6613,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "26f8acaf00858f0d036e9c8305a7a7c9e7a1b8d5495f6598bb40ff5991274d37"
+          "checksumValue": "b196370d850899cc68a20f4d0e688f98cabd695053841270df3529ff08d1acc2"
         }
       ],
       "filePath": "src/forensic/installer.zig"
@@ -5893,7 +6631,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "42caad6bd98450b0c060f196adf7f09696f6678b92c68d9b2817f9500c6a8387"
+          "checksumValue": "577e93980c27c274242e335c74f7b9796224770a39576dd8e6be8368341eac3f"
         }
       ],
       "filePath": "src/forensic/integration_contract.zig"
@@ -5911,7 +6649,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "171a85deda8a3ea76ea08987cd9c3d5c4f00e88c4f79cc81605fd61702563611"
+          "checksumValue": "222f8a902d8794a4386ede828a617edeca943e0719f433a6b11338f0526f81f5"
         }
       ],
       "filePath": "src/forensic/policy_contract.zig"
@@ -5983,7 +6721,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6981768ee41b42613c2a9cc8d12e711ab3f405eb06d66c811f1a6b02953aed5c"
+          "checksumValue": "aafeaa95f0300dc2bd470d7ec8550142f241adb20c2750f89b6267e65bd1168e"
         }
       ],
       "filePath": "src/forensic/release_manifest.zig"
@@ -6037,7 +6775,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c08df71040e4c8e2c51ac2ebe40fbb687c60d8f02c0b84f76aa231b33727ea24"
+          "checksumValue": "98af70e5fedc7d3140ffd9797db087852507419419a03e6d430ec9e9877146a0"
         }
       ],
       "filePath": "src/forensic/replay_integrity.zig"
@@ -6091,7 +6829,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4491308067bd96ead024498068e7a5ff74314d75aaccdc944740ab71eb75694b"
+          "checksumValue": "4817e3390b5b97ad529cc6be7b639837436faddf9ae485c4cd56446a80f1e61a"
         }
       ],
       "filePath": "src/forensic/siem_forwarder.zig"
@@ -6187,6 +6925,24 @@
       "filePath": "src/operator/recovery_contract.zig"
     },
     {
+      "name": "out_of_unit_tests.zig",
+      "SPDXID": "SPDXRef-a4273fc9",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c319819d77dcf7b42bb7ad792022f692ef85b41552a9e0b14a0cdee2844f5b6d"
+        }
+      ],
+      "filePath": "src/out_of_unit_tests.zig"
+    },
+    {
       "name": "perf_bench_main.zig",
       "SPDXID": "SPDXRef-c4400d95",
       "versionInfo": "5.0.0",
@@ -6235,7 +6991,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1ebbfbbafa957449977c0aaab65ac2c0ada9f2bbeb0ec05c9c0804937ffbc35c"
+          "checksumValue": "f6237ed0d813b7d018632a18e94c5d0a506cf627c159f8b5dab46944da5ad04d"
         }
       ],
       "filePath": "src/pipeline/event_processor.zig"
@@ -6253,10 +7009,46 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d678dfdaea4c40b2f33fd478b3aef10c297ea2e7119510977d071c22f4c42f62"
+          "checksumValue": "b264120b0ed02a0b3f4fcfcfe88976b28799e643fca0152b3d944457e9540c30"
         }
       ],
       "filePath": "src/pipeline/event_queue.zig"
+    },
+    {
+      "name": "fim_dedup.zig",
+      "SPDXID": "SPDXRef-345286da",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4bcc1e8b693aedb8fe1115ffa6b21191585258a6a7a7cbf559c36741b7694ee0"
+        }
+      ],
+      "filePath": "src/pipeline/fim_dedup.zig"
+    },
+    {
+      "name": "l4_matcher.zig",
+      "SPDXID": "SPDXRef-9d1fd1b2",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "84e4662e44906f16e8048f1299f46b053a194f1ee00d29afda64e6ca47fff1f3"
+        }
+      ],
+      "filePath": "src/pipeline/l4_matcher.zig"
     },
     {
       "name": "packet_callback.zig",
@@ -6271,7 +7063,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1ec65115e4bd2acae8129d1f8a22c9d5a70e69e6ce99bfa48da095da3ec9940b"
+          "checksumValue": "03b4995bf1080eb73bfbbb472fc703bd2862102540239ef07a6d3acb62e53a8d"
         }
       ],
       "filePath": "src/pipeline/packet_callback.zig"
@@ -6289,7 +7081,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ea17874a99214bf99d8fe93e96fe84fee2a5faad138be8e087f9efb3d0af7bdc"
+          "checksumValue": "d82f84276d304249e790c9f9866f6884b577e550611165711c46334ff064d67f"
         }
       ],
       "filePath": "src/pipeline/rule_loader.zig"
@@ -6307,7 +7099,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a3ad76354214ee85e8a8f7963484da254f2dcd971be175fcc7917077a7a7acb6"
+          "checksumValue": "1a5837a1ad0417b26b40de2cf29ef3b00224660e5d2a34f968c6e259a28c832a"
         }
       ],
       "filePath": "src/pipeline/runtime_state.zig"
@@ -6325,7 +7117,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "39a3252d6b8fe95bcf84279181db7c81de87932f36bac9717f0a6b22673b4629"
+          "checksumValue": "fd82af32fa3cb4f49297d1ed056f35e8c2311a6f6a1012d174aefa309b593903"
         }
       ],
       "filePath": "src/pipeline/telemetry_threads.zig"
@@ -6343,7 +7135,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "93ba7d4b69df00a977c615715d013a5237ca213e564c01f0a1957f3c348a2739"
+          "checksumValue": "b6904bec4c3809d5d9aebdadbad3c07d95bf2e86327f224f094411f96608606a"
         }
       ],
       "filePath": "src/platform/win32_pipe.zig"
@@ -6379,7 +7171,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "dd9a686bcfb5b27a4c99c019b0cdb596ffb838e248804fdaa3e29bd034ceec13"
+          "checksumValue": "9876a07fc994a89aa07d2121d8b30a3a0757a3913482eae4a48818bbc7b67495"
         }
       ],
       "filePath": "src/policy/action_dispatcher.zig"
@@ -6469,7 +7261,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3972500177ba27973f88e5f5a526bbf0095e1c79623a586da755fc683ba9849e"
+          "checksumValue": "147c72c8a9eec7438d4dbe568816f5bb6b649f34f9b8dfa30c85dfa73eee83df"
         }
       ],
       "filePath": "src/policy/pep_bindings.zig"
@@ -6523,7 +7315,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7cdb88277b79942a9d83678c99093df06cfda64d7d41a51d2bc23916d0f947ea"
+          "checksumValue": "e6407defe278977d97317b942daf2915f3cb56ad97dc6114d1c74fa23a46ab18"
         }
       ],
       "filePath": "src/policy/policy_ir.zig"
@@ -6541,7 +7333,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fa8df2e717ec82eda8fa160091f43b7b656235bccfe67bdad01e5665640993b6"
+          "checksumValue": "3f3685a0b3e53910ac612f15ad19e191188c8f51348185e99e9319e56a1f0518"
         }
       ],
       "filePath": "src/policy/policy_plane.zig"
@@ -6613,7 +7405,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d7f076a2d78389c8362f9fd88da8622c148de3eca841e05640fed9b55a1c6a0b"
+          "checksumValue": "3d9ea822f86069782a843e6fba3c1856f6ce6eece33d55e0706602a0d7a7ee69"
         }
       ],
       "filePath": "src/policy/shield_screen.zig"
@@ -6757,7 +7549,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9e96b64765821aeea23e846f1ebce950418dfa445245aafc53d25e764f1256e1"
+          "checksumValue": "62cb09302d1005ef26916f58ad397ca028afbfb9f5aa1cac632ab74784213b50"
         }
       ],
       "filePath": "src/reliability/latency_histogram.zig"
@@ -6779,6 +7571,24 @@
         }
       ],
       "filePath": "src/reliability/lifecycle.zig"
+    },
+    {
+      "name": "monotonic_clock.zig",
+      "SPDXID": "SPDXRef-93784300",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8565471dea05309a9dc708dd110a2d7fc437f70949f1c99fe64f688e91f6fa67"
+        }
+      ],
+      "filePath": "src/reliability/monotonic_clock.zig"
     },
     {
       "name": "release_engineering.zig",
@@ -6829,7 +7639,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5901eba231678b709ce2e92436722d23c49c9554fa7aead43a7131aa124e208b"
+          "checksumValue": "8f0970b130fc875e59370b80b46ba32a34e45733aecba215a62390071a00dc98"
         }
       ],
       "filePath": "src/reliability/reliability.zig"
@@ -8107,28 +8917,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f3c2cdfcf176a70f5da0d504b8ec70cc670e27075560fd505c8947ab0eac30b0"
+          "checksumValue": "43bdd3cdd58fc7a80d653cfe4382a9946888318fa8d854d5e0e59048b4012c52"
         }
       ],
       "filePath": "src/tests/integration/golden_path_e3.zig"
-    },
-    {
-      "name": "golden_path_ffi.zig.scaffold",
-      "SPDXID": "SPDXRef-16bf93cb",
-      "versionInfo": "5.0.0",
-      "supplier": "Organization: AEGIS",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "MIT",
-      "licenseDeclared": "MIT",
-      "copyrightText": "Copyright (c) 2026 AEGIS",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "acc9a52bac76969bd53f47e6d8c3039ce29972d86b9c76c315f4bc52c3938fb8"
-        }
-      ],
-      "filePath": "src/tests/integration/golden_path_ffi.zig.scaffold"
     },
     {
       "name": "hids_integration.zig",
@@ -8365,6 +9157,24 @@
       "filePath": "src/tests/integration/xdr_harden_integration.zig"
     },
     {
+      "name": "l7_join_test.zig",
+      "SPDXID": "SPDXRef-2eda0796",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "be5d7bcbd45d9c218c926764a54bc62242493a12d9df9c9863459ed7e96c8de9"
+        }
+      ],
+      "filePath": "src/tests/pipeline/l7_join_test.zig"
+    },
+    {
       "name": "action_dispatcher.zig",
       "SPDXID": "SPDXRef-a131a784",
       "versionInfo": "5.0.0",
@@ -8593,7 +9403,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "166c36893cf637c3d55e4cc36198e3a4f28ff8a60ea1db66e8d4c9d5b30465aa"
+          "checksumValue": "8e4c0715d804c9bef7e906605b6d00ab7b6113f42d529d3044f01fb1c98018a1"
         }
       ],
       "filePath": "src/tests/proofs/documentation_proof.zig"
@@ -8701,7 +9511,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "11cb545807860cdb25d1e1bac0678f7abafa31f069d90502edb4d75fd86a06b5"
+          "checksumValue": "502f3d476dc81eb7ef0cca117b0e580716a7284e5df74716b762012d64a67b4a"
         }
       ],
       "filePath": "src/tests/proofs/pep_enforcement_proof.zig"
@@ -8737,7 +9547,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1abdfabc851f921909e56b92b9b246d75d8e5d87729fb0fe092c35360e8d3412"
+          "checksumValue": "85e6a261cc4c8d16e227627e528538d37eb31da11690a8a9453b8b092b20c98e"
         }
       ],
       "filePath": "src/tests/proofs/policy_plane_proof.zig"
@@ -8813,6 +9623,24 @@
         }
       ],
       "filePath": "src/tests/reliability/latency_histogram.zig"
+    },
+    {
+      "name": "monotonic_clock.zig",
+      "SPDXID": "SPDXRef-9cae1eaa",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d7be1f94760b28ccbe7de38072453cf688253069f36d13116d65a1706ebcb138"
+        }
+      ],
+      "filePath": "src/tests/reliability/monotonic_clock.zig"
     },
     {
       "name": "security_check.zig",
@@ -8921,6 +9749,24 @@
         }
       ],
       "filePath": "src/tests/windows/fim.zig"
+    },
+    {
+      "name": "host_net.zig",
+      "SPDXID": "SPDXRef-be5fd802",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "dc80fbffe02c1fff2c06cf1e1afec7ae5cef1f0fe46e0246a7e1fcb8158072d9"
+        }
+      ],
+      "filePath": "src/tests/windows/host_net.zig"
     },
     {
       "name": "host_telemetry.zig",
@@ -9061,7 +9907,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "6ac16448ddc8541ce2862c18e0fae8626e6ca5d8a341f7f9d45085bebd76b942"
+          "checksumValue": "f9f99bab3582274c1f3ad8d5ceca5ba171174ec2504238e7d7fa86c55838f856"
         }
       ],
       "filePath": "src/windows/etw_native.c"
@@ -9079,7 +9925,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fbb8c44f495e06a08369ccabfe2cebe6ec4bad6694314dcc820d72917b14df27"
+          "checksumValue": "b27b8ec67be0ede277f57b68189ea859001541c31abeaa9d8e0fcc394c2f8b22"
         }
       ],
       "filePath": "src/windows/etw_realtime.zig"
@@ -9097,7 +9943,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b28cbf5cffcd4af6c4e05b531d7f7b355801249079096e8b2974a43755cd1834"
+          "checksumValue": "40a05d66c91967f3d845daa3f48657351c1dbd2079cd33d2c53af77c7cb7d7c6"
         }
       ],
       "filePath": "src/windows/fim.zig"
@@ -9115,7 +9961,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9369d860c4233e35c1f5b668eb511dc399f177a840509a501e899134b3fbdf62"
+          "checksumValue": "e0182619257cb9c777a8aa4ef9848f063ae85f73d6c1f6b562946526d1a2761a"
         }
       ],
       "filePath": "src/windows/fim_native.c"
@@ -9155,6 +10001,24 @@
         }
       ],
       "filePath": "src/windows/hids_process_monitor.zig"
+    },
+    {
+      "name": "host_net.zig",
+      "SPDXID": "SPDXRef-ddb61f09",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "af21229a38419de331c2dcfcf39745b479f451576638d4720a7559daee777e9d"
+        }
+      ],
+      "filePath": "src/windows/host_net.zig"
     },
     {
       "name": "host_telemetry.zig",
@@ -9313,7 +10177,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "549315f570ab884a4d003d2b6d11044bd897d3eefb02e92087667df90cdb91c8"
+          "checksumValue": "db9ec4225463c5f9676ea4e6a2b60abd0a434e4b857f7f78caecca3d9af42be7"
         }
       ],
       "filePath": "src/windows/registry_monitor.zig"
@@ -9331,7 +10195,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "abce4dd48ad8a5e699a546c314fa418f47686cf89793ba080b4d8e97e7a7208f"
+          "checksumValue": "5ac2439c19f40e8bffce56f59d1d624ad54c582b6badfb6f734f238f5209f002"
         }
       ],
       "filePath": "src/windows/registry_trie.zig"
@@ -9349,7 +10213,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0cf156cab429933474047930c7f78fc22f8821714d5ea77ce00f9b8eb905d5cf"
+          "checksumValue": "07d4e0a0be595c98635d650c2c1b8f933ce998526b0a4d1300646046d2b293e3"
         }
       ],
       "filePath": "src/windows/wfp_ioctl.c"
@@ -9427,6 +10291,24 @@
       "filePath": "src/xdr/xdr_engine.zig"
     },
     {
+      "name": "xdr_evidence_flow.zig",
+      "SPDXID": "SPDXRef-9d5af906",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3fc4d826ad610c2d6187b9165c408d9681615b01ba9ca6b46c55e4955ac85d27"
+        }
+      ],
+      "filePath": "src/xdr/xdr_evidence_flow.zig"
+    },
+    {
       "name": "xdr_harden.zig",
       "SPDXID": "SPDXRef-9236b505",
       "versionInfo": "5.0.0",
@@ -9457,7 +10339,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "743e3958f660f791258fc04c2f3db5160191e1a499e17f083a086a2f1757bd57"
+          "checksumValue": "8abced4aa99bd971202fb3d26adb2f5251d13a5810f088042ea2ef9f3271ed0a"
         }
       ],
       "filePath": "src/xdr/xdr_incident_fabric.zig"
@@ -9481,6 +10363,24 @@
       "filePath": "src/xdr/xdr_incident_graph.zig"
     },
     {
+      "name": "xdr_runtime.zig",
+      "SPDXID": "SPDXRef-8d0a4ece",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3fb3b02df12c86417fe8820d26ddc709e089d15e4f65d41ce54b3ca5da7dea28"
+        }
+      ],
+      "filePath": "src/xdr/xdr_runtime.zig"
+    },
+    {
       "name": "aegisctl.py",
       "SPDXID": "SPDXRef-e7393960",
       "versionInfo": "5.0.0",
@@ -9493,7 +10393,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c265a96575788221bfe782c237be4c6ebbbb343bb59432bb78f82dd3f2f50139"
+          "checksumValue": "57442eb222fec2fb3b1fe46895029bd3cfe2e5d61501b93c0fd17c2d57720701"
         }
       ],
       "filePath": "tools/aegisctl.py"
@@ -9547,7 +10447,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ef12dc48b64557ec29d8fd916f16551611eecdb1d542128a2ff106f29ad9a7a1"
+          "checksumValue": "a83c5700d8d76ff82417852bd2546d4ec6c00eaaeca483506320f4a9b23c3cc3"
         }
       ],
       "filePath": "tools/aegisctl/api/control_api.py"
@@ -9601,7 +10501,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a319b3428a376bb5c816bcb04f02f245c287b5dcf7ce7f7161219499a0ae61e0"
+          "checksumValue": "9de68f7f1a8dd27814abfd3de87c3b93a8bc1875d60ad68ae08270e9e327217d"
         }
       ],
       "filePath": "tools/aegisctl/config.py"
@@ -9637,7 +10537,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7e5dd792bbf6fd18dfa7245d4222017a88e8c81362dbec3847850a9db2fd7125"
+          "checksumValue": "2ee0845c424393168eca622d9e90a9ec07ddd1f26c11ba75c62749b961c009e9"
         }
       ],
       "filePath": "tools/aegisctl/contracts.py"
@@ -9691,7 +10591,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "194c41cefd24326cf426bb55bcba6e7751a1226f17fe3048b84cb849213b701d"
+          "checksumValue": "730516720acae9b8b2facf7602e59a6ea049139f48a0dd39bb7071a494845392"
         }
       ],
       "filePath": "tools/aegisctl/web_dashboard/app.py"
@@ -9763,7 +10663,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a549f8fd787421f26210e7ffd6b036c19f4be2c045adb21f553bf0b5dd0db815"
+          "checksumValue": "4ba861e274026db3919fc80d9ae30857cee38a6ac2a3c1ac8b0480715f326a65"
         }
       ],
       "filePath": "tools/config_validator.py"
@@ -9781,7 +10681,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e3796ef27cd27d6746e430e93d2f26408e3256f6dc0ea77982c192fd63f613ef"
+          "checksumValue": "066408bd4c631ab84c00ed628d1590164c832682afeeff95504510c9cc72a4a3"
         }
       ],
       "filePath": "tools/create_manifest.py"
@@ -9823,6 +10723,24 @@
       "filePath": "tools/etw_provider_probe.c"
     },
     {
+      "name": "evidence_debt.py",
+      "SPDXID": "SPDXRef-9a780952",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2804c5f65996a9fb6a6c6ab4c896f1172afc3ac7bc25900610ef1f97fb1e552a"
+        }
+      ],
+      "filePath": "tools/evidence_debt.py"
+    },
+    {
       "name": "final_audit.py",
       "SPDXID": "SPDXRef-3b189d70",
       "versionInfo": "5.0.0",
@@ -9835,7 +10753,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0c1b20d45ba8d4a600b31b823958aeee4c023e995a5bc74ba301e0c21479cecf"
+          "checksumValue": "3c56ca8160635290e2e30ef710eff8edc44d359b365cdb6f2a7479e42314387c"
         }
       ],
       "filePath": "tools/final_audit.py"
@@ -9907,10 +10825,46 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ffc3f90139a0bcb3452fa0b04f83667fb162fd3540fdf2b22c618b855483d8b1"
+          "checksumValue": "9892fcd5b7934da945e6e5407eb9f4f86690f4bc62d93a7ea2b7232a715f0415"
         }
       ],
       "filePath": "tools/golden_path_evidence.py"
+    },
+    {
+      "name": "host_preflight.py",
+      "SPDXID": "SPDXRef-a108308d",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "748e19d5dc3e61370324b7afe3ab6157bfe261837b8f8033cf2cd08cbdb7cf85"
+        }
+      ],
+      "filePath": "tools/host_preflight.py"
+    },
+    {
+      "name": "host_soak_check.py",
+      "SPDXID": "SPDXRef-96ee7567",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b7780ce94aed254bcc642c2c70e0fc37d98b9e9d0c8efebf89490ea8a2aea8ed"
+        }
+      ],
+      "filePath": "tools/host_soak_check.py"
     },
     {
       "name": "inspect_pe_exports.py",
@@ -9943,10 +10897,28 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "76f6bd1958090f38026e314393d175dc27ef53a2f286a5fa57590403ea1fa344"
+          "checksumValue": "d58b174bdcb512747f298d1aa6e8d5ff0bbe0a452d56733cd590aebdb9a2447b"
         }
       ],
       "filePath": "tools/installer.py"
+    },
+    {
+      "name": "lab_attack_window.py",
+      "SPDXID": "SPDXRef-f4b307c1",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5215048ed327088d2a093c1ddc76f9f382a46e2046ad89a91ea2f37112023ed2"
+        }
+      ],
+      "filePath": "tools/lab_attack_window.py"
     },
     {
       "name": "Dashboard.py.before-unified-snapshot",
@@ -9979,7 +10951,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c5bf692af6c5083d9101c8f87d87ebea60bbba28b0ea17b3a83f4ec5ae263309"
+          "checksumValue": "c6300bea71ce7f75a4e0253062dc77746d50d3d1e0327dc763f6bf7f2435227a"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/__init__.py"
@@ -9997,7 +10969,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fa5452b7a4314dd3bc1db82f1cf662167517d10742324cb24585f8b2a43e0295"
+          "checksumValue": "eeb094a2b07036d9baebcf46115baeb92de321deeaf71845b1f38701e3f84638"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/alerts.py"
@@ -10015,7 +10987,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c45ae3b99bb9acf671a9011af033da9917a29ba6e6b147e1f79c519211ca826f"
+          "checksumValue": "d7741b825730d0959c88dbca5cff117cd379e3e18331683b89818f26537e8f59"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/api.py"
@@ -10033,7 +11005,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "95d5956d93f226f14a5e025867bff66527d8945d41e9a1f18f0e21530345d4da"
+          "checksumValue": "b6e3c10ac86275d109824edcffcdc2b17c7bf47d84286a90195283e98e3d88f6"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/backup.py"
@@ -10051,7 +11023,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "236f12c0589ce2434e871142b977ecda31ac18bd405bffbe1a8032d503c3e759"
+          "checksumValue": "4c3984c85c819703c8811dc5cc17f117d8de40e609384ce87bd2b171d84576d1"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/canary.py"
@@ -10069,7 +11041,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "a256c7cfdadd5abfb53aaf4d6e19a33f4373fb723013c3e88f739e6b3d728999"
+          "checksumValue": "3f189967fc9256e06396b0f0ee60b8cfc0069614b5b119a064b5275afb5f97e0"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/console.py"
@@ -10087,7 +11059,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "901d451d2b0c670f16e90c8ae32dfd84698e8ed484f55c178204ba679c663c39"
+          "checksumValue": "66957ced6c49423736267413516f5a49d3b466fdd4af5523f25024693ee4be78"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/dashboard.py"
@@ -10105,7 +11077,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "35d5645993d8e4f0b37ab413dedd968a67c1f9de7a5166cc1bcb886539abc6ae"
+          "checksumValue": "47d5dc5f768dc82d7f0fcf01674c4dae54df2bd2203924d4601a10a32bcc792c"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/events.py"
@@ -10123,7 +11095,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "33cdad418ffa77b7a142210af30e3ce6c46b2cbe3d2aaf2f2e7835927e5b2d6d"
+          "checksumValue": "87c4b0df56ff0237e790e1fd35f64b75b8f2eae981e1e4c5e50bf606b88bae84"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/forensic.py"
@@ -10141,7 +11113,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3423e5d6562d99171c6103a014fbbd74e7cb6024537ae354c28f5f24b390d8ac"
+          "checksumValue": "d9ab2396740a5b3c1b9f33b3a9d4dbc3902f76a759f4f122ec4fd38254449898"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/intelligence.py"
@@ -10159,7 +11131,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "741488949634bedd28806b072d31f595b0a3061563eead299c35ec9b2eaa1b0f"
+          "checksumValue": "0618d1e9787f0a15253ead6c58ade2f1e1b4c91f4aaecfb676b975ef5197fcc5"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/logs.py"
@@ -10177,7 +11149,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "827d562bcbc5ac9d85412fc74e46816d3cf0a51d1b1c7800fec558f0314222f3"
+          "checksumValue": "2022abf6618780d604cee290b13d600582dd8e3a147db74e320ca4a32c294928"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/network.py"
@@ -10195,7 +11167,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f101b8acfd76ab092310cb47be0b93779143c58947b95ff01231e211c9dd5a2b"
+          "checksumValue": "0cd9ebfc9dc3e29d2978d9e3ba943442a872f2706eb748f9f3d0710c0d30147c"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/policy.py"
@@ -10213,7 +11185,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ae17fa5e1b55631e05a1624211bf343ef747818ccb1d0e7f6a0affa71ddffb70"
+          "checksumValue": "130e6f5a5431939fc04f910a31f0d8eba4ef3d9016a2326d2e9efcd84c8e3b49"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/rules.py"
@@ -10231,7 +11203,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "795384d7d5db3cdeffaa83cd841bf0bb55b6f643a68dc1c0096fef08951e9bda"
+          "checksumValue": "14b9f6eaf71847ebb203c765d040630cf1c6c3b724b3f0b1776e52075cd3f084"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/simulate.py"
@@ -10249,7 +11221,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0b420b1fe37b9d310af571de0a726f1d7f0691a7c957cc56552c9cbd0223513f"
+          "checksumValue": "7538af58d25f1eacfa6de1570f6bd8b453bb696ffb754bb8cc69e601dc86762c"
         }
       ],
       "filePath": "tools/legacy/aegisctl_commands_quarantined/status.py"
@@ -10267,7 +11239,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "38f727298ac1156fcee4bd566133be4305b9d68525412478a0d0aca5271779f3"
+          "checksumValue": "3fd4cfca301942b5f2ab107e7c45ca504e6daeeac87829e5973e7c876422903d"
         }
       ],
       "filePath": "tools/legacy/aegisctl_lifecycle_quarantined.py"
@@ -10285,7 +11257,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "462869b19b2436a3898c97e23adf95cc3a2192f56f44cc9c1071f818cb8bc7dd"
+          "checksumValue": "90257cb534ca30cc55adaf865c64be2af783829a513c9821c0b07ce3f6de0115"
         }
       ],
       "filePath": "tools/legacy/backup_recovery.py"
@@ -10303,7 +11275,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "90f3a7ef2e959cf4c28f18cdce76dd019c39cde5689728a2dbb2b50660217892"
+          "checksumValue": "c4913d3192ef1216c70351320a9cf37a23cbaac92542e5d1188db5e8a0ef8783"
         }
       ],
       "filePath": "tools/legacy/fix_component_labels_v2.py"
@@ -10321,7 +11293,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8742bb6470dd7ccc7e00d953c06bfc340d70bd01f8a6d10485a69135df8a8bec"
+          "checksumValue": "0b8d5ee14a7690a50ccea713ac5bb5a2436e451534f3f4294e73c13f913bc0c8"
         }
       ],
       "filePath": "tools/legacy/fix_console.py"
@@ -10339,7 +11311,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2b950915562ff9258cf019a7f4f5ab928c8809f898a028f2c04838fd3cf65457"
+          "checksumValue": "5460458c01cb052f963581173119979a5c759f95ef936bf380d6442688fcdecd"
         }
       ],
       "filePath": "tools/legacy/fix_console2.py"
@@ -10357,7 +11329,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1b7016f1821f1262611cc424c99751fd7dc8d14eb6bb225e871f471ecc684012"
+          "checksumValue": "0a7b1032e0a831aa8b98da96ae3d3e09aead43de053286bfdc9df58f9143d9a5"
         }
       ],
       "filePath": "tools/legacy/fix_forensics_parser.py"
@@ -10375,7 +11347,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e91b81fe79ef589e29eb7ec8624d26dd9959c1a1b12ad35b5ab196b1bb1e0bee"
+          "checksumValue": "3b3b3ff87184a884aa616ebb2a489f9c814cb0e885c5d64ee6176acaa5fc6b05"
         }
       ],
       "filePath": "tools/legacy/patch_forensics_cli.py"
@@ -10393,7 +11365,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3ee614c08d9344aeb1e5a6b55d352eed9a047e96b746210032a812ad51a3827d"
+          "checksumValue": "1e795be0ce7b93266d3be395e587826a5218d55ff8ed328849bf095c9554afc1"
         }
       ],
       "filePath": "tools/legacy/patch_forensics_list.zig.py"
@@ -10411,7 +11383,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "ce0de4823f8c9273c3ce0a334bfe948f7c6eafbf29226f4947139329b104259a"
+          "checksumValue": "f1638796cef4eceaf6023df67a8f2913365aaf2edbf914a3522a246d4c443524"
         }
       ],
       "filePath": "tools/legacy/patch_graph_daemon.py"
@@ -10429,7 +11401,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0dec0f7a5d792e4b1aa36e5e1be677ab2e1b623528f66ac3663bcb98ad172ac8"
+          "checksumValue": "55e942de2da6d16267202f4a5fb958097248224955b9d9e79274a7d5ad2eebad"
         }
       ],
       "filePath": "tools/legacy/patch_graph_watch.py"
@@ -10519,7 +11491,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e3e098d215a93a5e0ce684996388c9d06441022ce05ebfacd42db422fb95aa4e"
+          "checksumValue": "da1aac7b2b0dc2fa5d2536601ca97ba0ee2daa4cd0af704a04920e318f095840"
         }
       ],
       "filePath": "tools/legacy/update_auth.py"
@@ -10537,10 +11509,28 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0444fc19adaea7ce832a3d89cec3524b999fa8ce9c001627d7907fb9d219abac"
+          "checksumValue": "2f90261288fa5c55a8bcef049ea3337fe084ae4863508357ed28efece0a22f5c"
         }
       ],
       "filePath": "tools/legacy/update_console.py"
+    },
+    {
+      "name": "update_health_cmd.py",
+      "SPDXID": "SPDXRef-3a8342d8",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "46eacad85f91824d402f2281226f2bd6437a3a3571f2829bc5a115f637626bcb"
+        }
+      ],
+      "filePath": "tools/legacy/update_health_cmd.py"
     },
     {
       "name": "probe_control_pipe.py",
@@ -10555,7 +11545,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "37847ce23518b4b07043365bb904276cb99133de5e49394e8ffe603f7a52c930"
+          "checksumValue": "a1e17d824314fa619b6e6589aef663959fd9fd931f8a45e97cb2529a5510f399"
         }
       ],
       "filePath": "tools/probe_control_pipe.py"
@@ -10573,7 +11563,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f04fd7c61459c5267301910fa72586585a7db220e7fa1d1486f46abc7c8bf0e8"
+          "checksumValue": "e725924d5df936faa3dd10e718fa5e9582b058bebe6bef0b0c5b705c3cfde83f"
         }
       ],
       "filePath": "tools/rebuild_truth.py"
@@ -10591,7 +11581,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4abe12dd3264ed9bcd7b511308a607d81514c3fbaf48cbe27516bc7b66accb1b"
+          "checksumValue": "f2d88e4bf02de911dcd4a51a26bae002f2bca8009f890caf1a2fec9b4291de87"
         }
       ],
       "filePath": "tools/release_candidate.py"
@@ -10609,7 +11599,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d8c67628736e0c07e545b60bece00ce7e6bddd998eb351dea54f315f5ba9fdf3"
+          "checksumValue": "2812da818b6497c230d5de0ecbe6f7ab55a80f2755a6726d5d92d4c4c5801b0a"
         }
       ],
       "filePath": "tools/release_engineering.py"
@@ -10651,6 +11641,96 @@
       "filePath": "tools/service_watchdog.py"
     },
     {
+      "name": "sign_release.py",
+      "SPDXID": "SPDXRef-7b550baa",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "21fd42ed2eb4493d5a961bfdade18a732efe1299bafd315567a537f566259408"
+        }
+      ],
+      "filePath": "tools/sign_release.py"
+    },
+    {
+      "name": "soak_rate.py",
+      "SPDXID": "SPDXRef-1dd13623",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1875fb24511016ebade1c34cc180da862e9a7540367dade9caafaebffd41e619"
+        }
+      ],
+      "filePath": "tools/soak_rate.py"
+    },
+    {
+      "name": "stage_helpers.py",
+      "SPDXID": "SPDXRef-d6645af7",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d338814060be0f5a5f3d9d502f24f1ed9a0b215c67cabe2aac676cd89def7518"
+        }
+      ],
+      "filePath": "tools/stage_helpers.py"
+    },
+    {
+      "name": "stix_export.py",
+      "SPDXID": "SPDXRef-68c3f692",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2c2c8e80b0ab6703664a0a1775a005b08a2e3a33690f3bd981f3a5c5086d6f41"
+        }
+      ],
+      "filePath": "tools/stix_export.py"
+    },
+    {
+      "name": "taxii_push.py",
+      "SPDXID": "SPDXRef-8d0e1a07",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "87dc4aafc066bdddaba4b0a49e8a4f65c7e1852a1fe5ea38a5a53dd00ae80762"
+        }
+      ],
+      "filePath": "tools/taxii_push.py"
+    },
+    {
       "name": "truth.py",
       "SPDXID": "SPDXRef-b67328d8",
       "versionInfo": "5.0.0",
@@ -10663,28 +11743,10 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8ce741b07f2fe457084be5b97698dafc8fcafc5b209d642afaa95abae1cf65e8"
+          "checksumValue": "4ded8b0d7f7eafec2bcaffe07572c474d73f06211527821eec77695ffd0c46c1"
         }
       ],
       "filePath": "tools/truth.py"
-    },
-    {
-      "name": "update_health_cmd.py",
-      "SPDXID": "SPDXRef-267ee1f8",
-      "versionInfo": "5.0.0",
-      "supplier": "Organization: AEGIS",
-      "downloadLocation": "NOASSERTION",
-      "filesAnalyzed": false,
-      "licenseConcluded": "MIT",
-      "licenseDeclared": "MIT",
-      "copyrightText": "Copyright (c) 2026 AEGIS",
-      "checksums": [
-        {
-          "algorithm": "SHA256",
-          "checksumValue": "8f5b030d5dd67a5819e18666c152f2191ad16ce68ff30a95b9954fda93c7bbe6"
-        }
-      ],
-      "filePath": "tools/update_health_cmd.py"
     },
     {
       "name": "upgrade_rollback.py",
@@ -10703,6 +11765,42 @@
         }
       ],
       "filePath": "tools/upgrade_rollback.py"
+    },
+    {
+      "name": "verify_release_digest.py",
+      "SPDXID": "SPDXRef-430368c4",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "60caa33a712a6db3ee8e676ef0d4fa32f83352a6903d86a4657b712abfa9144e"
+        }
+      ],
+      "filePath": "tools/verify_release_digest.py"
+    },
+    {
+      "name": "wfp_filter_audit.py",
+      "SPDXID": "SPDXRef-605885b1",
+      "versionInfo": "5.0.0",
+      "supplier": "Organization: AEGIS",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "MIT",
+      "licenseDeclared": "MIT",
+      "copyrightText": "Copyright (c) 2026 AEGIS",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "332f6755e44b3a357b422560f035b8d4a3d8084cd44a4d2a723aa1fa9d198d1a"
+        }
+      ],
+      "filePath": "tools/wfp_filter_audit.py"
     },
     {
       "name": "package-lock.json",
@@ -10753,7 +11851,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "184925ba34676695f4b3427505eabe14a2be24eec2d42ec0589765db2060c36e"
+          "checksumValue": "6db33dbc9735a6b92a9a405c6e9d422b177582bad405a2bcace7804c4b399101"
         }
       ],
       "filePath": "ts_policy/src/compiler.ts"
@@ -10861,7 +11959,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "7cd67b24e0f7c78363583abe9092066966c194b48f7400914f6d9185e612ff55"
+          "checksumValue": "2ba1694f75bf6613a942681cc4c94159475aad7fc06510b1749869a6039e8b69"
         }
       ],
       "filePath": "ts_policy/tests/compiler.test.ts"

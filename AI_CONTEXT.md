@@ -4,7 +4,7 @@
 
 
 
-**HEAD:** `b955f919122fa60480f83cb5b5c1be10b557f0cd` (build source commit — ADR-0008)
+**HEAD:** `cc5fe8439fb70549f8bd8de92ccb05285849778d` (build source commit — ADR-0008)
 
 **BRANCH:** `codex/o2-etw-context`
 

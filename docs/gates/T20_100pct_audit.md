@@ -6,7 +6,7 @@
 
 - Component audit: **COMPLETE**
 - Release: **NOT SHIPPABLE** — open gates: soak_24h
-- Commit: `f32b387`
+- Commit: `09ced4f`
 - Part I modules: 66/66 pass
 - Part I production failures: 0
 - Part II holds: 5/5
@@ -16,11 +16,11 @@
 
 | Gate | State | Owner | Evidence |
 |---|---|---|---|
-| `truth_artifacts` | PASS | none | TRUTH_VALID — artifacts carry build source 10e19fa (ancestor of HEAD; source history and worktree clean) |
+| `truth_artifacts` | PASS | none | TRUTH_VALID — artifacts carry build source cc5fe84 (ancestor of HEAD; source history and worktree clean) |
 | `component_audit` | PASS | none | modules 66/66, prod failures 0, part_ii 5/5, golden path declared=True |
-| `release_signature` | PASS | owner | release\T20-final\a101c4f\signatures.json signs SHA256SUMS (B9299AA30FEA2D0B...) with a ed25519 key; commit a101c4f contains runtime 10e19fa |
-| `clean_host_e5` | PASS | owner | admin-evidence\e5-clean-host-20261114-222014\preflight-20261114-222014.json PASS with the loader under C:\Program Files\AEGIS NIDS |
-| `soak_24h` | OPEN | time | admin-evidence\e5-clean-host-20261117-soak3\soak-24h-delta-latest.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\e5-clean-host-20261117-process-soak\soak-24h-process-start.json at 24.62 h) predates the current source commit and does not close this gate |
+| `release_signature` | PASS | owner | release\T20-final\09ced4f\signatures.json signs SHA256SUMS (247B2170F7CEFB74...) with a ed25519 key; commit 09ced4f contains runtime cc5fe84 |
+| `clean_host_e5` | PASS | owner | admin-evidence\preflight-current-head-20261118.json PASS with the loader under C:\Program Files\AEGIS NIDS |
+| `soak_24h` | OPEN | time | no soak artifact declares a 24 h requirement |
 | `evidence_debt` | PASS | none | unnamed product files 0 <= baseline 0 |
 
 ## Part II - specialized holds
