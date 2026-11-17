@@ -206,7 +206,7 @@ pub fn build(b: *std.Build) void {
     }
 
     const run_tests = b.addRunArtifact(tests);
-    run_tests.addPathDir(b.pathFromRoot("target/helpers"));
+    if (helper_dir) |dir| run_tests.addPathDir(b.pathFromRoot(dir));
     run_tests.addPathDir(b.pathFromRoot("target/release"));
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
@@ -261,7 +261,7 @@ pub fn build(b: *std.Build) void {
         std.debug.print("WARNING: target/release/aegis_pep.lib not found for out-of-unit tests\n", .{});
     }
     const run_out_of_unit = b.addRunArtifact(out_of_unit_tests);
-    run_out_of_unit.addPathDir(b.pathFromRoot("target/helpers"));
+    if (helper_dir) |dir| run_out_of_unit.addPathDir(b.pathFromRoot(dir));
     run_out_of_unit.addPathDir(b.pathFromRoot("target/release"));
     const out_of_unit_step = b.step("test-out-of-unit", "Run integration/proof harness tests (operator scope)");
     out_of_unit_step.dependOn(&run_out_of_unit.step);

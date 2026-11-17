@@ -34,6 +34,9 @@ pub const EtwClasses = struct {
     /// set can act on (see shouldAdmitEtwWrite). Counted so the reduction is
     /// visible on queue.stats instead of looking like lost throughput.
     file_write_filtered: std.atomic.Value(u64) = std.atomic.Value(u64).init(0),
+    /// NameDelete rows with no current kernel-file rule signal. Counted at the
+    /// ETW producer so the volume reduction is visible rather than silent.
+    file_delete_filtered: std.atomic.Value(u64) = std.atomic.Value(u64).init(0),
     reg_create: std.atomic.Value(u64) = std.atomic.Value(u64).init(0),
     reg_set: std.atomic.Value(u64) = std.atomic.Value(u64).init(0),
     dropped_unmapped: std.atomic.Value(u64) = std.atomic.Value(u64).init(0),
@@ -181,6 +184,19 @@ pub fn shouldAdmitEtwWrite(path: []const u8) bool {
     return false;
 }
 
+/// QLOSS-ETW-DELFILTER-001: a NameDelete is useful only when it carries a
+/// kernel-file rule signal. Protected-tree paths remain actionable, as do the
+/// ransomware suffixes consumed by R1002. Generic user/temp churn is already
+/// covered by the minifilter create/rename lane and must not consume ETW share.
+pub fn shouldAdmitEtwNameDelete(path: []const u8) bool {
+    if (path.len == 0) return false;
+    if (shouldAdmitEtwWrite(path)) return true;
+    return containsIgnoreCase(path, ".locked") or
+        containsIgnoreCase(path, ".encrypted") or
+        containsIgnoreCase(path, ".cryptolocker") or
+        containsIgnoreCase(path, ".ransom");
+}
+
 /// Scan the raw TLV payload for a protected **file path** (kind 3 only).
 /// Used when the structured `FileName` decode is empty: the bytes are still
 /// the evidence of record. Only the FileName TLV is inspected — scanning the
@@ -205,6 +221,24 @@ pub fn payloadFileHasCriticalPath(payload: []const u8) bool {
             if (containsIgnoreCase(path, "\\startup\\")) return true;
             return false;
         }
+        off += len;
+    }
+    return false;
+}
+
+/// Inspect only the FileName TLV for a NameDelete rule signal. Scanning the
+/// whole payload would match the writing process image and re-admit churn.
+pub fn payloadFileHasDeleteSignal(payload: []const u8) bool {
+    if (payload.len < 4) return false;
+    if (payload[0] != 0x41 or payload[1] != 0x45 or
+        payload[2] != 0x47 or payload[3] != 0x54) return false;
+    var off: usize = 4;
+    while (off + 4 <= payload.len) {
+        const kind: u16 = @as(u16, payload[off]) | (@as(u16, payload[off + 1]) << 8);
+        const len: u16 = @as(u16, payload[off + 2]) | (@as(u16, payload[off + 3]) << 8);
+        off += 4;
+        if (off + len > payload.len) return false;
+        if (kind == 3) return shouldAdmitEtwNameDelete(payload[off .. off + len]);
         off += len;
     }
     return false;
@@ -344,10 +378,18 @@ fn etwCallback(ctx: *anyopaque, rec: *const etw.EtwEventRecord, ext_data: []cons
     // System32 write must not be the row the policy discards.
     const is_file_write = std.mem.eql(u8, &rec.provider_guid, &etw.KERNEL_FILE_GUID.guid) and
         rec.event_id == 0x10;
+    const is_file_delete = std.mem.eql(u8, &rec.provider_guid, &etw.KERNEL_FILE_GUID.guid) and
+        rec.event_id == 0x0B;
     const critical_write = is_file_write and
         (shouldAdmitEtwWrite(rec.filePath()) or payloadFileHasCriticalPath(ext_data));
     if (is_file_write and !critical_write) {
         _ = g_etw_classes.file_write_filtered.fetchAdd(1, .monotonic);
+        return;
+    }
+    const actionable_delete = is_file_delete and
+        (shouldAdmitEtwNameDelete(rec.filePath()) or payloadFileHasDeleteSignal(ext_data));
+    if (is_file_delete and !actionable_delete) {
+        _ = g_etw_classes.file_delete_filtered.fetchAdd(1, .monotonic);
         return;
     }
 
@@ -843,6 +885,48 @@ test "QLOSS-ETW-WRITEFILTER-001 filters generic writes and keeps a critical one"
     writeU16Le(&tlv, 6, @intCast(p2.len));
     @memcpy(tlv[8..][0..p2.len], p2);
     etwCallback(undefined, &payload_only, tlv[0 .. 8 + p2.len]);
+    try std.testing.expect(queue.queueDepth() > 0);
+    while (queue.popEvent()) |_| {}
+}
+
+test "QLOSS-ETW-DELFILTER-001 admits only actionable NameDelete paths" {
+    try std.testing.expect(shouldAdmitEtwNameDelete("C:\\Windows\\System32\\old.dll"));
+    try std.testing.expect(shouldAdmitEtwNameDelete("C:\\Users\\u\\Desktop\\invoice.locked"));
+    try std.testing.expect(shouldAdmitEtwNameDelete("D:\\drop\\payload.encrypted"));
+    try std.testing.expect(shouldAdmitEtwNameDelete(
+        "\\Device\\HarddiskVolume3\\Windows\\SysWOW64\\old.dll",
+    ));
+    try std.testing.expect(!shouldAdmitEtwNameDelete("C:\\Users\\u\\Documents\\report.docx"));
+    try std.testing.expect(!shouldAdmitEtwNameDelete("D:\\temp\\churn.tmp"));
+    try std.testing.expect(!shouldAdmitEtwNameDelete(""));
+}
+
+test "QLOSS-ETW-DELFILTER-001 filters generic deletes and keeps a signal" {
+    while (queue.popEvent()) |_| {}
+
+    var generic = etw.EtwEventRecord{
+        .provider_guid = etw.KERNEL_FILE_GUID.guid,
+        .event_id = 0x0B,
+    };
+    const generic_path = "C:\\Users\\u\\Documents\\report.docx";
+    @memcpy(generic.file_path[0..generic_path.len], generic_path);
+    generic.file_path_len = @intCast(generic_path.len);
+    const filtered_before = g_etw_classes.file_delete_filtered.load(.acquire);
+    etwCallback(undefined, &generic, generic_path);
+    try std.testing.expectEqual(
+        filtered_before + 1,
+        g_etw_classes.file_delete_filtered.load(.acquire),
+    );
+    try std.testing.expectEqual(@as(u64, 0), queue.queueDepth());
+
+    var signal = etw.EtwEventRecord{
+        .provider_guid = etw.KERNEL_FILE_GUID.guid,
+        .event_id = 0x0B,
+    };
+    const signal_path = "C:\\Users\\u\\Desktop\\invoice.locked";
+    @memcpy(signal.file_path[0..signal_path.len], signal_path);
+    signal.file_path_len = @intCast(signal_path.len);
+    etwCallback(undefined, &signal, signal_path);
     try std.testing.expect(queue.queueDepth() > 0);
     while (queue.popEvent()) |_| {}
 }
