@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-11-17T11:07:22.360407+00:00",
+  "generated_at": "2026-11-17T16:12:37.695839+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2480,
+  "total_files": 2481,
   "by_role": {
-    "documentation": 451,
+    "documentation": 452,
     "build-config": 250,
     "other": 21,
     "lockfile": 6,
@@ -961,6 +961,10 @@
       "role": "documentation"
     },
     "analysis/current-head/RETIRE-HOST-EFFECT-001-20261109.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/RULE-LAYER-FAILCLOSED-001-20261117.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -10245,5 +10249,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "b955f91"
+  "source_commit": "3aafce0"
 }

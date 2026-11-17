@@ -19,6 +19,19 @@ victim** and the Kali VM is the only attacker. There is no Win11 victim VM and
 no second host; lab work that needs enforcement runs in an approved
 maintenance window on this host with a hash-verified rollback.
 
+## Current execution update (2026-11-17)
+
+- `RULE-LAYER-FAILCLOSED-001` is committed at `3aafce0` with E2 tests and a
+  Windows production build. It closes only the cross-layer fallback when a
+  configured layer automaton is unavailable. Current-source E5 attribution,
+  the final rebuild/install, and the post-install soak remain open.
+- The full Zig suite passes (2,102 passed, 11 skipped) when `build/Release` is
+  on `PATH`. The default `zig build test` exposes a separate missing helper-DLL
+  search path in `build.zig`; fix that in its own patch before calling the gate
+  reproducible.
+- `GAP-QLOSS-ISOLATION-002` remains open and is next in the source work order.
+  Defer the final 24-hour soak until source and release artifacts are stable.
+
 ## 1. Open gaps (4)
 
 | ID | Sev | Level | What remains | Cost to close |

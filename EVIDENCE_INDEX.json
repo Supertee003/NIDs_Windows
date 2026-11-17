@@ -1,5 +1,5 @@
 {
-  "head_sha": "b955f919122fa60480f83cb5b5c1be10b557f0cd",
+  "head_sha": "3aafce00c8f9ce608c03583d2a04d5aa8b6f0de4",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-11-17",
   "generator_version": "3.0",
@@ -8411,6 +8411,46 @@
         "The stimulus was host-originated UDP over VMnet1, not an HTTP request from the Kali guest: the guest could not be driven for exec (vmrun runProgramInGuest returns 'A file was not found'), so the wire bytes came from the host side of the same captured interface.",
         "Two failed live attempts are part of the record: the check was able to fail, and did."
       ]
+    },
+    {
+      "id": "RULE-LAYER-FAILCLOSED-001-E2-20261117",
+      "head_sha": "3aafce00c8f9ce608c03583d2a04d5aa8b6f0de4",
+      "timestamp": "2026-11-17",
+      "level": "E2",
+      "flow_id": "DET-001",
+      "component": "src/pipeline/event_processor.zig, src/pipeline/runtime_state.zig, src/pipeline/rule_loader.zig, src/control/handler_registry.zig",
+      "title": "Unavailable rule-layer automata fail closed instead of borrowing the network AC",
+      "description": "After the first successful layered-ruleset swap, an event source whose configured layer has rules but no built AC now selects no automaton instead of falling back to g_active_ac. Payload-bearing skipped events increment g_ac_skipped_unavailable_layer, and metrics.snapshot serializes the count as rule_layer_unavailable_events. Empty layers remain no-match without a failure count; legacy fallback remains available only before layered mode. The RULE-LAYER filter passed 5/5 tests. The Windows production build passed after canonical Rust PEP and C user-mode helper builds. The complete Zig suite passed with build/Release on PATH (2,102 passed, 11 skipped); the default test-runner PATH issue remains a separate open item.",
+      "evidence_artifact": "analysis/current-head/RULE-LAYER-FAILCLOSED-001-20261117.md",
+      "artifacts": [
+        "analysis/current-head/RULE-LAYER-FAILCLOSED-001-20261117.md",
+        "src/pipeline/event_processor.zig",
+        "src/pipeline/runtime_state.zig",
+        "src/pipeline/rule_loader.zig",
+        "src/control/handler_registry.zig"
+      ],
+      "commands": [
+        "zig test src/all_tests.zig --test-filter RULE-LAYER",
+        "cargo build --release",
+        "cmake -B build -DBUILD_KERNEL_DRIVER=OFF",
+        "cmake --build build --config Release",
+        "zig build",
+        "zig build test --summary all",
+        "$env:PATH = \"$PWD\\build\\Release;$env:PATH\"; zig build test --summary all"
+      ],
+      "expected": "After layered activation, a configured but unavailable source layer never matches another layer; payload loss is counted and visible in metrics.",
+      "actual": "PASS: 5/5 focused tests; production zig build passed; full suite passed with the helper DLL directory on PATH (2,102 passed, 11 skipped, 0 failed). The default zig build test exposes the separate missing helper DLL PATH entry in build.zig.",
+      "result": "PASS_E2",
+      "limitations": [
+        "No live runtime install, service restart, E5 attribution measurement, or 24-hour soak was performed.",
+        "The production reloadRules() allocation/build-failure path was not fault-injected; tests pin the source-selection seam and its counter behavior.",
+        "Without build/Release on PATH, the test executable terminates with Windows STATUS_DLL_NOT_FOUND (0xC0000135); the full suite passes when that directory is supplied. Fix the build graph in a separate transaction.",
+        "This evidence does not close the broader RULE-LAYER-SCOPE-001 E5/soak requirement."
+      ],
+      "source_fixed_head": "3aafce0",
+      "source_fixed_note": "The layer-AC failure fallback is fixed at E2; broader live attribution and post-install soak remain open.",
+      "remaining": "Test-runner helper DLL PATH fix; E5 live attribution; post-install 24-hour soak; remaining v1.1/QLOSS decisions and work.",
+      "next_step": "Close the independent test-runner DLL PATH defect in its own patch transaction, finish remaining v1.1 source work, then rebuild/install, perform E5 checks, and begin the final soak."
     }
   ],
   "known_gaps": [
@@ -15011,7 +15051,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 24,
-    "E2_count": 125,
+    "E2_count": 126,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 104,

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-11-17T11:07:22.356732+00:00",
+  "generated_at": "2026-11-17T16:12:37.691688+00:00",
   "generator": "generate_truth_artifacts.py",
-  "repo_root": "D:\\NIDs_Windows",
-  "total_files": 2480,
+  "repo_root": "D:\\NIDs_Windows\\.manus\\worktrees\\gqdpidnmund6c83v5uk40n",
+  "total_files": 2481,
   "by_class": {
-    "canonical-docs": 466,
+    "canonical-docs": 467,
     "canonical-build": 261,
     "unclassified": 21,
     "canonical-source": 1307,
@@ -48,7 +48,7 @@
       "path": ".analysis/health-after-control-api-patch.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1976
+      "size": 1975
     },
     {
       "path": ".analysis/native-go-test.log.err",
@@ -60,7 +60,7 @@
       "path": ".analysis/native-verification-summary.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 375
+      "size": 366
     },
     {
       "path": ".analysis/native-zig-test.log.err",
@@ -258,13 +258,13 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8802
+      "size": 8496
     },
     {
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 58797
+      "size": 57817
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -636,7 +636,7 @@
       "path": "analysis/current-head/FIM-PROBE-IDENTITY-COMMENT-001-20261109.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2477
+      "size": 2476
     },
     {
       "path": "analysis/current-head/FIM-STOP-002-20261108.md",
@@ -666,7 +666,7 @@
       "path": "analysis/current-head/FOR-BATCH-001-20261108.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4218
+      "size": 4217
     },
     {
       "path": "analysis/current-head/FOREIGN-TOOLCHAIN-001-20261114.md",
@@ -900,7 +900,7 @@
       "path": "analysis/current-head/QLoss-E5-STEADY-WINDOW-20261109.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1864
+      "size": 1863
     },
     {
       "path": "analysis/current-head/QLOSS-ETW-PRIORITY-001-20261111.md",
@@ -973,6 +973,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5062
+    },
+    {
+      "path": "analysis/current-head/RULE-LAYER-FAILCLOSED-001-20261117.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5448
     },
     {
       "path": "analysis/current-head/RULE-LAYER-SCOPE-001-20261117.md",
@@ -1098,7 +1104,7 @@
       "path": "analysis/current-head/TEST-SCOPE-001-20261109.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4647
+      "size": 4563
     },
     {
       "path": "analysis/current-head/TIER2-CRATE-001-20261114.md",
@@ -1278,37 +1284,37 @@
       "path": "analysis/hostonly-wfp-20260922_215614/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 217
+      "size": 210
     },
     {
       "path": "analysis/hostonly-wfp-20260922_215614/wfp-proof.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 54185
+      "size": 53017
     },
     {
       "path": "analysis/hostonly-wfp-20260922_220510/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 108
+      "size": 104
     },
     {
       "path": "analysis/hostonly-wfp-20260929_162222/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 97
+      "size": 93
     },
     {
       "path": "analysis/KERNEL_FILE_SYNTHETIC_CANARY_20260924.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1128
+      "size": 1106
     },
     {
       "path": "analysis/KERNEL_PROCESS_SYNTHETIC_CANARY_20260924.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1263
+      "size": 1241
     },
     {
       "path": "analysis/KERNEL_RUNTIME_SERVICE_AUDIT_2026-10-02.md",
@@ -1320,7 +1326,7 @@
       "path": "analysis/L2_NATIVE_PIPE_EXACT_PROOF_20260924.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 955
+      "size": 934
     },
     {
       "path": "analysis/L2_NATIVE_PIPE_RUNTIME_PROOF_20260924.md",
@@ -1362,73 +1368,73 @@
       "path": "analysis/l7-hostonly-20260922_225758/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 171
+      "size": 165
     },
     {
       "path": "analysis/l7-hostonly-20260922_230010/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5
+      "size": 4
     },
     {
       "path": "analysis/l7-hostonly-20260922_230010/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 171
+      "size": 165
     },
     {
       "path": "analysis/l7-hostonly-20260922_230103/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5
+      "size": 4
     },
     {
       "path": "analysis/l7-hostonly-20260922_230103/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 171
+      "size": 165
     },
     {
       "path": "analysis/l7-hostonly-20260922_230145/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 171
+      "size": 165
     },
     {
       "path": "analysis/l7-hostonly-20260922_230256/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 122
+      "size": 116
     },
     {
       "path": "analysis/l7-hostonly-20260922_230256/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 171
+      "size": 165
     },
     {
       "path": "analysis/l7-hostonly-20260922_232340/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 122
+      "size": 116
     },
     {
       "path": "analysis/l7-hostonly-20260922_232340/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 171
+      "size": 165
     },
     {
       "path": "analysis/l7-hostonly-20260922_234614/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 122
+      "size": 116
     },
     {
       "path": "analysis/l7-hostonly-20260922_234614/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 171
+      "size": 165
     },
     {
       "path": "analysis/L7_HOSTONLY_PASS_20260922_234614.md",
@@ -1488,7 +1494,7 @@
       "path": "analysis/native-validation/summary.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 71
+      "size": 67
     },
     {
       "path": "analysis/NOSE_NPCAP_PIPE_HANDOFF_RESULT_20260922_234131.md",
@@ -1500,13 +1506,13 @@
       "path": "analysis/PHASE8_LAB_SCENARIO_MANIFEST.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 12121
+      "size": 11774
     },
     {
       "path": "analysis/PHASE8_LAB_SCENARIO_MANIFEST.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2354
+      "size": 2319
     },
     {
       "path": "analysis/PHASE8_LAB_SCENARIO_RESULTS.json",
@@ -1560,37 +1566,37 @@
       "path": "analysis/RULE_22_DETECTION_FIXTURE_MANIFEST.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 24169
+      "size": 23416
     },
     {
       "path": "analysis/RULE_22_DETECTION_FIXTURE_MANIFEST.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3940
+      "size": 3901
     },
     {
       "path": "analysis/RULE_22_OBSERVE_ONLY_MATCHING.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11771
+      "size": 11366
     },
     {
       "path": "analysis/RULE_22_OBSERVE_ONLY_MATCHING.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 94
+      "size": 91
     },
     {
       "path": "analysis/RULE_22_POLICY_MAPPING_DRAFT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16351
+      "size": 15829
     },
     {
       "path": "analysis/RULE_22_POLICY_MAPPING_DRAFT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3320
+      "size": 3285
     },
     {
       "path": "analysis/RULE_22_PRE_ATTACK_GAP_SCAN_20260923.md",
@@ -1602,43 +1608,43 @@
       "path": "analysis/RULE_22_PRE_ATTACK_READINESS_SCAN_20260924.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1232
+      "size": 1184
     },
     {
       "path": "analysis/RULE_22_QUALIFICATION_MATRIX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 22329
+      "size": 21646
     },
     {
       "path": "analysis/RULE_22_QUALIFICATION_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6291
+      "size": 6241
     },
     {
       "path": "analysis/RULE_22_SYNTHETIC_DETECTION_EVIDENCE.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 31544
+      "size": 30635
     },
     {
       "path": "analysis/RULE_22_SYNTHETIC_DETECTION_EVIDENCE.jsonl",
       "class": "unclassified",
       "role": "other",
-      "size": 23613
+      "size": 23590
     },
     {
       "path": "analysis/rules-22-run-20260922_181823_2208/summary.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 326
+      "size": 316
     },
     {
       "path": "analysis/rules-22-run-20260923_000110_940/summary.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 325
+      "size": 315
     },
     {
       "path": "analysis/run_native_validation.ps1",
@@ -1662,13 +1668,13 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 18760
+      "size": 18281
     },
     {
       "path": "brain/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 30
+      "size": 29
     },
     {
       "path": "brain/acceptance_gates.py",
@@ -1938,7 +1944,7 @@
       "path": "bridge/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 30
+      "size": 29
     },
     {
       "path": "bridge/aegis_adapter.cpp",
@@ -2004,13 +2010,13 @@
       "path": "bridge/bridge_status.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 1555
+      "size": 1553
     },
     {
       "path": "bridge/CMakeLists.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5417
+      "size": 5269
     },
     {
       "path": "build.zig",
@@ -2022,13 +2028,13 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 135213
+      "size": 131125
     },
     {
       "path": "build_truth.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4462
+      "size": 4342
     },
     {
       "path": "Cargo.lock",
@@ -2064,7 +2070,7 @@
       "path": "config/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "configs/aegis.conf",
@@ -2076,7 +2082,7 @@
       "path": "configs/canary_tests.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 5665
+      "size": 5476
     },
     {
       "path": "configs/cluster.example.json",
@@ -2094,13 +2100,13 @@
       "path": "configs/policy_trust.example.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 163
+      "size": 154
     },
     {
       "path": "configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "configs/Rules.json.before-reload-test",
@@ -2232,7 +2238,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 12512
+      "size": 12236
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -2556,7 +2562,7 @@
       "path": "docs/ai-context/10-current-phase.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 64778
+      "size": 64776
     },
     {
       "path": "docs/ai-context/governance.md",
@@ -2598,7 +2604,7 @@
       "path": "docs/architecture/authority-matrix.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3453
+      "size": 3397
     },
     {
       "path": "docs/architecture/BUILD-TRUTH.md",
@@ -2784,7 +2790,7 @@
       "path": "docs/BACKLOG-v1.1.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8504
+      "size": 9254
     },
     {
       "path": "docs/BASELINE_20260906.md",
@@ -2802,7 +2808,7 @@
       "path": "docs/CLI_COMMANDS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2039
+      "size": 1979
     },
     {
       "path": "docs/contracts/canonical-event-v1.md",
@@ -2850,73 +2856,73 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57530
+      "size": 56133
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1820
+      "size": 1784
     },
     {
       "path": "docs/gates/T20_final_regression.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11473
+      "size": 10994
     },
     {
       "path": "docs/gates/T20_final_regression.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 840
+      "size": 813
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/0c74e3f/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5431
+      "size": 5273
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/0c74e3f/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2942
+      "size": 2875
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/39fb44a/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5689
+      "size": 5531
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/39fb44a/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2942
+      "size": 2875
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/59c579c/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5684
+      "size": 5526
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/59c579c/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2942
+      "size": 2875
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/5dfc77d/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5428
+      "size": 5270
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/5dfc77d/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2942
+      "size": 2875
     },
     {
       "path": "docs/gates/waivers.json",
@@ -3114,7 +3120,7 @@
       "path": "docs/KERNEL_NIDS_COMPLETION_PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 116817
+      "size": 115753
     },
     {
       "path": "docs/MASTER_TARGET_ALIGNMENT_2026-09-14.md",
@@ -3498,325 +3504,325 @@
       "path": "evidence/milestone-1-2-20260922-163230/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 306
+      "size": 300
     },
     {
       "path": "evidence/milestone-1-2-20260922-163347/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 306
+      "size": 300
     },
     {
       "path": "evidence/milestone-1-2-20260922-163559/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 306
+      "size": 300
     },
     {
       "path": "evidence/milestone-1-2-20260922-163652/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 306
+      "size": 300
     },
     {
       "path": "evidence/milestone-1-2-20260922-163808/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 306
+      "size": 300
     },
     {
       "path": "evidence/milestone-1-2-20260922-163830/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 306
+      "size": 300
     },
     {
       "path": "evidence/milestone-1-2-20260922-163855/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 306
+      "size": 300
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 386
+      "size": 378
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 44
+      "size": 43
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4157
+      "size": 4150
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 618
+      "size": 596
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 114
+      "size": 110
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 243
+      "size": 233
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 31
+      "size": 30
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 386
+      "size": 378
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 44
+      "size": 43
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4157
+      "size": 4150
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 618
+      "size": 596
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 114
+      "size": 110
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 243
+      "size": 233
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 31
+      "size": 30
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 386
+      "size": 378
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 44
+      "size": 43
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4157
+      "size": 4150
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 618
+      "size": 596
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 114
+      "size": 110
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 243
+      "size": 233
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 31
+      "size": 30
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 386
+      "size": 378
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 44
+      "size": 43
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4157
+      "size": 4150
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 618
+      "size": 596
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 114
+      "size": 110
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 243
+      "size": 233
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 31
+      "size": 30
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 386
+      "size": 378
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 44
+      "size": 43
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4157
+      "size": 4150
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 618
+      "size": 596
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 114
+      "size": 110
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 59
+      "size": 55
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 243
+      "size": 233
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 31
+      "size": 30
     },
     {
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1412222
+      "size": 1415751
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 33440
+      "size": 32667
     },
     {
       "path": "go/aggregator/alert.go",
@@ -3954,7 +3960,7 @@
       "path": "lib/vis-9.1.2/vis-network.min.js",
       "class": "canonical-source",
       "role": "source",
-      "size": 468813
+      "size": 468787
     },
     {
       "path": "Makefile",
@@ -4128,7 +4134,7 @@
       "path": "nose/run_nose.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1327
+      "size": 1274
     },
     {
       "path": "nose/styles.go",
@@ -4176,7 +4182,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9693
+      "size": 9574
     },
     {
       "path": "pytest.ini",
@@ -4236,19 +4242,19 @@
       "path": "release/aegis-nids-windows-6.0.0-20261017_154714/configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 8843
+      "size": 8545
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20261017_154714/manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 2620
+      "size": 2566
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20261017_154714/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 354
+      "size": 353
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20261017_154714/scripts/install_aegis.ps1",
@@ -4260,7 +4266,7 @@
       "path": "release/T20-final/46b93dc/brain/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 33
+      "size": 32
     },
     {
       "path": "release/T20-final/46b93dc/brain/acceptance_gates.py",
@@ -4284,7 +4290,7 @@
       "path": "release/T20-final/46b93dc/brain/aegis_brain_cython/fast_scan.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 479511
+      "size": 468223
     },
     {
       "path": "release/T20-final/46b93dc/brain/aegis_brain_cython/fast_scan.pyx",
@@ -4332,7 +4338,7 @@
       "path": "release/T20-final/46b93dc/brain/cython/aegis_hotspot.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 1227641
+      "size": 1196879
     },
     {
       "path": "release/T20-final/46b93dc/brain/cython/aegis_hotspot.pxd",
@@ -4350,7 +4356,7 @@
       "path": "release/T20-final/46b93dc/brain/cython/cython_regex_scan.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 421867
+      "size": 411804
     },
     {
       "path": "release/T20-final/46b93dc/brain/cython/cython_regex_scan.pyx",
@@ -4536,7 +4542,7 @@
       "path": "release/T20-final/46b93dc/KNOWN_LIMITATIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 718
+      "size": 706
     },
     {
       "path": "release/T20-final/46b93dc/reports/T17_benchmark_results.md",
@@ -4548,13 +4554,13 @@
       "path": "release/T20-final/46b93dc/reports/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 89211
+      "size": 87009
     },
     {
       "path": "release/T20-final/46b93dc/reports/T20_final_regression.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11473
+      "size": 10994
     },
     {
       "path": "release/T20-final/46b93dc/requirements.txt",
@@ -4566,13 +4572,13 @@
       "path": "release/T20-final/46b93dc/ROLLBACK.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 449
+      "size": 441
     },
     {
       "path": "release/T20-final/46b93dc/SBOM.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 22316
+      "size": 21902
     },
     {
       "path": "release/T20-final/46b93dc/scripts/add_web_evidence.py",
@@ -4668,7 +4674,7 @@
       "path": "release/T20-final/46b93dc/scripts/aegis_status.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1073
+      "size": 1046
     },
     {
       "path": "release/T20-final/46b93dc/scripts/aegis_status.py",
@@ -4710,7 +4716,7 @@
       "path": "release/T20-final/46b93dc/scripts/build_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11132
+      "size": 10876
     },
     {
       "path": "release/T20-final/46b93dc/scripts/build_wfp_user_bridge.ps1",
@@ -4764,7 +4770,7 @@
       "path": "release/T20-final/46b93dc/scripts/diag_aegis_dirs.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3496
+      "size": 3378
     },
     {
       "path": "release/T20-final/46b93dc/scripts/diag_deep.bat",
@@ -4818,7 +4824,7 @@
       "path": "release/T20-final/46b93dc/scripts/install_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8593
+      "size": 8330
     },
     {
       "path": "release/T20-final/46b93dc/scripts/kali_hostonly_probe.sh",
@@ -4872,7 +4878,7 @@
       "path": "release/T20-final/46b93dc/scripts/run_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 29608
+      "size": 29507
     },
     {
       "path": "release/T20-final/46b93dc/scripts/run_control_receipt_probe.py",
@@ -5010,13 +5016,13 @@
       "path": "release/T20-final/46b93dc/scripts/setup_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3382
+      "size": 3252
     },
     {
       "path": "release/T20-final/46b93dc/scripts/stop_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1789
+      "size": 1769
     },
     {
       "path": "release/T20-final/46b93dc/scripts/summary_detection_path.py",
@@ -5076,13 +5082,13 @@
       "path": "release/T20-final/46b93dc/SHA256SUMS",
       "class": "unclassified",
       "role": "other",
-      "size": 19244
+      "size": 19053
     },
     {
       "path": "release/T20-final/46b93dc/signatures.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 193
+      "size": 187
     },
     {
       "path": "release/T20-final/46b93dc/tools/aegisctl/__init__.py",
@@ -5250,7 +5256,7 @@
       "path": "release/T20-final/7234d7a/brain/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 30
+      "size": 29
     },
     {
       "path": "release/T20-final/7234d7a/brain/acceptance_gates.py",
@@ -5328,7 +5334,7 @@
       "path": "release/T20-final/7234d7a/brain/cython/aegis_hotspot.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 1227641
+      "size": 1196879
     },
     {
       "path": "release/T20-final/7234d7a/brain/cython/aegis_hotspot.pxd",
@@ -5346,7 +5352,7 @@
       "path": "release/T20-final/7234d7a/brain/cython/bridge_ipc.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 684926
+      "size": 668968
     },
     {
       "path": "release/T20-final/7234d7a/brain/cython/bridge_ipc.pyx",
@@ -5358,7 +5364,7 @@
       "path": "release/T20-final/7234d7a/brain/cython/cython_regex_scan.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 421825
+      "size": 411762
     },
     {
       "path": "release/T20-final/7234d7a/brain/cython/cython_regex_scan.pyx",
@@ -5370,7 +5376,7 @@
       "path": "release/T20-final/7234d7a/brain/cython/sensor_pipe.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 332052
+      "size": 323909
     },
     {
       "path": "release/T20-final/7234d7a/brain/cython/sensor_pipe.pyx",
@@ -5550,13 +5556,13 @@
       "path": "release/T20-final/7234d7a/config/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/7234d7a/configs/canary_tests.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 5665
+      "size": 5476
     },
     {
       "path": "release/T20-final/7234d7a/configs/policies.json",
@@ -5568,7 +5574,7 @@
       "path": "release/T20-final/7234d7a/configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/7234d7a/installer/aegis.nsi",
@@ -5580,7 +5586,7 @@
       "path": "release/T20-final/7234d7a/KNOWN_LIMITATIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1130
+      "size": 1112
     },
     {
       "path": "release/T20-final/7234d7a/requirements.txt",
@@ -5592,13 +5598,13 @@
       "path": "release/T20-final/7234d7a/ROLLBACK.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 501
+      "size": 492
     },
     {
       "path": "release/T20-final/7234d7a/SBOM.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26112
+      "size": 25457
     },
     {
       "path": "release/T20-final/7234d7a/scripts/_probe_nose_proc.ps1",
@@ -5706,7 +5712,7 @@
       "path": "release/T20-final/7234d7a/scripts/aegis_status.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1274
+      "size": 1245
     },
     {
       "path": "release/T20-final/7234d7a/scripts/aegis_status.py",
@@ -5760,7 +5766,7 @@
       "path": "release/T20-final/7234d7a/scripts/build_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11243
+      "size": 10989
     },
     {
       "path": "release/T20-final/7234d7a/scripts/build_wfp_user_bridge.ps1",
@@ -5832,7 +5838,7 @@
       "path": "release/T20-final/7234d7a/scripts/diag_aegis_dirs.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3496
+      "size": 3378
     },
     {
       "path": "release/T20-final/7234d7a/scripts/diag_deep.bat",
@@ -5856,7 +5862,7 @@
       "path": "release/T20-final/7234d7a/scripts/e5-o2-remote-sink.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 421
+      "size": 409
     },
     {
       "path": "release/T20-final/7234d7a/scripts/e5_arbiter_handback.ps1",
@@ -6048,7 +6054,7 @@
       "path": "release/T20-final/7234d7a/scripts/install_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8601
+      "size": 8338
     },
     {
       "path": "release/T20-final/7234d7a/scripts/kali_attack_nids.py",
@@ -6294,7 +6300,7 @@
       "path": "release/T20-final/7234d7a/scripts/setup_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3382
+      "size": 3252
     },
     {
       "path": "release/T20-final/7234d7a/scripts/sign_wfp_driver_20261024.ps1",
@@ -6306,7 +6312,7 @@
       "path": "release/T20-final/7234d7a/scripts/stop_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 786
+      "size": 766
     },
     {
       "path": "release/T20-final/7234d7a/scripts/summary_detection_path.py",
@@ -6384,7 +6390,7 @@
       "path": "release/T20-final/7234d7a/SHA256SUMS",
       "class": "unclassified",
       "role": "other",
-      "size": 26522
+      "size": 26267
     },
     {
       "path": "release/T20-final/7234d7a/signatures.json",
@@ -6474,7 +6480,7 @@
       "path": "release/T20-final/9ebee9b/brain/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 30
+      "size": 29
     },
     {
       "path": "release/T20-final/9ebee9b/brain/acceptance_gates.py",
@@ -6552,7 +6558,7 @@
       "path": "release/T20-final/9ebee9b/brain/cython/aegis_hotspot.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 1227641
+      "size": 1196879
     },
     {
       "path": "release/T20-final/9ebee9b/brain/cython/aegis_hotspot.pxd",
@@ -6570,7 +6576,7 @@
       "path": "release/T20-final/9ebee9b/brain/cython/bridge_ipc.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 684926
+      "size": 668968
     },
     {
       "path": "release/T20-final/9ebee9b/brain/cython/bridge_ipc.pyx",
@@ -6582,7 +6588,7 @@
       "path": "release/T20-final/9ebee9b/brain/cython/cython_regex_scan.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 421825
+      "size": 411762
     },
     {
       "path": "release/T20-final/9ebee9b/brain/cython/cython_regex_scan.pyx",
@@ -6594,7 +6600,7 @@
       "path": "release/T20-final/9ebee9b/brain/cython/sensor_pipe.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 332052
+      "size": 323909
     },
     {
       "path": "release/T20-final/9ebee9b/brain/cython/sensor_pipe.pyx",
@@ -6774,13 +6780,13 @@
       "path": "release/T20-final/9ebee9b/config/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/9ebee9b/configs/canary_tests.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 5665
+      "size": 5476
     },
     {
       "path": "release/T20-final/9ebee9b/configs/policies.json",
@@ -6792,7 +6798,7 @@
       "path": "release/T20-final/9ebee9b/configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/9ebee9b/installer/aegis.nsi",
@@ -6804,7 +6810,7 @@
       "path": "release/T20-final/9ebee9b/KNOWN_LIMITATIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1130
+      "size": 1112
     },
     {
       "path": "release/T20-final/9ebee9b/requirements.txt",
@@ -6816,13 +6822,13 @@
       "path": "release/T20-final/9ebee9b/ROLLBACK.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 501
+      "size": 492
     },
     {
       "path": "release/T20-final/9ebee9b/SBOM.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26112
+      "size": 25457
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/_probe_nose_proc.ps1",
@@ -6930,7 +6936,7 @@
       "path": "release/T20-final/9ebee9b/scripts/aegis_status.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1274
+      "size": 1245
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/aegis_status.py",
@@ -6984,7 +6990,7 @@
       "path": "release/T20-final/9ebee9b/scripts/build_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11243
+      "size": 10989
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/build_wfp_user_bridge.ps1",
@@ -7056,7 +7062,7 @@
       "path": "release/T20-final/9ebee9b/scripts/diag_aegis_dirs.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3496
+      "size": 3378
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/diag_deep.bat",
@@ -7080,7 +7086,7 @@
       "path": "release/T20-final/9ebee9b/scripts/e5-o2-remote-sink.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 421
+      "size": 409
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/e5_arbiter_handback.ps1",
@@ -7272,7 +7278,7 @@
       "path": "release/T20-final/9ebee9b/scripts/install_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8601
+      "size": 8338
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/kali_attack_nids.py",
@@ -7518,7 +7524,7 @@
       "path": "release/T20-final/9ebee9b/scripts/setup_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3382
+      "size": 3252
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/sign_wfp_driver_20261024.ps1",
@@ -7530,7 +7536,7 @@
       "path": "release/T20-final/9ebee9b/scripts/stop_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 786
+      "size": 766
     },
     {
       "path": "release/T20-final/9ebee9b/scripts/summary_detection_path.py",
@@ -7608,7 +7614,7 @@
       "path": "release/T20-final/9ebee9b/SHA256SUMS",
       "class": "unclassified",
       "role": "other",
-      "size": 26522
+      "size": 26267
     },
     {
       "path": "release/T20-final/9ebee9b/signatures.json",
@@ -7698,7 +7704,7 @@
       "path": "release/T20-final/a101c4f/brain/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 30
+      "size": 29
     },
     {
       "path": "release/T20-final/a101c4f/brain/acceptance_gates.py",
@@ -7776,7 +7782,7 @@
       "path": "release/T20-final/a101c4f/brain/cython/aegis_hotspot.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 1227641
+      "size": 1196879
     },
     {
       "path": "release/T20-final/a101c4f/brain/cython/aegis_hotspot.pxd",
@@ -7794,7 +7800,7 @@
       "path": "release/T20-final/a101c4f/brain/cython/bridge_ipc.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 684926
+      "size": 668968
     },
     {
       "path": "release/T20-final/a101c4f/brain/cython/bridge_ipc.pyx",
@@ -7806,7 +7812,7 @@
       "path": "release/T20-final/a101c4f/brain/cython/cython_regex_scan.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 421825
+      "size": 411762
     },
     {
       "path": "release/T20-final/a101c4f/brain/cython/cython_regex_scan.pyx",
@@ -7818,7 +7824,7 @@
       "path": "release/T20-final/a101c4f/brain/cython/sensor_pipe.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 332052
+      "size": 323909
     },
     {
       "path": "release/T20-final/a101c4f/brain/cython/sensor_pipe.pyx",
@@ -7998,13 +8004,13 @@
       "path": "release/T20-final/a101c4f/config/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/a101c4f/configs/canary_tests.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 5665
+      "size": 5476
     },
     {
       "path": "release/T20-final/a101c4f/configs/policies.json",
@@ -8016,7 +8022,7 @@
       "path": "release/T20-final/a101c4f/configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/a101c4f/installer/aegis.nsi",
@@ -8028,7 +8034,7 @@
       "path": "release/T20-final/a101c4f/KNOWN_LIMITATIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1130
+      "size": 1112
     },
     {
       "path": "release/T20-final/a101c4f/requirements.txt",
@@ -8040,13 +8046,13 @@
       "path": "release/T20-final/a101c4f/ROLLBACK.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 501
+      "size": 492
     },
     {
       "path": "release/T20-final/a101c4f/SBOM.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26112
+      "size": 25457
     },
     {
       "path": "release/T20-final/a101c4f/scripts/_probe_nose_proc.ps1",
@@ -8154,7 +8160,7 @@
       "path": "release/T20-final/a101c4f/scripts/aegis_status.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1274
+      "size": 1245
     },
     {
       "path": "release/T20-final/a101c4f/scripts/aegis_status.py",
@@ -8208,7 +8214,7 @@
       "path": "release/T20-final/a101c4f/scripts/build_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11243
+      "size": 10989
     },
     {
       "path": "release/T20-final/a101c4f/scripts/build_wfp_user_bridge.ps1",
@@ -8280,7 +8286,7 @@
       "path": "release/T20-final/a101c4f/scripts/diag_aegis_dirs.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3496
+      "size": 3378
     },
     {
       "path": "release/T20-final/a101c4f/scripts/diag_deep.bat",
@@ -8304,7 +8310,7 @@
       "path": "release/T20-final/a101c4f/scripts/e5-o2-remote-sink.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 421
+      "size": 409
     },
     {
       "path": "release/T20-final/a101c4f/scripts/e5_arbiter_handback.ps1",
@@ -8496,7 +8502,7 @@
       "path": "release/T20-final/a101c4f/scripts/install_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8601
+      "size": 8338
     },
     {
       "path": "release/T20-final/a101c4f/scripts/kali_attack_nids.py",
@@ -8742,7 +8748,7 @@
       "path": "release/T20-final/a101c4f/scripts/setup_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3382
+      "size": 3252
     },
     {
       "path": "release/T20-final/a101c4f/scripts/sign_wfp_driver_20261024.ps1",
@@ -8754,7 +8760,7 @@
       "path": "release/T20-final/a101c4f/scripts/stop_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 786
+      "size": 766
     },
     {
       "path": "release/T20-final/a101c4f/scripts/summary_detection_path.py",
@@ -8832,7 +8838,7 @@
       "path": "release/T20-final/a101c4f/SHA256SUMS",
       "class": "unclassified",
       "role": "other",
-      "size": 26522
+      "size": 26267
     },
     {
       "path": "release/T20-final/a101c4f/signatures.json",
@@ -8922,7 +8928,7 @@
       "path": "release/T20-final/ad7948c/brain/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 30
+      "size": 29
     },
     {
       "path": "release/T20-final/ad7948c/brain/acceptance_gates.py",
@@ -9000,7 +9006,7 @@
       "path": "release/T20-final/ad7948c/brain/cython/aegis_hotspot.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 1227641
+      "size": 1196879
     },
     {
       "path": "release/T20-final/ad7948c/brain/cython/aegis_hotspot.pxd",
@@ -9018,7 +9024,7 @@
       "path": "release/T20-final/ad7948c/brain/cython/bridge_ipc.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 684926
+      "size": 668968
     },
     {
       "path": "release/T20-final/ad7948c/brain/cython/bridge_ipc.pyx",
@@ -9030,7 +9036,7 @@
       "path": "release/T20-final/ad7948c/brain/cython/cython_regex_scan.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 421825
+      "size": 411762
     },
     {
       "path": "release/T20-final/ad7948c/brain/cython/cython_regex_scan.pyx",
@@ -9042,7 +9048,7 @@
       "path": "release/T20-final/ad7948c/brain/cython/sensor_pipe.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 332052
+      "size": 323909
     },
     {
       "path": "release/T20-final/ad7948c/brain/cython/sensor_pipe.pyx",
@@ -9222,13 +9228,13 @@
       "path": "release/T20-final/ad7948c/config/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/ad7948c/configs/canary_tests.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 5665
+      "size": 5476
     },
     {
       "path": "release/T20-final/ad7948c/configs/policies.json",
@@ -9240,7 +9246,7 @@
       "path": "release/T20-final/ad7948c/configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9035
+      "size": 8731
     },
     {
       "path": "release/T20-final/ad7948c/installer/aegis.nsi",
@@ -9252,7 +9258,7 @@
       "path": "release/T20-final/ad7948c/KNOWN_LIMITATIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1130
+      "size": 1112
     },
     {
       "path": "release/T20-final/ad7948c/requirements.txt",
@@ -9264,13 +9270,13 @@
       "path": "release/T20-final/ad7948c/ROLLBACK.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 501
+      "size": 492
     },
     {
       "path": "release/T20-final/ad7948c/SBOM.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26112
+      "size": 25457
     },
     {
       "path": "release/T20-final/ad7948c/scripts/_probe_nose_proc.ps1",
@@ -9378,7 +9384,7 @@
       "path": "release/T20-final/ad7948c/scripts/aegis_status.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1274
+      "size": 1245
     },
     {
       "path": "release/T20-final/ad7948c/scripts/aegis_status.py",
@@ -9432,7 +9438,7 @@
       "path": "release/T20-final/ad7948c/scripts/build_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11243
+      "size": 10989
     },
     {
       "path": "release/T20-final/ad7948c/scripts/build_wfp_user_bridge.ps1",
@@ -9504,7 +9510,7 @@
       "path": "release/T20-final/ad7948c/scripts/diag_aegis_dirs.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3496
+      "size": 3378
     },
     {
       "path": "release/T20-final/ad7948c/scripts/diag_deep.bat",
@@ -9528,7 +9534,7 @@
       "path": "release/T20-final/ad7948c/scripts/e5-o2-remote-sink.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 421
+      "size": 409
     },
     {
       "path": "release/T20-final/ad7948c/scripts/e5_arbiter_handback.ps1",
@@ -9720,7 +9726,7 @@
       "path": "release/T20-final/ad7948c/scripts/install_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8601
+      "size": 8338
     },
     {
       "path": "release/T20-final/ad7948c/scripts/kali_attack_nids.py",
@@ -9966,7 +9972,7 @@
       "path": "release/T20-final/ad7948c/scripts/setup_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3382
+      "size": 3252
     },
     {
       "path": "release/T20-final/ad7948c/scripts/sign_wfp_driver_20261024.ps1",
@@ -9978,7 +9984,7 @@
       "path": "release/T20-final/ad7948c/scripts/stop_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 786
+      "size": 766
     },
     {
       "path": "release/T20-final/ad7948c/scripts/summary_detection_path.py",
@@ -10056,7 +10062,7 @@
       "path": "release/T20-final/ad7948c/SHA256SUMS",
       "class": "unclassified",
       "role": "other",
-      "size": 26522
+      "size": 26267
     },
     {
       "path": "release/T20-final/ad7948c/signatures.json",
@@ -10158,7 +10164,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23767
+      "size": 23219
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -10176,7 +10182,7 @@
       "path": "sbom.spdx.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 361635
+      "size": 350604
     },
     {
       "path": "scripts/_probe_nose_proc.ps1",
@@ -10284,7 +10290,7 @@
       "path": "scripts/aegis_status.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1274
+      "size": 1245
     },
     {
       "path": "scripts/aegis_status.py",
@@ -10338,7 +10344,7 @@
       "path": "scripts/build_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11243
+      "size": 10989
     },
     {
       "path": "scripts/build_wfp_user_bridge.ps1",
@@ -10410,7 +10416,7 @@
       "path": "scripts/diag_aegis_dirs.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3496
+      "size": 3378
     },
     {
       "path": "scripts/diag_deep.bat",
@@ -10434,7 +10440,7 @@
       "path": "scripts/e5-o2-remote-sink.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 421
+      "size": 409
     },
     {
       "path": "scripts/e5_arbiter_handback.ps1",
@@ -10620,7 +10626,7 @@
       "path": "scripts/install_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8601
+      "size": 8338
     },
     {
       "path": "scripts/kali_hostonly_probe.sh",
@@ -10860,7 +10866,7 @@
       "path": "scripts/setup_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3382
+      "size": 3252
     },
     {
       "path": "scripts/sign_wfp_driver_20261024.ps1",
@@ -10872,7 +10878,7 @@
       "path": "scripts/stop_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 786
+      "size": 766
     },
     {
       "path": "scripts/summary_detection_path.py",
@@ -10968,7 +10974,7 @@
       "path": "shared/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 30
+      "size": 29
     },
     {
       "path": "shared/abi/pep_abi.md",
@@ -11160,7 +11166,7 @@
       "path": "src/capture/npcap_adapter.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 20559
+      "size": 20179
     },
     {
       "path": "src/capture/npcap_capture.zig",
@@ -11298,7 +11304,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 163171
+      "size": 164022
     },
     {
       "path": "src/control/protocol.zig",
@@ -11592,7 +11598,7 @@
       "path": "src/federation/federation_tcp.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 44730
+      "size": 43558
     },
     {
       "path": "src/federation/node_registry.zig",
@@ -11778,7 +11784,7 @@
       "path": "src/pipeline/event_processor.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 57884
+      "size": 60755
     },
     {
       "path": "src/pipeline/event_queue.zig",
@@ -11808,13 +11814,13 @@
       "path": "src/pipeline/rule_loader.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 34152
+      "size": 34197
     },
     {
       "path": "src/pipeline/runtime_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 24086
+      "size": 24442
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
@@ -12420,7 +12426,7 @@
       "path": "src/tests/integration/golden_path_e3.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 12213
+      "size": 11911
     },
     {
       "path": "src/tests/integration/hids_integration.zig",
@@ -12912,7 +12918,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 24685
+      "size": 24007
     },
     {
       "path": "tests/__init__.py",
@@ -12972,7 +12978,7 @@
       "path": "tests/brain/test_error_counter.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4271
+      "size": 4164
     },
     {
       "path": "tests/brain/test_hot_reload.py",
@@ -13068,19 +13074,19 @@
       "path": "tests/contracts/event_vectors/event_vectors/golden_vectors.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4260
+      "size": 4113
     },
     {
       "path": "tests/contracts/event_vectors/event_vectors/README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2467
+      "size": 2402
     },
     {
       "path": "tests/contracts/event_vectors/event_vectors/vectors_metadata.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 7339
+      "size": 7101
     },
     {
       "path": "tests/contracts/event_vectors/generate_test_vectors.py",
@@ -13116,13 +13122,13 @@
       "path": "tests/contracts/federation_vectors/README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 951
+      "size": 926
     },
     {
       "path": "tests/contracts/federation_vectors/vectors_metadata.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 861
+      "size": 834
     },
     {
       "path": "tests/contracts/policy_signing/generate_policy_vectors.mjs",
@@ -13218,7 +13224,7 @@
       "path": "tests/cython/PROFILE_REPORT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1220
+      "size": 1192
     },
     {
       "path": "tests/cython/test_cython_benchmark.py",
@@ -13350,7 +13356,7 @@
       "path": "tests/pep/test_t8_rust_pep.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 11505
+      "size": 11251
     },
     {
       "path": "tests/policy_signing/test_t7_signed_policy.py",
@@ -13578,7 +13584,7 @@
       "path": "tests/runtime/test_golden_path.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 18867
+      "size": 18415
     },
     {
       "path": "tests/runtime/test_harness_integration.py",
@@ -13662,7 +13668,7 @@
       "path": "tests/runtime/test_version.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 8569
+      "size": 8363
     },
     {
       "path": "tests/runtime/test_web_sse.py",
@@ -14148,7 +14154,7 @@
       "path": "tests/vectors/rules22/R0089.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1035
+      "size": 1002
     },
     {
       "path": "tests/vectors/rules22/R1001.json",
@@ -14298,7 +14304,7 @@
       "path": "tests/wfp/test_t11_windows_host.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 18137
+      "size": 17719
     },
     {
       "path": "tests/wfp/test_wfp_payload_slice.py",
@@ -14895,5 +14901,5 @@
       "size": 624
     }
   ],
-  "source_commit": "b955f91"
+  "source_commit": "3aafce0"
 }
