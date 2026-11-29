@@ -44,8 +44,9 @@ $ExpectedOther = @{
   'aegis-nose.exe' = '8C05FE485D2548DF50C83F5BEA792F4228FEAE387306668A439912A39A7D24D4'
   'aegis_pep.dll'  = '6E05AAE1BAE000C8D2C1A841EFF9B65035E5131066FFB43800AD414659564926'
 }
+$ToolsDir    = Join-Path $Repo 'tools'
 $RepoDaemon  = Join-Path $Repo 'zig-out\bin\aegis_nids.exe'
-$CheckScript = Join-Path $Repo 'tools\host_soak_check.py'
+$CheckScript = Join-Path $ToolsDir 'host_soak_check.py'
 $ScriptPath  = $PSCommandPath
 
 function Log { param($m) $line = '[{0}] {1}' -f (Get-Date -Format 'yyyy-MM-ddTHH:mm:ssK'), $m; Add-Content -LiteralPath $script:LogFile -Value $line }
@@ -53,9 +54,16 @@ function HashOf { param($p) if (Test-Path -LiteralPath $p) { (Get-FileHash -Lite
 function ReadJson { param($p) Get-Content -LiteralPath $p -Raw | ConvertFrom-Json }
 function WriteJson { param($o,$p) $o | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $p -Encoding UTF8 }
 function ProbeHealth {
-  param($py,$helper)
-  $raw = & $py $helper $Repo 2>&1 | Out-String
-  if ($LASTEXITCODE -ne 0) { throw "health probe failed: $raw" }
+  param($py,$helper,$tools)
+  # Native stderr under ErrorActionPreference=Stop becomes a terminating
+  # NativeCommandError. Capture it as text and judge by exit code instead.
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    $raw = & $py $helper $tools 2>&1 | Out-String
+    $code = $LASTEXITCODE
+  } finally { $ErrorActionPreference = $prev }
+  if ($code -ne 0) { throw "health probe failed (exit $code): $raw" }
   return ($raw | ConvertFrom-Json)
 }
 
@@ -173,7 +181,7 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
   # G. wait for genuinely clean health (degraded=false, all loss counters 0).
   $clean = $false; $bad = @()
   for ($i = 0; $i -lt 30; $i++) {
-    $h  = ProbeHealth $PythonPath $probePy
+    $h  = ProbeHealth $PythonPath $probePy $ToolsDir
     $di = $h.data_integrity
     $bad = @()
     if ($h.degraded -eq $true -or "$($h.state)".ToUpper() -eq 'DEGRADED') { $bad += 'DEGRADED' }
@@ -192,10 +200,15 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
   # H. T is set only AFTER clean health; initial gate with no budget flags.
   $T = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
   Log "SOAK_START=$T BUILD_SOURCE=$BuildSource"
-  & $PythonPath $CheckScript --start $T --hours 24 --baseline auto `
-      --baseline-out (Join-Path $RunDir 'soak.baseline.json') `
-      --json (Join-Path $RunDir 'soak-initial.json') 2>&1 | Add-Content -LiteralPath $script:LogFile
-  Log "INITIAL_EXIT=$LASTEXITCODE"
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & $PythonPath $CheckScript --start $T --hours 24 --baseline auto `
+        --baseline-out (Join-Path $RunDir 'soak.baseline.json') `
+        --json (Join-Path $RunDir 'soak-initial.json') 2>&1 | Add-Content -LiteralPath $script:LogFile
+    $initialExit = $LASTEXITCODE
+  } finally { $ErrorActionPreference = $prev }
+  Log "INITIAL_EXIT=$initialExit"
   $init = ReadJson (Join-Path $RunDir 'soak-initial.json')
   if ($init.verdict -ne 'IN_PROGRESS' -or $init.problems.Count -ne 0 -or $init.daemon_health_state -ne 'RUNNING') {
     throw "preflight not clean: verdict=$($init.verdict) health=$($init.daemon_health_state) problems=$($init.problems -join '; ')"
@@ -253,10 +266,14 @@ else {
 
   Log 'WINDOW_ELAPSED running_final_check'
   $resultPath = Join-Path $RunDir 'result.json'
-  & $PythonPath $CheckScript --start $T --hours 24 `
-      --baseline (Join-Path $RunDir 'soak.baseline.json') --json $resultPath 2>&1 |
-      Add-Content -LiteralPath $script:LogFile
-  $exit = $LASTEXITCODE
+  $prev = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try {
+    & $PythonPath $CheckScript --start $T --hours 24 `
+        --baseline (Join-Path $RunDir 'soak.baseline.json') --json $resultPath 2>&1 |
+        Add-Content -LiteralPath $script:LogFile
+    $exit = $LASTEXITCODE
+  } finally { $ErrorActionPreference = $prev }
   Log "FINAL_CHECK_EXIT=$exit"
   $report = ReadJson $resultPath
   Log "CHECK verdict=$($report.verdict) elapsed=$($report.elapsed_hours) problems=$($report.problems -join '; ')"

@@ -109,6 +109,23 @@ counter. Recycling only the daemon cannot clear it. The script now recycles
 `AegisMinifilter` too before `T`, reloads it first, and logs the last bad
 state into `transcript.txt` for diagnosis. No budget, gate or verdict changed.
 
+### 09:24 / 09:47 runs — services recycled, health probe crashed
+
+Both runs reached `SERVICES_ALL_RUNNING_AFTER_RECYCLE` and then died with a
+PowerShell `NativeCommandError` wrapping a Python traceback. Root cause was in
+the script, not the host: the health helper received the repo root as
+`sys.argv[1]` instead of `<repo>\tools`, so `from aegisctl.client import
+AegisClient` raised `ModuleNotFoundError: No module named 'aegisctl'`. Because
+`$ErrorActionPreference='Stop'`, merged native stderr became a terminating
+error before the script could read the exit code.
+
+Fixed: the helper now receives `Join-Path $Repo 'tools'`, and every native
+Python invocation temporarily switches to `ErrorActionPreference='Continue'`,
+captures output and checks `$LASTEXITCODE` explicitly. A direct re-run of the
+unchanged helper with the corrected path now returns
+`state=RUNNING degraded=false ring=0 pipe=0 queue=0` (read-only check after the
+09:47 recycle). No gate, threshold or verdict changed.
+
 ## Residual risk (stated honestly)
 
 - Recycling `AegisNids` briefly stops the IDS daemon. If it fails to restart,
