@@ -39,6 +39,29 @@ After this reconciliation was committed as `f467f5443063eb4dfaf14b3c004bdab9fc3c
 
 The records-only amendment that adds these run IDs triggers its own CI runs; those runs are bookkeeping only, are not a separate validation gate and are not credited here. No source, workflow or threshold changed.
 
+## 2c. Read at the VOID / pre-arm records commits
+
+After the `c01e809` soak window was honestly recorded VOID and the pre-arm
+clock gate was added, both workflows were read to completion for every pushed
+records commit since `f467f54`:
+
+| Commit | AEGIS CI | Host Regression (Phase T+K) | Meaning |
+|---|---|---|---|
+| `d595b2f` (correct soak handoff) | run `46070411876` — success | run `46070411975` — success | Both green |
+| `44ea815` (VOID record for `20261128-051541`) | run `46210623194` — success | run `46210623074` — success | Both green; `gh run watch --exit-status` returned 0 |
+| `f33431d` (pre-arm clock gate) | run `46210771841` — success | run `46210771797` — success | Both green; `gh run watch --exit-status` returned 0 |
+
+All required jobs passed in each AEGIS CI run (including `Python Control Plane
+Tests`, `Zig Build & Test`, the WDK driver build, `Cross-language CI Matrix` and
+`Package Release`); the tag-only installer/release steps remain skipped by
+design and are not creditable as an E7/release claim. Non-fatal GitHub
+annotations (Node 20 deprecation, cache save/restore 400, absent `go.sum` cache
+key) are runner infrastructure notices on green jobs, not PASS evidence and not
+failures. The records-only commit that adds these run IDs triggers its own CI
+runs; those are bookkeeping only, are not a separate validation gate and are
+not credited here. No source, workflow, threshold, verdict or gate changed;
+`soak_24h` remains OPEN.
+
 ## 3. The one historical failure, diagnosed
 
 `AEGIS CI` at `6de0184` failed in `Python Control Plane Tests`
@@ -61,9 +84,9 @@ and `f5c9b1a`. No test was skipped, xfailed, guarded or relaxed to achieve this.
 ## 4. Completion gate and boundaries
 
 - Repository-side CI reconciliation is **PASS**: all pushed records commits at
-  and after `e20f46f` through `f467f54` have both required workflows green; the
-  single earlier failure is HISTORICAL and explained by the records-level fix
-  above.
+  and after `e20f46f` through `f33431d` (including `d595b2f` and `44ea815`) have
+  both required workflows green; the single earlier failure is HISTORICAL and
+  explained by the records-level fix above.
 - This does **not** close `soak_24h`; the board remains **5/6 PASS, NOT
   SHIPPABLE** with `soak_24h` alone OPEN.
 - CI green does not create E5/E6/E7, driver signing, a new release identity or
