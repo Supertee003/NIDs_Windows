@@ -77,3 +77,21 @@ the byte-level comparison above. AGENTS.md STOP-THE-LINE names
 
 Nothing in this record closes a gate, creates an E5/E6/E7 claim, or authorizes
 a host action.
+
+## Resolution prepared (2026-11-29, repo-side only)
+
+The owner requested a complete runnable package. Repo-side preparation is
+recorded in `analysis/current-head/BUILD-ARTIFACTS-C01E809-20261129.md`,
+`analysis/current-head/owner-run/RUNBOOK-OWNER-CURRENT-C01E809.md` and
+`analysis/current-head/owner-run/owner-soak-current-c01e809.ps1`.
+
+Scope of the prepared fix: install **only** the stale daemon from the
+current-source build (`F0E8E4E4…`), verify-but-do-not-replace the already valid
+nose (`8C05FE48…`) and PEP (`6E05AAE1…`), recycle `AegisNids` to reset daemon-side
+loss counters, require a clean preflight, then arm the SYSTEM finalizer at
+exactly `T + 24 h`. No gate, threshold, budget, verdict or soak rule changes.
+
+Executing that script is an owner-only host action. The agent has not installed
+anything, recycled any service, registered any task or run any soak. `soak_24h`
+remains OPEN and the board remains 5/6 PASS — NOT SHIPPABLE until real 24-hour
+artifacts are consumed.
