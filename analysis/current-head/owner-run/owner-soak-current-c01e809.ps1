@@ -111,46 +111,64 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
   }
   Log 'PRE_INSTALL_BACKUP_WRITTEN'
 
-  # D. STOP the daemon first: Windows locks a running .exe, so copying over it
-  #    fails with "access denied" while AegisNids is Running. This was verified
-  #    at 09:18 on 2026-11-29 (three runs stopped after PRE_INSTALL_BACKUP_WRITTEN).
+  # D. Stop BOTH the daemon and the minifilter before the window.
+  #    * Windows locks a running .exe, so overwriting aegis_nids.exe while
+  #      AegisNids is Running fails (observed 09:18 2026-11-29).
+  #    * minifilter_ring_dropped is a KERNEL-side cumulative counter polled
+  #      from the driver via GET_STATS (src/capture/minifilter_reader.zig:278).
+  #      Restarting only the daemon cannot reset it; only a driver reload can.
+  #      Observed 09:21: daemon recycled but ring stayed at 100723 -> DEGRADED.
   try {
     Stop-Service AegisNids -Force -ErrorAction Stop
+    Start-Sleep -Seconds 1
+    Stop-Service AegisMinifilter -Force -ErrorAction Stop
     Start-Sleep -Seconds 2
-    Log 'DAEMON_STOPPED_FOR_INSTALL'
-  } catch {
-    throw "could not stop AegisNids to release the binary lock: $($_.Exception.Message); no install, no task"
-  }
-
-  # E. install ONLY the daemon. On any failure, restore the pre-install binary
-  #    and restart the service so the host is not left without an IDS daemon.
-  try {
-    Copy-Item -LiteralPath $RepoDaemon -Destination (Join-Path $Install $Daemon) -Force -ErrorAction Stop
-    $installedHash = HashOf (Join-Path $Install $Daemon)
-    if ($installedHash -ne $PinDaemon) {
-      throw "post-install daemon hash $installedHash != $PinDaemon"
-    }
-    Log "INSTALLED_CURRENT_SOURCE_DAEMON hash=$installedHash"
+    Log 'DAEMON_AND_MINIFILTER_STOPPED_FOR_INSTALL'
   } catch {
     $why = $_.Exception.Message
-    Copy-Item -LiteralPath (Join-Path $RunDir "backup\$Daemon") -Destination (Join-Path $Install $Daemon) -Force -ErrorAction SilentlyContinue
+    Start-Service AegisMinifilter -ErrorAction SilentlyContinue
     Start-Service AegisNids -ErrorAction SilentlyContinue
-    throw "daemon install failed: $why. Original binary restored from $RunDir\backup and service restart attempted; no task armed"
+    throw "could not stop AegisNids/AegisMinifilter: $why; services restart attempted; no install, no task"
   }
 
-  # F. start the new daemon; this resets daemon-side loss counters.
-  #    nose/PEP/minifilter are NOT touched.
+  # E. install ONLY the daemon if it is not already the pinned build.
+  #    nose/PEP are never replaced. On failure restore the backup and restart.
+  $installedHash = HashOf (Join-Path $Install $Daemon)
+  if ($installedHash -ne $PinDaemon) {
+    try {
+      Copy-Item -LiteralPath $RepoDaemon -Destination (Join-Path $Install $Daemon) -Force -ErrorAction Stop
+      $installedHash = HashOf (Join-Path $Install $Daemon)
+      if ($installedHash -ne $PinDaemon) { throw "post-install hash $installedHash != $PinDaemon" }
+      Log "INSTALLED_CURRENT_SOURCE_DAEMON hash=$installedHash"
+    } catch {
+      $why = $_.Exception.Message
+      Copy-Item -LiteralPath (Join-Path $RunDir "backup\$Daemon") -Destination (Join-Path $Install $Daemon) -Force -ErrorAction SilentlyContinue
+      Start-Service AegisMinifilter -ErrorAction SilentlyContinue
+      Start-Service AegisNids -ErrorAction SilentlyContinue
+      throw "daemon install failed: $why. Original binary restored from $RunDir\backup; services restart attempted; no task armed"
+    }
+  } else {
+    Log "DAEMON_ALREADY_CURRENT_SOURCE hash=$installedHash (recycle only)"
+  }
+
+  # F. reload the minifilter first (fresh kernel counters), then start the
+  #    daemon. No runtime swap happens after this point, before T.
   try {
+    Start-Service AegisMinifilter -ErrorAction Stop
+    Start-Sleep -Seconds 2
     Start-Service AegisNids -ErrorAction Stop
-    Log 'DAEMON_RESTARTED_WITH_CURRENT_SOURCE'
+    Log 'MINIFILTER_AND_DAEMON_RESTARTED'
   } catch {
-    throw "AegisNids start after install failed: $($_.Exception.Message). Original binary is in $RunDir\backup; do NOT start soak"
+    $why = $_.Exception.Message
+    Start-Service AegisMinifilter -ErrorAction SilentlyContinue
+    Start-Service AegisNids -ErrorAction SilentlyContinue
+    throw "service restart after recycle failed: $why. Backup in $RunDir\backup; do NOT start soak"
   }
   Start-Sleep -Seconds 3
   foreach ($s in @('AegisNids','AegisAggregator','AegisWfp','AegisMinifilter')) {
     if ((Get-Service $s).Status -ne 'Running') { throw "after recycle $s is not Running; do NOT start soak" }
   }
-  Log 'DAEMON_RECYCLED services_all_running'
+  Log 'SERVICES_ALL_RUNNING_AFTER_RECYCLE'
 
   # G. wait for genuinely clean health (degraded=false, all loss counters 0).
   $clean = $false; $bad = @()
@@ -165,7 +183,10 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
     if ($bad.Count -eq 0) { $clean = $true; break }
     Start-Sleep -Seconds 3
   }
-  if (-not $clean) { throw "preflight health not clean after recycle: $($bad -join '; '); no task armed" }
+  if (-not $clean) {
+    Log "HEALTH_NOT_CLEAN $($bad -join '; ')"
+    throw "preflight health not clean after recycle: $($bad -join '; '); no task armed"
+  }
   Log 'HEALTH_CLEAN_AFTER_RECYCLE degraded=false loss_counters=0'
 
   # H. T is set only AFTER clean health; initial gate with no budget flags.

@@ -36,11 +36,14 @@ them; the agent does not):
 2. Fail closed if `AEGIS_LOSS_BUDGET` exists, `AEGIS_NOSE_IFACE` is not
    `\Device\NPF_Loopback`, or any of the four services is not Running.
 3. Write `baseline.json` and back up the three installed files to `backup\`.
-4. Stop `AegisNids` first. Windows locks a running `.exe`, so an in-place copy
-   fails with access denied while the service is Running.
-5. Install **only** `aegis_nids.exe` from the current-source build, verify its
-   hash, then start `AegisNids` again. On any failure the original binary is
-   restored from `backup\` and the service restart is attempted.
+4. Stop **both** `AegisNids` and `AegisMinifilter`. Windows locks a running
+   `.exe`, and `minifilter_ring_dropped` is a kernel-side cumulative counter
+   polled from the driver (`src/capture/minifilter_reader.zig:278`) — only a
+   driver reload resets it.
+5. Install **only** `aegis_nids.exe` if it is not already the pinned build;
+   verify the hash. Then start `AegisMinifilter` first and `AegisNids` second.
+   On any failure the original binary is restored from `backup\` and both
+   services are restarted.
 6. Wait until health is `RUNNING`, `degraded=false`, and every loss counter is
    `0`. Fail closed otherwise — **no task is armed**.
 7. Set `T` only after clean health, run the initial gate with no budget flags,
@@ -90,6 +93,21 @@ Cause: the script copied over `aegis_nids.exe` while `AegisNids` was Running;
 Windows holds a lock on the executing image. The script now stops the service
 before the copy, starts it afterwards, and rolls back to the backup on any
 failure. No gate, threshold or verdict was changed to accommodate this.
+
+### 09:21 run — install succeeded, preflight still DEGRADED
+
+The run at `09:21:26` completed the install: installed daemon is now
+`F0E8E4E44C9776F0FC6FF20BF88122C3A08C072F60886A238D7E9AB9BEBD561F` and all
+four services are Running. It still armed no task because health stayed
+`DEGRADED` with `reason=data_loss_observed` and
+`minifilter_ring_dropped=100723` while every other loss counter was `0`.
+
+Read-only sampling across 12 s showed that value **frozen**, and source
+`src/capture/minifilter_reader.zig:271-278` proves it is copied from the
+kernel driver's `GET_STATS` `DroppedEvents` — a cumulative, driver-lifetime
+counter. Recycling only the daemon cannot clear it. The script now recycles
+`AegisMinifilter` too before `T`, reloads it first, and logs the last bad
+state into `transcript.txt` for diagnosis. No budget, gate or verdict changed.
 
 ## Residual risk (stated honestly)
 
