@@ -111,22 +111,40 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
   }
   Log 'PRE_INSTALL_BACKUP_WRITTEN'
 
-  # D. install ONLY the daemon from the current-source build.
-  Copy-Item -LiteralPath $RepoDaemon -Destination (Join-Path $Install $Daemon) -Force
-  $installedHash = HashOf (Join-Path $Install $Daemon)
-  if ($installedHash -ne $PinDaemon) {
-    throw "post-install daemon hash $installedHash != $PinDaemon; STOP (backup in $RunDir\backup)"
-  }
-  Log "INSTALLED_CURRENT_SOURCE_DAEMON hash=$installedHash"
-
-  # E. recycle AegisNids only. This resets daemon-side loss counters and loads
-  #    the new binary. nose/PEP/minifilter are NOT touched.
+  # D. STOP the daemon first: Windows locks a running .exe, so copying over it
+  #    fails with "access denied" while AegisNids is Running. This was verified
+  #    at 09:18 on 2026-11-29 (three runs stopped after PRE_INSTALL_BACKUP_WRITTEN).
   try {
     Stop-Service AegisNids -Force -ErrorAction Stop
-    Start-Sleep -Seconds 3
-    Start-Service AegisNids -ErrorAction Stop
+    Start-Sleep -Seconds 2
+    Log 'DAEMON_STOPPED_FOR_INSTALL'
   } catch {
-    throw "AegisNids recycle failed: $($_.Exception.Message). Backups are in $RunDir\backup. Do NOT start soak."
+    throw "could not stop AegisNids to release the binary lock: $($_.Exception.Message); no install, no task"
+  }
+
+  # E. install ONLY the daemon. On any failure, restore the pre-install binary
+  #    and restart the service so the host is not left without an IDS daemon.
+  try {
+    Copy-Item -LiteralPath $RepoDaemon -Destination (Join-Path $Install $Daemon) -Force -ErrorAction Stop
+    $installedHash = HashOf (Join-Path $Install $Daemon)
+    if ($installedHash -ne $PinDaemon) {
+      throw "post-install daemon hash $installedHash != $PinDaemon"
+    }
+    Log "INSTALLED_CURRENT_SOURCE_DAEMON hash=$installedHash"
+  } catch {
+    $why = $_.Exception.Message
+    Copy-Item -LiteralPath (Join-Path $RunDir "backup\$Daemon") -Destination (Join-Path $Install $Daemon) -Force -ErrorAction SilentlyContinue
+    Start-Service AegisNids -ErrorAction SilentlyContinue
+    throw "daemon install failed: $why. Original binary restored from $RunDir\backup and service restart attempted; no task armed"
+  }
+
+  # F. start the new daemon; this resets daemon-side loss counters.
+  #    nose/PEP/minifilter are NOT touched.
+  try {
+    Start-Service AegisNids -ErrorAction Stop
+    Log 'DAEMON_RESTARTED_WITH_CURRENT_SOURCE'
+  } catch {
+    throw "AegisNids start after install failed: $($_.Exception.Message). Original binary is in $RunDir\backup; do NOT start soak"
   }
   Start-Sleep -Seconds 3
   foreach ($s in @('AegisNids','AegisAggregator','AegisWfp','AegisMinifilter')) {
@@ -134,7 +152,7 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
   }
   Log 'DAEMON_RECYCLED services_all_running'
 
-  # F. wait for genuinely clean health (degraded=false, all loss counters 0).
+  # G. wait for genuinely clean health (degraded=false, all loss counters 0).
   $clean = $false; $bad = @()
   for ($i = 0; $i -lt 30; $i++) {
     $h  = ProbeHealth $PythonPath $probePy
@@ -150,7 +168,7 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
   if (-not $clean) { throw "preflight health not clean after recycle: $($bad -join '; '); no task armed" }
   Log 'HEALTH_CLEAN_AFTER_RECYCLE degraded=false loss_counters=0'
 
-  # G. T is set only AFTER clean health; initial gate with no budget flags.
+  # H. T is set only AFTER clean health; initial gate with no budget flags.
   $T = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
   Log "SOAK_START=$T BUILD_SOURCE=$BuildSource"
   & $PythonPath $CheckScript --start $T --hours 24 --baseline auto `
@@ -167,7 +185,7 @@ print(json.dumps(AegisClient().send("health").get("data", {})))
   }
   Log 'PREFLIGHT_CLEAN verdict=IN_PROGRESS health=RUNNING all_loss_counters=0'
 
-  # H. arm SYSTEM finalizer at EXACTLY T + 24 h; same file, -Mode finalize.
+  # I. arm SYSTEM finalizer at EXACTLY T + 24 h; same file, -Mode finalize.
   $c = [Globalization.CultureInfo]::InvariantCulture
   $target = [datetime]::ParseExact($T,'yyyy-MM-ddTHH:mm:ss',$c).AddHours(24)
   $taskName = "AegisNidsSoakFinalizeCurrentC01E809_$Stamp"

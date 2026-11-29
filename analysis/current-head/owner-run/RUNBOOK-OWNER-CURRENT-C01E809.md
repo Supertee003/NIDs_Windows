@@ -36,9 +36,11 @@ them; the agent does not):
 2. Fail closed if `AEGIS_LOSS_BUDGET` exists, `AEGIS_NOSE_IFACE` is not
    `\Device\NPF_Loopback`, or any of the four services is not Running.
 3. Write `baseline.json` and back up the three installed files to `backup\`.
-4. Install **only** `aegis_nids.exe` from the current-source build.
-5. Recycle `AegisNids` (stops/starts that service only) to load the new binary
-   and reset daemon-side loss counters.
+4. Stop `AegisNids` first. Windows locks a running `.exe`, so an in-place copy
+   fails with access denied while the service is Running.
+5. Install **only** `aegis_nids.exe` from the current-source build, verify its
+   hash, then start `AegisNids` again. On any failure the original binary is
+   restored from `backup\` and the service restart is attempted.
 6. Wait until health is `RUNNING`, `degraded=false`, and every loss counter is
    `0`. Fail closed otherwise — **no task is armed**.
 7. Set `T` only after clean health, run the initial gate with no budget flags,
@@ -78,6 +80,16 @@ T + 24 h` to the second, installed hashes match `start.json`,
 At `T + 24 h` the SYSTEM task runs `-Mode finalize`, which writes `result.json`
 with `verdict`, `elapsed_hours`, `restore.verified` and `finalize.log`. The
 agent consumes only those real artifacts. PASS is never pre-declared.
+
+## Observed failure at 09:18 and the correction
+
+Three attempts at `09:18:32`, `09:18:39` and `09:18:57` created run directories
+but stopped immediately after `PRE_INSTALL_BACKUP_WRITTEN`. No task was armed
+and the installed daemon is still the stale `6F548AF7…` (read-only hash check).
+Cause: the script copied over `aegis_nids.exe` while `AegisNids` was Running;
+Windows holds a lock on the executing image. The script now stops the service
+before the copy, starts it afterwards, and rolls back to the backup on any
+failure. No gate, threshold or verdict was changed to accommodate this.
 
 ## Residual risk (stated honestly)
 
