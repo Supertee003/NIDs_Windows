@@ -41,6 +41,22 @@ No current-source start/finalize script has been supplied in the tree. The agent
 
 The owner needs to send only the run directory / `result.json` path and confirmation that cleanup and arming are complete. The agent then applies the unchanged acceptance rule in §2 and the read-only consume/rebaseline sequence in `docs/PATH-TO-COMPLETE.md` §3. This subsection changes no gate and is not soak evidence.
 
+### 2b. Pre-arm verification gate and exact clock (added after the `20261128-051541` VOID)
+
+Run `20261128-051541` was voided because no SYSTEM finalizer existed at the target end; see `analysis/current-head/SOAK-VOID-NO-FINALIZER-C01E809-20261128.md`. Before any new window, the owner arms the finalizer and **confirms all three gates below while the agent reads them back read-only**. The agent does not arm, run or edit host scripts.
+
+**Clock rule (no approximation):** let `T` be `soak_start` from the new `soak-initial.json`, with microseconds removed, in the operator's local `+07:00` clock. The target end is exactly `T + 24 h`. The SYSTEM task's `-At` must equal that instant, and the final check must pass the same `T` as `--start --hours 24`. Example: preflight written at `2026-11-29T08:30:00` → finalizer at `2026-11-30T08:30:00`; a preflight at `09:00:00` → finalizer at `2026-11-30T09:00:00`. There is no valid fixed end time until a new `T` is actually recorded.
+
+| Gate | Owner check | Required result |
+|---|---|---|
+| 1 | `Get-ScheduledTask -TaskName '<the task name you chose>'` and inspect its `Actions` | Task exists (`Ready`); `Execute`/`Arguments` point to a **real, existing** finalizer path and contain the new `T` — never `<your-approved-finalizer>.ps1` |
+| 2 | `Get-ScheduledTaskInfo -TaskName '<same>' \| Select-Object NextRunTime` | equals `T + 24 h` exactly |
+| 3 | Installed hashes, service env and preflight | `6F548AF7…` / `8C05FE48…` / `6E05AAE1…`; no `AEGIS_LOSS_BUDGET`; `AEGIS_NOSE_IFACE=\Device\NPF_Loopback`; all four services `Running`; preflight `problems=[]`, `daemon_health_state=RUNNING`, `minifilter_ring_dropped=0`, deltas `0` |
+
+Only after all three pass may the clock be treated as running. Then leave the host untouched: no restart, copy, driver swap, agent I/O or sleep until the finalizer writes `result.json`, `finalize.log` and the transcript at their real paths. The finalizer must restore from its own backup and report the true `restore.verified`.
+
+**When it is "finished":** at `T + 24 h` the finalizer writes the verdict. If it is a real PASS, the agent then consumes artifacts, rebaselines and re-runs the checks — allow roughly 15–30 min for that records work and another ~10 min for both CI workflows. If it is FAIL/VOID, the honest record is written immediately and `soak_24h` stays OPEN. These durations are planning estimates, not evidence.
+
 ## 3. Card B — source rebaseline decision (#47/#50/#51/#53)
 
 **Owner must decide:** whether to authorize patch transactions for #47 items 1–3 (minifilter unload UAF/race, `FltCloseClientPort`, persistent WFP block filters) and 6 (per-file release-gate verification), plus #50 kernel/WFP, #51 network parity and #53 testing maturity; and whether a new **authorized host window** is granted for driver-load / full matrix checks.
