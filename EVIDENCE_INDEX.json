@@ -12036,6 +12036,34 @@
       "status_basis": "verbatim result.json SHA-256 19D12276FA1C143BF3383BE6486E49F0C7872D91B257878ABE0AF478C2075323 and verbatim-manifest.json byte-exact source/copy hash equality"
     },
     {
+      "id": "SOAK-VOID-NO-FINALIZER-C01E809-20261128",
+      "head_sha": "c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce",
+      "timestamp": "2026-11-29",
+      "title": "c01e809 soak run 20261128-051541 is VOID: wall clock passed but no SYSTEM finalizer, 24 h verdict or restore artifact exists",
+      "level": "E0",
+      "component": "owner soak preflight + host runtime + scheduled finalizer",
+      "flow_id": "pinned runtime -> clean preflight -> mid-window snapshot -> no finalizer -> VOID",
+      "description": "Run 20261128-051541 started at 2026-11-28T05:24:00 with the pinned c01e809 runtime (6F548AF7..., 8C05FE48..., 6E05AAE1...), loss_budget=0, shed_budget=0, health RUNNING, problems=[] and zero counter deltas. A snapshot at 05:30:10 was written to soak-final.json but is itself verdict=IN_PROGRESS with elapsed_hours=0.1. At 2026-11-29T08:00:09, after the 24 h target end, the run directory held no result.json, finalize.log, start.json, baseline.json or transcript.txt; no finalizer task was listed by Get-ScheduledTask or schtasks, no matching task XML or PSScheduledJob/service existed, the TaskScheduler Operational log was disabled, and the only hidden PowerShell was the aegis-nose launcher. Installed hashes were still the pinned c01e809 set, so no verified restore occurred. The window is VOID; soak_24h stays OPEN; no gate, threshold, verdict, PASS, E5/E6/E7, signature or driver-load claim is created.",
+      "files_verified": [
+        "analysis/current-head/SOAK-VOID-NO-FINALIZER-C01E809-20261128.md",
+        "analysis/current-head/raw-c01e809-20261128-051541/soak.baseline.json",
+        "analysis/current-head/raw-c01e809-20261128-051541/soak-initial.json",
+        "analysis/current-head/raw-c01e809-20261128-051541/soak-final.json",
+        "analysis/current-head/raw-c01e809-20261128-051541/verbatim-manifest.json"
+      ],
+      "tests": [],
+      "result": "VOID_NO_FINALIZER_NO_EVIDENCE_CREDIT",
+      "finding": "Clean preflight and a stable pinned runtime, but no final check, no verdict and no restore artifact; the window cannot be credited.",
+      "evidence_artifact": "analysis/current-head/SOAK-VOID-NO-FINALIZER-C01E809-20261128.md",
+      "limitations": [
+        "No result.json exists; elapsed_hours>=24 and restore.verified=true are unproven.",
+        "soak-final.json is a 0.1 h IN_PROGRESS snapshot, not a 24 h final check.",
+        "No PASS, E5/E6/E7, signature or driver-load proof is created."
+      ],
+      "status": "VOIDED",
+      "status_basis": "verbatim-manifest.json source/copy SHA-256 equality for the three JSON files; absence of result.json and finalizer task recorded by read-only inspection"
+    },
+    {
       "id": "OWNER-KEY-ATTESTATION-AA3B7B0-20261128",
       "head_sha": "aa3b7b0161e425e54155d5767737bffcde7939b5",
       "timestamp": "2026-11-28",
@@ -19167,7 +19195,7 @@
     }
   ],
   "evidence_level_summary": {
-    "E0_count": 5,
+    "E0_count": 6,
     "E1_count": 55,
     "E2_count": 178,
     "E3_count": 19,

@@ -1,0 +1,62 @@
+{
+  "record_id": "SOAK-VOID-NO-FINALIZER-C01E809-20261128",
+  "captured_at": "2026-11-29T08:00:09+07:00",
+  "source_run_dir": "D:\\aegis-tmp\\owner-soak-c01e809-20261128-051541",
+  "destination_dir": "analysis/current-head/raw-c01e809-20261128-051541",
+  "copy_method": "byte-for-byte Copy-Item; SHA-256 verified equal for source and copy; no transcode and no value edits",
+  "files": [
+    {
+      "name": "soak.baseline.json",
+      "source_sha256": "0C053C438F4E981E890B2563E33FC75F315346A9C0D46ABA8BC671F7D40FCE7B",
+      "copy_sha256": "0C053C438F4E981E890B2563E33FC75F315346A9C0D46ABA8BC671F7D40FCE7B",
+      "bytes": 599,
+      "source_last_write_time": "2026-11-28T05:24:00.6708719+07:00",
+      "hash_match": true
+    },
+    {
+      "name": "soak-initial.json",
+      "source_sha256": "62637201A943FA101CA363AB88464538D534D79BE2DC7045A7D372284D0FA4EA",
+      "copy_sha256": "62637201A943FA101CA363AB88464538D534D79BE2DC7045A7D372284D0FA4EA",
+      "bytes": 2177,
+      "source_last_write_time": "2026-11-28T05:24:01.1003597+07:00",
+      "hash_match": true
+    },
+    {
+      "name": "soak-final.json",
+      "source_sha256": "E8048E5D8B634BA7096B49E2DFDD34ECA36467E2BA61E8B7965BFB3A0C5E3093",
+      "copy_sha256": "E8048E5D8B634BA7096B49E2DFDD34ECA36467E2BA61E8B7965BFB3A0C5E3093",
+      "bytes": 2170,
+      "source_last_write_time": "2026-11-28T05:30:10.5189916+07:00",
+      "hash_match": true,
+      "content_note": "This file is a 0.1 h IN_PROGRESS snapshot, not a 24 h final check."
+    }
+  ],
+  "absent_at_capture": [
+    "result.json",
+    "finalize.log",
+    "start.json",
+    "baseline.json",
+    "transcript.txt"
+  ],
+  "not_copied": [
+    {
+      "name": "nose.stderr.txt",
+      "reason": "0 bytes at source and held open by the live aegis-nose.exe process; no hash equality claimed"
+    }
+  ],
+  "clock_note": "Filesystem LastWriteTime values follow the operator's +07:00 local clock; no UTC conversion is claimed.",
+  "verdict_in_verbatim_copy": {
+    "soak-initial.json": {
+      "verdict": "IN_PROGRESS",
+      "elapsed_hours": 0.0,
+      "problems_count": 0
+    },
+    "soak-final.json": {
+      "verdict": "IN_PROGRESS",
+      "elapsed_hours": 0.1,
+      "problems_count": 0
+    },
+    "result.json": "ABSENT"
+  },
+  "no_claim": "This copy records a voided window with no final verdict. It is not a PASS, does not close soak_24h, and creates no E5/E6/E7, signature or driver-load claim."
+}
