@@ -1,5 +1,15 @@
 #Requires -RunAsAdministrator
 <#
+  ************************************************************************
+  WITHDRAWN — DO NOT RUN — STOP-THE-LINE (2026-11-29)
+  Reason: build/runtime mismatch. `zig build` at c01e809 produces daemon
+  F0E8E4E44C9776F0FC6FF20BF88122C3A08C072F60886A238D7E9AB9BEBD561F, but the
+  installed daemon is 6F548AF7641C1C476FB591D165ED734027ED18D93F980AFEA755C20A716BBB98
+  and lacks the AEGIS-003 health fields. This draft's pinned hashes describe
+  the stale installed binary, not current source. See
+  analysis/current-head/BUILD-RUNTIME-MISMATCH-STOP-C01E809-20261129.md
+  ************************************************************************
+
   OWNER-RUN ONLY — draft supplied by the agent, executed and armed only by the owner.
   The agent did NOT write this file to the host and did NOT arm any task.
   Build source: c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce

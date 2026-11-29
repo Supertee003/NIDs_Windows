@@ -1,5 +1,18 @@
 # Owner-run 24 h soak draft for build source `c01e809` — 2026-11-29
 
+> **WITHDRAWN — DO NOT RUN — STOP-THE-LINE (2026-11-29).** The installed daemon
+> is not the current-source build: `zig build` at `c01e809` produces
+> `F0E8E4E44C9776F0FC6FF20BF88122C3A08C072F60886A238D7E9AB9BEBD561F`, while
+> the installed daemon is
+> `6F548AF7641C1C476FB591D165ED734027ED18D93F980AFEA755C20A716BBB98` and lacks
+> the AEGIS-003 health fields. The owner's three attempts at
+> `08:47:56` / `08:51:05` / `08:51:24` all failed closed at preflight
+> (`DEGRADED` from accumulated loss counters with `loss_budget=0`); no task was
+> armed and no binary changed. See
+> `analysis/current-head/BUILD-RUNTIME-MISMATCH-STOP-C01E809-20261129.md`.
+> Everything below is kept verbatim as the withdrawn draft, not as guidance to
+> run.
+
 **STATUS:** OWNER-RUN TEMPLATE — not executed, not armed, and not written to the
 host by the agent. Build source `c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce`.
 This file is a records-only draft; it changes no gate, threshold, workflow or
