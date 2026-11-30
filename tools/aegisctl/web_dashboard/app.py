@@ -41,11 +41,10 @@ app = Flask(__name__)
 app.config["JSON_SORT_KEYS"] = False
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-# F5: the service writes relative to ITS cwd (System32); an interactive run
-# writes relative to the repo. The feed resolves newest-wins at import so
-# every view renders the live log, never a stale default (same rule as the
-# desktop dashboard, mouth, and aegisctl events).
-SERVICE_EVIDENCE_LOG = Path(r"C:\Windows\System32\logs\aegis_core.ndjson")
+# ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the service now writes an absolute
+# path outside the system tree (D:\AEGIS\logs). The feed resolves newest-wins
+# at import so every view renders the live log, never a stale default.
+SERVICE_EVIDENCE_LOG = Path(r"D:\AEGIS\logs\aegis_core.ndjson")
 
 
 def _select_evidence_log(candidates: list[Path]) -> Path:
@@ -69,7 +68,7 @@ EVIDENCE_LOG = _select_evidence_log(
 )
 # ALERT-FILE-001: local file-only alerts. Same newest-wins resolution as the
 # evidence log; read-only tail on the loopback dashboard, never a writer.
-SERVICE_ALERT_LOG = Path(r"C:\Windows\System32\logs\alerts.ndjson")
+SERVICE_ALERT_LOG = Path(r"D:\AEGIS\logs\alerts.ndjson")
 ALERT_LOG = _select_evidence_log(
     [SERVICE_ALERT_LOG, REPO_ROOT / "logs" / "alerts.ndjson"]
 )
@@ -643,7 +642,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
 
   <div id="alerts" class="panel">
     <h2>Local Alerts <span class="muted small" id="alertMeta"></span></h2>
-    <div class="receipt-note">Local file only (<code>logs/alerts.ndjson</code>). No egress, no transport, no secrets. The count is process-lifetime successful appends from the daemon, not a bounded tail. Advisory: an alert is a detection label, never a host-effect claim.</div>
+    <div class="receipt-note">Local file only (<code>D:\\AEGIS\\logs\\alerts.ndjson</code>). No egress, no transport, no secrets. The count is process-lifetime successful appends from the daemon, not a bounded tail. Advisory: an alert is a detection label, never a host-effect claim.</div>
     <div id="alertTable"></div>
   </div>
 

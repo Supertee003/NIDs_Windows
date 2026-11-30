@@ -1,7 +1,7 @@
 {
   "head_sha": "c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-11-28",
+  "last_updated_at": "2026-11-30",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -12526,6 +12526,39 @@
       ],
       "status": "RESOLVED",
       "status_basis": "Elevated owner transcript with current-source hashes, one verified R2003 row, two independent negative controls and verified restore."
+    },
+    {
+      "id": "ROOT-CAUSE-SOAK-FAIL-C01E809-20261130",
+      "head_sha": "c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce",
+      "timestamp": "2026-11-30",
+      "title": "24 h soak FAIL root cause: daemon's own System32 log writes formed a closed R1001 self-detection loop; A+B+C fix landed and proven at E2 only",
+      "level": "E2",
+      "component": "service cwd -> forensic/alert writers -> minifilter FIM ingress -> R1001 -> event_processor -> forensic/alert writers",
+      "flow_id": "SOAK-VERDICT, FIM-INGRESS, DETECTION-METRICS, ALERT-WRITE, EVIDENCE-WRITE",
+      "description": "The owner-armed 24 h soak at build source c01e809 FAILED with verdict=FAIL, stable process_generation_ms 1795919323513, scm_restarts=[], restore.verified=true: queue_dropped_total 2,858,747, minifilter_ring_dropped 48,799,572, minifilter_pipeline_dropped 692,386, health DEGRADED, FINAL_CHECK_EXIT=3. Root cause proven from live counters and source: the service cwd is C:/Windows/System32 and both writers used relative logs/... paths, so every detection wrote two files into C:/Windows/System32/logs; R1001 matches every System32 path; 400/400 sampled alerts were rule 3813986375 (R1001) and 99.6% of detection records named our own two log files (payload_len 38/42); 61,397,853 detections, 61,322,941 alert writes, 66.7 GB alert file, C: at 0 bytes free. Owner chose A+B+C with hard-coded D:/AEGIS/logs. Landed: single-source absolute log paths (src/core/log_paths.zig), FIM self-write consumption counted as fim_self_filtered without touching any rule or threshold, 100 MB x 7 alert rotation, all readers/docs/test pins rebased. Owner reclaimed 62.14 GB with head/tail evidence slices and stopped the service; the old binary is NOT re-armed.",
+      "files_verified": [
+        "analysis/current-head/ROOT-CAUSE-SOAK-FAIL-C01E809-20261130.md",
+        "src/core/log_paths.zig",
+        "D:/aegis-tmp/soak-evidence/alerts-reclaim-20261130-163029.json"
+      ],
+      "tests": [
+        "zig build EXIT=0",
+        "zig build test --summary all: 8/8 steps succeeded; 2164/2174 tests passed; 10 skipped",
+        "python -m pytest tests/tools tests/security tests/forensics tests/runtime -q: 1104 passed, 1 skipped, 27 subtests passed",
+        "unit pins: paths never match \\windows\\system32, self-filter matches drive/device/rotated own-log paths but not the legacy System32 location, alert cap rotates at 100 MB x 7, metrics.snapshot JSON parses with the real escaped path",
+        "owner dry-run then -Apply of the reclaim script: C: free 0 -> 66,719,080,448 bytes, service left Stopped, tail signature 48/50 R1001"
+      ],
+      "result": "PASS_E2_FIX_SLICE",
+      "finding": "The soak FAIL is a real self-referential product defect, not a host fluke; the defect itself was E5-observed on the live production host. The fix slice is E2-only: no new binary has been installed by the owner and no fresh soak has been armed, so soak_24h remains OPEN and the release board remains 5/6 PASS - NOT SHIPPABLE.",
+      "evidence_artifact": "analysis/current-head/ROOT-CAUSE-SOAK-FAIL-C01E809-20261130.md",
+      "limitations": [
+        "The fix is not host-installed: no E3/E4/E5/E6/E7 claim is made for it.",
+        "Owner decision hard-codes D:/AEGIS/logs: hosts without a D: volume lose the alert/evidence writers loudly; no silent C: fallback was added.",
+        "The reclaim kept only 2 MB head/tail slices; the 66.7 GB alert file's full SHA-256 was not computed.",
+        "No gate, budget, threshold, waiver, soak rule or verdict was changed by this slice."
+      ],
+      "status": "RESOLVED_E2_ONLY",
+      "status_basis": "Root cause is proven from the failed soak's own live counters and the source at c01e809; the A+B+C fix slice is proven only by build plus 2174 Zig tests and 1104 Python tests. Host qualification requires owner install and a fresh owner-armed soak."
     }
   ],
   "known_gaps": [
@@ -19198,7 +19231,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 55,
-    "E2_count": 178,
+    "E2_count": 179,
     "E3_count": 19,
     "E4_count": 5,
     "E5_count": 126,

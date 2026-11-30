@@ -1085,7 +1085,9 @@ def _event_log_candidates() -> list[Path]:
     if override:
         return [Path(override)]
     return [
-        Path(r"C:\Windows\System32\logs\aegis_core.ndjson"),
+        # ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the daemon writes an absolute
+        # path outside the system tree (D:\AEGIS\logs), never its cwd.
+        Path(r"D:\AEGIS\logs\aegis_core.ndjson"),
         _logs_dir() / "aegis_core.ndjson",
     ]
 

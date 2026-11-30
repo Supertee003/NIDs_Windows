@@ -21,6 +21,7 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
+const log_paths = @import("../core/log_paths.zig");
 const is_windows = builtin.os.tag == .windows;
 const win = if (is_windows) std.os.windows else struct {};
 
@@ -28,7 +29,11 @@ const win = if (is_windows) std.os.windows else struct {};
 // Configuration
 // ============================================================
 
-const LOG_FILE_PATH = "logs\\aegis_core.ndjson";
+// ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: absolute path outside the system tree.
+// The previous relative path resolved under C:\Windows\System32 (service cwd),
+// so every detection record matched rule R1001 and fed the detection loop that
+// filled C:. See core/log_paths.zig for the owner decision and limitation.
+const LOG_FILE_PATH = log_paths.EVIDENCE_PATH;
 const LOG_MAX_FILE_SIZE: u64 = 100 * 1024 * 1024; // 100 MB rotation
 const LOG_MAX_FILES: usize = 7; // Keep 7 rotated files
 
@@ -54,11 +59,13 @@ pub fn init() void {
 
     if (g_initialized) return;
 
-    // Ensure logs/ directory exists (cross-platform)
-    std.fs.cwd().makePath("logs") catch |err| {
-        std.log.err("[FORENSIC] Failed to create logs/ dir: {}", .{err});
+    // Ensure the absolute log directory exists (D:\AEGIS\logs). The parent
+    // volume is owner-chosen; if it is missing the error below is the loud,
+    // honest failure (no silent fallback into a rule-matching path).
+    if (!log_paths.ensureDir()) {
+        std.log.err("[FORENSIC] Log directory unavailable: {s}", .{log_paths.LOG_DIR});
         return;
-    };
+    }
 
     if (is_windows) {
         // Windows path: use Win32 API for shared-write access
@@ -171,7 +178,7 @@ fn checkRotation(handle: win.HANDLE) void {
 
     // Get current file size via std.fs (simpler than GetFileSizeEx)
     var file_size: u64 = 0;
-    if (std.fs.cwd().statFile("logs\\aegis_core.ndjson")) |stat| {
+    if (std.fs.cwd().statFile(LOG_FILE_PATH)) |stat| {
         file_size = stat.size;
     } else |_| return;
 
@@ -185,18 +192,22 @@ fn checkRotation(handle: win.HANDLE) void {
     // Shift older files: .6 -> .7, .5 -> .6, ..., .1 -> .2
     var i: u32 = @intCast(LOG_MAX_FILES);
     while (i > 1) : (i -= 1) {
-        var old_buf: [256]u8 = undefined;
-        var new_buf: [256]u8 = undefined;
-        const old_path = std.fmt.bufPrint(&old_buf, "logs\\aegis_core.{d}.ndjson", .{i - 1}) catch continue;
-        const new_path = std.fmt.bufPrint(&new_buf, "logs\\aegis_core.{d}.ndjson", .{i}) catch continue;
+        var old_buf: [512]u8 = undefined;
+        var new_buf: [512]u8 = undefined;
+        const old_path = std.fmt.bufPrint(&old_buf, "{s}\\aegis_core.{d}.ndjson", .{ log_paths.LOG_DIR, i - 1 }) catch continue;
+        const new_path = std.fmt.bufPrint(&new_buf, "{s}\\aegis_core.{d}.ndjson", .{ log_paths.LOG_DIR, i }) catch continue;
         // Try rename (ignore errors if old doesn't exist)
         std.fs.cwd().rename(old_path, new_path) catch {};
     }
     // Move current to .1
-    std.fs.cwd().rename("logs\\aegis_core.ndjson", "logs\\aegis_core.1.ndjson") catch {};
+    var cur_buf: [512]u8 = undefined;
+    var first_buf: [512]u8 = undefined;
+    const cur_path = std.fmt.bufPrint(&cur_buf, "{s}", .{LOG_FILE_PATH}) catch return;
+    const first_path = std.fmt.bufPrint(&first_buf, "{s}.1.ndjson", .{LOG_FILE_PATH[0 .. LOG_FILE_PATH.len - ".ndjson".len]}) catch return;
+    std.fs.cwd().rename(cur_path, first_path) catch {};
 
     // Reopen new file
-    const path_w = std.unicode.utf8ToUtf16LeStringLiteral("logs\\aegis_core.ndjson");
+    const path_w = std.unicode.utf8ToUtf16LeStringLiteral(LOG_FILE_PATH);
     const new_handle = win.kernel32.CreateFileW(
         path_w,
         win.GENERIC_WRITE,
@@ -487,16 +498,18 @@ pub fn capturePayload(payload: []const u8) ?[]const u8 {
     hasher.final(&hash);
 
     // Use first 8 bytes (16 hex chars) as filename prefix
-    var name_buf: [64]u8 = undefined;
-    const filename = std.fmt.bufPrint(&name_buf, "logs\\payloads\\{x:0>4}{x:0>4}{x:0>4}{x:0>4}.bin", .{
+    var name_buf: [256]u8 = undefined;
+    const filename = std.fmt.bufPrint(&name_buf, log_paths.LOG_DIR ++ "\\payloads\\{x:0>4}{x:0>4}{x:0>4}{x:0>4}.bin", .{
         std.mem.readInt(u16, hash[0..2], .big),
         std.mem.readInt(u16, hash[2..4], .big),
         std.mem.readInt(u16, hash[4..6], .big),
         std.mem.readInt(u16, hash[6..8], .big),
     }) catch return null;
 
-    // Create logs/payloads/ directory if missing
-    std.fs.cwd().makePath("logs\\payloads") catch {};
+    // Create the payload directory inside the producer-owned log dir (never a
+    // relative path: the service cwd is System32, where every write matched a
+    // kernel-file rule and fed the R1001 loop).
+    std.fs.cwd().makePath(log_paths.LOG_DIR ++ "\\payloads") catch {};
 
     // Write payload to file (only if not already exists ΓÇö dedup by hash)
     const file = std.fs.cwd().createFile(filename, .{ .exclusive = true }) catch {

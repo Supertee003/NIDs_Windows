@@ -377,6 +377,12 @@ pub var g_fim_batch_duplicates = std.atomic.Value(u64).init(0);
 /// its drop counter (`minifilter_ring_dropped`) is what proves that claim.
 pub var g_fim_pace_waits = std.atomic.Value(u64).init(0);
 pub var g_fim_batch_overflow = std.atomic.Value(u64).init(0);
+/// ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: FIM writes whose payload is one of
+/// the daemon's own log files (core/log_paths.zig). They are not submitted to
+/// the rule engine, so the alert/evidence write can never become the detection
+/// that writes the next alert. Counted, never silent; the legacy System32
+/// location is NOT exempt (a write there must still be detected).
+pub var g_fim_self_filtered = std.atomic.Value(u64).init(0);
 /// OBSERVABILITY-001: process-generation identity for counter-reset semantics.
 /// Set once at daemon startup from the wall clock. All loss/shed atomics in
 /// this module reset at process start; a change in this value between a soak

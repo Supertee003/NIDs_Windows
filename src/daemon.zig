@@ -362,7 +362,7 @@ pub fn runDaemon() !void {
     {
         const alert_log = @import("forensic/alert_log.zig");
         alert_log.init();
-        diag.info("[ALERT] local NDJSON alerts enabled (logs/alerts.ndjson)", .{});
+        diag.info("[ALERT] local NDJSON alerts enabled ({s})", .{alert_log.ALERT_PATH});
     }
 
     // 4b. Tier-2 brain inspection loop (opt-in, default off). AEGIS_BRAIN=1

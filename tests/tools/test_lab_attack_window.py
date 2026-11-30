@@ -264,7 +264,7 @@ def test_markdown_names_the_device_target_and_verdict():
         "finished_at": "2026-11-16T00:04:00Z",
         "seconds": 240,
         "head_sha": "deadbeef",
-        "event_log": "C:/Windows/System32/logs/aegis_core.ndjson",
+        "event_log": "D:/AEGIS/logs/aegis_core.ndjson",
         "preflight": {
             "reason": "wire ingress advancing",
             "frames_gained": 5219,

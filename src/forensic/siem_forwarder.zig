@@ -18,6 +18,7 @@
 // Risk: LOW (additive module, can be disabled without affecting NIDS)
 
 const std = @import("std");
+const log_paths = @import("../core/log_paths.zig");
 
 // ============================================================
 // Constants
@@ -97,7 +98,10 @@ pub const SiemConfig = struct {
     enabled: bool = false,
     format: OutputFormat = .ndjson,
     transport: Transport = .file,
-    destination: []const u8 = "logs/siem_forward.json",
+    // ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the file transport writes (and
+    // spills its spool) into the producer-owned log directory, never a relative
+    // path that resolves under the service cwd (System32) and feeds the loop.
+    destination: []const u8 = log_paths.LOG_DIR ++ "/siem_forward.json",
     /// Collector endpoint for http/https/tcp/udp transports
     /// (e.g. "https://collector:8088", "tcp://syslog:514").
     endpoint: []const u8 = "",

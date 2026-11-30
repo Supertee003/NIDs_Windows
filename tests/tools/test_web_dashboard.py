@@ -422,7 +422,11 @@ def test_api_snapshot_carries_additive_alerts_key(tmp_path, monkeypatch):
 
 def test_alert_writer_source_has_no_egress_surface():
     source = (TOOLS_DIR.parent / "src" / "forensic" / "alert_log.zig").read_text(encoding="utf-8")
-    assert 'ALERT_PATH = "logs/alerts.ndjson"' in source
+    # ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the fixed path now comes from the
+    # single-source module and must stay outside the Windows system tree.
+    assert "ALERT_PATH = log_paths.ALERT_PATH" in source
+    paths_source = (TOOLS_DIR.parent / "src" / "core" / "log_paths.zig").read_text(encoding="utf-8")
+    assert 'ALERT_PATH = "D:\\\\AEGIS\\\\logs\\\\alerts.ndjson"' in paths_source
     # Scan for actual egress APIs, not the word "endpoint" in a comment
     # stating there is none.
     for forbidden in ("AEGIS_SIEM", "std.net", "std.http", "pub const Transport", "socket("):

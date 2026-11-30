@@ -11,6 +11,9 @@ comptime {
     _ = @import("tests/core/diagnostics.zig");
     // Service-cwd bundle resolution: the installed layout must win over cwd.
     _ = @import("core/runtime_paths.zig");
+    // ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the daemon's own log paths and the
+    // FIM self-write predicate must run in the canonical suite.
+    _ = @import("core/log_paths.zig");
     // EVT-156: bridge_init carries inline unit tests (HMAC goldens + spool
     // join ownership) that never ran -- the module was never imported here.
     _ = @import("core/bridge_init.zig");

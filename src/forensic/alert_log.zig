@@ -1,6 +1,7 @@
 //! forensic/alert_log.zig — ALERT-FILE-001 local, file-only alert writer.
 //!
-//! One append line per detection to a FIXED path (logs/alerts.ndjson).
+//! One append line per detection to a FIXED absolute path
+//! (D:\AEGIS\logs\alerts.ndjson, see core/log_paths.zig).
 //! No env var, no endpoint, no transport enum, no network code — the owner chose
 //! file-based local alerting explicitly. This is deliberately NOT the SIEM
 //! forwarder (which owns opt-in external transports); reusing it would inherit
@@ -15,9 +16,21 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
+const log_paths = @import("../core/log_paths.zig");
 const state = @import("../pipeline/runtime_state.zig");
 
-pub const ALERT_PATH = "logs/alerts.ndjson";
+/// ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: absolute path outside the system
+/// tree. The previous relative path resolved under C:\Windows\System32 (service
+/// cwd), matched rule R1001 on every append, and looped with the detection that
+/// wrote it. See core/log_paths.zig for the owner decision and limitation.
+pub const ALERT_PATH = log_paths.ALERT_PATH;
+/// Escaped form for embedding in hand-built JSON (metrics.snapshot).
+pub const ALERT_PATH_JSON = log_paths.ALERT_PATH_JSON;
+
+/// IR-06 equivalent for the alert file: the loop once grew this file to 66.7 GB
+/// and filled the system volume, so it must rotate like the evidence log.
+pub const ALERT_MAX_FILE_SIZE: u64 = 100 * 1024 * 1024;
+pub const ALERT_MAX_FILES: usize = 7;
 
 pub const Alert = struct {
     ts_ms: i64,
@@ -99,21 +112,55 @@ pub fn formatAlertLine(alert: Alert, writer: anytype) void {
 
 var g_mutex: std.Thread.Mutex = .{};
 
-/// Ensure the producer-owned logs/ directory exists. No env, no destination.
+/// Ensure the producer-owned log directory exists. No env, no destination.
 pub fn init() void {
-    std.fs.cwd().makePath("logs") catch {};
+    _ = log_paths.ensureDir();
 }
 
-/// Production append at the fixed path. Caller must pass a bounded alert.
+/// Production append at the fixed path, rotating at the size cap.
 pub fn append(alert: Alert) bool {
-    return appendTo(ALERT_PATH, alert);
+    return appendToWithLimit(ALERT_PATH, alert, ALERT_MAX_FILE_SIZE);
 }
 
 /// Test seam: explicit path override. NOT exposed via env/CLI — the production
 /// path is fixed, so no config can turn this into an external transport.
 pub fn appendTo(path: []const u8, alert: Alert) bool {
+    return appendToWithLimit(path, alert, ALERT_MAX_FILE_SIZE);
+}
+
+/// Shift `path.N-1` -> `path.N`, then `path` -> `path.1`, dropping the oldest.
+/// Bounded generations are the disk-safety property: one file can never grow
+/// without limit again. Errors are ignored on purpose (a missing generation is
+/// normal); an unrotatable file still appends, and the write counters stay
+/// honest.
+fn rotateIfNeeded(path: []const u8, max_size: u64) void {
+    if (max_size == 0) return;
+    const st = std.fs.cwd().statFile(path) catch return;
+    if (st.size < max_size) return;
+
+    var from_buf: [512]u8 = undefined;
+    var to_buf: [512]u8 = undefined;
+
+    const oldest = std.fmt.bufPrint(&from_buf, "{s}.{d}", .{ path, ALERT_MAX_FILES }) catch return;
+    std.fs.cwd().deleteFile(oldest) catch {};
+
+    var i: usize = ALERT_MAX_FILES;
+    while (i > 1) : (i -= 1) {
+        const from = std.fmt.bufPrint(&from_buf, "{s}.{d}", .{ path, i - 1 }) catch return;
+        const to = std.fmt.bufPrint(&to_buf, "{s}.{d}", .{ path, i }) catch return;
+        std.fs.cwd().rename(from, to) catch {};
+    }
+    const first = std.fmt.bufPrint(&to_buf, "{s}.1", .{path}) catch return;
+    std.fs.cwd().rename(path, first) catch {};
+    std.log.info("[ALERT] rotated {s} at {d} bytes", .{ path, st.size });
+}
+
+/// Append with an explicit rotation cap (test seam for the size bound).
+pub fn appendToWithLimit(path: []const u8, alert: Alert, max_size: u64) bool {
     g_mutex.lock();
     defer g_mutex.unlock();
+
+    rotateIfNeeded(path, max_size);
 
     const file = std.fs.cwd().openFile(path, .{ .mode = .write_only }) catch blk: {
         const created = std.fs.cwd().createFile(path, .{ .truncate = false, .read = false }) catch {
@@ -239,4 +286,31 @@ test "appendTo: two appends produce two valid NDJSON lines" {
     try testing.expectEqual(@as(usize, 2), lines);
     try testing.expectEqual(before_written + 2, state.g_alerts_written.load(.acquire));
     try testing.expectEqual(before_failed, state.g_alerts_write_failed.load(.acquire));
+}
+
+test "appendToWithLimit: rotates at the cap and keeps bounded generations" {
+    var tmp = testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const root = try tmp.dir.realpathAlloc(testing.allocator, ".");
+    defer testing.allocator.free(root);
+    const path = try std.fmt.allocPrint(testing.allocator, "{s}/alerts.ndjson", .{root});
+    defer testing.allocator.free(path);
+
+    const a = Alert{ .ts_ms = 1, .event_id = 1, .rule_id = 100, .severity = 2 };
+    // A 1-byte cap rotates on every append, so three appends leave the current
+    // file plus .1 and .2 — the disk bound the 66.7 GB loop proved necessary.
+    try testing.expect(appendToWithLimit(path, a, 1));
+    try testing.expect(appendToWithLimit(path, a, 1));
+    try testing.expect(appendToWithLimit(path, a, 1));
+
+    var dir = try std.fs.openDirAbsolute(root, .{});
+    defer dir.close();
+    try dir.access("alerts.ndjson", .{});
+    try dir.access("alerts.ndjson.1", .{});
+    try dir.access("alerts.ndjson.2", .{});
+    try testing.expectError(error.FileNotFound, dir.access("alerts.ndjson.3", .{}));
+
+    const cur = try dir.readFileAlloc(testing.allocator, "alerts.ndjson", 4096);
+    defer testing.allocator.free(cur);
+    try testing.expect(std.mem.endsWith(u8, cur, "\n"));
 }

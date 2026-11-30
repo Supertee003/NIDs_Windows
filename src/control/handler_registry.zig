@@ -26,6 +26,7 @@ const fault = @import("../reliability/fault_injection.zig");
 const tracker_mod = @import("../detection/threat_tracker.zig");
 const xdr_runtime = @import("../xdr/xdr_runtime.zig");
 const xdr_evidence_flow = @import("../xdr/xdr_evidence_flow.zig");
+const log_paths = @import("../core/log_paths.zig");
 
 // ============================================================
 // Handler Function Signature
@@ -763,7 +764,7 @@ const handlers = struct {
         var out = std.ArrayList(u8).init(a);
         errdefer out.deinit();
         var writer = out.writer();
-        writer.print("{{\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"shed_overload\":{},\"nose_pace_waits\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"native_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
+        writer.print("{{\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"fim_self_filtered\":{},\"shed_overload\":{},\"nose_pace_waits\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"native_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
             event_queue.PIPELINE_QUEUE_SIZE,
             event_queue.queueDepth(),
             event_queue.queuePeakDepth(),
@@ -776,6 +777,7 @@ const handlers = struct {
             pushed_total,
             dropped_total,
             state_mod.g_minifilter_pipeline_dropped.load(.acquire),
+            state_mod.g_fim_self_filtered.load(.acquire),
             telemetry.g_shed_overload.load(.acquire),
             state_mod.g_nose_pace_waits.load(.acquire),
             state_mod.g_fim_batch_records.load(.acquire),
@@ -2424,7 +2426,7 @@ const handlers = struct {
         // consumers (Python int, Rust as_u64) take full width; JS Number
         // stays precise to 2^53, unreachable in practice.
         return std.fmt.allocPrint(a,
-            \\{{"uptime_sec":{},"rules_loaded":{},"rule_layer_unavailable_events":{},"packets_captured":{},"events_processed":{},"forensic_records":{},"flows_active":{},"incidents_open":{},"detections":{},"anomalies":{},"blocks":{},"confirmed_blocks":{},"confirmed_quarantines":{},"errors":{},"siem":{{"enabled":{},"forwarded":{},"failed":{},"spooled":{},"batches":{},"retries":{}}},"policy_ir":{{"loaded":{},"rules":{},"hash":"{s}","verified":{}}},"alert_file":{{"path":"logs/alerts.ndjson","written":{},"failed":{}}}}}
+            \\{{"uptime_sec":{},"rules_loaded":{},"rule_layer_unavailable_events":{},"packets_captured":{},"events_processed":{},"forensic_records":{},"flows_active":{},"incidents_open":{},"detections":{},"anomalies":{},"blocks":{},"confirmed_blocks":{},"confirmed_quarantines":{},"errors":{},"siem":{{"enabled":{},"forwarded":{},"failed":{},"spooled":{},"batches":{},"retries":{}}},"policy_ir":{{"loaded":{},"rules":{},"hash":"{s}","verified":{}}},"alert_file":{{"path":"{s}","written":{},"failed":{}}}}}
         , .{
             uptime_sec,
             state_mod.g_rules_loaded.load(.acquire),
@@ -2453,6 +2455,9 @@ const handlers = struct {
             // ALERT-FILE-001: process-lifetime local alert counters. Written
             // increments only after a complete line is appended; failed is
             // non-zero when any append failed (never folded into written).
+            // ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: report the real fixed path,
+            // JSON-escaped because backslashes are escape introducers.
+            @import("../forensic/alert_log.zig").ALERT_PATH_JSON,
             state_mod.g_alerts_written.load(.acquire),
             state_mod.g_alerts_write_failed.load(.acquire),
         }) catch null;
@@ -2474,7 +2479,7 @@ const handlers = struct {
                 limit = @intCast(lv.integer);
             }
         }
-        const file = std.fs.cwd().openFile("logs\\aegis_core.ndjson", .{}) catch {
+        const file = std.fs.cwd().openFile(log_paths.EVIDENCE_PATH, .{}) catch {
             ctx.failure_code = "LOG_UNAVAILABLE";
             ctx.failure_state = "DEGRADED";
             ctx.failure_message = "forensic log is not readable here";
@@ -2681,7 +2686,10 @@ test "ALERT-FILE-001: metrics expose parseable local alert counters" {
     const parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, out, .{});
     defer parsed.deinit();
     const alert_file = parsed.value.object.get("alert_file").?;
-    try std.testing.expectEqualStrings("logs/alerts.ndjson", alert_file.object.get("path").?.string);
+    try std.testing.expectEqualStrings(
+        @import("../forensic/alert_log.zig").ALERT_PATH,
+        alert_file.object.get("path").?.string,
+    );
     try std.testing.expect(alert_file.object.get("written") != null);
     try std.testing.expect(alert_file.object.get("failed") != null);
 }
@@ -3000,7 +3008,7 @@ test "logsTail rejects bad limits before touching disk" {
 }
 
 test "logsTail returns entries when the forensic log exists" {
-    std.fs.cwd().access("logs\\aegis_core.ndjson", .{}) catch return;
+    std.fs.cwd().access(log_paths.EVIDENCE_PATH, .{}) catch return;
     var ctx = HandlerContext{ .start_ns = 0, .request_id = 15, .caller_role = .read, .caller_pid = 0 };
     const out = handlers.logsTail(std.testing.allocator, .{ .null = {} }, &ctx).?;
     defer std.testing.allocator.free(out);
