@@ -335,3 +335,45 @@ def test_web002_index_page_has_kernel_section():
     assert "kernelSensors" in html and "kernelFeeds" in html
     assert "/api/kernel" in html
     assert 'href="#kernel"' in html
+
+
+# --- METR-PROV-001: the dashboard may not invent a quality metric ---------
+# metrics.snapshot states its own derivation; the dashboard is a transport.
+# It must pass the document through verbatim and never add a TP/FP rate that
+# has no ground truth behind it.
+
+def test_metr_prov_snapshot_passes_metrics_through_verbatim(monkeypatch):
+    doc = {
+        "uptime_sec": 12,
+        "detections": 3,
+        "provenance": {
+            "boot_id": 12345,
+            "derivation": "process_counters",
+            "lifetime": "per_boot",
+            "host_effect_capable": False,
+            "tp_fp_available": False,
+            "tp_fp_reason": "no ground-truth labels",
+        },
+    }
+
+    def fake_read(command, payload=None):
+        return doc if command == "metrics.snapshot" else {}
+
+    monkeypatch.setattr(app_module, "_read", fake_read)
+    app_module._reset_snapshot_cache()
+    try:
+        snap = app_module.snapshot()
+        assert snap["metrics"] == doc
+        assert snap["metrics"]["provenance"]["derivation"] == "process_counters"
+    finally:
+        app_module._reset_snapshot_cache()
+
+
+def test_metr_prov_snapshot_never_adds_tp_fp_rates():
+    for source in (app_module.__file__,):
+        text = open(source, encoding="utf-8").read().lower()
+        for forbidden in ("true_positive", "false_positive", "tp_rate", "fp_rate"):
+            assert forbidden not in text, (
+                f"dashboard must not synthesize {forbidden}: a rule hit is a "
+                "detection, not a labelled positive"
+            )

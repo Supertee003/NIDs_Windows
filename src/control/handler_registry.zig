@@ -2211,8 +2211,13 @@ const handlers = struct {
         // and wrapped release builds silently (~71 min at 1M eps). JSON
         // consumers (Python int, Rust as_u64) take full width; JS Number
         // stays precise to 2^53, unreachable in practice.
+        // METR-PROV-001: every number here is a per-boot process counter, so
+        // the snapshot states its own derivation and lifetime instead of
+        // leaving a consumer to guess. TP/FP stays unavailable: a rule hit is
+        // a detection, not a labelled true or false positive, and no ground
+        // truth exists on this host to convert one into the other.
         return std.fmt.allocPrint(a,
-            \\{{"uptime_sec":{},"rules_loaded":{},"rule_layer_unavailable_events":{},"packets_captured":{},"events_processed":{},"forensic_records":{},"flows_active":{},"incidents_open":{},"detections":{},"anomalies":{},"blocks":{},"confirmed_blocks":{},"confirmed_quarantines":{},"errors":{},"siem":{{"enabled":{},"forwarded":{},"failed":{},"spooled":{},"batches":{},"retries":{}}},"policy_ir":{{"loaded":{},"rules":{},"hash":"{s}","verified":{}}}}}
+            \\{{"uptime_sec":{},"rules_loaded":{},"rule_layer_unavailable_events":{},"packets_captured":{},"events_processed":{},"forensic_records":{},"flows_active":{},"incidents_open":{},"detections":{},"anomalies":{},"blocks":{},"confirmed_blocks":{},"confirmed_quarantines":{},"errors":{},"siem":{{"enabled":{},"forwarded":{},"failed":{},"spooled":{},"batches":{},"retries":{}}},"policy_ir":{{"loaded":{},"rules":{},"hash":"{s}","verified":{}}},"provenance":{{"boot_id":{},"derivation":"process_counters","lifetime":"per_boot","host_effect_capable":false,"tp_fp_available":false,"tp_fp_reason":"no ground-truth labels; a rule hit is a detection, not a TP or FP"}}}}
         , .{
             uptime_sec,
             state_mod.g_rules_loaded.load(.acquire),
@@ -2238,6 +2243,7 @@ const handlers = struct {
             pir_rules,
             pir_hash,
             pir_verified,
+            state_mod.bootId(),
         }) catch null;
     }
 
@@ -2627,6 +2633,23 @@ test "metricsSnapshot prints lifetime counters at full u64 width" {
     try std.testing.expect(std.mem.indexOf(u8, out, "\"packets_captured\":4294967362") != null);
     try std.testing.expect(std.mem.indexOf(u8, out, "\"confirmed_blocks\":4294967362") != null);
     try std.testing.expect(std.mem.indexOf(u8, out, "\"confirmed_quarantines\":4294967363") != null);
+}
+
+test "metricsSnapshot states provenance and refuses to label TP/FP (METR-PROV-001)" {
+    // A number without a stated derivation is a rumour. The snapshot must
+    // name its epoch, its lifetime and that TP/FP has no ground truth.
+    var ctx = HandlerContext{ .start_ns = 0, .request_id = 23, .caller_role = .read, .caller_pid = 0 };
+    const out = handlers.metricsSnapshot(std.testing.allocator, .{ .null = {} }, &ctx).?;
+    defer std.testing.allocator.free(out);
+    var parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, out, .{});
+    defer parsed.deinit();
+    const prov = parsed.value.object.get("provenance").?.object;
+    try std.testing.expectEqualStrings("process_counters", prov.get("derivation").?.string);
+    try std.testing.expectEqualStrings("per_boot", prov.get("lifetime").?.string);
+    try std.testing.expect(prov.get("boot_id").?.integer != 0);
+    try std.testing.expectEqual(false, prov.get("host_effect_capable").?.bool);
+    try std.testing.expectEqual(false, prov.get("tp_fp_available").?.bool);
+    try std.testing.expect(prov.get("tp_fp_reason").?.string.len > 0);
 }
 
 test "enforcement.verify parses legacy outbound target" {
