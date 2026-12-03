@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T10:40:40.194283+00:00",
+  "generated_at": "2026-12-03T12:17:02.916768+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3141,
+  "total_files": 3187,
   "by_role": {
-    "documentation": 501,
-    "build-config": 301,
-    "other": 24,
+    "documentation": 513,
+    "build-config": 302,
+    "other": 55,
     "lockfile": 6,
     "rust-build": 4,
-    "source": 1491,
+    "source": 1493,
     "architecture-decision": 13,
     "test-artifact": 406,
     "config-data": 62,
@@ -1775,6 +1775,182 @@
     "bridge/CMakeLists.txt": {
       "class": "canonical-docs",
       "role": "documentation"
+    },
+    "build-helper/aegis_etw_helper.dir/Debug/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_etw_helper.dir/MinSizeRel/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.dll.recipe": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/aegis_etw_helper.lastbuildstate": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CL.command.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/Cl.items.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CL.read.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CL.write.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CustomBuild.command.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CustomBuild.read.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CustomBuild.write.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.command.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.read.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.secondary.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.write.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/exports.def": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "build-helper/aegis_etw_helper.dir/Release/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_etw_helper.dir/RelWithDebInfo/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_etw_helper.vcxproj": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_etw_helper.vcxproj.filters": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_fim_helper.dir/Debug/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_fim_helper.dir/MinSizeRel/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_fim_helper.dir/Release/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_fim_helper.dir/RelWithDebInfo/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_fim_helper.vcxproj": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_fim_helper.vcxproj.filters": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_native.sln": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_wfp_user.dir/Debug/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_wfp_user.dir/MinSizeRel/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_wfp_user.dir/Release/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_wfp_user.dir/RelWithDebInfo/objects.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "build-helper/aegis_wfp_user.vcxproj": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/aegis_wfp_user.vcxproj.filters": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/ALL_BUILD.vcxproj": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/ALL_BUILD.vcxproj.filters": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/INSTALL.vcxproj": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/INSTALL.vcxproj.filters": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.recipe": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/CustomBuild.command.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/CustomBuild.read.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/CustomBuild.write.1.tlog": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/ZERO_CHECK.lastbuildstate": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/ZERO_CHECK.vcxproj": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "build-helper/ZERO_CHECK.vcxproj.filters": {
+      "class": "unclassified",
+      "role": "other"
     },
     "build.zig": {
       "class": "canonical-source",
@@ -9888,6 +10064,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "scripts/e5_bootid_window.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "scripts/e5_cdb_repro.ps1": {
       "class": "canonical-source",
       "role": "source"
@@ -9961,6 +10141,10 @@
       "role": "source"
     },
     "scripts/e5_rollback_daemon.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "scripts/e5_siem_filesink_window.ps1": {
       "class": "canonical-source",
       "role": "source"
     },
@@ -12889,5 +13073,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "0ec64c6"
+  "source_commit": "a3acb97"
 }
