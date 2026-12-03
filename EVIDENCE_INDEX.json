@@ -1,7 +1,7 @@
 {
-  "head_sha": "f4cde3c503fd8b696183751a608b999768caa769",
+  "head_sha": "aefbbc7ddb66465565933c97e5db08a68116d926",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-11-19",
+  "last_updated_at": "2026-12-03",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; the 99 tracked files are retained in the operator archive and restored to the ignored admin-evidence/ directory. The 63 evidence entries that cite these paths remain historical records.",
@@ -20,6 +20,87 @@
     "E7": "Release verification"
   },
   "evidence": [
+    {
+      "id": "RULE-COVERAGE-001-E2-20261203",
+      "head_sha": "aefbbc7",
+      "timestamp": "2026-12-03",
+      "title": "WFP outbound TCP flag evidence and an explicit advisory-only regex contract (source/test only)",
+      "description": "The 48-byte WFP header stays frozen. Outbound TCP records now set flags bit1 (AEGIS_EVENT_FLAG_TCP_FLAGS_VALID) and carry the raw TCP flags byte in the low byte of the existing reserved field, only after aegis_wfp_get_tcp_flags() validates the transport header; a valid zero byte stays distinguishable from absent evidence and inbound records never guess flags from application payload. Zig parses the optional evidence into ParsedRecord.tcp_flags, propagates it through canonical.setTcpFlags(), and the WFP L4 gate in event_processor requires the validity bit so a flagless row cannot match fabricated zero flags. configs/Rules.json and the legacy config/Rules.json declare pattern_contract.match_pattern=zig_authoritative and regex_pattern=tier2_advisory; Zig still compiles only match_pattern and the Python Tier-2 compiler fails closed unless the split is declared. A new explicit wfp_primary arbiter mode is operator-selected behind AEGIS_CAPTURE_PRIMARY=wfp, never inferred, and falls back to the Nose path when the kernel provider is unavailable.",
+      "level": "E2",
+      "component": "drivers/wfp_callout (flag producer) -> src/capture/wfp_telemetry.zig -> src/pipeline/event_processor.zig; src/capture/source_arbiter.zig; configs/Rules.json + tools/aegisctl control API",
+      "flow_id": "DETECTION-L4-KERNEL",
+      "patch_id": "RULE-COVERAGE-001-20261203",
+      "target_head": "f0baadf",
+      "expected": "Source and tests prove the new flag-validity encoding, the consumer gate, the advisory regex contract, and the explicit wfp_primary selector without changing the canonical wire ABI or the detection-only posture.",
+      "actual": "zig build test --summary all with a fresh cache directory: 3343/3353 passed, 10 skipped, 8/8 build steps succeeded (run test 2110 passed / 10 skipped; run test 1233 passed). The WFP C helper harness compiled with zig cc -std=c11 -Wall -Wextra -Werror printed PASS (7 cases). cmake -B build -DBUILD_KERNEL_DRIVER=OFF plus a Release build produced the ETW, FIM and WFP user-mode DLLs. python tools/aegisctl.py rules validate reported VALID 23 rules and 23 active daemon rules. Focused pytest (wfp payload slice, detection contract pin, soak monitor guard) 31 passed. git diff --check clean.",
+      "not_run": "The installed signed aegis_wfp.sys does not contain the new flag producer, so no live WFP-flag packet proof exists (no E3/E5). drivers/wfp_callout has no in-repo WDK project, and a manual cl /c against WDK 10.0.28000.0 fails inside fwpsk.h before reaching the changed code, so aegis_wfp_callout.c itself was not compiled; the producer wiring is E1 source inspection plus the E2 helper compile. No driver rebuild, re-sign, install, service restart or capture-topology change was performed.",
+      "files_verified": [
+        "drivers/wfp_callout/aegis_wfp.h",
+        "drivers/wfp_callout/aegis_wfp_payload.h",
+        "drivers/wfp_callout/aegis_wfp_callout.c",
+        "src/policy/wfp_ioctl.zig",
+        "src/capture/wfp_telemetry.zig",
+        "src/pipeline/event_processor.zig",
+        "src/capture/source_arbiter.zig",
+        "configs/Rules.json",
+        "config/Rules.json",
+        "tools/aegisctl.py",
+        "tools/aegisctl/api/control_api.py",
+        "tests/wfp/wfp_payload_slice_test.c",
+        "tests/wfp/test_wfp_payload_slice.py",
+        "tests/security/test_detection_contract_pin.py"
+      ],
+      "tests": [
+        "zig build test --summary all (fresh cache): 3343/3353 passed, 10 skipped, 8/8 steps",
+        "zig cc -std=c11 -Wall -Wextra -Werror WFP helper harness: WFP payload slice/flags tests: PASS (7 cases)",
+        "cmake -B build -DBUILD_KERNEL_DRIVER=OFF && cmake --build build --config Release: aegis_etw_helper.dll, aegis_fim_helper.dll, aegis_wfp_user.dll built",
+        "python tools/aegisctl.py rules validate: VALID 23 rules checked; active daemon rules 23",
+        "pytest tests/wfp/test_wfp_payload_slice.py tests/security/test_detection_contract_pin.py tests/tools/test_soak_monitor_guard.py -q: 31 passed",
+        "git diff --check: clean"
+      ],
+      "result": "PASS_E2_SOURCE_AND_TEST_ONLY",
+      "finding": "The WFP L4 flag gap is closed at source and test, not on the host: the producer encoding, parser, canonical propagation, consumer gate and the advisory regex contract are pinned, while the installed signed driver still emits no flags. The claim boundary is explicit so the gap cannot be read as host-qualified.",
+      "evidence_artifact": "analysis/current-head/RULE-COVERAGE-001-20261203.md",
+      "artifacts": [
+        "analysis/current-head/RULE-COVERAGE-001-20261203.md",
+        "tests/wfp/wfp_payload_slice_test.c",
+        "src/capture/wfp_telemetry.zig"
+      ]
+    },
+    {
+      "id": "SOAK-MONITOR-FAILCLOSED-E2-20261203",
+      "head_sha": "6d61d74",
+      "timestamp": "2026-12-03",
+      "title": "Soak-monitor guard rejects incomplete scheduled-checker reports and keeps the first-writer latch (issue #57)",
+      "description": "tools/soak_monitor_guard.py now requires the complete scheduled-checker report: all four service states, all six loss counters, baseline, counters_absolute and counters_delta with the required nested shapes. Missing or malformed data_integrity counters are rejected fail-closed instead of being treated as an empty object. The exclusive-create latch path stays first-writer-wins and the concurrent regression pins the first failure record. tools/ops_soak_monitor.ps1 and tests/tools/test_soak_monitor_guard.py carry the guard and its regression.",
+      "level": "E2",
+      "component": "tools/soak_monitor_guard.py + tools/ops_soak_monitor.ps1 + tests/tools/test_soak_monitor_guard.py",
+      "flow_id": "OPS-SOAK-001",
+      "patch_id": "SOAK-MONITOR-FAILCLOSED-20261203",
+      "target_head": "f0baadf",
+      "expected": "An incomplete or malformed soak report is rejected with a named schema problem, and a concurrent second writer cannot overwrite the first failure record.",
+      "actual": "python -m pytest tests/tools/test_soak_monitor_guard.py tests/security/test_soak_verdict.py -q: 29 passed. python -m py_compile tools/soak_monitor_guard.py: passed. PowerShell parser check of tools/ops_soak_monitor.ps1: PS_PARSE_OK.",
+      "not_run": "The live scheduled soak (task AegisSoakMonitor) remains IN_PROGRESS. No release gate is claimed closed, no live redeployment was performed, and the soak baseline was not modified.",
+      "files_verified": [
+        "tools/soak_monitor_guard.py",
+        "tools/ops_soak_monitor.ps1",
+        "tests/tools/test_soak_monitor_guard.py",
+        "tests/security/test_soak_verdict.py"
+      ],
+      "tests": [
+        "pytest tests/tools/test_soak_monitor_guard.py tests/security/test_soak_verdict.py -q: 29 passed",
+        "python -m py_compile tools/soak_monitor_guard.py: passed",
+        "PowerShell parser check tools/ops_soak_monitor.ps1: PS_PARSE_OK"
+      ],
+      "result": "PASS_E2_SOURCE_AND_REGRESSION",
+      "finding": "Issue #57 is source/test closed at E2: the guard can no longer accept a report that omits service states, loss counters or the baseline/delta shapes, and the latch keeps the first failure record. Live soak behavior remains a separate, still-open observation.",
+      "evidence_artifact": "analysis/current-head/SOAK-MONITOR-FAILCLOSED-20261203.md",
+      "artifacts": [
+        "analysis/current-head/SOAK-MONITOR-FAILCLOSED-20261203.md",
+        "tools/soak_monitor_guard.py",
+        "tests/tools/test_soak_monitor_guard.py"
+      ]
+    },
     {
       "id": "FIM-NATIVE-OVERFLOW-001-E5-20261118",
       "head_sha": "aa42fca",
@@ -15841,7 +15922,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 31,
-    "E2_count": 131,
+    "E2_count": 133,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 118,
