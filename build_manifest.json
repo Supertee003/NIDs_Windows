@@ -1033,7 +1033,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 23219,
-      "sha256": "f4fe4553cbb3a134a0f19a49531e0b0ae9a50df6bbd0932bc7e0b8a40571c44b",
+      "sha256": "cf776bd872de905d157f47b34a3f4f25ab9e826789283a7e46db919715f7dbcb",
       "language": "json"
     },
     {
@@ -1524,8 +1524,8 @@
     },
     {
       "path": "scripts/package_release.ps1",
-      "size": 5116,
-      "sha256": "9215326f137a6122813357ecea094bf76751123d16aec9f42ba2a26a6e0fe6e6",
+      "size": 5473,
+      "sha256": "91ae55082a922c744ea01a2622c97435309d74dc6193156e8664b309dcceeaa5",
       "language": "script"
     },
     {
