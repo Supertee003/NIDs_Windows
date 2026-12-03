@@ -533,7 +533,7 @@ gate (ไม่แตะ) และ wire contract ไม่เปลี่ยน
   + cython-build-test (CANONICAL required: build brain/aegis_brain_cython + test_fast_scan + Case-2 pre-filter pin
   ใน accelerated config) -> เพิ่มเข้า ci-matrix needs ทั้งคู่ เพื่อให้ check_results fail pipeline ได้จริง;
   mouth-build-test + dashboard-build-test (SUPPORT: cargo test + cargo build --release ตาม manifest จริง);
-  drivers-wdk-build (manual-only workflow_dispatch ผ่าน scripts/build_drivers.bat จนกว่าจะเห็น hosted run เขียวก่อน
+  drivers-wdk (manual-only workflow_dispatch ผ่าน scripts/wdk_build_production.ps1 + scripts/wdk_build_minifilter.ps1 จนกว่าจะเห็น hosted run เขียวก่อน
   ค่อย promote เป็น PR gate); trivy comment เพิ่มผล review (คง non-blocking เพราะยังไม่มี triage SLA)
 - ci_coverage.json: cython-scan = required:true + note ใหม่ (เดิม note อ้าง "built inside python-tests" ซึ่งจริงเฉพาะ
   brain/cython T5b ไม่ใช่ accelerator); shield = job "shield-build" จริง (required:false เพราะ runtime โหลดแบบ

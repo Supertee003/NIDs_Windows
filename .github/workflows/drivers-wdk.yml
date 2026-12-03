@@ -1,0 +1,55 @@
+# ============================================================
+# AEGIS NIDS - Kernel Drivers (WDK), manual bit-rot watch
+# ============================================================
+# Canonical WDK compile of both kernel telemetry drivers. windows-2022 is the
+# only hosted image that still ships the standalone WDK headers + km libs
+# (GitHub removed them from windows-2025 by design, issue #14263). Uses the
+# authoritative build_truth scripts and fails closed when either canonical
+# build\x64 output is missing or empty - no legacy .bat escape.
+#
+# This lives outside ci.yml on purpose: a workflow_dispatch-only job left in
+# the pipeline renders as a permanent grey (skipped) cell on every push, which
+# reads as "unknown" next to real results. A separate manual workflow keeps the
+# driver sources under bit-rot watch without a grey cell on the delivery run.
+#
+# The host drivers are *test-signed*; production signing (HLK / EV) is a
+# separate decision recorded in docs/gates/, not implied by a green run here.
+name: Kernel Drivers (WDK)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  drivers-wdk:
+    name: Kernel Drivers Build (WDK)
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build WFP callout driver
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\wdk_build_production.ps1
+      - name: Build minifilter driver
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\wdk_build_minifilter.ps1
+      - name: Verify canonical WDK outputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $required = @(
+            "build\x64\wfp\aegis_wfp.sys",
+            "build\x64\minifilter\aegis_minifilter.sys"
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path $f)) { throw "missing canonical driver output: $f" }
+            $item = Get-Item $f
+            if ($item.Length -le 0) { throw "empty canonical driver output: $f" }
+            Write-Host "OK $f ($($item.Length) bytes)"
+          }
+      - name: Upload kernel driver artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel_drivers
+          path: |
+            build/x64/wfp/aegis_wfp.sys
+            build/x64/minifilter/aegis_minifilter.sys
+          if-no-files-found: error

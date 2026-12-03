@@ -771,7 +771,8 @@ work that still blocks "finished"; the rest is documentation hygiene.
    C native, Python control plane, Brain, Cython, Go nose, Go aggregator,
    TypeScript, Mouth, Dashboard, Security Scan (Trivy pinned `v0.36.0`), and
    the cross-language `ci-matrix`. The run's overall `failure` comes only
-   from `drivers-wdk-build`, the manual WDK job deliberately outside
+   from the manual WDK workflow (`drivers-wdk.yml`, later moved out of
+   `ci.yml` so it no longer renders as a grey cell), deliberately outside
    `ci-matrix.needs`; `Package Release` is skipped because this is not a
    tag/main run. The preceding run `42205944646` had exposed the hosted-runner
    gaps (Trivy tag, graph deps, native helper DLLs, daemon-live tests,

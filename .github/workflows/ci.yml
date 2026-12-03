@@ -321,48 +321,6 @@ jobs:
       - name: Run TS policy tests
         run: cd ts_policy && npm run test:all
 
-  # Canonical WDK compile of both kernel telemetry drivers. windows-2022 is
-  # the only hosted image that still ships the standalone WDK headers + km
-  # libs (GitHub removed them from windows-2025 by design, issue #14263).
-  # Uses the authoritative build_truth scripts and fails closed when either
-  # canonical build\x64 output is missing or empty - no legacy .bat escape.
-  drivers-wdk-build:
-    name: Kernel Drivers Build (WDK)
-    runs-on: windows-2022
-    # Manual-only by design: the hosted WDK image has no green run recorded, so
-    # this job stays a bit-rot watch instead of an unverified red signal.
-    if: ${{ github.event_name == 'workflow_dispatch' }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build WFP callout driver
-        shell: pwsh
-        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\wdk_build_production.ps1
-      - name: Build minifilter driver
-        shell: pwsh
-        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts\wdk_build_minifilter.ps1
-      - name: Verify canonical WDK outputs
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $required = @(
-            "build\x64\wfp\aegis_wfp.sys",
-            "build\x64\minifilter\aegis_minifilter.sys"
-          )
-          foreach ($f in $required) {
-            if (-not (Test-Path $f)) { throw "missing canonical driver output: $f" }
-            $item = Get-Item $f
-            if ($item.Length -le 0) { throw "empty canonical driver output: $f" }
-            Write-Host "OK $f ($($item.Length) bytes)"
-          }
-      - name: Upload kernel driver artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: kernel_drivers
-          path: |
-            build/x64/wfp/aegis_wfp.sys
-            build/x64/minifilter/aegis_minifilter.sys
-          if-no-files-found: error
-
   # REQUIRED FINAL GATE. `if: always()` guarantees this job is never skipped
   # when an upstream job fails; the results check below treats
   # failure / skipped / cancelled as FAIL for every required project, so a
@@ -390,9 +348,10 @@ jobs:
 
   package-release:
     name: Package Release
-    # drivers-wdk-build is manual-only, so it cannot be a run dependency here;
-    # the packaging steps fail closed on their own when the staged native
-    # helpers are stale, and the signed drivers ship from drivers/.
+    # The kernel drivers are built by the separate manual workflow
+    # (drivers-wdk.yml), so a push can never produce their artifacts and they
+    # cannot be a run dependency here. Packaging fails closed on the user-mode
+    # artifacts it does need and records missing .sys files explicitly.
     needs: [zig-build-test, rust-pep-build, c-native-build,
             python-tests, go-nose-build-test]
     runs-on: windows-latest
@@ -429,12 +388,26 @@ jobs:
           Need "native_helpers/aegis_etw_helper.dll"
           Need "native_helpers/aegis_fim_helper.dll"
           Need "dist/aegis_ipc.dll"
-          $wfp = Get-ChildItem -Recurse -File -Filter "aegis_wfp.sys" "kernel_drivers" |
-                 Select-Object -First 1
-          $mf = Get-ChildItem -Recurse -File -Filter "aegis_minifilter.sys" "kernel_drivers" |
-                Select-Object -First 1
-          if (-not $wfp) { throw "missing aegis_wfp.sys artifact" }
-          if (-not $mf) { throw "missing aegis_minifilter.sys artifact" }
+          # Kernel drivers come from the manual drivers-wdk workflow, which a
+          # normal push never runs. Requiring them here turned every push red
+          # while the artifact could not exist; they are optional for packaging
+          # (tools/installer.py records an absent driver and skips its service
+          # registration). A *partial* staging still fails closed.
+          $drivers = @()
+          if (Test-Path "kernel_drivers") {
+            $wfp = Get-ChildItem -Recurse -File -Filter "aegis_wfp.sys" "kernel_drivers" |
+                   Select-Object -First 1
+            $mf = Get-ChildItem -Recurse -File -Filter "aegis_minifilter.sys" "kernel_drivers" |
+                  Select-Object -First 1
+            if (-not $wfp -and -not $mf) {
+              throw "kernel_drivers artifact is present but contains no driver: partial upload"
+            }
+            if (-not $wfp) { throw "missing aegis_wfp.sys in the kernel_drivers artifact" }
+            if (-not $mf) { throw "missing aegis_minifilter.sys in the kernel_drivers artifact" }
+            $drivers = @($wfp, $mf)
+          } else {
+            Write-Host "::notice::kernel_drivers artifact absent (manual drivers-wdk run did not happen): packaging without kernel drivers"
+          }
           $dirs = @(
             "zig-out/bin", "target/release", "build/Release", "nose",
             "dist", "build/x64/wfp", "build/x64/minifilter"
@@ -448,8 +421,11 @@ jobs:
             Copy-Item "native_helpers/$f" "zig-out/bin/" -Force
           }
           Copy-Item "dist/aegis_ipc.dll" "zig-out/bin/" -Force
-          Copy-Item $wfp.FullName "build/x64/wfp/" -Force
-          Copy-Item $mf.FullName "build/x64/minifilter/" -Force
+          if ($drivers.Count -eq 2) {
+            Copy-Item $drivers[0].FullName "build/x64/wfp/" -Force
+            Copy-Item $drivers[1].FullName "build/x64/minifilter/" -Force
+            Write-Host "OK: kernel drivers staged"
+          }
           Write-Host "OK: canonical runtime layout staged"
       - name: Install NSIS
         run: choco install nsis -y

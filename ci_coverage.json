@@ -1,8 +1,9 @@
 {
     "gate_semantics": "canonical required missing = FAIL; canonical required non-success = FAIL; support = reported, non-fatal",
     "gate_job": "ci-matrix",
-    "workflows": [
-        ".github/workflows/ci.yml"
+      "workflows": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/drivers-wdk.yml"
     ],
     "projects": [
         {
@@ -105,10 +106,10 @@
         {
             "id": "drivers",
             "language": "c",
-            "job": "drivers-wdk-build",
+            "job": "drivers-wdk",
             "required": false,
             "classification": "SUPPORT",
-            "note": "WFP callout + minifilter sources. Manual-only job (workflow_dispatch) until a hosted WDK run is observed green, so PRs carry no unverified red signal; operator build path stays scripts/build_drivers.bat and install drill DEPLOY-120 (E5) remains the verification gate."
+            "note": "WFP callout + minifilter sources. Built by the separate manual workflow .github/workflows/drivers-wdk.yml (workflow_dispatch) until a hosted WDK run is observed green, so the delivery pipeline carries neither an unverified red signal nor a permanently skipped grey cell; package-release treats the .sys files as optional and records them as absent. The operator build path stays scripts/wdk_build_production.ps1 + scripts/wdk_build_minifilter.ps1 and install drill DEPLOY-120 (E5) remains the verification gate."
         },
         {
             "id": "e2e",
