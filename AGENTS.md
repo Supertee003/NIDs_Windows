@@ -2,7 +2,7 @@
 ## Version 2.0 — Current-HEAD Vertical Slice Workflow
 
 **RECORDS HEAD:** `git rev-parse HEAD` at read time (records-only commits do not move the build source; see ADR-0008)
-**BUILD SOURCE HEAD:** `0ec64c6e821b250e04c9508a40ed050d6ba7b446` (last commit touching the source/build tree after METR-PROV-001; see ADR-0008)
+**BUILD SOURCE HEAD:** `a3acb97` (last commit touching the source/build tree; see ADR-0008 — records commits since then do not move this value)
 **Applies to:** All human + AI agents contributing to AEGIS NIDS Windows
 
 ---
