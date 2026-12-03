@@ -9485,6 +9485,27 @@
         "Negative result: it proves this host's ProcessStart templates carry no command line, not that no Windows build can expose one.",
         "R2003 therefore stays an accepted coverage limitation; closing it would need a user-mode command-line read by PID (PEB/NtQueryInformationProcess) which is a new lane, not a keyword change."
       ]
+    },
+    {
+      "id": "E5-WINDOW-SCRIPTS-NAMED-20261203",
+      "head_sha": "4c664aa",
+      "timestamp": "2026-12-03",
+      "level": "E2",
+      "flow_id": "DEPLOY-001",
+      "component": "scripts/e5_bootid_window.ps1, scripts/e5_siem_filesink_window.ps1",
+      "title": "The two live E5 window scripts are named evidence instead of sitting as unnamed product files",
+      "description": "The evidence-debt ratchet (unnamed product files may only shrink) went red at 0 -> 2 because these two operator scripts, written for the BOOT-ID-001/METR-PROV-001 window and the SIEM file-sink window, were never named by any evidence entry. Naming them is the honest fix: the boot-id script refuses to run unelevated, records candidate and installed hashes, backs up the installed exe hash-verified and restores on failure; the SIEM script documents why the window runs the exe as an elevated process (services.exe caches the boot environment block) instead of restarting the service. Both are operator runbooks, not automated tests, so the level here is E2.",
+      "evidence_artifact": "scripts/e5_bootid_window.ps1",
+      "artifacts": [
+        "scripts/e5_bootid_window.ps1",
+        "scripts/e5_siem_filesink_window.ps1"
+      ],
+      "commands": [
+        "python tools/evidence_debt.py"
+      ],
+      "limitations": [
+        "Naming a script is bookkeeping, not a run: this entry records that the files exist and what they do, not that a window succeeded today."
+      ]
     }
   ],
   "known_gaps": [
@@ -16151,7 +16172,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 31,
-    "E2_count": 139,
+    "E2_count": 140,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 119,

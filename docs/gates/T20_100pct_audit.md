@@ -6,7 +6,7 @@
 
 - Component audit: **COMPLETE**
 - Release: **NOT SHIPPABLE** — open gates: release_signature, soak_24h, evidence_debt
-- Commit: `14b5828`
+- Commit: `4c664aa`
 - Part I modules: 66/66 pass
 - Part I production failures: 0
 - Part II holds: 5/5
