@@ -1,12 +1,12 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T13:16:57.359354+00:00",
+  "generated_at": "2026-12-03T13:17:25.235453+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3358,
+  "total_files": 3359,
   "by_class": {
     "canonical-docs": 522,
-    "canonical-build": 330,
+    "canonical-build": 331,
     "unclassified": 25,
     "canonical-source": 1954,
     "canonical-test": 425,
@@ -1177,6 +1177,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5359
+    },
+    {
+      "path": "analysis/current-head/soak-baseline-20261203.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 306
     },
     {
       "path": "analysis/current-head/soak-check-20261109.json",
@@ -4152,7 +4158,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 531874
+      "size": 533324
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4428,7 +4434,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 429895
+      "size": 431074
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
