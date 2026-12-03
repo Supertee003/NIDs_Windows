@@ -198,8 +198,8 @@
   "artifacts": [
     {
       "path": ".github/workflows/ci.yml",
-      "size": 18628,
-      "sha256": "092cb363f241286600aa01b002e9aad34741567afb190d53033ef469fb4f0fc2",
+      "size": 19040,
+      "sha256": "0bff3fda2dd76181dad873a07085a74ca09ae46fbd838f665465500527630763",
       "language": "yaml"
     },
     {
@@ -1033,7 +1033,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 23219,
-      "sha256": "f8ba14af9c9b02822e293282eb9d54523b9904ddfe435f35c66d5a18d9c6b7f7",
+      "sha256": "d6ef369d130aa1d615da7c23c281a8bc421b21c5645c0227793490ff370cb21e",
       "language": "json"
     },
     {
