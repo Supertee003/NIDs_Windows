@@ -142,7 +142,10 @@ def test_drivers_job_is_manual_only_until_a_run_is_verified():
     assert "workflow_dispatch" in cond.group(1), (
         "drivers job must be manual-only (workflow_dispatch) until verified"
     )
-    assert "build_drivers.bat" in drivers
+    # 2026-12-03: the job drives the canonical WDK scripts directly; the old
+    # build_drivers.bat escape route is gone on purpose (see the job comment).
+    assert "scripts\\wdk_build_production.ps1" in drivers
+    assert "scripts\\wdk_build_minifilter.ps1" in drivers
 
 
 def test_every_required_coverage_project_reaches_the_gate():

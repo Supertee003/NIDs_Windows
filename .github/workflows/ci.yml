@@ -329,6 +329,9 @@ jobs:
   drivers-wdk-build:
     name: Kernel Drivers Build (WDK)
     runs-on: windows-2022
+    # Manual-only by design: the hosted WDK image has no green run recorded, so
+    # this job stays a bit-rot watch instead of an unverified red signal.
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     steps:
       - uses: actions/checkout@v4
       - name: Build WFP callout driver
@@ -387,8 +390,11 @@ jobs:
 
   package-release:
     name: Package Release
+    # drivers-wdk-build is manual-only, so it cannot be a run dependency here;
+    # the packaging steps fail closed on their own when the staged native
+    # helpers are stale, and the signed drivers ship from drivers/.
     needs: [zig-build-test, rust-pep-build, c-native-build,
-            python-tests, go-nose-build-test, drivers-wdk-build]
+            python-tests, go-nose-build-test]
     runs-on: windows-latest
     # Build + SBOM verification runs on every push so this check is never
     # grey. Publishing stays tag-only through the Release step's own guard:

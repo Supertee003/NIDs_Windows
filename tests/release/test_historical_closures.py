@@ -80,11 +80,37 @@ def test_evt_024_the_rust_pep_verifies_with_real_crypto() -> None:
 
 
 def test_the_pep_is_still_the_only_importer_of_the_bridge() -> None:
-    """EVT-039: 'only rust_pep.zig imports wfp_ioctl (read-only functions only)'."""
+    """EVT-039: 'only rust_pep.zig imports wfp_ioctl (read-only functions only)'.
+
+    2026-12-03: the capture plane imports the same module for its wire constants
+    (EVENT_FLAG_TCP_FLAGS_VALID), which is not a device access at all. The pin
+    therefore checks the *use*: a second importer is allowed only while it never
+    opens the device or issues an IOCTL from its own code.
+    """
+    allowed_constant_only = {"src/capture/wfp_telemetry.zig"}
+    device_symbols = (
+        "CreateFileW",
+        "CreateFileA",
+        "DeviceIoControl",
+        "NtDeviceIoControlFile",
+        "openDevice",
+        "desired_access",
+        "GENERIC_WRITE",
+    )
     importers = []
     for path in (ROOT / "src").rglob("*.zig"):
         if path.name in {"all_tests.zig", "wfp_ioctl.zig"}:
             continue  # test aggregator and the module itself
-        if re.search(r'@import\("[^"]*wfp_ioctl\.zig"\)', path.read_text(encoding="utf-8", errors="replace")):
-            importers.append(path.relative_to(ROOT).as_posix())
-    assert importers == ["src/core/rust_pep.zig"], f"unexpected importers of wfp_ioctl: {importers}"
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if not re.search(r'@import\("[^"]*wfp_ioctl\.zig"\)', text):
+            continue
+        rel = path.relative_to(ROOT).as_posix()
+        importers.append(rel)
+        if rel in allowed_constant_only:
+            offending = [s for s in device_symbols if s in text]
+            assert not offending, (
+                f"{rel} imports wfp_ioctl and also touches the device directly: {offending}"
+            )
+    assert importers == ["src/capture/wfp_telemetry.zig", "src/core/rust_pep.zig"], (
+        f"unexpected importers of wfp_ioctl: {importers}"
+    )

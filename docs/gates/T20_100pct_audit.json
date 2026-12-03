@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "4c664aa",
+  "commit": "9871335",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -25,14 +25,12 @@
     "shippable_with_waiver": false,
     "open": [
       "release_signature",
-      "soak_24h",
-      "evidence_debt"
+      "soak_24h"
     ],
     "waived": [],
     "unwaived": [
       "release_signature",
-      "soak_24h",
-      "evidence_debt"
+      "soak_24h"
     ],
     "owners": [
       "owner",
@@ -71,9 +69,9 @@
       },
       {
         "id": "evidence_debt",
-        "ok": false,
+        "ok": true,
         "owner": "none",
-        "detail": "unnamed product files grew 0 -> 2"
+        "detail": "unnamed product files 0 <= baseline 0"
       }
     ]
   },
