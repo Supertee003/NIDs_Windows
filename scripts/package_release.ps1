@@ -77,7 +77,12 @@ $metadata = [ordered]@{
     canonical_rules = "configs/Rules.json"
     artifacts = $manifest
 }
-$metadata | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $bundle "manifest.json") -Encoding UTF8
+# Write UTF-8 without a BOM: `Set-Content -Encoding UTF8` in Windows PowerShell 5.1
+# emits a BOM, which strict JSON readers (python json.loads, most CI tools) reject
+# outright -- the 2026-12-03 bundle could not be parsed for exactly this reason.
+$manifestPath = Join-Path $bundle "manifest.json"
+$manifestJson = $metadata | ConvertTo-Json -Depth 8
+[System.IO.File]::WriteAllText($manifestPath, $manifestJson, (New-Object System.Text.UTF8Encoding($false)))
 
 @"
 AEGIS NIDS Production Bundle

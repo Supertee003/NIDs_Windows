@@ -303,3 +303,23 @@ def test_changed_scripts_parse_clean():
         )
         assert proc.returncode == 0, f"{script.name}: {proc.stdout}{proc.stderr}"
         assert "PS_PARSE_OK" in proc.stdout, script.name
+
+
+def test_packaged_manifest_is_written_without_a_bom():
+    """The 2026-12-03 bundle manifest.json carried a UTF-8 BOM.
+
+    `Set-Content -Encoding UTF8` under Windows PowerShell 5.1 writes a BOM, and a
+    strict JSON reader refuses the file outright, so the one machine-readable
+    record of a bundle could not be parsed by anything but PowerShell.
+    """
+    source = PACKAGER.read_text(encoding="utf-8", errors="replace")
+    assert "manifest.json" in source
+    assert "UTF8Encoding($false)" in source, (
+        "package_release.ps1 must write manifest.json as UTF-8 without a BOM"
+    )
+    for line in source.splitlines():
+        if "Set-Content" in line and "manifest.json" in line:
+            raise AssertionError(
+                "manifest.json is still written with Set-Content (BOM under PS 5.1): "
+                + line.strip()
+            )

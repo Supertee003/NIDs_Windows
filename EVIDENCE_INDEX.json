@@ -9506,6 +9506,52 @@
       "limitations": [
         "Naming a script is bookkeeping, not a run: this entry records that the files exist and what they do, not that a window succeeded today."
       ]
+    },
+    {
+      "id": "BUNDLE-MANIFEST-BOM-001-20261203",
+      "head_sha": "ec91ebc",
+      "timestamp": "2026-12-03",
+      "level": "E5",
+      "flow_id": "DIST-001",
+      "component": "scripts/package_release.ps1",
+      "title": "Bundle manifest.json was unreadable by strict JSON tools because it carried a UTF-8 BOM",
+      "description": "Building the 6.0.0 bundle for the D4 drill and then reading it back with python json.loads failed outright: 'Unexpected UTF-8 BOM'. Cause: Windows PowerShell 5.1 `Set-Content -Encoding UTF8` writes a BOM, and manifest.json is the single machine-readable record of a release. The packager now writes it with [System.IO.File]::WriteAllText(..., UTF8Encoding($false)). Verified live: the rebuilt bundle release/aegis-nids-windows-6.0.0-20261203_201006/manifest.json has bom False, parses as JSON (version 6.0.0, 10 artifacts) and all 10 artifacts hash-match the installed tree. Regression pin: tests/release/test_release_tooling.py::test_packaged_manifest_is_written_without_a_bom.",
+      "evidence_artifact": "tests/release/test_release_tooling.py",
+      "artifacts": [
+        "scripts/package_release.ps1",
+        "tests/release/test_release_tooling.py"
+      ],
+      "commands": [
+        "powershell -File scripts/package_release.ps1 -Version 6.0.0",
+        "python -m pytest -q tests/release/test_release_tooling.py"
+      ],
+      "limitations": [
+        "The BOM never reached a shipped artifact on this host, but any tool consuming the previous bundles saw an unparsable manifest."
+      ]
+    },
+    {
+      "id": "D4-DRILL-20261203",
+      "head_sha": "ec91ebc",
+      "timestamp": "2026-12-03",
+      "level": "E5",
+      "flow_id": "DEPLOY-001",
+      "component": "install/upgrade/rollback path",
+      "title": "Install, rollback and reinstall exercised on the host with a signed 6.0.0 bundle",
+      "description": "D4 drill, in order: (1) WFP and minifilter drivers test-signed from their canonical build output (unsigned 43D6CAF8.../7630ADDF..., signed 38EE33DE.../C1CFA83D..., both Valid). (2) scripts/package_release.ps1 -Version 6.0.0 produced release/aegis-nids-windows-6.0.0-20261203_201006 (6.0.0 bundle line, no-BOM manifest, 10 artifacts). (3) Data-plane snapshot 20261203125627 taken (5 entries copied, 0 missing). (4) install_aegis.ps1 -BundleRoot <bundle> installed over the live install: service Running, aegisctl state RUNNING, installed aegis_nids.exe hash equals the bundle's. (5) install_aegis.ps1 -Rollback restored the previous install ('Rollback completed'); the service came back stopped. (6) upgrade_rollback.py rollback --snapshot 20261203125627 restored 5 entries, restore_errors 0, rpo 386893 ms, rto 3 ms, recovered True. (7) The service was started again and the corrected bundle reinstalled: 10/10 manifest artifacts hash-match the installed tree, service Running, state RUNNING.",
+      "evidence_artifact": "release/aegis-nids-windows-6.0.0-20261203_201006/manifest.json",
+      "artifacts": [
+        "release/aegis-nids-windows-6.0.0-20261203_201006/manifest.json",
+        "scripts/install_aegis.ps1"
+      ],
+      "commands": [
+        "powershell -File scripts/sign_wfp_driver_20261024.ps1 -ExpectedUnsignedSha256 43d6caf8...",
+        "powershell -File scripts/install_aegis.ps1 -BundleRoot release/aegis-nids-windows-6.0.0-20261203_201006",
+        "python tools/upgrade_rollback.py rollback --snapshot 20261203125627"
+      ],
+      "limitations": [
+        "In-place upgrade on this host, not a clean-machine boot model: the toolchain, Npcap and the test certificate are already present.",
+        "Runtime binaries remain Authenticode-unsigned (the installer says so); only the two drivers carry the test signature."
+      ]
     }
   ],
   "known_gaps": [
@@ -16175,10 +16221,10 @@
     "E2_count": 140,
     "E3_count": 14,
     "E4_count": 4,
-    "E5_count": 119,
+    "E5_count": 121,
     "E6_count": 1,
     "E7_count": 3,
-    "E5_with_artifact_count": 69,
+    "E5_with_artifact_count": 71,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone."

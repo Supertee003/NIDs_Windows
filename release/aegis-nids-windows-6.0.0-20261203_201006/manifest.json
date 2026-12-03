@@ -1,0 +1,59 @@
+{
+    "product":  "AEGIS NIDS",
+    "version":  "6.0.0",
+    "platform":  "windows-x86_64",
+    "created_utc":  "2026-12-03T13:10:06.5181254Z",
+    "canonical_rules":  "configs/Rules.json",
+    "artifacts":  [
+                      {
+                          "path":  "runtime/aegis_nids.exe",
+                          "sha256":  "583D9EDDEAF837437D5946511B2506B5EDF2F69B20C5FD7D4B10FE45901D6499",
+                          "length":  5268992
+                      },
+                      {
+                          "path":  "runtime/aegis_pep.dll",
+                          "sha256":  "E0309D4D1F1D3F385E9556D35DDC2B0642C0ADFD3196010E8C1D5C7466FD7640",
+                          "length":  2702336
+                      },
+                      {
+                          "path":  "runtime/aegis_fim_helper.dll",
+                          "sha256":  "DD3C74EE233CD1459DD443D58D5CB6EBE7E8CA0986E27AF461E15C247D2BCF13",
+                          "length":  14848
+                      },
+                      {
+                          "path":  "runtime/aegis_etw_helper.dll",
+                          "sha256":  "6A17BE7B5733D87BC1E65EDF8ECBE6D9DB6E2D956ACB481CBA260E11586FB5B9",
+                          "length":  18432
+                      },
+                      {
+                          "path":  "runtime/aegis_wfp_user.dll",
+                          "sha256":  "764DC973025EC2D134F34847E0653DCAEB81F1663BCF958743CC0EB9B0F19241",
+                          "length":  14336
+                      },
+                      {
+                          "path":  "runtime/aegis_ipc.dll",
+                          "sha256":  "838281DA1F06511BD07D4DD4D24A9FE55E94460D279E4F232FF4295A80D3B98C",
+                          "length":  15872
+                      },
+                      {
+                          "path":  "configs/Rules.json",
+                          "sha256":  "3E397732615B59D0FCD5075D92AB71B67816BB3D9F99274579AE1852C10D29D8",
+                          "length":  9141
+                      },
+                      {
+                          "path":  "configs/policies.json",
+                          "sha256":  "B7224FA01572A637336AF6629D2A63C44FD9C53854DFD401D6264E5249CA3A4E",
+                          "length":  3367
+                      },
+                      {
+                          "path":  "drivers/aegis_wfp.sys",
+                          "sha256":  "38EE33DE6650EC825BB88B7D987ADED24BC18056A8AD4E5DD31027265FF1CF84",
+                          "length":  42896
+                      },
+                      {
+                          "path":  "drivers/aegis_minifilter.sys",
+                          "sha256":  "C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73",
+                          "length":  11752
+                      }
+                  ]
+}
