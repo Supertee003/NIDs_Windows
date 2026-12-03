@@ -74,6 +74,9 @@ static const uint8_t k_kernel_process_guid[16] = {
     0xD6, 0x2C, 0xFB, 0x22, 0x7B, 0x0E, 0x2B, 0x42,
     0xA0, 0xC7, 0x2F, 0xAD, 0x1F, 0xD0, 0xE7, 0x16,
 };
+/* 2026-12-03 re-confirmation: asking for 0x10 and then for every keyword of this
+ * provider still produced no CommandLine property, so the mask stays at the one
+ * keyword the pipeline actually needs. */
 #define AEGIS_WINEVENT_KEYWORD_PROCESS 0x10ULL
 
 static int provider_is_registered(const uint8_t guid_bytes[16]) {

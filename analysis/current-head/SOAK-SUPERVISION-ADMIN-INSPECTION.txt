@@ -1,0 +1,144 @@
+﻿checked_at=2026-12-03T10:54:57.5179224+07:00
+=== TASK AegisSoakMonitor ===
+
+Folder: \
+HostName:                             LAPTOP-PPN
+TaskName:                             \AegisSoakMonitor
+Next Run Time:                        3/12/2569 10:56:00
+Status:                               Ready
+Logon Mode:                           Interactive/Background
+Last Run Time:                        3/12/2569 10:51:01
+Last Result:                          0
+Author:                               LAPTOP-PPN\User
+Task To Run:                          powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\NIDs_Windows\tools\ops_soak_monitor.ps1
+Start In:                             N/A
+Comment:                              N/A
+Scheduled Task State:                 Enabled
+Idle Time:                            Disabled
+Power Management:                     Stop On Battery Mode, No Start On Batteries
+Run As User:                          SYSTEM
+Delete Task If Not Rescheduled:       Disabled
+Stop Task If Runs X Hours and X Mins: 72:00:00
+Schedule:                             Scheduling data is not available in this format.
+Schedule Type:                        One Time Only, Minute 
+Start Time:                           6:11:00
+Start Date:                           2/12/2569
+End Date:                             N/A
+Days:                                 N/A
+Months:                               N/A
+Repeat: Every:                        0 Hour(s), 5 Minute(s)
+Repeat: Until: Time:                  None
+Repeat: Until: Duration:              Disabled
+Repeat: Stop If Still Running:        Disabled
+
+
+TaskName  : AegisSoakMonitor
+TaskPath  : \
+State     : Ready
+Actions   : {MSFT_TaskExecAction}
+Triggers  : {MSFT_TaskTimeTrigger}
+Settings  : MSFT_TaskSettings3
+Principal : MSFT_TaskPrincipal2
+
+
+
+
+
+
+LastRunTime           : 12/3/2026 10:51:01 AM
+LastTaskResult        : 0
+NextRunTime           : 12/3/2026 10:56:00 AM
+NumberOfMissedRuns    : 0
+TaskName              : AegisSoakMonitor
+TaskPath              : 
+PSComputerName        : 
+CimClass              : Root/Microsoft/Windows/TaskScheduler:MSFT_TaskDynamicInfo
+CimInstanceProperties : {LastRunTime, LastTaskResult, NextRunTime, NumberOfMissedRuns...}
+CimSystemProperties   : Microsoft.Management.Infrastructure.CimSystemProperties
+
+
+
+
+=== TASK AegisWatchdog ===
+
+Folder: \
+HostName:                             LAPTOP-PPN
+TaskName:                             \AegisWatchdog
+Next Run Time:                        3/12/2569 10:56:00
+Status:                               Ready
+Logon Mode:                           Interactive/Background
+Last Run Time:                        3/12/2569 10:51:01
+Last Result:                          0
+Author:                               LAPTOP-PPN\User
+Task To Run:                          C:\Users\User\AppData\Local\Programs\Python\Python314\python.exe D:\NIDs_Windows\tools\service_watchdog.py
+Start In:                             N/A
+Comment:                              N/A
+Scheduled Task State:                 Enabled
+Idle Time:                            Disabled
+Power Management:                     Stop On Battery Mode, No Start On Batteries
+Run As User:                          SYSTEM
+Delete Task If Not Rescheduled:       Disabled
+Stop Task If Runs X Hours and X Mins: 72:00:00
+Schedule:                             Scheduling data is not available in this format.
+Schedule Type:                        One Time Only, Minute 
+Start Time:                           6:11:00
+Start Date:                           2/12/2569
+End Date:                             N/A
+Days:                                 N/A
+Months:                               N/A
+Repeat: Every:                        0 Hour(s), 5 Minute(s)
+Repeat: Until: Time:                  None
+Repeat: Until: Duration:              Disabled
+Repeat: Stop If Still Running:        Disabled
+
+
+TaskName  : AegisWatchdog
+TaskPath  : \
+State     : Ready
+Actions   : {MSFT_TaskExecAction}
+Triggers  : {MSFT_TaskTimeTrigger}
+Settings  : MSFT_TaskSettings3
+Principal : MSFT_TaskPrincipal2
+
+
+
+
+
+
+LastRunTime           : 12/3/2026 10:51:01 AM
+LastTaskResult        : 0
+NextRunTime           : 12/3/2026 10:56:00 AM
+NumberOfMissedRuns    : 0
+TaskName              : AegisWatchdog
+TaskPath              : 
+PSComputerName        : 
+CimClass              : Root/Microsoft/Windows/TaskScheduler:MSFT_TaskDynamicInfo
+CimInstanceProperties : {LastRunTime, LastTaskResult, NextRunTime, NumberOfMissedRuns...}
+CimSystemProperties   : Microsoft.Management.Infrastructure.CimSystemProperties
+
+
+
+
+=== SCM FAILURE ACTION ===
+[SC] QueryServiceConfig2 SUCCESS
+
+SERVICE_NAME: AegisNids
+        RESET_PERIOD (in seconds)    : 86400
+        REBOOT_MESSAGE               : 
+        COMMAND_LINE                 : 
+        FAILURE_ACTIONS              : RESTART -- Delay = 5000 milliseconds.
+                                       RESTART -- Delay = 15000 milliseconds.
+                                       RESTART -- Delay = 60000 milliseconds.
+
+=== RECENT SERVICE EVENTS ===
+
+
+TimeCreated : 12/3/2026 10:36:46 AM
+Id          : 7031
+Message     : The AegisNids service terminated unexpectedly.  It has done this 1 time(s).  The following corrective action will be taken in 60000 milliseconds: Restart the service.
+
+
+
+
+=== RECENT TASK SCHEDULER EVENTS ===
+

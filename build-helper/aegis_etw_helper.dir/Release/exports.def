@@ -1,0 +1,7 @@
+EXPORTS 
+	__local_stdio_printf_options
+	_vfprintf_l
+	aegis_etw_set_callback
+	aegis_etw_start
+	aegis_etw_stop
+	fprintf

@@ -1,0 +1,2 @@
+D:/NIDs_Windows/build-helper/aegis_wfp_user.dir/MinSizeRel/aegis_wfp.obj
+D:/NIDs_Windows/build-helper/aegis_wfp_user.dir/MinSizeRel/wfp_ioctl.obj
