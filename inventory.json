@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T10:00:26.234467+00:00",
+  "generated_at": "2026-12-03T10:11:34.243778+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3131,
+  "total_files": 3132,
   "by_class": {
-    "canonical-docs": 509,
+    "canonical-docs": 510,
     "canonical-build": 312,
     "unclassified": 24,
     "canonical-source": 1787,
@@ -258,13 +258,13 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9461
+      "size": 9453
     },
     {
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 59305
+      "size": 59306
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -415,6 +415,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 4676
+    },
+    {
+      "path": "analysis/current-head/BOOT-ID-COUNTER-EPOCH-20261203.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3747
     },
     {
       "path": "analysis/current-head/BOOT-MODEL-002-20261114.md",
@@ -762,7 +768,7 @@
       "path": "analysis/current-head/GAP-CLOSURE-STATUS-20261203.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6761
+      "size": 7600
     },
     {
       "path": "analysis/current-head/GAP-STATUS-001-20261114.md",
@@ -3996,7 +4002,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1509026
+      "size": 1512324
     },
     {
       "path": "FLOW_MAP.json",
@@ -4104,7 +4110,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 459256
+      "size": 495895
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4380,7 +4386,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 372357
+      "size": 401387
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -15156,7 +15162,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 165568
+      "size": 166108
     },
     {
       "path": "src/control/protocol.zig",
@@ -15168,7 +15174,7 @@
       "path": "src/control/state_machine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 35414
+      "size": 35451
     },
     {
       "path": "src/control.zig",
@@ -15312,7 +15318,7 @@
       "path": "src/daemon.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 52373
+      "size": 52674
     },
     {
       "path": "src/detection/anomaly_detector.zig",
@@ -15672,7 +15678,7 @@
       "path": "src/pipeline/runtime_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 24944
+      "size": 27601
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
@@ -18801,5 +18807,5 @@
       "size": 624
     }
   ],
-  "source_commit": "aefbbc7"
+  "source_commit": "0f290e1"
 }

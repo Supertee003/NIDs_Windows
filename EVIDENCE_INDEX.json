@@ -1,5 +1,5 @@
 {
-  "head_sha": "aefbbc7ddb66465565933c97e5db08a68116d926",
+  "head_sha": "0f290e1f223a9e8d6db6f5ecf33a205fd1be4b60",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-03",
   "generator_version": "3.0",
@@ -20,6 +20,42 @@
     "E7": "Release verification"
   },
   "evidence": [
+    {
+      "id": "BOOT-ID-001-E2-20261203",
+      "head_sha": "0f290e1",
+      "timestamp": "2026-12-03",
+      "title": "Process boot identity and per-boot counter semantics on queue.stats and health",
+      "description": "runtime_state.zig now owns one boot identity: g_boot_id and g_boot_started_ms are stamped by initBootIdentity() where the first caller wins, bootId() stamps on first read so a published boot id is never 0, uptimeMs() is clamped at 0, and counterDelta(prev_boot, cur_boot, prev, cur) returns null when the boot changed or the counter moved backwards. queue.stats leads with the additive keys boot_id, boot_started_ms and uptime_ms before the existing fields; the core health component carries boot_id next to pid; daemon.zig stamps and logs the identity at startup after the loss-budget read. No existing key was renamed or removed and no canonical wire layout changed. The contract: counters are monotonic only within one boot_id, and a reader that sees a different boot_id or a decreasing counter must re-baseline instead of emitting a delta.",
+      "level": "E2",
+      "component": "src/pipeline/runtime_state.zig -> src/control/handler_registry.zig queue.stats + src/control/state_machine.zig health + src/daemon.zig startup",
+      "flow_id": "OBS-HEALTH-001",
+      "patch_id": "BOOT-ID-001-20261203",
+      "target_head": "641e779",
+      "expected": "Every counter surface names the process epoch, the boot stamp is written once, and delta arithmetic across a restart is defined as a re-baseline rather than a negative or fabricated delta.",
+      "actual": "zig build test --summary all: 3344/3354 passed, 10 skipped, 8/8 build steps succeeded. zig build produced zig-out/bin/aegis_nids.exe. pytest tests/runtime/test_health.py tests/tools/test_aegisctl_queue.py tests/tools/test_web_dashboard.py -q: 69 passed. The new boot identity unit test and the extended queue.stats parse test pin the fields.",
+      "not_run": "No install, service restart or live daemon sample was performed, so the installed v2.0.0 runtime does not publish the new keys yet; that observation needs an approved E5 window.",
+      "files_verified": [
+        "src/pipeline/runtime_state.zig",
+        "src/control/handler_registry.zig",
+        "src/control/state_machine.zig",
+        "src/daemon.zig",
+        "tests/runtime/test_health.py",
+        "tests/tools/test_aegisctl_queue.py",
+        "tests/tools/test_web_dashboard.py"
+      ],
+      "tests": [
+        "zig build test --summary all: 3344/3354 passed, 10 skipped, 8/8 steps",
+        "zig build: PASS (zig-out/bin/aegis_nids.exe, 5267968 bytes)",
+        "pytest tests/runtime/test_health.py tests/tools/test_aegisctl_queue.py tests/tools/test_web_dashboard.py -q: 69 passed"
+      ],
+      "result": "PASS_E2_SOURCE_AND_TEST",
+      "finding": "The observability gap is closed at source and test: a restart is now distinguishable from a counter drop by boot_id, and the delta rule is explicit. Host publication is a separate E5 step and is not claimed.",
+      "evidence_artifact": "analysis/current-head/BOOT-ID-COUNTER-EPOCH-20261203.md",
+      "artifacts": [
+        "analysis/current-head/BOOT-ID-COUNTER-EPOCH-20261203.md",
+        "src/pipeline/runtime_state.zig"
+      ]
+    },
     {
       "id": "RULE-COVERAGE-001-E2-20261203",
       "head_sha": "aefbbc7",
@@ -15922,7 +15958,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 31,
-    "E2_count": 133,
+    "E2_count": 134,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 118,

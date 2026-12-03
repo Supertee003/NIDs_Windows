@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T10:00:26.242350+00:00",
+  "generated_at": "2026-12-03T10:11:34.253183+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3131,
+  "total_files": 3132,
   "by_role": {
-    "documentation": 494,
+    "documentation": 495,
     "build-config": 301,
     "other": 24,
     "lockfile": 6,
@@ -589,6 +589,10 @@
       "role": "documentation"
     },
     "analysis/current-head/AI-WORK-FINAL-DISPOSITION-20261119.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/BOOT-ID-COUNTER-EPOCH-20261203.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -12849,5 +12853,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "aefbbc7"
+  "source_commit": "0f290e1"
 }
