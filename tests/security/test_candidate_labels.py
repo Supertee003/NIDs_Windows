@@ -96,3 +96,25 @@ def test_quarantine_list_entries_labeled_not_live(logs_dir: Path):
     assert proc.returncode == 0, proc.stderr
     assert "198.51.100.9" in proc.stdout
     assert "not live state" in proc.stdout
+
+
+def test_help_states_the_detection_only_posture(logs_dir: Path):
+    """ENFORCE-WORDING-001: the command surface must not read as live blocking."""
+    proc = run(logs_dir, "--help")
+    assert proc.returncode == 0, proc.stderr
+    text = " ".join(proc.stdout.split())  # argparse wraps; compare flat text
+    assert "detection-only" in text
+    assert "mutations are refused" in text
+    assert "PEP authorization state" in text
+    assert "PEP enforcement state" not in text
+
+
+def test_block_add_refuses_without_claiming_a_host_effect(logs_dir: Path):
+    """A mutation verb stays unavailable and writes no candidate file."""
+    proc = run(logs_dir, "block", "add", "--ip", "203.0.113.9")
+    assert proc.returncode == 4, proc.stdout + proc.stderr
+    payload = json.loads(proc.stderr)
+    assert payload["available"] is False
+    assert payload["status"] == "UNAVAILABLE_NOT_IMPLEMENTED"
+    assert "BLOCKED" not in proc.stdout
+    assert not (logs_dir / "blocked_ips.json").exists()

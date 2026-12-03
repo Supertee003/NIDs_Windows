@@ -1583,7 +1583,7 @@ def _control_mutation(command: str, payload: dict) -> int:
 
 
 def cmd_enforce(args) -> int:
-    """Show authoritative daemon enforcement status."""
+    """Show the authoritative daemon authorization status (detection-only)."""
     sub = getattr(args, "enforce_command", "status")
     if sub == "two-person":
         # Project 3 (T3-TWOP-023): route the two-person rule flip to the
@@ -2553,12 +2553,12 @@ def main() -> int:
     crun = canary_sub.add_parser("run"); crun.add_argument("--test")
     canary_sub.add_parser("status"); canary_sub.add_parser("report")
     canary.set_defaults(func=cmd_canary)
-    block = sub.add_parser("block", help="List block candidates (mutations need the control plane)")
+    block = sub.add_parser("block", help="List local block candidates (mutations are refused: detection-only)")
     block_sub = block.add_subparsers(dest="block_command")
     badd = block_sub.add_parser("add"); badd.add_argument("--ip", required=True); badd.add_argument("--reason", default=""); badd.add_argument("--duration", type=int)
     brem = block_sub.add_parser("remove"); brem.add_argument("--ip", required=True)
     block_sub.add_parser("list"); block_sub.add_parser("clear"); block.set_defaults(func=cmd_block)
-    enforce = sub.add_parser("enforce", help="PEP enforcement state")
+    enforce = sub.add_parser("enforce", help="PEP authorization state (detection-only; host effects refused)")
     enforce_sub = enforce.add_subparsers(dest="enforce_command")
     enforce_sub.add_parser("status")
     etp = enforce_sub.add_parser("two-person", help="Project 3: enable/disable the two-person rule via the control plane")
@@ -2573,7 +2573,7 @@ def main() -> int:
     epush = enforce_sub.add_parser("push", help="Unavailable in Project 2; reserved for Project 3 IPS")
     epush.add_argument("--policy", required=True)
     enforce.set_defaults(func=cmd_enforce)
-    quarantine = sub.add_parser("quarantine", help="List quarantine candidates (mutations need the control plane)")
+    quarantine = sub.add_parser("quarantine", help="List local quarantine candidates (mutations are refused: detection-only)")
     quarantine_sub = quarantine.add_subparsers(dest="quarantine_command")
     qadd = quarantine_sub.add_parser("add"); qadd.add_argument("--ip", required=True); qadd.add_argument("--reason", default="")
     qrem = quarantine_sub.add_parser("remove"); qrem.add_argument("--ip", required=True)

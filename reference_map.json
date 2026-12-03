@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T10:11:34.253183+00:00",
+  "generated_at": "2026-12-03T10:15:41.384921+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3132,
+  "total_files": 3133,
   "by_role": {
-    "documentation": 495,
+    "documentation": 496,
     "build-config": 301,
     "other": 24,
     "lockfile": 6,
@@ -757,6 +757,10 @@
       "role": "documentation"
     },
     "analysis/current-head/E6-L4-CAPTURE-001-20261114.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/ENFORCEMENT-WORDING-AUDIT-20261203.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

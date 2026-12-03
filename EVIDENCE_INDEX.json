@@ -21,6 +21,39 @@
   },
   "evidence": [
     {
+      "id": "ENFORCE-WORDING-001-E2-20261203",
+      "head_sha": "0f290e1",
+      "timestamp": "2026-12-03",
+      "title": "All 41 active control handlers audited: no host-effect claim, and three misleading CLI help strings corrected",
+      "description": "Every handler registered in src/control/handler_registry.zig was enumerated and read. The active set is read-only inspection, detection-config reload, attested evidence export, observe-only replay (events_replayed 0, pass false), refusal-only host-effect verbs (enforcement.block and enforcement.quarantine return DETECTION_ONLY/REFUSED before any gate), receipt-plus-postcondition filter cleanup (enforcement.unblock needs a privileged caller, a non-zero filter_id from a receipt, and both-direction ABSENT), PEP authorization ceremony (two_person/approve change PEP policy only) and process lifecycle (start is an idempotent assertion or RUNTIME_NOT_READY, stop/restart return NOT_IMPLEMENTED, shutdown requests STOPPING and the supervisor owns STOPPED). No active handler adds a WFP filter, mutates a packet, or reports a host effect. Wording fixed in tools/aegisctl.py: block and quarantine help now say mutations are refused (detection-only) instead of saying they need the control plane, enforce help says PEP authorization state (detection-only; host effects refused), and the cmd_enforce docstring no longer says enforcement status.",
+      "level": "E2",
+      "component": "src/control/handler_registry.zig (41 registered handlers) + tools/aegisctl.py command surface",
+      "flow_id": "AUTH-EVIDENCE-001",
+      "patch_id": "ENFORCE-WORDING-001-20261203",
+      "target_head": "a7f9bb8",
+      "expected": "No active command claims a host effect it cannot prove, and a mutation verb that cannot reach the PEP stays unavailable instead of implying the control plane will carry it out.",
+      "actual": "pytest tests/security/test_candidate_labels.py -q: 6 passed. The new pins require the flat help text to contain detection-only, mutations are refused and PEP authorization state, forbid the old PEP enforcement state wording, and require block add to exit 4 with status UNAVAILABLE_NOT_IMPLEMENTED, print no BLOCKED, and create no candidate file. The host-effect refusals were already pinned by the inline Zig tests B1 enforcement.block/quarantine is refused before any gate. Zig source is unchanged by this records/tooling patch; the last full run at build source 0f290e1 is zig build test --summary all 3344/3354 passed, 10 skipped, 8/8 steps.",
+      "not_run": "No live control pipe was queried and no host operation was performed. Third-party clients and historical lab runbooks are outside this audit; the runbooks are already lab-labeled.",
+      "files_verified": [
+        "src/control/handler_registry.zig",
+        "tools/aegisctl.py",
+        "tests/security/test_candidate_labels.py",
+        "analysis/current-head/ENFORCEMENT-WORDING-AUDIT-20261203.md"
+      ],
+      "tests": [
+        "pytest tests/security/test_candidate_labels.py -q: 6 passed",
+        "inline Zig tests: B1 enforcement.block and enforcement.quarantine refused before any gate (DETECTION_ONLY)"
+      ],
+      "result": "PASS_E2_AUDIT_AND_WORDING_PINS",
+      "finding": "The active command surface does not over-claim: the only host-effect verbs refuse, cleanup is receipt- and postcondition-gated, and the remaining mutations touch detection config or PEP authorization state. The residual risk was wording, which is now pinned by tests.",
+      "evidence_artifact": "analysis/current-head/ENFORCEMENT-WORDING-AUDIT-20261203.md",
+      "artifacts": [
+        "analysis/current-head/ENFORCEMENT-WORDING-AUDIT-20261203.md",
+        "tests/security/test_candidate_labels.py",
+        "tools/aegisctl.py"
+      ]
+    },
+    {
       "id": "BOOT-ID-001-E2-20261203",
       "head_sha": "0f290e1",
       "timestamp": "2026-12-03",
@@ -15958,7 +15991,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 31,
-    "E2_count": 134,
+    "E2_count": 135,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 118,
