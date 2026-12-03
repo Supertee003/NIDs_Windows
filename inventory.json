@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T10:19:40.004244+00:00",
+  "generated_at": "2026-12-03T10:40:40.189414+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3134,
+  "total_files": 3141,
   "by_class": {
-    "canonical-docs": 511,
+    "canonical-docs": 516,
     "canonical-build": 312,
     "unclassified": 24,
     "canonical-source": 1787,
-    "canonical-test": 404,
+    "canonical-test": 406,
     "canonical-config": 62,
     "legacy": 34
   },
@@ -555,6 +555,12 @@
       "size": 10359
     },
     {
+      "path": "analysis/current-head/CTRL-AUTH-MODEL-001-20261203.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5193
+    },
+    {
       "path": "analysis/current-head/CURRENT-STATUS-20261118.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -774,7 +780,7 @@
       "path": "analysis/current-head/GAP-CLOSURE-STATUS-20261203.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8388
+      "size": 10364
     },
     {
       "path": "analysis/current-head/GAP-STATUS-001-20261114.md",
@@ -921,10 +927,22 @@
       "size": 4077
     },
     {
+      "path": "analysis/current-head/LIM-REASSEMBLY-001-20261203.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3710
+    },
+    {
       "path": "analysis/current-head/LOSS-BUDGET-001-20261113.md",
       "class": "canonical-docs",
       "role": "documentation",
       "size": 4085
+    },
+    {
+      "path": "analysis/current-head/METR-PROV-001-20261203.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3781
     },
     {
       "path": "analysis/current-head/NATIVE-BUILD-001-20261114.md",
@@ -2979,6 +2997,12 @@
       "size": 4900
     },
     {
+      "path": "docs/CONTROL_AUTHORITY_MODEL.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5150
+    },
+    {
       "path": "docs/DEEP_AUDIT_RUNTIME_CONVERGENCE_2026-09-15.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -3325,6 +3349,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 1908
+    },
+    {
+      "path": "docs/PAYLOAD_REASSEMBLY_LIMITATION.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 4533
     },
     {
       "path": "docs/PEP_QUARANTINE_STATUS.md",
@@ -4008,7 +4038,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1518892
+      "size": 1529314
     },
     {
       "path": "FLOW_MAP.json",
@@ -4116,7 +4146,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 496237
+      "size": 496396
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4392,7 +4422,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 401661
+      "size": 401787
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -15168,7 +15198,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 166108
+      "size": 167862
     },
     {
       "path": "src/control/protocol.zig",
@@ -17601,6 +17631,12 @@
       "size": 4150
     },
     {
+      "path": "tests/security/test_control_authority_model.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 4585
+    },
+    {
       "path": "tests/security/test_control_contract.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -17707,6 +17743,12 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 1333
+    },
+    {
+      "path": "tests/security/test_payload_reassembly_limitation.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 3622
     },
     {
       "path": "tests/security/test_prevention_gate_surface.py",
@@ -18024,7 +18066,7 @@
       "path": "tests/tools/test_web_dashboard.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 14088
+      "size": 15630
     },
     {
       "path": "tests/typescript/test_06_typescript_policy.py",
@@ -18819,5 +18861,5 @@
       "size": 624
     }
   ],
-  "source_commit": "0f290e1"
+  "source_commit": "0ec64c6"
 }

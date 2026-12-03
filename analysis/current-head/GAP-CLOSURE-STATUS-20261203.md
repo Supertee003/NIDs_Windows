@@ -1,8 +1,8 @@
 # AEGIS NIDS Windows — Gap Closure Status
 
 **Date:** 2026-12-03  
-**Records HEAD:** `aefbbc7` (this document is carried by the records commit that follows the `RULE-COVERAGE-001` source commit)  
-**Build source:** `aefbbc7ddb66465565933c97e5db08a68116d926`  
+**Records HEAD:** `011108f`
+**Build source:** `0f290e1f223a9e8d6db6f5ecf33a205fd1be4b60`
 **Branch:** `codex/o2-etw-context`
 
 This is a current-head triage of the approved four-slice plan. It does not treat an old report as proof for the current build. The repository has pre-existing user worktree changes; no reset, clean, broad staging, binary installation, service restart, capture-topology change, or soak-baseline change was performed.
@@ -19,16 +19,37 @@ This is a current-head triage of the approved four-slice plan. It does not treat
 | R2003 false negatives for command line | Current ETW/minifilter process rows do not carry a command line. Adding it to the canonical wire event would require all six codecs and a shared vector in one patch. | **Open limitation** | Requires a real ETW process-command-line producer path or an additive, contract-complete schema change. No fabricated command-line extraction. |
 | 23-rule validation matrix | `docs/DETECTION_VALIDATION.md` now carries the full 23-rule matrix (layer, severity, configured action, fixture, qualification, proof, E-level) and is pinned to `configs/Rules.json` by `tests/security/test_rule_matrix_consistency.py`; the FP/FN register and the detection-only vocabulary are in the same document. Per-rule levels are still honest: most rules are E1 (synthetic fixture only), R9002/R9007 are E1+E5, R9006 is E1+E5+E6. | **Matrix closed; per-rule host evidence still open** (`RULE-MATRIX-001`) | Evidence `RULE-MATRIX-001-E2-20261203`: 3 consistency tests pass (23 rows, id/layer/severity/action match, every row has proof and E-level). Upgrading a rule past E1 needs its own sensor-specific host evidence; the pin does not upgrade anything. |
 | WFP primary visibility | WFP telemetry and the canonical event path exist, but the current source map still has multiple topology/selection seams and the WFP adapter is not proof of full packet visibility. | **Architecture/host qualification gap** | Requires a controlled topology decision and Windows E5 measurement; do not silently replace Nose or claim multi-interface coverage. |
-| Payload reassembly | WFP copies a bounded payload window (maximum 4096 bytes) and explicitly performs no stream reassembly. A stream reassembly module exists, but it is not proven as the WFP production path. | **Explicit scope limitation** | Keep encrypted-payload and cross-segment limitations visible, or wire a complete reassembly slice with memory/timeout/loss evidence. |
+| Payload reassembly | Recorded as a formal limitation in `docs/PAYLOAD_REASSEMBLY_LIMITATION.md`: Nose carries ≤1024 payload bytes **with** a completeness label (`PayloadComplete`/`Truncated`/`MetadataOnly`/`Unavailable`); WFP copies ≤4096 bytes **without** a completeness bit, so a clamped copy is indistinguishable from a complete one. `stream_reassembly.zig` is test-only. | **Limitation recorded and pinned** (`LIM-REASSEMBLY-001`) | Evidence `LIM-REASSEMBLY-001-E2-20261203`: 5 pins on both bounds, the missing bit, the test-only module and the doc. Closing it needs a header completeness bit (driver rebuild + re-sign + soak) or a fully wired reassembly slice. |
 | Detection-only notifier/SIEM | CEF/SIEM forwarder code and runbooks exist, but live network forwarding is opt-in and not proven on this host. | **Source exists; delivery evidence open** | File-sink/failure-spool tests can be run locally; network delivery requires a lab sink and explicit egress scope. No production forwarding claim. |
-| Authenticated rule mutation and signed policy promotion | `rules.validate`/`rules.reload` control surfaces exist, but a complete authenticated mutation and trusted signed IR promotion path must be verified end to end. | **Security-contract gap** | Requires coordinated control-plane, signature/trust, audit and rollback evidence. Never enable unsigned mutation or host effects. |
+| Authenticated rule mutation and signed policy promotion | Authority is OS-token based: the local pipe DACL admits SY/BA/AU (no Everyone), the role is derived from the impersonated client token (`ImpersonateNamedPipeClient` → `OpenThreadToken` → `TokenElevation`), the JSON never supplies a role, every mutation requires `privileged` (whole-enum Zig assertion), and every dispatch is audited with role/pid/request id. Signed policy **promotion does not exist**: the IR mirror is loaded once at startup and its Ed25519 verdict is observe-only. | **Authority model closed; signed promotion explicitly absent** (`CTRL-AUTH-MODEL-001`) | Evidence `CTRL-AUTH-MODEL-001-E2-20261203`: 7 pins (DACL, token role, mutation-role assertion, audit fields, no promote/import command, verdict read only in observe-only files, doc). Adding a promotion command requires signature/trust/audit/rollback evidence in the same patch. |
 | Misleading policy commands / host-effect wording | All 41 registered handlers were audited: read-only, detection-config, evidence-export, observe-only replay, refusal-only host-effect verbs, receipt+postcondition cleanup, PEP ceremony, and process lifecycle. No active handler adds a WFP filter or reports a host effect. Three CLI help strings and one docstring that implied a carried-out mutation were corrected. | **Closed at E2** (`ENFORCE-WORDING-001`) | Evidence `ENFORCE-WORDING-001-E2-20261203`: `tests/security/test_candidate_labels.py` 6 passed (help text pinned to detection-only/refused, `block add` exits 4 with `UNAVAILABLE_NOT_IMPLEMENTED` and writes nothing). Historical lab runbooks stay lab-labeled. |
 | Shed/backpressure and data integrity | `shed_overload` and several source-specific counters already exist in current Zig sources. The remaining issue is whether ingress policy under storm is acceptable and whether all report surfaces expose the counters consistently. | **Partially implemented; qualification open** | Focused counter/schema tests are source evidence; representative Windows storm windows are required for E4/E5. |
 | Boot-id and counter reset semantics | `queue.stats` now carries `boot_id`, `boot_started_ms` and `uptime_ms`; `health` carries `boot_id`; the boot stamp is written once (first caller wins) and `counterDelta()` returns null across a boot change or a backwards counter. | **Source/test closed** (`BOOT-ID-001`, E2) | E2 evidence `BOOT-ID-001-E2-20261203`: unit test plus `queue.stats` parse test, `zig build test` 3344/3354 passed, production `zig build` green. A live restart observation needs an approved E5 window. |
-| Latency/resource/TP-FP metrics | Queue and bounded control-pipe latency surfaces exist; resource collection exists in Nose. Several production dashboards/metrics are log-derived or incomplete, and per-rule TP/FP is not a ground-truth metric without labels. | **Metrics-contract gap** | Add only metrics with defined provenance; do not call inferred values TP/FP. Resource and latency fields need unit plus live-snapshot tests. |
+| Latency/resource/TP-FP metrics | `metrics.snapshot` now carries a `provenance` object: `boot_id`, `derivation:"process_counters"`, `lifetime:"per_boot"`, `host_effect_capable:false`, and `tp_fp_available:false` with a reason. Consumers are told to re-baseline on a `boot_id` change and never to derive TP/FP, precision or recall from these counters. The dashboard passes the document through verbatim. | **Provenance closed at E2; labelled quality metrics absent by design** (`METR-PROV-001`) | Evidence `METR-PROV-001-E2-20261203`: Zig provenance test, `zig build test` 3345/3355, `zig build` green, dashboard pins 21 passed. A real TP/FP rate needs labelled ground truth, which does not exist on this host; the surface refuses instead of inventing one. |
 
 ## Current completion boundary
 
-The soak-guard repair (#57) and the `RULE-COVERAGE-001` source/test portion are committed: the WFP flag producer/consumer contract, the advisory regex contract, and the explicit `wfp_primary` selector are pinned at E2. R2003 FP is already closed by the current source/evidence record. Host qualification is unchanged: the installed signed driver emits no flags, so WFP-flag detection stays E2 until a driver rebuild, re-sign and soak window exist.
+Closed at source/test (E2) and committed: the soak-guard repair (#57), the
+`RULE-COVERAGE-001` WFP flag contract, the advisory regex contract, the explicit
+`wfp_primary` selector, boot identity (`BOOT-ID-001`), the enforcement-wording
+audit (`ENFORCE-WORDING-001`), the 23-rule matrix (`RULE-MATRIX-001`), metrics
+provenance (`METR-PROV-001`), the payload-reassembly limitation
+(`LIM-REASSEMBLY-001`) and the control-plane authority model
+(`CTRL-AUTH-MODEL-001`). R2003 FP is already closed by the current source/evidence
+record.
 
-The remaining items cannot all be truthfully closed by changing one or two Zig conditions: R2003 FN needs a real command-line source, rule coverage needs sensor-specific evidence, WFP primary visibility needs a controlled topology decision and host measurement, and SIEM delivery, authenticated rule mutation, shed/backpressure, boot-id and metrics contracts need coordinated slices or host operations. Each is tracked below with its own gate rather than folded into a source-only patch.
+What still cannot be closed by a source-only patch, and why:
+
+| Item | Why it is open | What would close it |
+|---|---|---|
+| R2003 FN (command line) | ETW ProcessStart v0–v4 and the minifilter carry no command line | A real producer, or a six-codec wire change with a shared vector |
+| WFP-flag host proof | The installed signed `aegis_wfp.sys` has no flag producer | Driver rebuild + re-sign + 24 h soak (new binary, new release) |
+| WFP primary visibility | The selector exists; no host measurement | Approved restart with `AEGIS_CAPTURE_PRIMARY=wfp` and an E5 window |
+| SIEM live delivery | File sink and spool are unit-proven; no live sink | Approved restart with a configured sink and a lab collector |
+| Shed/backpressure | Counters and policy exist; no storm measurement | A Windows storm window with the counters sampled |
+| Boot-id host observation | Fields are pinned at E2; not yet published by the installed build | Approved restart on the new build |
+| Per-rule E3+ coverage | Most rules have only synthetic fixtures | Sensor-specific host evidence per rule |
+| Labelled TP/FP | No ground truth exists on this host | A labelled dataset; the surface now refuses to invent one |
+
+Each open item is a host operation or a missing external input, not an unapplied
+source edit. None of them is marked closed above.

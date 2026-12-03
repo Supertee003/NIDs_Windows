@@ -1,5 +1,5 @@
 {
-  "head_sha": "0f290e1f223a9e8d6db6f5ecf33a205fd1be4b60",
+  "head_sha": "0ec64c6e821b250e04c9508a40ed050d6ba7b446",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-03",
   "generator_version": "3.0",
@@ -20,6 +20,112 @@
     "E7": "Release verification"
   },
   "evidence": [
+    {
+      "id": "METR-PROV-001-E2-20261203",
+      "head_sha": "0ec64c6",
+      "timestamp": "2026-12-03",
+      "title": "metrics.snapshot states its own provenance and refuses to invent a TP/FP rate",
+      "description": "src/control/handler_registry.zig metricsSnapshot appends one additive provenance object: boot_id (the same epoch queue.stats publishes, from runtime_state.bootId()), derivation process_counters, lifetime per_boot, host_effect_capable false, and tp_fp_available false with the reason that a rule hit is a detection, not a labelled true or false positive. No existing metrics key is renamed, removed or reordered. Consumers are told to re-baseline on a boot_id change or a decreasing counter and never to derive TP/FP, precision or recall from these counters. tests/tools/test_web_dashboard.py pins that the dashboard passes the metrics document through verbatim and that its source contains no true_positive, false_positive, tp_rate or fp_rate token.",
+      "level": "E2",
+      "component": "src/control/handler_registry.zig metricsSnapshot + tools/aegisctl/web_dashboard/app.py pass-through",
+      "flow_id": "METRICS-CONTRACT-001",
+      "patch_id": "METR-PROV-001-20261203",
+      "target_head": "011108f",
+      "expected": "Every published metric family names its derivation and lifetime, the metrics surface names the same boot epoch as queue.stats, and no TP/FP rate is exposed without labelled ground truth.",
+      "actual": "zig build test --summary all with a fresh cache directory: 3345/3355 passed, 10 skipped, 8/8 build steps succeeded. zig build produced zig-out/bin/aegis_nids.exe (5,268,992 bytes). pytest tests/tools/test_web_dashboard.py: 21 passed. The new Zig test metricsSnapshot states provenance and refuses to label TP/FP parses the real handler output and asserts every provenance field including a non-zero boot_id.",
+      "not_run": "No live daemon was queried, so the installed v2.0.0 runtime is not claimed to publish the new keys; that needs an approved restart. No labelled dataset exists on this host, so no TP/FP value was measured.",
+      "files_verified": [
+        "src/control/handler_registry.zig",
+        "tests/tools/test_web_dashboard.py",
+        "tools/aegisctl/web_dashboard/app.py"
+      ],
+      "tests": [
+        "zig build test --summary all (fresh cache): 3345/3355 passed, 10 skipped, 8/8 steps",
+        "zig build: PASS (aegis_nids.exe, 5,268,992 bytes)",
+        "pytest tests/tools/test_web_dashboard.py -q: 21 passed",
+        "pytest web_dashboard + health + aegisctl queue + two new security files + candidate labels: 89 passed"
+      ],
+      "result": "PASS_E2_PROVENANCE_PINNED",
+      "finding": "The metrics-contract gap was not a missing number but a missing definition. The surface now says what each family is, which epoch it belongs to, and that a quality ratio cannot be derived from it.",
+      "evidence_artifact": "analysis/current-head/METR-PROV-001-20261203.md",
+      "artifacts": [
+        "analysis/current-head/METR-PROV-001-20261203.md",
+        "src/control/handler_registry.zig",
+        "tests/tools/test_web_dashboard.py"
+      ]
+    },
+    {
+      "id": "LIM-REASSEMBLY-001-E2-20261203",
+      "head_sha": "0ec64c6",
+      "timestamp": "2026-12-03",
+      "title": "Payload reassembly is recorded as a pinned limitation: bounded copies on both paths, no completeness bit on WFP",
+      "description": "docs/PAYLOAD_REASSEMBLY_LIMITATION.md states both bounds and the asymmetry between them: Nose carries at most 1024 payload bytes per canonical event with the wire v3 completeness vocabulary (PayloadUnavailable, PayloadComplete, PayloadTruncated, PayloadMetadataOnly) plus OriginalLen and CRC32; the WFP ring copies at most 4096 bytes per record with no completeness bit, so a clamped copy is indistinguishable from a genuinely complete 4096-byte payload (IPv6 records lose another 32 bytes to the identity sidecar). Neither path reassembles TCP streams, so cross-segment patterns, out-of-order and retransmitted segments, overlapping-segment evasion, encrypted payload and bodies past the bound are not detected. src/capture/stream_reassembly.zig exists but is referenced only by its wrapper test and src/all_tests.zig. tests/security/test_payload_reassembly_limitation.py pins the 4096 and 1024 constants, the no-reassembly statement, the test-only module and the document contents.",
+      "level": "E2",
+      "component": "docs/PAYLOAD_REASSEMBLY_LIMITATION.md + drivers/wfp_callout/aegis_wfp.h + nose/canonical.go + src/capture/wfp_telemetry.zig",
+      "flow_id": "DETECTION-L7-PAYLOAD",
+      "patch_id": "LIM-REASSEMBLY-001-20261203",
+      "target_head": "011108f",
+      "expected": "The bounded-copy limitation cannot drift silently: moving a bound, wiring the reassembly module, or dropping the no-reassembly statement fails the suite.",
+      "actual": "pytest tests/security/test_payload_reassembly_limitation.py -q: 5 passed. The pins read the real header and sources, not a mirrored fixture. Zig source was not changed by this record; the full suite at this tree is 3345/3355 passed, 10 skipped, 8/8 steps.",
+      "not_run": "No host stimulus was run, so the frequency with which the WFP 4096-byte bound is hit in live traffic is not measured. The WFP payload remains bounded and unlabeled; closing that needs a spare header flags bit plus a driver rebuild, re-sign and soak.",
+      "files_verified": [
+        "docs/PAYLOAD_REASSEMBLY_LIMITATION.md",
+        "drivers/wfp_callout/aegis_wfp.h",
+        "nose/canonical.go",
+        "src/capture/wfp_telemetry.zig",
+        "src/capture/stream_reassembly.zig",
+        "tests/security/test_payload_reassembly_limitation.py"
+      ],
+      "tests": [
+        "pytest tests/security/test_payload_reassembly_limitation.py -q: 5 passed",
+        "pytest with the control-authority pins: 12 passed"
+      ],
+      "result": "PASS_E2_LIMITATION_PINNED",
+      "finding": "The limitation is now a measured statement rather than a note: both bounds are pinned, the WFP side is explicitly unlabeled, and the reassembly module is proven to be off the production path.",
+      "evidence_artifact": "analysis/current-head/LIM-REASSEMBLY-001-20261203.md",
+      "artifacts": [
+        "analysis/current-head/LIM-REASSEMBLY-001-20261203.md",
+        "docs/PAYLOAD_REASSEMBLY_LIMITATION.md",
+        "tests/security/test_payload_reassembly_limitation.py"
+      ]
+    },
+    {
+      "id": "CTRL-AUTH-MODEL-001-E2-20261203",
+      "head_sha": "0ec64c6",
+      "timestamp": "2026-12-03",
+      "title": "Control-plane authority model audited and pinned; signed policy promotion is explicitly absent",
+      "description": "docs/CONTROL_AUTHORITY_MODEL.md records the mechanism that actually gates state changes: the local named-pipe DACL D:P(A;;GA;;;SY)(A;;GA;;;BA)(A;;GA;;;AU) with no Everyone, Anonymous, Creator-Owner or Guest ACE; the role derived from the impersonated client token (ImpersonateNamedPipeClient -> OpenThreadToken(TOKEN_QUERY) -> TokenElevation, elevated => privileged else operate) with an unreadable token denied as AUTH_UNAVAILABLE; no role field in the wire contract; per-command required_role enforced by Authorizer; a whole-enum Zig assertion that every is_mutation command requires privileged; and an audit ring that records caller_role, caller_pid, request_id, command, result and latency to logs/control_audit.ndjson. It also states what is NOT implemented: per-request signatures/nonces/replay protection, two-person approval for rule changes, remote control, and any signed policy promotion. The TypeScript policy IR mirror is loaded once at startup and its Ed25519 verdict is observe-only: g_policy_ir_verified is read by metrics.snapshot and policy.verify and by no decision path. tests/security/test_control_authority_model.py pins the DACL, the token-derived role, the mutation-role assertion, the audit fields, the absence of any promote/import command, the observe-only verdict reference set, and the document.",
+      "level": "E2",
+      "component": "src/platform/win32_pipe.zig + src/control/protocol.zig + src/control/authorization.zig + src/control/audit.zig + src/daemon.zig policy-IR load",
+      "flow_id": "CTRL-COMMAND-001",
+      "patch_id": "CTRL-AUTH-MODEL-001-20261203",
+      "target_head": "011108f",
+      "expected": "The authority boundary is stated and enforced in source: mutations need an elevated local token, the message cannot claim a role, and no signature verdict or unsigned promotion path can change a decision.",
+      "actual": "pytest tests/security/test_control_authority_model.py -q: 7 passed. pytest with the reassembly pins: 12 passed. The Zig mutation-role assertion runs in the normal suite (3345/3355 passed, 10 skipped, 8/8 steps at this tree).",
+      "not_run": "No live control pipe was queried and no client token was impersonated on the host in this patch, so no E3/E5 claim is made that a non-elevated caller is rejected live; that behaviour is covered by the existing authorization tests and would need a live control session to re-observe. Rule-content integrity still depends on file ACLs, not a signature.",
+      "files_verified": [
+        "docs/CONTROL_AUTHORITY_MODEL.md",
+        "src/platform/win32_pipe.zig",
+        "src/control/protocol.zig",
+        "src/control/authorization.zig",
+        "src/control/audit.zig",
+        "src/daemon.zig",
+        "tests/security/test_control_authority_model.py"
+      ],
+      "tests": [
+        "pytest tests/security/test_control_authority_model.py -q: 7 passed",
+        "pytest with the reassembly pins: 12 passed",
+        "inline Zig test contracts: every mutation requires an elevated caller (S1-04)"
+      ],
+      "result": "PASS_E2_AUTHORITY_MODEL_PINNED",
+      "finding": "Authenticated rule mutation is real (elevated token on a local pipe, whole-enum role assertion, audit ring). Signed policy promotion does not exist and is now pinned as absent, so policy.verify can no longer be mistaken for a promotion gate.",
+      "evidence_artifact": "analysis/current-head/CTRL-AUTH-MODEL-001-20261203.md",
+      "artifacts": [
+        "analysis/current-head/CTRL-AUTH-MODEL-001-20261203.md",
+        "docs/CONTROL_AUTHORITY_MODEL.md",
+        "tests/security/test_control_authority_model.py"
+      ]
+    },
     {
       "id": "RULE-MATRIX-001-E2-20261203",
       "head_sha": "0f290e1",
@@ -16021,7 +16127,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 31,
-    "E2_count": 136,
+    "E2_count": 139,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 118,
