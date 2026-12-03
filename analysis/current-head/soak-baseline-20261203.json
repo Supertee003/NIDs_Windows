@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-12-03T20:17:17",
+  "data_integrity": {
+    "queue_dropped_total": 0,
+    "nose_frames_rejected": 0,
+    "nose_frames_dropped": 0,
+    "nose_pipe_errors": 0,
+    "minifilter_ring_dropped": 0,
+    "minifilter_pipeline_dropped": 0,
+    "loss_budget": 3500
+  },
+  "shed_overload": 0
+}
