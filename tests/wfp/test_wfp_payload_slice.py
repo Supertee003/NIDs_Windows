@@ -49,4 +49,4 @@ def test_wfp_payload_slice_c_regression(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
     )
-    assert "PASS (5 cases)" in result.stdout
+    assert "PASS (7 cases)" in result.stdout

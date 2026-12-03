@@ -10,7 +10,8 @@ Contract pinned here:
   AC1. The one detection tier reads configs/Rules.json through the bundle
        resolver and builds its automaton from `match_pattern`. Acquisition
        tiers read no rule file at all.
-  AC2. `regex_pattern` is owned by the Python Brain path only.
+  AC2. `regex_pattern` is owned by the Python Brain path only and is
+      explicitly advisory in the catalog; Zig never compiles it.
   AC3. The rule-id hash (FNV-1a over the rule_id string) is identical in the
        Python reference, the Zig detector and the CLI, asserted against one
        golden table.
@@ -205,6 +206,18 @@ def test_every_canonical_rule_declares_both_pattern_fields():
         assert rule.get("rule_id"), rule
         assert rule.get("match_pattern"), f"{rule['rule_id']} needs a match_pattern"
         assert rule.get("regex_pattern"), f"{rule['rule_id']} needs a regex_pattern"
+
+
+def test_pattern_contract_marks_regex_advisory_and_compiler_fails_closed():
+    document = json.loads(RULES.read_text(encoding="utf-8"))
+    assert document["pattern_contract"] == {
+        "match_pattern": "zig_authoritative",
+        "regex_pattern": "tier2_advisory",
+    }
+    from tools.aegisctl.api.control_api import compile_tier2_rules
+
+    assert compile_tier2_rules(document)
+    assert compile_tier2_rules({"nids_rules": document["nids_rules"]}) == {}
 
 
 # ── AC6: match_pattern strings are unique ────────────────────────────────────

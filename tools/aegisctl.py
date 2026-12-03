@@ -892,7 +892,7 @@ def cmd_rules(args) -> int:
         print(json.dumps(match, indent=2))
         return 0
     if op == "validate":
-        valid, errors = _validate_rules(rules)
+        valid, errors = _validate_rules(rules, load_rules())
         if errors:
             for error in errors:
                 print(f"ERROR: {error}")
@@ -944,10 +944,15 @@ def _rules_path() -> Path:
     return TOOLS_DIR.parent / "configs" / "Rules.json"
 
 
-def _validate_rules(rules: list[dict]) -> tuple[bool, list[str]]:
+def _validate_rules(rules: list[dict], document: dict | None = None) -> tuple[bool, list[str]]:
     errors: list[str] = []
     allowed_severity = {"Low", "Medium", "High", "Critical"}
     allowed_action = {"Pass", "Log", "Alert", "RateLimit", "Block", "Drop", "Quarantine", "Escalate"}
+    pattern_contract = (document or {}).get("pattern_contract", {})
+    if pattern_contract.get("match_pattern") != "zig_authoritative":
+        errors.append("pattern_contract.match_pattern must be zig_authoritative")
+    if pattern_contract.get("regex_pattern") != "tier2_advisory":
+        errors.append("pattern_contract.regex_pattern must be tier2_advisory")
     ids: set[str] = set()
     for index, rule in enumerate(rules):
         prefix = f"rule[{index}]"
@@ -964,13 +969,20 @@ def _validate_rules(rules: list[dict]) -> tuple[bool, list[str]]:
 
 
 def _save_rules(rules: list[dict]) -> None:
-    valid, errors = _validate_rules(rules)
+    document = {
+        "schema_version": "2.0",
+        "pattern_contract": {
+            "match_pattern": "zig_authoritative",
+            "regex_pattern": "tier2_advisory",
+        },
+    }
+    valid, errors = _validate_rules(rules, document)
     if not valid:
         raise ValueError("; ".join(errors))
     path = _rules_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps({"schema_version": "2.0", "nids_rules": rules}, indent=2) + "\n", encoding="utf-8")
+    temporary.write_text(json.dumps({**document, "nids_rules": rules}, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 

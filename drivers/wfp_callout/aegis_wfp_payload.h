@@ -74,6 +74,37 @@ AEGIS_WFP_INLINE int aegis_wfp_get_payload_slice(
     return 1;
 }
 
+/* Return the raw TCP flags byte when an outbound transport header is
+ * available. Inbound WFP transport data begins at the application payload,
+ * so absence is intentional and must remain distinguishable from a valid
+ * zero-flags byte. This helper never guesses from payload bytes. */
+AEGIS_WFP_INLINE int aegis_wfp_get_tcp_flags(
+    const unsigned char *data,
+    size_t data_length,
+    unsigned char protocol,
+    unsigned char direction,
+    unsigned char *tcp_flags)
+{
+    if (tcp_flags == NULL) {
+        return 0;
+    }
+    *tcp_flags = 0;
+    if (direction != 1 || protocol != 6 || data == NULL || data_length < 20) {
+        return 0;
+    }
+    /* TCP flags occupy octet 13 in the transport header. The data-offset
+     * validation is shared with the payload slicer; malformed headers are
+     * never promoted to flag evidence. */
+    {
+        size_t tcp_header_length = (size_t)((data[12] >> 4) & 0x0f) * 4;
+        if (tcp_header_length < 20 || tcp_header_length > data_length) {
+            return 0;
+        }
+    }
+    *tcp_flags = data[13];
+    return 1;
+}
+
 #undef AEGIS_WFP_INLINE
 
 #endif /* AEGIS_WFP_PAYLOAD_H */

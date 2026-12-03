@@ -437,7 +437,18 @@ def load_rules() -> Dict[str, Any]:
 
 
 def compile_tier2_rules(rules_data: Dict[str, Any]) -> Dict[str, Any]:
-    """Compile regex/match patterns from rules into fast regex objects."""
+    """Compile only the catalog's explicitly advisory Tier-2 regex lane.
+
+    Zig remains the authoritative runtime detector through ``match_pattern``;
+    this compiler is analytics-only and must fail closed if the catalog does
+    not declare that ownership split.
+    """
+    contract = rules_data.get("pattern_contract", {})
+    if (
+        contract.get("match_pattern") != "zig_authoritative"
+        or contract.get("regex_pattern") != "tier2_advisory"
+    ):
+        return {}
     compiled = {}
     for r in rules_data.get("nids_rules", []):
         name = r.get("name", "")

@@ -30,6 +30,12 @@ fn CTL_CODE(device_type: u32, function: u32, method: u32, access: u32) u32 {
 pub const IOCTL_AEGIS_READ_EVENTS = CTL_CODE(FILE_DEVICE_NETWORK, 0x800, METHOD_BUFFERED, FILE_READ_DATA);
 pub const IOCTL_AEGIS_GET_STATS   = CTL_CODE(FILE_DEVICE_NETWORK, 0x802, METHOD_BUFFERED, FILE_READ_DATA);
 
+/// AEGIS_EVENT_HEADER.flags bit assignments. Bit 1 means that the low byte
+/// of `WfpEventHeader.reserved` contains validated raw TCP flags evidence.
+/// The header remains 48 bytes; this is an additive semantic flag only.
+pub const EVENT_FLAG_V6_SIDECAR: u8 = 1 << 0;
+pub const EVENT_FLAG_TCP_FLAGS_VALID: u8 = 1 << 1;
+
 // ============================================================
 // WFP Event Header (must match aegis_wfp.h AEGIS_EVENT_HEADER)
 // EVT-213: 48-byte stride. The kernel writes an explicit reserved2

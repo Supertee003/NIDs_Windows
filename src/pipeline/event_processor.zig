@@ -379,7 +379,14 @@ fn processEvent(
     // canonical Go Nose through the ContextFlags transport lane) supply
     // trustworthy flags; other producers leave the sidecar at 0, so a flags
     // rule cannot accidentally match their zero-filled metadata.
-    if (matched_rule_id == 0 and l4_count > 0 and ev.source == .capture_npcap) {
+    // Npcap carries an in-memory transport sidecar. WFP may enter this path
+    // only when its frozen 48-byte header explicitly marked the reserved-byte
+    // TCP flag evidence valid; a zero sidecar without that bit is absence, not
+    // an observed TCP flag value.
+    const wfp_tcp_flags_valid = ev.source == .capture_wfp and
+        (ev.flags & @import("../contract/canonical_event.zig").CONTEXT_TCP_FLAGS_VALID) != 0;
+    if (matched_rule_id == 0 and l4_count > 0 and
+        (ev.source == .capture_npcap or wfp_tcp_flags_valid)) {
         for (l4_rules[0..l4_count]) |rule| {
             if (!l4.matches(&rule, ev.src_port, ev.dst_port, ev.protocol, qe.tcp_flags)) continue;
 

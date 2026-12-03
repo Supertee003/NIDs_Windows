@@ -106,6 +106,38 @@ static void test_malformed_or_unsupported_outbound_data_is_not_payload(void)
     assert(offset == 0 && length == 0);
 }
 
+static void test_tcp_flags_are_observed_only_with_valid_outbound_header(void)
+{
+    uint8_t data[20] = { 0 };
+    uint8_t flags = 0;
+
+    data[12] = 0x50; /* Minimum valid TCP header */
+    data[13] = 0x29; /* FIN|PSH|URG */
+    assert(aegis_wfp_get_tcp_flags(data, sizeof(data), 6, 1, &flags));
+    assert(flags == 0x29);
+
+    /* Inbound data begins after the transport header: never guess. */
+    flags = 0xFF;
+    assert(!aegis_wfp_get_tcp_flags(data, sizeof(data), 6, 0, &flags));
+    assert(flags == 0);
+}
+
+static void test_tcp_flags_reject_malformed_or_non_tcp_data(void)
+{
+    uint8_t short_data[19] = { 0 };
+    uint8_t bad_offset[20] = { 0 };
+    uint8_t offset_past_end[20] = { 0 };
+    uint8_t flags = 0xFF;
+
+    assert(!aegis_wfp_get_tcp_flags(short_data, sizeof(short_data), 6, 1, &flags));
+    assert(flags == 0);
+    bad_offset[12] = 0x40; /* Below TCP minimum */
+    assert(!aegis_wfp_get_tcp_flags(bad_offset, sizeof(bad_offset), 6, 1, &flags));
+    offset_past_end[12] = 0x60; /* 24-byte header, only 20 available */
+    assert(!aegis_wfp_get_tcp_flags(offset_past_end, sizeof(offset_past_end), 6, 1, &flags));
+    assert(!aegis_wfp_get_tcp_flags(bad_offset, sizeof(bad_offset), 17, 1, &flags));
+}
+
 int main(void)
 {
     test_inbound_data_starts_at_payload();
@@ -113,6 +145,8 @@ int main(void)
     test_outbound_tcp_skips_options();
     test_outbound_udp_skips_header_and_honors_length();
     test_malformed_or_unsupported_outbound_data_is_not_payload();
-    puts("WFP payload slice tests: PASS (5 cases)");
+    test_tcp_flags_are_observed_only_with_valid_outbound_header();
+    test_tcp_flags_reject_malformed_or_non_tcp_data();
+    puts("WFP payload slice/flags tests: PASS (7 cases)");
     return 0;
 }

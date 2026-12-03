@@ -51,6 +51,7 @@ pub const Mode = enum(u8) {
     kernel_fallback = 2,
     split_lab = 3,
     none = 4,
+    wfp_primary = 5,
 };
 
 /// Why the mode is what it is. Kept separate from Mode so an operator can
@@ -62,6 +63,7 @@ pub const Reason = enum(u8) {
     nose_stalled = 2,
     split_lab = 3,
     no_source = 4,
+    wfp_primary = 5,
 };
 
 /// Nose progress must stand still this long before the kernel takes over.
@@ -86,6 +88,8 @@ pub const Input = struct {
     /// (not just an idle availability probe).
     kernel_row: bool,
     split_lab: bool,
+    /// Explicit operator choice; ignored when the WFP provider is unavailable.
+    wfp_primary: bool = false,
     now_ms: i64,
 };
 
@@ -124,6 +128,13 @@ pub const Arbiter = struct {
             return .{ .mode = .split_lab, .reason = .split_lab, .packet_may_submit = true, .kernel_may_submit = true };
         }
 
+        // Explicit WFP-primary is operator-selected, never inferred. If the
+        // provider disappears, the normal Nose path below remains the safe
+        // fallback.
+        if (in.wfp_primary and in.kernel_available) {
+            return .{ .mode = .wfp_primary, .reason = .wfp_primary, .packet_may_submit = false, .kernel_may_submit = true };
+        }
+
         // Nose is healthy but the kernel is seeing rows Nose is not
         // delivering: only an observably stalled Nose is displaced.
         if (in.kernel_row and in.kernel_available) self.kernel_rows_while_nose_idle += 1;
@@ -151,6 +162,7 @@ pub fn modeName(v: u8) []const u8 {
         2 => "kernel_fallback",
         3 => "split_lab",
         4 => "none",
+        5 => "wfp_primary",
         else => "undecided",
     };
 }
@@ -161,6 +173,7 @@ pub fn reasonName(v: u8) []const u8 {
         2 => "nose_stalled",
         3 => "split_lab",
         4 => "no_source",
+        5 => "wfp_primary",
         else => "none",
     };
 }
@@ -283,9 +296,32 @@ test "split_lab without a kernel source stays npcap_primary, never a fake split"
     try t.expect(!d.kernel_may_submit);
 }
 
+test "explicit WFP primary selects kernel without duplicating Nose" {
+    var a = Arbiter{};
+    var in = baseInput();
+    in.wfp_primary = true;
+    const d = a.evaluate(in);
+    try t.expectEqual(Mode.wfp_primary, d.mode);
+    try t.expectEqual(Reason.wfp_primary, d.reason);
+    try t.expect(!d.packet_may_submit);
+    try t.expect(d.kernel_may_submit);
+}
+
+test "WFP primary falls back to Nose when kernel is unavailable" {
+    var a = Arbiter{};
+    var in = baseInput();
+    in.wfp_primary = true;
+    in.kernel_available = false;
+    const d = a.evaluate(in);
+    try t.expectEqual(Mode.npcap_primary, d.mode);
+    try t.expect(d.packet_may_submit);
+    try t.expect(!d.kernel_may_submit);
+}
+
 test "mode and reason names are stable for the control plane" {
     try t.expectEqualStrings("npcap_primary", modeName(@intFromEnum(Mode.npcap_primary)));
     try t.expectEqualStrings("kernel_fallback", modeName(@intFromEnum(Mode.kernel_fallback)));
+    try t.expectEqualStrings("wfp_primary", modeName(@intFromEnum(Mode.wfp_primary)));
     try t.expectEqualStrings("undecided", modeName(200));
     try t.expectEqualStrings("nose_stalled", reasonName(@intFromEnum(Reason.nose_stalled)));
     try t.expectEqualStrings("none", reasonName(0));

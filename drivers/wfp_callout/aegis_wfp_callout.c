@@ -161,6 +161,20 @@ static VOID AegisWfpEmitRecord(AEGIS_EVENT_HEADER *hdr, void *layerData,
                     g_PayloadScratch, 1, 0);
             }
         }
+        if (layerHeader != NULL) {
+            UINT8 tcpFlags = 0;
+            if (aegis_wfp_get_tcp_flags(
+                    (const unsigned char *)layerHeader,
+                    availableBytes,
+                    (unsigned char)hdr->protocol,
+                    (unsigned char)hdr->direction,
+                    &tcpFlags)) {
+                /* The 48-byte header layout is frozen. The validity bit
+                 * distinguishes an observed zero byte from no evidence. */
+                hdr->reserved = (hdr->reserved & 0xffffff00u) | tcpFlags;
+                hdr->flags |= AEGIS_EVENT_FLAG_TCP_FLAGS_VALID;
+            }
+        }
         payloadRangeValid = (BOOLEAN)(aegis_wfp_get_payload_slice(
             (const unsigned char *)layerHeader,
             availableBytes,
