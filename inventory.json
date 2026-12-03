@@ -1,16 +1,16 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T12:52:15.630036+00:00",
+  "generated_at": "2026-12-03T13:16:57.359354+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3350,
+  "total_files": 3358,
   "by_class": {
-    "canonical-docs": 521,
-    "canonical-build": 329,
+    "canonical-docs": 522,
+    "canonical-build": 330,
     "unclassified": 25,
-    "canonical-source": 1950,
+    "canonical-source": 1954,
     "canonical-test": 425,
-    "canonical-config": 66,
+    "canonical-config": 68,
     "legacy": 34
   },
   "files": [
@@ -4044,7 +4044,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1518520
+      "size": 1522257
     },
     {
       "path": "FLOW_MAP.json",
@@ -4152,7 +4152,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 497960
+      "size": 531874
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4428,7 +4428,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 403009
+      "size": 429895
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -4489,6 +4489,54 @@
       "class": "canonical-source",
       "role": "source",
       "size": 2363
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/configs/policies.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 3367
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/configs/Rules.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 9141
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 2884
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/README.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 527
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/scripts/boot-sequence.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 5531
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/scripts/install-boot-task.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 3922
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/scripts/install_aegis.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 7923
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-20261203_201006/scripts/verify_release.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 5546
     },
     {
       "path": "release/T20-final/46b93dc/brain/__init__.py",
@@ -15810,7 +15858,7 @@
       "path": "scripts/package_release.ps1",
       "class": "canonical-source",
       "role": "source",
-      "size": 5116
+      "size": 5473
     },
     {
       "path": "scripts/pep_analysis.py",
@@ -18648,7 +18696,7 @@
       "path": "tests/release/test_release_tooling.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 12581
+      "size": 13443
     },
     {
       "path": "tests/release/test_release_waivers.py",
