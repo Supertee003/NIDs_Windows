@@ -41,11 +41,56 @@ pub fn initLossBudgetFromEnv() void {
     }
 }
 
+/// Process boot identity (BOOT-ID-001). Every counter in this module is
+/// per-boot and in-memory: a restart starts a new epoch. A reader that
+/// computes deltas MUST reset its baseline when `bootId()` changes or when
+/// a counter decreases. 0 means "not stamped yet"; `bootId()` stamps on
+/// first read so no surface can publish an unlabeled 0.
+pub var g_boot_id = std.atomic.Value(u64).init(0);
+pub var g_boot_started_ms = std.atomic.Value(i64).init(0);
+
+/// Stamp the boot identity once. The first caller wins, so a later call
+/// (test harness, reload path) can never re-baseline live counters.
+pub fn initBootIdentity() void {
+    if (g_boot_id.load(.acquire) != 0) return;
+    const now_ns: u128 = @bitCast(std.time.nanoTimestamp());
+    g_boot_started_ms.store(std.time.milliTimestamp(), .release);
+    // Truncated nanoseconds: unique per process start on this host and
+    // never 0, so 0 keeps meaning "unstamped".
+    g_boot_id.store(@as(u64, @truncate(now_ns)) | 1, .release);
+}
+
+/// Boot id for this process, stamped on first use.
+pub fn bootId() u64 {
+    initBootIdentity();
+    return g_boot_id.load(.acquire);
+}
+
+/// Wall-clock milliseconds at the boot stamp (0 before the first stamp).
+pub fn bootStartedMs() i64 {
+    initBootIdentity();
+    return g_boot_started_ms.load(.acquire);
+}
+
+/// Milliseconds since the boot stamp, clamped at 0.
+pub fn uptimeMs() i64 {
+    const started = bootStartedMs();
+    if (started == 0) return 0;
+    return @max(@as(i64, 0), std.time.milliTimestamp() - started);
+}
+
+/// Delta between two samples of one counter. Returns null when the samples
+/// belong to different boots or the counter went backwards, which is the
+/// caller's signal to re-baseline instead of publishing a negative delta.
+pub fn counterDelta(prev_boot: u64, cur_boot: u64, prev: u64, cur: u64) ?u64 {
+    if (prev_boot != cur_boot or cur < prev) return null;
+    return cur - prev;
+}
+
 /// Host mutation remains disabled until the isolated WFP proof opens this
 /// gate. Provider readiness alone must never change it. SLICE-C-LAB: the
 /// only writer is openPreventionGateLab() below (daemon, lab builds only).
 pub var g_prevention_gate_open: bool = false;
-
 /// SLICE-C-LAB: provenance of the gate position. Only the dedicated lab
 /// opener may move this off `.closed`; it is never persisted, so a restart
 /// re-closes the gate.
@@ -360,6 +405,20 @@ test "lastEventAgeMs: §4.1 age semantics, clamped (EVT-222)" {
     try std.testing.expectEqual(@as(i64, 250), lastEventAgeMs(1_000, 1_250)); // 250ms ago
     try std.testing.expectEqual(@as(i64, 0), lastEventAgeMs(2_000, 1_500)); // skew -> 0
     try std.testing.expectEqual(@as(i64, 0), lastEventAgeMs(-7, 1_000)); // defensive
+}
+
+test "boot identity: stamped once, nonzero, stable, delta re-baselines (BOOT-ID-001)" {
+    initBootIdentity();
+    const first = bootId();
+    try std.testing.expect(first != 0);
+    try std.testing.expectEqual(first, bootId()); // idempotent, first writer wins
+    try std.testing.expect(bootStartedMs() > 0);
+    try std.testing.expect(uptimeMs() >= 0);
+    // Same boot and forward progress: a real delta.
+    try std.testing.expectEqual(@as(?u64, 7), counterDelta(first, first, 10, 17));
+    // A different boot or a backwards counter must not yield a delta.
+    try std.testing.expectEqual(@as(?u64, null), counterDelta(first, first + 1, 10, 17));
+    try std.testing.expectEqual(@as(?u64, null), counterDelta(first, first, 17, 10));
 }
 
 // PATCH-14: Rules reload mechanism.

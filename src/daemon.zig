@@ -274,6 +274,13 @@ pub fn runDaemon() !void {
     diag.info("loss budget: {d} rows per counter (AEGIS_LOSS_BUDGET; 0 = strict)", .{
         state.g_loss_budget.load(.acquire),
     });
+    // BOOT-ID-001: counters are per-boot and in-memory. Stamp the epoch
+    // before any surface can be read so every health/metrics row names it.
+    state.initBootIdentity();
+    diag.info("boot identity: id=0x{x} started_ms={d}", .{
+        state.bootId(),
+        state.bootStartedMs(),
+    });
     runtime_sm.g_runtime.registerSubsystem(.zig, "zig", "5.0.0", "core,detection,correlation");
     runtime_sm.g_runtime.registerSubsystem(.go, "go", "5.0.0", "capture,nose");
     runtime_sm.g_runtime.registerSubsystem(.cpp, "cpp", "1.0.0", "etw,fim,registry,wfp");

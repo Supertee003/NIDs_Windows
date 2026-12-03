@@ -698,7 +698,10 @@ const handlers = struct {
         var out = std.ArrayList(u8).init(a);
         errdefer out.deinit();
         var writer = out.writer();
-        writer.print("{{\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"shed_overload\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"native_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
+        writer.print("{{\"boot_id\":{},\"boot_started_ms\":{},\"uptime_ms\":{},\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"shed_overload\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"native_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
+            state_mod.bootId(),
+            state_mod.bootStartedMs(),
+            state_mod.uptimeMs(),
             event_queue.PIPELINE_QUEUE_SIZE,
             event_queue.queueDepth(),
             event_queue.queuePeakDepth(),
@@ -2477,6 +2480,12 @@ test "queueStats emits parseable JSON with shed and etw keys (GAP-015)" {
     defer parsed.deinit();
     const root = parsed.value.object;
     try std.testing.expect(root.contains("queue_size"));
+    // BOOT-ID-001: counters are per-boot, so the surface names the epoch and
+    // never publishes an unlabeled 0 boot id.
+    try std.testing.expect(root.contains("boot_id"));
+    try std.testing.expect(root.get("boot_id").?.integer != 0);
+    try std.testing.expect(root.get("boot_started_ms").?.integer > 0);
+    try std.testing.expect(root.get("uptime_ms").?.integer >= 0);
     // IDS-QUEUE-001: the network admission reserve and its refusal cause are
     // stated, so a drop below queue_size is explainable rather than a bug.
     try std.testing.expect(root.contains("reserved_network_slots"));
