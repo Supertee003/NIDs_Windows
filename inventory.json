@@ -1,13 +1,13 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T12:17:02.912113+00:00",
+  "generated_at": "2026-12-03T12:17:21.798565+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3187,
+  "total_files": 3143,
   "by_class": {
-    "canonical-docs": 528,
-    "canonical-build": 313,
-    "unclassified": 55,
+    "canonical-docs": 516,
+    "canonical-build": 312,
+    "unclassified": 24,
     "canonical-source": 1789,
     "canonical-test": 406,
     "canonical-config": 62,
@@ -2193,270 +2193,6 @@
       "size": 5417
     },
     {
-      "path": "build-helper/aegis_etw_helper.dir/Debug/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 72
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/MinSizeRel/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 77
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.dll.recipe",
-      "class": "unclassified",
-      "role": "other",
-      "size": 423
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/aegis_etw_helper.lastbuildstate",
-      "class": "unclassified",
-      "role": "other",
-      "size": 160
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CL.command.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 948
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/Cl.items.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 115
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CL.read.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 18148
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CL.write.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 236
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CustomBuild.command.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 379
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CustomBuild.read.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 7729
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/CustomBuild.write.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 89
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.command.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 1414
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.read.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 3556
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.secondary.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 193
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/aegis_etw_helper.tlog/link.write.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 270
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/exports.def",
-      "class": "canonical-build",
-      "role": "build-config",
-      "size": 125
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/Release/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 74
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.dir/RelWithDebInfo/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 81
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.vcxproj",
-      "class": "unclassified",
-      "role": "other",
-      "size": 58221
-    },
-    {
-      "path": "build-helper/aegis_etw_helper.vcxproj.filters",
-      "class": "unclassified",
-      "role": "other",
-      "size": 559
-    },
-    {
-      "path": "build-helper/aegis_fim_helper.dir/Debug/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 72
-    },
-    {
-      "path": "build-helper/aegis_fim_helper.dir/MinSizeRel/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 77
-    },
-    {
-      "path": "build-helper/aegis_fim_helper.dir/Release/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 74
-    },
-    {
-      "path": "build-helper/aegis_fim_helper.dir/RelWithDebInfo/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 81
-    },
-    {
-      "path": "build-helper/aegis_fim_helper.vcxproj",
-      "class": "unclassified",
-      "role": "other",
-      "size": 58189
-    },
-    {
-      "path": "build-helper/aegis_fim_helper.vcxproj.filters",
-      "class": "unclassified",
-      "role": "other",
-      "size": 559
-    },
-    {
-      "path": "build-helper/aegis_native.sln",
-      "class": "unclassified",
-      "role": "other",
-      "size": 6230
-    },
-    {
-      "path": "build-helper/aegis_wfp_user.dir/Debug/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 138
-    },
-    {
-      "path": "build-helper/aegis_wfp_user.dir/MinSizeRel/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 148
-    },
-    {
-      "path": "build-helper/aegis_wfp_user.dir/Release/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 142
-    },
-    {
-      "path": "build-helper/aegis_wfp_user.dir/RelWithDebInfo/objects.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 156
-    },
-    {
-      "path": "build-helper/aegis_wfp_user.vcxproj",
-      "class": "unclassified",
-      "role": "other",
-      "size": 59607
-    },
-    {
-      "path": "build-helper/aegis_wfp_user.vcxproj.filters",
-      "class": "unclassified",
-      "role": "other",
-      "size": 680
-    },
-    {
-      "path": "build-helper/ALL_BUILD.vcxproj",
-      "class": "unclassified",
-      "role": "other",
-      "size": 41291
-    },
-    {
-      "path": "build-helper/ALL_BUILD.vcxproj.filters",
-      "class": "unclassified",
-      "role": "other",
-      "size": 270
-    },
-    {
-      "path": "build-helper/INSTALL.vcxproj",
-      "class": "unclassified",
-      "role": "other",
-      "size": 10535
-    },
-    {
-      "path": "build-helper/INSTALL.vcxproj.filters",
-      "class": "unclassified",
-      "role": "other",
-      "size": 519
-    },
-    {
-      "path": "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.recipe",
-      "class": "unclassified",
-      "role": "other",
-      "size": 294
-    },
-    {
-      "path": "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/CustomBuild.command.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 482
-    },
-    {
-      "path": "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/CustomBuild.read.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 7823
-    },
-    {
-      "path": "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/CustomBuild.write.1.tlog",
-      "class": "unclassified",
-      "role": "other",
-      "size": 151
-    },
-    {
-      "path": "build-helper/x64/Release/ZERO_CHECK/ZERO_CHECK.tlog/ZERO_CHECK.lastbuildstate",
-      "class": "unclassified",
-      "role": "other",
-      "size": 160
-    },
-    {
-      "path": "build-helper/ZERO_CHECK.vcxproj",
-      "class": "unclassified",
-      "role": "other",
-      "size": 40982
-    },
-    {
-      "path": "build-helper/ZERO_CHECK.vcxproj.filters",
-      "class": "unclassified",
-      "role": "other",
-      "size": 520
-    },
-    {
       "path": "build.zig",
       "class": "canonical-source",
       "role": "source",
@@ -3324,13 +3060,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57556
+      "size": 57898
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1846
+      "size": 2100
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -4302,7 +4038,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1517041
+      "size": 1533205
     },
     {
       "path": "FLOW_MAP.json",
@@ -4410,7 +4146,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 497513
+      "size": 505078
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4686,7 +4422,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 402665
+      "size": 408698
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
