@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T10:15:41.384921+00:00",
+  "generated_at": "2026-12-03T10:19:40.014816+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3133,
+  "total_files": 3134,
   "by_role": {
     "documentation": 496,
     "build-config": 301,
@@ -11,7 +11,7 @@
     "rust-build": 4,
     "source": 1491,
     "architecture-decision": 13,
-    "test-artifact": 403,
+    "test-artifact": 404,
     "config-data": 62,
     "step-document": 2,
     "go-source": 8,
@@ -12133,6 +12133,10 @@
       "role": "test-artifact"
     },
     "tests/security/test_registry_rearm.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/security/test_rule_matrix_consistency.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },

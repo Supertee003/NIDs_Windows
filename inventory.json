@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T10:15:41.377408+00:00",
+  "generated_at": "2026-12-03T10:19:40.004244+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3133,
+  "total_files": 3134,
   "by_class": {
     "canonical-docs": 511,
     "canonical-build": 312,
     "unclassified": 24,
     "canonical-source": 1787,
-    "canonical-test": 403,
+    "canonical-test": 404,
     "canonical-config": 62,
     "legacy": 34
   },
@@ -774,7 +774,7 @@
       "path": "analysis/current-head/GAP-CLOSURE-STATUS-20261203.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7930
+      "size": 8388
     },
     {
       "path": "analysis/current-head/GAP-STATUS-001-20261114.md",
@@ -2994,7 +2994,7 @@
       "path": "docs/DETECTION_VALIDATION.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8515
+      "size": 8806
     },
     {
       "path": "docs/ENV_VARS.md",
@@ -4008,7 +4008,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1516141
+      "size": 1518892
     },
     {
       "path": "FLOW_MAP.json",
@@ -4116,7 +4116,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 496064
+      "size": 496237
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4374,7 +4374,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10041
+      "size": 9693
     },
     {
       "path": "pytest.ini",
@@ -4392,7 +4392,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 401522
+      "size": 401661
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -17731,6 +17731,12 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 1101
+    },
+    {
+      "path": "tests/security/test_rule_matrix_consistency.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 3113
     },
     {
       "path": "tests/security/test_scope_ratchet.py",

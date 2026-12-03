@@ -21,6 +21,36 @@
   },
   "evidence": [
     {
+      "id": "RULE-MATRIX-001-E2-20261203",
+      "head_sha": "0f290e1",
+      "timestamp": "2026-12-03",
+      "title": "The 23-rule validation matrix is committed and pinned to the shipped rule catalog",
+      "description": "docs/DETECTION_VALIDATION.md carries the full 23-rule matrix: rule, layer, severity, configured action, fixture id, qualification/blocker, proof class and E-level, plus the detection-only vocabulary, the 22-vs-23 count note, the proven positive/negative cases and the FP/FN register. tests/security/test_rule_matrix_consistency.py pins the matrix to configs/Rules.json: exactly one row per catalog rule, no extra or duplicate rows, layer/severity/action equal to the catalog, and every row carrying a non-empty proof cell and a valid E-ladder value. The pin is documentation consistency only; it does not upgrade any per-rule E-level. Current levels remain honest: most rules are E1 (synthetic fixture), R9002 and R9007 are E1+E5, R9006 is E1+E5+E6, and R2003 records FP-1 closed at E5 with FN-1 still open.",
+      "level": "E2",
+      "component": "docs/DETECTION_VALIDATION.md + tests/security/test_rule_matrix_consistency.py + configs/Rules.json",
+      "flow_id": "DETECTION-COVERAGE-001",
+      "patch_id": "RULE-MATRIX-001-20261203",
+      "target_head": "8a6517c",
+      "expected": "The validation matrix cannot silently drift from the shipped catalog, and every rule states what is proven and at which E-level without inflating it.",
+      "actual": "pytest tests/security/test_rule_matrix_consistency.py -q: 3 passed. The matrix has 23 rows matching the 23 catalog rules with identical layer, severity and action; every row has a proof cell and an E-level value (E1, E1+E5 or E1+E5+E6).",
+      "not_run": "No new host stimulus was run for this patch. Per-rule E3+ evidence for the L7, KERNEL_FILE, KERNEL_PROCESS and L2_PIPE rules still requires the relevant sensors on a host; the document says so row by row.",
+      "files_verified": [
+        "docs/DETECTION_VALIDATION.md",
+        "configs/Rules.json",
+        "tests/security/test_rule_matrix_consistency.py"
+      ],
+      "tests": [
+        "pytest tests/security/test_rule_matrix_consistency.py -q: 3 passed"
+      ],
+      "result": "PASS_E2_MATRIX_PINNED",
+      "finding": "The coverage matrix gap was a drift and honesty gap, not a missing table: the table existed but was untracked and unpinned. It is now committed, pinned to the catalog, and explicit that most rules remain E1 until their own host evidence exists.",
+      "evidence_artifact": "docs/DETECTION_VALIDATION.md",
+      "artifacts": [
+        "docs/DETECTION_VALIDATION.md",
+        "tests/security/test_rule_matrix_consistency.py"
+      ]
+    },
+    {
       "id": "ENFORCE-WORDING-001-E2-20261203",
       "head_sha": "0f290e1",
       "timestamp": "2026-12-03",
@@ -15991,7 +16021,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 31,
-    "E2_count": 135,
+    "E2_count": 136,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 118,
