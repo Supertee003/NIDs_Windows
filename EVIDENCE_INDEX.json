@@ -9552,6 +9552,25 @@
         "In-place upgrade on this host, not a clean-machine boot model: the toolchain, Npcap and the test certificate are already present.",
         "Runtime binaries remain Authenticode-unsigned (the installer says so); only the two drivers carry the test signature."
       ]
+    },
+        {
+      "id": "SOAK-CLOSURE-001",
+      "head_sha": "bb1759e",
+      "timestamp": "2026-12-03",
+      "level": "E1",
+      "flow_id": "OPS-SOAK-001",
+      "component": "scripts/close_soak_gate.ps1 + scripts/close_soak_gate.cmd",
+      "title": "Post-soak gate closure is one fail-closed script instead of a hand-copied command list",
+      "description": "scripts/close_soak_gate.ps1 runs the recorded post-soak sequence: refuse a dirty worktree, run host_soak_check.py against the saved baseline (exit 2 = still in progress, 3 = failed), run final_audit.py with AEGIS_RELEASE_TRUSTED_PUBLIC_KEY and refuse to continue unless the board is shippable with no open gates, then commit the verdict, rebuild truth maps, refresh and verify digests, run truth.py verify, and push only with -Push. scripts/close_soak_gate.cmd wraps it with -ExecutionPolicy Bypass so it runs without changing the machine policy. The script runs no build and no test suite and performs no host effect.",
+      "files_verified": [
+        "scripts/close_soak_gate.ps1",
+        "scripts/close_soak_gate.cmd"
+      ],
+      "actual": "PowerShell parser check: PARSE_OK. Executed through scripts/close_soak_gate.cmd on 2026-12-03 at 22:15 while the 24 h window was open: it reported window due 2026-12-04T20:17:17, called host_soak_check.py (verdict IN_PROGRESS, 4/4 services RUNNING, all counters 0), printed the explicit 'not a failure' message and exited 2 with no file changed (git status clean afterwards).",
+      "not_run": "The steps after the soak verdict (final_audit, the commit chain, push) were not executed: the window is still open, so the gate cannot be evaluated yet.",
+      "limitations": [
+        "Tooling only. It does not produce evidence about the product runtime and does not change any gate verdict; the soak gate still depends on the live window and host_soak_check.py."
+      ]
     }
   ],
   "known_gaps": [
