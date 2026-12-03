@@ -135,3 +135,6 @@ aegis_setup.exe
 # artifact (same bytes, held open), never source; the next elevated restart
 # replaces the process and drops it.
 nose/aegis-nose.exe~
+
+# Local CMake helper builds (kept out of the release manifest)
+build-helper/

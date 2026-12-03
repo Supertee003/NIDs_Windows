@@ -1,2 +1,0 @@
-D:/NIDs_Windows/build-helper/aegis_wfp_user.dir/Release/aegis_wfp.obj
-D:/NIDs_Windows/build-helper/aegis_wfp_user.dir/Release/wfp_ioctl.obj
