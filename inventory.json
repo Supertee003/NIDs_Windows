@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T12:18:10.008010+00:00",
+  "generated_at": "2026-12-03T12:32:24.635614+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 3143,
@@ -168,7 +168,7 @@
       "path": ".github/workflows/ci.yml",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 18628
+      "size": 19040
     },
     {
       "path": ".github/workflows/host-regression.yml",
@@ -3060,13 +3060,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57898
+      "size": 57853
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2100
+      "size": 2089
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -4146,7 +4146,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 497796
+      "size": 497795
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -17292,7 +17292,7 @@
       "path": "tests/release/test_ci_gates.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 8327
+      "size": 8557
     },
     {
       "path": "tests/release/test_driver_packaging_sources.py",
@@ -17334,7 +17334,7 @@
       "path": "tests/release/test_historical_closures.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4527
+      "size": 5460
     },
     {
       "path": "tests/release/test_host_preflight.py",
