@@ -72,8 +72,18 @@ function Commit-IfDirty([string]$Message) {
 # ── 0. interpreter + due time ─────────────────────────────────────
 Step "0. preflight"
 
-$python = Get-Command python -ErrorAction SilentlyContinue
-if (-not $python) { Fail "python not found on PATH" }
+# Prefer `python`; fall back to the Windows launcher `py -3`.
+$PyExe = "python"
+$PyArgs = @()
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        $PyExe = "py"
+        $PyArgs = @("-3")
+    } else {
+        Fail "no Python interpreter on PATH (tried python, py -3)"
+    }
+}
+Write-Host ("python       : {0} {1}" -f $PyExe, ($PyArgs -join " "))
 
 $startAt = [datetime]::ParseExact($Start, "yyyy-MM-ddTHH:mm:ss", $null)
 $dueAt = $startAt.AddHours($Hours)
@@ -107,7 +117,7 @@ $SoakJson = Join-Path $evidence "soak-24h.json"
 # ── 1. soak verdict ──────────────────────────────────────────────
 Step "1. soak check ($Hours h)"
 
-python tools/host_soak_check.py `
+& $PyExe @PyArgs tools/host_soak_check.py `
     --start $Start `
     --baseline $Baseline `
     --hours $Hours `
@@ -118,7 +128,11 @@ $soakExit = $LASTEXITCODE
 
 switch ($soakExit) {
     0 { Write-Host "soak: PASS" -ForegroundColor Green }
-    2 { Fail "soak still IN PROGRESS -- rerun after $dueAt (nothing was changed)" }
+    2 {
+        Write-Host "soak: IN PROGRESS -- this is the expected result before $dueAt, not a failure." -ForegroundColor Yellow
+        Write-Host "No file was changed. Run the script again after the window is due."
+        exit 2
+    }
     3 { Fail "soak FAILED -- see $SoakJson; do not close the gate" }
     default { Fail "soak check exited $soakExit -- inspect $SoakJson" }
 }
@@ -127,7 +141,7 @@ switch ($soakExit) {
 Step "2. final audit (6 gates)"
 
 $env:AEGIS_RELEASE_TRUSTED_PUBLIC_KEY = $TrustedKey
-python tools/final_audit.py --release-check
+& $PyExe @PyArgs tools/final_audit.py --release-check
 Assert-Exit "final_audit.py"
 
 if (-not (Test-Path -LiteralPath $AuditJson)) { Fail "missing $AuditJson" }
@@ -151,18 +165,18 @@ Step "3. commit chain"
 
 Commit-IfDirty "Close the 24 h soak gate with the recorded window"
 
-python tools/rebuild_truth.py
+& $PyExe @PyArgs tools/rebuild_truth.py
 Assert-Exit "rebuild_truth.py"
 Commit-IfDirty "Rebuild truth maps after the soak verdict"
 
-python tools/release_engineering.py --refresh-digests
+& $PyExe @PyArgs tools/release_engineering.py --refresh-digests
 Assert-Exit "release_engineering.py --refresh-digests"
 Commit-IfDirty "Refresh digests after the soak verdict"
 
-python tools/release_engineering.py --verify
+& $PyExe @PyArgs tools/release_engineering.py --verify
 Assert-Exit "release_engineering.py --verify"
 
-python tools/truth.py verify
+& $PyExe @PyArgs tools/truth.py verify
 Assert-Exit "truth.py verify"
 
 Write-Host ""
