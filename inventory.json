@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T12:32:24.635614+00:00",
+  "generated_at": "2026-12-03T12:48:15.866789+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3143,
+  "total_files": 3144,
   "by_class": {
-    "canonical-docs": 516,
+    "canonical-docs": 517,
     "canonical-build": 312,
     "unclassified": 24,
     "canonical-source": 1789,
@@ -258,7 +258,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9449
+      "size": 9456
     },
     {
       "path": "AI_CONTEXT.md",
@@ -1249,6 +1249,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2855
+    },
+    {
+      "path": "analysis/current-head/SYSTEM-DISSECTION-20261203.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 6113
     },
     {
       "path": "analysis/current-head/SYSTEM-SURVEY-001-20261110.md",

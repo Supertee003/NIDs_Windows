@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T12:32:24.640380+00:00",
+  "generated_at": "2026-12-03T12:48:15.871123+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3143,
+  "total_files": 3144,
   "by_role": {
-    "documentation": 501,
+    "documentation": 502,
     "build-config": 301,
     "other": 24,
     "lockfile": 6,
@@ -1145,6 +1145,10 @@
       "role": "documentation"
     },
     "analysis/current-head/SUITE-FLAKE-RESOLUTION-20261118.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/SYSTEM-DISSECTION-20261203.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
