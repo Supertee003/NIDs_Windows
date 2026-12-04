@@ -9593,6 +9593,29 @@
         "E2 is the pinned level: the rules are unit-tested. The live runs are a single-host observation (E4-class) and are described, not claimed as a gate.",
         "The census samples an instant; a fault between two samples is invisible unless a cumulative counter moved."
       ]
+    },
+    {
+      "id": "CENSUS-002",
+      "head_sha": "5c8258d",
+      "timestamp": "2026-12-04",
+      "level": "E2",
+      "flow_id": "OPS-CENSUS-001",
+      "component": "tools/system_census.py (registry + --html) + tests/security/test_system_census.py",
+      "title": "What the census watches is an operator-owned registry file, not compiled code, and it renders a panel",
+      "description": "The census no longer hard-codes its checks. admin-evidence/census/registry.json (written by --init-registry from the built-in DEFAULT_REGISTRY) declares every check with id, kind, severity, enabled flag, budget/thresholds and a note. Twelve kinds are supported: counter (any numeric daemon counter from data_integrity or queue), attribution, daemon, uptime, service, queue_peak, queue_depth, process, disk, ram, truth, storage. validate_registry refuses an unknown kind, a duplicate id, an unknown severity, a counter without an integer budget or with an unknown source, a service check without names and a storage check without paths, so a typo cannot silently stop a check from running. A disabled check leaves no ledger row and no alert; a retuned budget applies without a code change; --budget NAME=VALUE overrides one budget from the command line. observe() collects every numeric counter the daemon publishes, so a counter this tool has never heard of can be watched by adding one registry entry. --html renders a single self-contained page (no server, no external assets) from the snapshot plus the snapshots already in the directory: budget cards with spent ratio and burn rate, the alert table, the counter ledger with headroom/rate/eta, drops by source, services with start mode, storage footprint, the registry itself and a per-counter trend line once two samples exist.",
+      "files_verified": [
+        "tools/system_census.py",
+        "tests/security/test_system_census.py",
+        "admin-evidence/census/registry.json"
+      ],
+      "actual": "tests/security/test_system_census.py: 32 passed. Registry behaviour pinned: unknown kind refused, duplicate id refused, counter without budget/known source refused, disabled check silent and absent from the ledger, retuned budget applied, CLI override beats the registry, a new service name watched, a watched path crossing warn_mb raising STORAGE_LARGE. Panel behaviour pinned: the badge carries the same verdict the CLI exit code means, an alert is named, <script> in a subject is escaped, the registry path and its checks are visible, and the trend draws a polyline only when two samples exist. Live on this host 2026-12-04 15:26 local, inside the open soak window: --init-registry wrote admin-evidence/census/registry.json with 19 checks; the run followed it (WARN exit 1, 4/4 services RUNNING, daemon RUNNING 19.18 h, queue depth 1/16384 peak 7170, dropped_total 3057 fully attributed to capture_etw, one BUDGET_TRENDING 3057/3500) and wrote snapshot census-20261204T152648.json plus dashboard.html (16.7 KB, rendered in the browser panel).",
+      "not_run": "The panel was not reviewed for layout at several screen widths, and no threshold has been calibrated against a repeated drop event. Nothing schedules the census: a sample happens only when a person or a scheduler runs it.",
+      "limitations": [
+        "Tooling and observation only. It changes no gate verdict; the soak gate still depends on the live window and tools/host_soak_check.py.",
+        "E2 is the pinned level: the registry and panel rules are unit-tested. The live runs are a single-host observation (E4-class), described rather than claimed as a gate.",
+        "The panel is a snapshot, not a live view: it shows the samples on disk at render time and must be re-rendered to move.",
+        "Editing the registry can silence a check by design, so the file itself is runtime state (git-ignored) rather than a reviewed artifact."
+      ]
     }
   ],
   "known_gaps": [
@@ -16259,7 +16282,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 32,
-    "E2_count": 141,
+    "E2_count": 142,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 121,
