@@ -3,6 +3,7 @@
 **Type:** Deployment / Release proof
 **Module:** `release_closeout`
 **Status:** OPERATOR ACTION (needs an elevated session; the soak needs 24 h of wall clock)
+**State (2026-12-04):** HISTORICAL procedure — run for build source `f4cde3c` / candidate `b597e71`. The gate has since closed on the `a3acb97` / `b64a8de` candidate with a 6/6 board and no open gates (`analysis/current-head/SOAK-CLOSE-001-20261204.md`). Read the steps below as the recorded procedure, not as current host state.
 
 This is the one window that turns `release: 5/6 gates` into a shippable release.
 Everything in it changes the host, so it is done once, in order, and nothing
@@ -41,8 +42,9 @@ $env:AEGIS_RELEASE_TRUSTED_PUBLIC_KEY = 'txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5k
 python tools\final_audit.py --release-check
 ```
 
-Expect `PASS: signatures.json signs SHA256SUMS (02562BC958AE4516...)` and a board
-where `soak_24h` is the only `OPEN` gate. Both driver images must report
+Expect `PASS: signatures.json signs SHA256SUMS (02562BC958AE4516...)` and, for
+that window, a board where `soak_24h` was the only `OPEN` gate (the board is
+6/6 now). Both driver images must report
 `Status = Valid` (WFP `00E92849867308596564D134BB981EF726798E97`, minifilter
 `60B05537FEB7A40D6F6624FF5C005C09DC245A63`). If any other gate is open, or a
 driver is unsigned, stop — do not install a candidate whose chain does not
