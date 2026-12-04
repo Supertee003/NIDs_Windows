@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-04T08:08:56.180106+00:00",
+  "generated_at": "2026-12-04T08:27:38.105911+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 3365,
@@ -2220,7 +2220,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 136280
+      "size": 140530
     },
     {
       "path": "build_truth.json",
@@ -4056,7 +4056,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1527715
+      "size": 1531602
     },
     {
       "path": "FLOW_MAP.json",
@@ -19146,7 +19146,7 @@
       "path": "tests/security/test_system_census.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 11231
+      "size": 18352
     },
     {
       "path": "tests/security/test_t16_security_hardening.py",
@@ -20064,7 +20064,7 @@
       "path": "tools/system_census.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 35629
+      "size": 64920
     },
     {
       "path": "tools/taxii_push.py",
