@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-04T13:55:12.448312+00:00",
+  "generated_at": "2026-12-04T14:28:36.447279+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 3367,
@@ -3090,13 +3090,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57279
+      "size": 57285
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1617
+      "size": 1623
     },
     {
       "path": "docs/gates/T20_final_regression.json",
