@@ -9616,6 +9616,29 @@
         "The panel is a snapshot, not a live view: it shows the samples on disk at render time and must be re-rendered to move.",
         "Editing the registry can silence a check by design, so the file itself is runtime state (git-ignored) rather than a reviewed artifact."
       ]
+    },
+    {
+      "id": "CENSUS-003",
+      "head_sha": "01dbd3e",
+      "timestamp": "2026-12-04",
+      "level": "E2",
+      "flow_id": "OPS-CENSUS-001",
+      "component": "tools/system_census.py (--watch, --window-hours, --baseline, forecast) + tests/security/test_system_census.py",
+      "title": "The panel refreshes itself, and the forecast answers whether headroom covers the remaining window",
+      "description": "Two gaps closed. (1) Real time: --watch loops the sample on --interval (default 15 s), rewrites the snapshot and the panel, and the panel carries a meta refresh so the page reloads itself; no socket is opened on the host, which matters inside a soak window. --watch/--interval are stripped before the cycle sees argv. load_history now selects the newest samples by mtime before reading, so a watch loop stays cheap after thousands of files. (2) Forecast: a drop counter is not a rate, it is flat and then a burst, so forecast() builds the delta series from the recorded samples, takes the largest sampled burst, and also takes current minus the window baseline (--baseline, the soak baseline shape) because the drop that happened before sampling started is in neither the samples nor the rate. It reports headroom, rate over the last hour, eta_hours, the projection at the window end, burst_count, the burst reference, and headroom_in_bursts, and classifies the outcome as PASS_EXPECTED, FRAGILE (flat now but one repeat of the observed burst exceeds the budget), FAIL_EXPECTED (the current rate exhausts the budget before the window closes), FAILED (already over) or UNKNOWN (no window end). --window-hours closes the window from --since.",
+      "files_verified": [
+        "tools/system_census.py",
+        "tests/security/test_system_census.py",
+        "admin-evidence/census/dashboard.html"
+      ],
+      "actual": "tests/security/test_system_census.py: 40 passed. Pinned: delta series from samples (0, 3057, 0), PASS_EXPECTED when the burst fits, FRAGILE for the live shape (3057 spent of 3500, 443 headroom, 4.6 h left, flat) with headroom_in_bursts 0.14 and the message naming the overrun, FAIL_EXPECTED when the last-hour rate exhausts the budget early, UNKNOWN without a window end, FAILED when already over, the refresh meta present only when asked for, and --watch/--interval/--interval=N stripped from the cycle argv. Live on this host: one-shot run at 15:46 local printed 'forecast [FRAGILE] flat at 0/h right now, but one more burst the size of the largest seen (3057) would exceed the budget by 2614; headroom is only 0.14x a burst' with remaining 4.51 h; the watcher (interval 60 s) has been rewriting dashboard.html since 15:48 with refresh meta 60, and the reloaded page shows the FRAGILE forecast while the daemon, services, queue and counters stay RUNNING/0/3057 as before.",
+      "not_run": "No soak window has been run on fixed code yet, so the forecast has only been observed on a window whose drop happened before sampling began; its PASS_EXPECTED branch is unit-tested, not host-observed.",
+      "limitations": [
+        "Tooling and observation only. It changes no gate verdict; tools/host_soak_check.py still decides the soak.",
+        "The forecast is conditional on the burst distribution seen so far: a burst larger than anything observed is not predicted, only bounded.",
+        "Watch mode costs one sample per interval, and each sample spawns sc.exe, git and truth.py, so a very short interval adds host work; 60 s was used here for that reason.",
+        "E2 is the pinned level: the rules are unit-tested; the live runs are a single-host observation (E4-class)."
+      ]
     }
   ],
   "known_gaps": [
@@ -16282,7 +16305,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 32,
-    "E2_count": 142,
+    "E2_count": 143,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 121,
