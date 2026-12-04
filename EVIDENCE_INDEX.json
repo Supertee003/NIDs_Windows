@@ -9571,6 +9571,28 @@
       "limitations": [
         "Tooling only. It does not produce evidence about the product runtime and does not change any gate verdict; the soak gate still depends on the live window and host_soak_check.py."
       ]
+    },
+    {
+      "id": "CENSUS-001",
+      "head_sha": "ef5cb4b",
+      "timestamp": "2026-12-04",
+      "level": "E2",
+      "flow_id": "OPS-CENSUS-001",
+      "component": "tools/system_census.py + tests/security/test_system_census.py + scripts/census.cmd",
+      "title": "A failure is predicted from a ledger and a trend instead of discovered at the gate",
+      "description": "tools/system_census.py takes one read-only sample on one clock of every part this product runs: SCM state and start mode of the four services, the AegisBootSequence task, the daemon (state, health, degraded, uptime, pid, subsystems, deps, metrics.snapshot), queue geometry (depth, depth_peak, queue_size, pushed_total), the per-source drop attribution, process footprint (RSS, VMS, threads, handles), storage (file counts and bytes for the repo logs, admin-evidence and the install logs/runtime plus free space per volume), the gate board and evidence counts, and repo truth (HEAD, build source commit, dirty paths, tools/truth.py verify). Each loss and shed counter becomes a ledger row with spent/budget, headroom, rate_per_hour against the previous snapshot in admin-evidence/census/, eta_hours to exhaustion and the projected value at --horizon-hours. Alerts are fail-closed and named: COUNTER_UNAVAILABLE, COUNTER_REGRESSION (a counter going backwards means a restart, so deltas are void), BUDGET_EXCEEDED, BUDGET_TRENDING, BUDGET_FORECAST, ATTRIBUTION_GAP (queue.dropped_total that no by_source row explains), QUEUE_HEADROOM, QUEUE_BACKLOG, DAEMON_UNREACHABLE, DAEMON_DEGRADED, DAEMON_RESTART, SERVICE_NOT_RUNNING, DISK_LOW, RAM_LOW, PROCESS_RSS_GROWTH, TRUTH_STALE. Exit codes 0 OK, 1 WARN, 3 CRITICAL. It performs no host effect: sc query, read-only pipe commands, psutil and file/git reads only, so it is safe inside a soak window.",
+      "files_verified": [
+        "tools/system_census.py",
+        "tests/security/test_system_census.py",
+        "scripts/census.cmd"
+      ],
+      "actual": "tests/security/test_system_census.py: 20 passed (missing counter, counter regression, rate/eta/projection arithmetic, budget exceeded/trending/forecast, by_source reconciliation both ways, attribution gap, queue headroom warn+critical, stopped service, degraded daemon, restart against a window, disk/RAM, stale truth, verdict precedence, LF-terminated snapshot). Executed live on this host on 2026-12-04 15:06 (local) during the open soak window: verdict WARN exit 1, 4/4 services RUNNING, daemon RUNNING uptime 18.84 h pid 11100 RSS 136 MB, queue depth 0/16384 peak 7170, dropped_total 3057 attributed entirely to capture_etw with 0 unattributed, alert BUDGET_TRENDING 3057/3500 (87% spent). A second run read the first snapshot and reported rate 0.0/h over the elapsed interval, i.e. the trend path works.",
+      "not_run": "Nothing in the future is predicted from this sample: with no previous snapshot a rate is unavailable by design, so the first run only establishes the baseline. No alert threshold has been calibrated against a repeated drop event yet, because the only drop so far was a single startup burst.",
+      "limitations": [
+        "Tooling and observation only. It changes no gate verdict; the soak gate still depends on the live window and tools/host_soak_check.py.",
+        "E2 is the pinned level: the rules are unit-tested. The live runs are a single-host observation (E4-class) and are described, not claimed as a gate.",
+        "The census samples an instant; a fault between two samples is invisible unless a cumulative counter moved."
+      ]
     }
   ],
   "known_gaps": [
@@ -16237,7 +16259,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 32,
-    "E2_count": 140,
+    "E2_count": 141,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 121,
