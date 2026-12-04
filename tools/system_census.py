@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""One read-only survey of every moving part, with a budget ledger and forecast.
+"""Registry-driven census of every moving part, with a ledger, forecast and panel.
 
-Why this exists (CENSUS-001)
-----------------------------
+Why this exists (CENSUS-001 / CENSUS-002)
+-----------------------------------------
 Every failure this project has paid for was found late, not found wrong:
 
   * a soak ended with `queue_dropped_total` past its budget while nothing was
@@ -14,41 +14,39 @@ Every failure this project has paid for was found late, not found wrong:
     command per subsystem (SCM, pipe, psutil, git, docs/gates) and nobody ran
     all of them on the same clock.
 
-This tool takes one sample of every subsystem on one clock and answers three
-questions in one document:
+What is watched is **not compiled in**. The checks live in a registry file the
+operator can edit — enable, disable, retune a budget, add a service, add a
+counter, add a path to watch — and this tool follows the file. Defaults live in
+`DEFAULT_REGISTRY` so a fresh host still has a working panel with no setup.
 
-  1. **What do we have?** services, drivers, boot task, daemon subsystems,
-     process footprint, storage footprint, queue geometry, gate board, evidence
-     and truth state.
-  2. **How fast is it being consumed?** every counter is compared with the
-     previous snapshot in `admin-evidence/census/`, giving rows/hour, headroom,
-     `eta_hours` to budget exhaustion, and the projected value at the horizon.
-  3. **Is anything lying to us?** fail-closed checks that turn a silent
-     problem into a named alert: an unreadable counter, a counter that went
-     backwards (process restart), a drop total that no `by_source` row
-     accounts for, a queue peak that nearly filled, a service not RUNNING, a
-     degraded daemon, low disk/RAM, a stale truth map.
+    python tools/system_census.py --init-registry     # write the file to edit
+    python tools/system_census.py                     # run what the file says
+    python tools/system_census.py --html              # + render the panel
+
+Surfaces:
+  * `--json PATH`  machine snapshot (default: admin-evidence/census/census-<ts>.json)
+  * `--html PATH`  one self-contained HTML panel built from the snapshot and the
+                   snapshots already in the directory (no server, no external
+                   assets, so it opens offline and adds nothing to the host)
+  * `--registry PATH`  the file that decides what is checked (default:
+                       admin-evidence/census/registry.json, falling back to the
+                       built-in defaults)
 
 Everything is read-only: `sc query`, the Windows-ACL control pipe (read
-commands only), psutil, and file/git reads. It performs no host effect and
-never restarts, reconfigures or writes inside a service directory, so it is
-safe to run inside a soak window.
-
-Usage:
-    python tools/system_census.py
-    python tools/system_census.py --json admin-evidence/census/census.json
-    python tools/system_census.py --budget queue_dropped_total=2000
-    python tools/system_census.py --since 2026-12-03T20:17:17 --horizon-hours 24
+commands only), psutil, file/git reads. It performs no host effect and never
+restarts, reconfigures or writes inside a service directory, so it is safe to
+run inside a soak window.
 
 Exit codes:
-    0  OK        every check passed
+    0  OK        every enabled check passed
     1  WARN      no failure yet, but a budget is trending into failure
-    3  CRITICAL  a failure is happening now (or the sample is unusable)
+    3  CRITICAL  a failure is happening now, or the sample/registry is unusable
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import json
 import pathlib
 import subprocess
@@ -57,14 +55,12 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = pathlib.Path(__file__).resolve().parent
 SNAPSHOT_DIR = ROOT / "admin-evidence" / "census"
+REGISTRY_PATH = SNAPSHOT_DIR / "registry.json"
 
-SERVICES = ("AegisNids", "AegisAggregator", "AegisWfp", "AegisMinifilter")
-BOOT_TASK = "AegisBootSequence"
 INSTALL_DIR = pathlib.Path(r"C:\Program Files\AEGIS NIDS")
 
-# Every counter whose growth means rows were lost. Mirrors
-# tools/host_soak_check.py; a new counter must land in both places or the two
-# gates disagree about what "loss" means.
+# Counter names whose growth means rows were lost. Kept as a tuple so the
+# default registry below (and tests) can refer to one place.
 LOSS_COUNTERS = (
     "queue_dropped_total",
     "nose_frames_rejected",
@@ -75,12 +71,250 @@ LOSS_COUNTERS = (
 )
 SHED_COUNTERS = ("shed_overload", "source_quota_shed")
 
-WARN_RATIO_DEFAULT = 0.70
-HEADROOM_WARN = 0.85
-HEADROOM_CRITICAL = 0.98
-DISK_WARN_GB = 5.0
-DISK_CRITICAL_GB = 1.0
-RAM_WARN_RATIO = 0.10
+KINDS = (
+    "attribution",
+    "counter",
+    "daemon",
+    "disk",
+    "process",
+    "queue_depth",
+    "queue_peak",
+    "ram",
+    "service",
+    "storage",
+    "truth",
+    "uptime",
+)
+SEVERITIES = ("info", "warn", "critical")
+
+
+# ── the registry (what is checked, and how) ───────────────────────────────
+
+
+def default_registry() -> dict:
+    """The built-in panel: every check this product needs on this host."""
+    checks: list[dict] = [
+        {
+            "id": "attribution",
+            "kind": "attribution",
+            "severity": "critical",
+            "max_unattributed": 0,
+            "note": "queue.dropped_total must be fully explained by by_source rows",
+        },
+        {
+            "id": "daemon",
+            "kind": "daemon",
+            "severity": "critical",
+            "note": "reachable, not DEGRADED",
+        },
+        {
+            "id": "uptime",
+            "kind": "uptime",
+            "severity": "critical",
+            "note": "daemon uptime must cover the window it is being scored on (needs --since)",
+        },
+        {
+            "id": "services",
+            "kind": "service",
+            "severity": "critical",
+            "expect": [
+                "AegisNids",
+                "AegisAggregator",
+                "AegisWfp",
+                "AegisMinifilter",
+            ],
+        },
+        {
+            "id": "queue_peak",
+            "kind": "queue_peak",
+            "severity": "warn",
+            "warn_ratio": 0.85,
+            "critical_ratio": 0.98,
+            "note": "depth_peak / queue_size",
+        },
+        {
+            "id": "queue_depth",
+            "kind": "queue_depth",
+            "severity": "warn",
+            "warn_ratio": 0.25,
+            "note": "depth now / queue_size",
+        },
+        {
+            "id": "process",
+            "kind": "process",
+            "severity": "warn",
+            "rss_growth_ratio": 0.20,
+            "rss_growth_mb": 128,
+        },
+        {"id": "disk", "kind": "disk", "severity": "critical", "warn_gb": 5.0, "critical_gb": 1.0},
+        {"id": "ram", "kind": "ram", "severity": "warn", "warn_ratio": 0.10},
+        {"id": "truth", "kind": "truth", "severity": "warn"},
+        {
+            "id": "storage",
+            "kind": "storage",
+            "severity": "warn",
+            "watch": [
+                {"path": "logs", "warn_mb": 4096, "critical_mb": 20480},
+                {"path": "admin-evidence", "warn_mb": 16384, "critical_mb": 65536},
+            ],
+        },
+    ]
+    for name in LOSS_COUNTERS:
+        checks.append(
+            {
+                "id": name,
+                "kind": "counter",
+                "source": "data_integrity",
+                "budget": 3500,
+                "warn_ratio": 0.70,
+                "severity": "critical",
+            }
+        )
+    for name in SHED_COUNTERS:
+        checks.append(
+            {
+                "id": name,
+                "kind": "counter",
+                "source": "queue",
+                "budget": 20000,
+                "warn_ratio": 0.70,
+                "severity": "critical",
+            }
+        )
+    return {
+        "version": 1,
+        "name": "AEGIS NIDS census registry",
+        "note": (
+            "Edit this file to change what the census watches. enabled=false skips a "
+            "check without deleting it; budget/warn_ratio retune one counter; add a "
+            "check to the checks list to watch something new. Unknown kinds are "
+            "refused rather than silently ignored, and a check that cannot read its "
+            "subject is CRITICAL, never a pass."
+        ),
+        "defaults": {"loss_budget": 3500, "shed_budget": 20000, "horizon_hours": 24.0},
+        "checks": checks,
+    }
+
+
+def validate_registry(data) -> tuple[dict | None, list[str]]:
+    """Normalise a registry or say exactly what is wrong with it.
+
+    Fail-closed on purpose: a typo in a kind name must not silently stop a
+    check from running, because "the check no longer runs" and "the check
+    passes" look identical in a panel.
+    """
+    problems: list[str] = []
+    if not isinstance(data, dict):
+        return None, ["registry must be a JSON object"]
+    if data.get("version") != 1:
+        problems.append(f"registry version must be 1, got {data.get('version')!r}")
+    if not isinstance(data.get("name"), str) or not data.get("name"):
+        problems.append("registry name must be a non-empty string")
+    checks = data.get("checks")
+    if not isinstance(checks, list) or not checks:
+        problems.append("registry checks must be a non-empty list")
+        checks = []
+    defaults = data.get("defaults") or {}
+    if not isinstance(defaults, dict):
+        problems.append("registry defaults must be an object")
+        defaults = {}
+
+    seen: set[str] = set()
+    normalised: list[dict] = []
+    for index, check in enumerate(checks):
+        where = f"checks[{index}]"
+        if not isinstance(check, dict):
+            problems.append(f"{where} must be an object")
+            continue
+        ident = check.get("id")
+        if not isinstance(ident, str) or not ident:
+            problems.append(f"{where}.id must be a non-empty string")
+            continue
+        where = f"{where} ({ident})"
+        if ident in seen:
+            problems.append(f"{where}: duplicate id")
+            continue
+        seen.add(ident)
+        kind = check.get("kind")
+        if kind not in KINDS:
+            problems.append(
+                f"{where}: unknown kind {kind!r}; valid kinds are {', '.join(KINDS)}"
+            )
+            continue
+        severity = check.get("severity", "warn")
+        if severity not in SEVERITIES:
+            problems.append(
+                f"{where}: severity must be one of {', '.join(SEVERITIES)}, got {severity!r}"
+            )
+        enabled = check.get("enabled", True)
+        if not isinstance(enabled, bool):
+            problems.append(f"{where}: enabled must be true or false")
+        entry = dict(check)
+        entry["severity"] = severity
+        entry["enabled"] = bool(enabled)
+        if kind == "counter":
+            source = entry.get("source", "data_integrity")
+            if source not in ("data_integrity", "queue"):
+                problems.append(
+                    f"{where}: counter source must be data_integrity or queue, got {source!r}"
+                )
+            entry["source"] = source
+            budget = entry.get("budget")
+            if not isinstance(budget, int) or isinstance(budget, bool) or budget < 0:
+                problems.append(f"{where}: counter budget must be an integer >= 0")
+        if kind == "service":
+            expect = entry.get("expect")
+            if not isinstance(expect, list) or not expect or not all(
+                isinstance(name, str) and name for name in expect
+            ):
+                problems.append(f"{where}: service expect must be a non-empty list of names")
+        if kind == "storage":
+            watch = entry.get("watch")
+            if not isinstance(watch, list) or not watch:
+                problems.append(f"{where}: storage watch must be a non-empty list")
+            else:
+                for item in watch:
+                    if not isinstance(item, dict) or not isinstance(item.get("path"), str):
+                        problems.append(f"{where}: every storage watch item needs a path")
+        normalised.append(entry)
+
+    if problems:
+        return None, problems
+    out = dict(data)
+    out["checks"] = normalised
+    out["defaults"] = defaults
+    return out, []
+
+
+def load_registry(path: pathlib.Path | None) -> tuple[dict | None, list[str], str]:
+    """Read the operator's registry, else fall back to the built-in one."""
+    path = path or REGISTRY_PATH
+    if not path.exists():
+        registry, problems = validate_registry(default_registry())
+        return registry, problems, f"built-in defaults ({path} not found)"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return None, [f"registry {path} is unreadable: {exc}"], str(path)
+    registry, problems = validate_registry(data)
+    return registry, problems, str(path)
+
+
+def write_registry(path: pathlib.Path, registry: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(registry, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def counter_checks(registry: dict) -> list[dict]:
+    return [
+        check
+        for check in registry["checks"]
+        if check["kind"] == "counter" and check.get("enabled", True)
+    ]
 
 
 # ── collectors (read-only) ────────────────────────────────────────────────
@@ -127,9 +361,9 @@ def _send(command: str) -> dict:
 _STATE_CODES = {1: "STOPPED", 2: "START_PENDING", 3: "STOP_PENDING", 4: "RUNNING"}
 
 
-def service_states() -> dict[str, str]:
+def service_states(names) -> dict[str, str]:
     states: dict[str, str] = {}
-    for name in SERVICES:
+    for name in names:
         out = _run(["sc.exe", "query", name])
         state = "QUERY_FAILED"
         for line in out.splitlines():
@@ -143,10 +377,10 @@ def service_states() -> dict[str, str]:
     return states
 
 
-def service_start_modes() -> dict[str, str]:
+def service_start_modes(names) -> dict[str, str]:
     """START_TYPE per service: a demand-start daemon is the boot model."""
     modes: dict[str, str] = {}
-    for name in SERVICES:
+    for name in names:
         out = _run(["sc.exe", "qc", name])
         mode = "UNKNOWN"
         for line in out.splitlines():
@@ -163,20 +397,26 @@ def service_start_modes() -> dict[str, str]:
     return modes
 
 
-def boot_task() -> dict:
-    out = _run(["schtasks.exe", "/query", "/tn", BOOT_TASK, "/fo", "LIST", "/v"])
+def boot_task(task_name: str = "AegisBootSequence") -> dict:
+    out = _run(["schtasks.exe", "/query", "/tn", task_name, "/fo", "LIST", "/v"])
     if "ERROR" in out or "cannot find" in out.lower():
-        return {"present": False, "state": "MISSING"}
+        return {"present": False, "state": "MISSING", "name": task_name}
     state, last_result = "UNKNOWN", "UNKNOWN"
     for line in out.splitlines():
         fields = line.split()
         if not fields:
             continue
-        if fields[0].lower().startswith(("status", "สถานะ")):
+        head = fields[0].lower()
+        if head.startswith(("status", "สถานะ")):
             state = " ".join(fields[1:]) or "UNKNOWN"
-        if "result" in fields[0].lower() or "ผลลัพธ์" in fields[0].lower():
+        if "result" in head or "ผลลัพธ์" in head:
             last_result = " ".join(fields[1:]) or "UNKNOWN"
-    return {"present": True, "state": state, "last_result": last_result}
+    return {
+        "present": True,
+        "state": state,
+        "last_result": last_result,
+        "name": task_name,
+    }
 
 
 def host_facts() -> dict:
@@ -239,10 +479,13 @@ def process_facts(pid) -> dict:
         return {"available": False, "reason": f"{type(exc).__name__}: {exc}"}
 
 
-def storage_facts(roots: list[pathlib.Path], max_files: int = 20000) -> list[dict]:
-    """File count and bytes per root, bounded so a huge log dir cannot hang."""
+def storage_facts(paths, max_files: int = 20000) -> list[dict]:
+    """File count and bytes per watched path, bounded so a huge dir cannot hang."""
     rows: list[dict] = []
-    for root in roots:
+    for raw in paths:
+        root = pathlib.Path(raw)
+        if not root.is_absolute():
+            root = ROOT / root
         if not root.exists():
             rows.append({"path": str(root), "exists": False})
             continue
@@ -345,15 +588,24 @@ def board_facts() -> dict:
 
 
 def observe(health: dict, queue: dict) -> dict:
-    """Flatten one sample into named counters. Missing stays None."""
+    """Every numeric counter the daemon publishes, by name. Missing stays absent.
+
+    Generic on purpose: the registry decides which names matter, so a counter
+    this tool has never heard of can be watched without a code change.
+    """
     out: dict = {}
-    integrity = (health or {}).get("data_integrity") or {}
-    for name in LOSS_COUNTERS:
-        out[name] = _num(integrity.get(name))
-    for name in SHED_COUNTERS:
-        out[name] = _num((queue or {}).get(name))
-    for name in ("dropped_total", "pushed_total", "depth", "depth_peak", "queue_size"):
-        out[name] = _num((queue or {}).get(name))
+    blocks = [
+        (health or {}).get("data_integrity") or {},
+        (health or {}).get("data_plane") or {},
+        (health or {}).get("counters") or {},
+        queue or {},
+    ]
+    for block in blocks:
+        if not isinstance(block, dict):
+            continue
+        for name, value in block.items():
+            if _num(value) is not None:
+                out[name] = _num(value)
     return out
 
 
@@ -462,11 +714,360 @@ def _alert(severity: str, code: str, subject: str, message: str) -> dict:
     }
 
 
+class _Ctx:
+    """Everything a check may read; no check reaches the host on its own."""
+
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+        self.ledger: list[dict] = []
+
+
+def _check_counter(check: dict, ctx: _Ctx) -> list[dict]:
+    alerts: list[dict] = []
+    name = check["id"]
+    value = ctx.counters.get(name)
+    severity = check.get("severity", "critical")
+    if value is None:
+        return [
+            _alert(
+                "critical",
+                "COUNTER_UNAVAILABLE",
+                name,
+                f"{name} is missing or non-numeric in the live payload; "
+                "an unread counter is not evidence of zero loss",
+            )
+        ]
+    previous_value = (ctx.previous_counters or {}).get(name)
+    if _num(previous_value) is not None and float(value) < float(previous_value):
+        alerts.append(
+            _alert(
+                "critical",
+                "COUNTER_REGRESSION",
+                name,
+                f"{name} went backwards ({value} < {previous_value}): the "
+                "process restarted, so every delta in this window is meaningless",
+            )
+        )
+    rate = ctx.rates.get(name)
+    budget = check.get("budget")
+    entry = project(name, value, budget, rate, ctx.horizon_h)
+    entry["severity"] = severity
+    ctx.ledger.append(entry)
+    warn_ratio = check.get("warn_ratio", 0.70)
+    if isinstance(budget, (int, float)) and budget >= 0:
+        if value > budget:
+            alerts.append(
+                _alert(
+                    severity,
+                    "BUDGET_EXCEEDED",
+                    name,
+                    f"{name}={value} is over its budget {budget}",
+                )
+            )
+        elif budget > 0 and value / budget >= warn_ratio:
+            alerts.append(
+                _alert(
+                    "warn",
+                    "BUDGET_TRENDING",
+                    name,
+                    f"{name}={value}/{budget} ({value / budget:.0%} spent)"
+                    + (
+                        f", eta {entry['eta_hours']}h at {entry['rate_per_hour']}/h"
+                        if entry["eta_hours"] is not None
+                        else ""
+                    ),
+                )
+            )
+        projected = entry["projected_at_horizon"]
+        if (
+            isinstance(projected, (int, float))
+            and budget > 0
+            and projected > budget
+            and value <= budget
+        ):
+            alerts.append(
+                _alert(
+                    "warn",
+                    "BUDGET_FORECAST",
+                    name,
+                    f"{name} projects to {projected} in {ctx.horizon_h}h (budget {budget})",
+                )
+            )
+    return alerts
+
+
+def _check_attribution(check: dict, ctx: _Ctx) -> list[dict]:
+    limit = check.get("max_unattributed", 0)
+    attribution = ctx.attribution or {}
+    if not attribution.get("ok"):
+        unattributed = attribution.get("unattributed")
+        detail = attribution.get("reason") or "attribution failed"
+        if unattributed is not None:
+            detail += (
+                f": dropped_total={ctx.counters.get('dropped_total')} but by_source "
+                f"explains {attribution.get('attributed')} "
+                f"(unattributed {unattributed})"
+            )
+        return [
+            _alert(
+                check.get("severity", "critical"),
+                "ATTRIBUTION_GAP",
+                "queue.dropped_total",
+                detail,
+            )
+        ]
+    if isinstance(limit, (int, float)) and (attribution.get("unattributed") or 0) > limit:
+        return [
+            _alert(
+                check.get("severity", "critical"),
+                "ATTRIBUTION_GAP",
+                "queue.dropped_total",
+                f"unattributed drops {(attribution.get('unattributed'))} exceed the "
+                f"allowed {limit}",
+            )
+        ]
+    return []
+
+
+def _check_daemon(check: dict, ctx: _Ctx) -> list[dict]:
+    health = ctx.health or {}
+    if "error" in health:
+        return [
+            _alert(
+                check.get("severity", "critical"),
+                "DAEMON_UNREACHABLE",
+                "health",
+                str(health["error"]),
+            )
+        ]
+    if health.get("degraded") is True or str(health.get("state", "")).upper() == (
+        "DEGRADED"
+    ):
+        return [
+            _alert(
+                check.get("severity", "critical"),
+                "DAEMON_DEGRADED",
+                "health",
+                f"daemon reports DEGRADED (state={health.get('state')}, "
+                f"runtime_state={health.get('runtime_state')})",
+            )
+        ]
+    return []
+
+
+def _check_uptime(check: dict, ctx: _Ctx) -> list[dict]:
+    if ctx.elapsed_h is None or ctx.uptime_h is None:
+        return []
+    if ctx.uptime_h + 0.05 < ctx.elapsed_h:
+        return [
+            _alert(
+                check.get("severity", "critical"),
+                "DAEMON_RESTART",
+                "uptime",
+                f"daemon uptime {ctx.uptime_h:.2f}h is shorter than the "
+                f"{ctx.elapsed_h:.2f}h window (the process restarted inside it)",
+            )
+        ]
+    return []
+
+
+def _check_service(check: dict, ctx: _Ctx) -> list[dict]:
+    alerts = []
+    for name in check.get("expect") or []:
+        state = (ctx.services or {}).get(name, "MISSING")
+        if state != "RUNNING":
+            alerts.append(
+                _alert(
+                    check.get("severity", "critical"),
+                    "SERVICE_NOT_RUNNING",
+                    name,
+                    f"{name} is {state}",
+                )
+            )
+    return alerts
+
+
+def _check_queue_peak(check: dict, ctx: _Ctx) -> list[dict]:
+    size = ctx.counters.get("queue_size")
+    peak = ctx.counters.get("depth_peak")
+    if _num(size) is None or _num(peak) is None or size <= 0:
+        return []
+    fill = peak / size
+    critical_ratio = check.get("critical_ratio", 0.98)
+    warn_ratio = check.get("warn_ratio", 0.85)
+    if fill >= critical_ratio:
+        return [
+            _alert(
+                "critical",
+                "QUEUE_HEADROOM",
+                "depth_peak",
+                f"queue peak {peak}/{size} ({fill:.0%}) left no headroom",
+            )
+        ]
+    if fill >= warn_ratio:
+        return [
+            _alert(
+                check.get("severity", "warn"),
+                "QUEUE_HEADROOM",
+                "depth_peak",
+                f"queue peak {peak}/{size} ({fill:.0%}) is close to the size where "
+                "the backlog starts shedding",
+            )
+        ]
+    return []
+
+
+def _check_queue_depth(check: dict, ctx: _Ctx) -> list[dict]:
+    size = ctx.counters.get("queue_size")
+    depth = ctx.counters.get("depth")
+    warn_ratio = check.get("warn_ratio", 0.25)
+    if _num(size) is None or _num(depth) is None or size <= 0:
+        return []
+    if depth / size >= warn_ratio:
+        return [
+            _alert(
+                check.get("severity", "warn"),
+                "QUEUE_BACKLOG",
+                "depth",
+                f"queue depth {depth}/{size} right now ({depth / size:.0%})",
+            )
+        ]
+    return []
+
+
+def _check_process(check: dict, ctx: _Ctx) -> list[dict]:
+    process = ctx.process or {}
+    if not process.get("available"):
+        return [
+            _alert(
+                check.get("severity", "warn"),
+                "PROCESS_UNREADABLE",
+                "aegis",
+                str(process.get("reason") or "process footprint unavailable"),
+            )
+        ]
+    previous_rss = (ctx.previous_counters or {}).get("_rss_mb")
+    rss = process.get("rss_mb")
+    if (
+        isinstance(previous_rss, (int, float))
+        and isinstance(rss, (int, float))
+        and previous_rss > 0
+    ):
+        growth = rss / previous_rss - 1.0
+        ratio = check.get("rss_growth_ratio", 0.20)
+        delta_mb = check.get("rss_growth_mb", 128)
+        if growth > ratio and rss - previous_rss > delta_mb:
+            return [
+                _alert(
+                    check.get("severity", "warn"),
+                    "PROCESS_RSS_GROWTH",
+                    "aegis",
+                    f"RSS {previous_rss} MB -> {rss} MB ({growth:+.0%}) since the "
+                    "previous sample; a leak projects to exhaustion",
+                )
+            ]
+    return []
+
+
+def _check_disk(check: dict, ctx: _Ctx) -> list[dict]:
+    alerts = []
+    warn_gb = check.get("warn_gb", 5.0)
+    critical_gb = check.get("critical_gb", 1.0)
+    severity = check.get("severity", "critical")
+    for volume in (ctx.host or {}).get("volumes") or []:
+        free = volume.get("free_gb")
+        if not isinstance(free, (int, float)):
+            continue
+        mount = volume.get("mount", "?")
+        if free < critical_gb:
+            alerts.append(_alert("critical", "DISK_LOW", mount, f"{free} GiB free"))
+        elif free < warn_gb:
+            alerts.append(_alert("warn", "DISK_LOW", mount, f"{free} GiB free"))
+    return alerts if alerts else []
+
+
+def _check_ram(check: dict, ctx: _Ctx) -> list[dict]:
+    host = ctx.host or {}
+    available = host.get("ram_available_gb")
+    total = host.get("ram_total_gb")
+    if not isinstance(available, (int, float)) or not isinstance(total, (int, float)):
+        return []
+    if total <= 0:
+        return []
+    ratio = check.get("warn_ratio", 0.10)
+    if available / total < ratio:
+        return [
+            _alert(
+                check.get("severity", "warn"),
+                "RAM_LOW",
+                "host",
+                f"{available} GiB of {total} GiB available",
+            )
+        ]
+    return []
+
+
+def _check_truth(check: dict, ctx: _Ctx) -> list[dict]:
+    if (ctx.repo or {}).get("truth_verify_ok") is False:
+        return [
+            _alert(
+                check.get("severity", "warn"),
+                "TRUTH_STALE",
+                "truth",
+                f"tools/truth.py verify exited {(ctx.repo or {}).get('truth_verify_exit')}",
+            )
+        ]
+    return []
+
+
+def _check_storage(check: dict, ctx: _Ctx) -> list[dict]:
+    alerts = []
+    seen = {}
+    for row in ctx.storage or []:
+        if isinstance(row.get("path"), str):
+            seen[str(pathlib.Path(row["path"]))] = row
+    for item in check.get("watch") or []:
+        wanted = pathlib.Path(item["path"])
+        wanted = wanted if wanted.is_absolute() else ROOT / wanted
+        row = seen.get(str(wanted))
+        if row is None or not row.get("exists", True):
+            continue
+        mb = row.get("mb")
+        if not isinstance(mb, (int, float)):
+            continue
+        critical_mb = item.get("critical_mb")
+        warn_mb = item.get("warn_mb")
+        if isinstance(critical_mb, (int, float)) and mb >= critical_mb:
+            alerts.append(
+                _alert("critical", "STORAGE_LARGE", item["path"], f"{mb} MB")
+            )
+        elif isinstance(warn_mb, (int, float)) and mb >= warn_mb:
+            alerts.append(
+                _alert(check.get("severity", "warn"), "STORAGE_LARGE", item["path"], f"{mb} MB")
+            )
+    return alerts
+
+
+_CHECKS = {
+    "attribution": _check_attribution,
+    "counter": _check_counter,
+    "daemon": _check_daemon,
+    "disk": _check_disk,
+    "process": _check_process,
+    "queue_depth": _check_queue_depth,
+    "queue_peak": _check_queue_peak,
+    "ram": _check_ram,
+    "service": _check_service,
+    "storage": _check_storage,
+    "truth": _check_truth,
+    "uptime": _check_uptime,
+}
+
+
 def evaluate(
     *,
+    registry: dict,
     counters: dict,
-    previous_counters: dict | None,
-    budgets: dict,
     services: dict,
     health: dict,
     queue: dict,
@@ -474,260 +1075,71 @@ def evaluate(
     host: dict,
     process: dict,
     repo: dict,
-    horizon_h: float,
-    warn_ratio: float = WARN_RATIO_DEFAULT,
+    storage: list | None = None,
+    previous_counters: dict | None = None,
+    horizon_h: float = 24.0,
     elapsed_h: float | None = None,
     uptime_h: float | None = None,
     now: dt.datetime | None = None,
+    budget_overrides: dict | None = None,
 ) -> tuple[list[dict], list[dict]]:
-    """Return (alerts, ledger). Pure, so every rule below is testable.
-
-    `now` exists so a test can pin a rate instead of racing the wall clock.
-    """
-    alerts: list[dict] = []
-    ledger: list[dict] = []
+    """Run every enabled registry check. Pure, so every rule is testable."""
     now = now or dt.datetime.now()
-
-    rate_hours: dict[str, float | None] = {}
+    rates: dict[str, float | None] = {}
     if previous_counters:
         previous_at = previous_counters.get("_checked_at")
         previous_dt = (
             dt.datetime.fromisoformat(previous_at) if previous_at else None
         )
-        for name in list(LOSS_COUNTERS) + list(SHED_COUNTERS):
-            rate_hours[name] = growth_rate_per_hour(
-                counters.get(name),
-                previous_counters.get(name),
+        for check in counter_checks(registry):
+            rates[check["id"]] = growth_rate_per_hour(
+                counters.get(check["id"]),
+                previous_counters.get(check["id"]),
                 now,
                 previous_dt,
             )
+    overrides = budget_overrides or {}
+    checks: list[dict] = []
+    for check in registry["checks"]:
+        if not check.get("enabled", True):
+            continue
+        if check["kind"] == "counter" and check["id"] in overrides:
+            check = dict(check)
+            check["budget"] = overrides[check["id"]]
+        checks.append(check)
 
-    for name in list(LOSS_COUNTERS) + list(SHED_COUNTERS):
-        value = counters.get(name)
-        if value is None:
+    ctx = _Ctx(
+        registry=registry,
+        counters=counters,
+        services=services,
+        health=health,
+        queue=queue,
+        attribution=attribution,
+        host=host,
+        process=process,
+        repo=repo,
+        storage=storage or [],
+        previous_counters=previous_counters,
+        horizon_h=horizon_h,
+        elapsed_h=elapsed_h,
+        uptime_h=uptime_h,
+        rates=rates,
+    )
+    alerts: list[dict] = []
+    for check in checks:
+        handler = _CHECKS.get(check["kind"])
+        if handler is None:  # validate_registry refuses this, kept as a belt
             alerts.append(
                 _alert(
                     "critical",
-                    "COUNTER_UNAVAILABLE",
-                    name,
-                    f"{name} is missing or non-numeric in the live payload; "
-                    "an unread counter is not evidence of zero loss",
+                    "CHECK_UNKNOWN_KIND",
+                    check.get("id", "?"),
+                    f"no handler for kind {check.get('kind')!r}",
                 )
             )
             continue
-        previous_value = (previous_counters or {}).get(name)
-        if _num(previous_value) is not None and _num(value) is not None:
-            if float(value) < float(previous_value):
-                alerts.append(
-                    _alert(
-                        "critical",
-                        "COUNTER_REGRESSION",
-                        name,
-                        f"{name} went backwards ({value} < {previous_value}): the "
-                        "process restarted, so every delta in this window is meaningless",
-                    )
-                )
-        budget = budgets.get(name, 0)
-        entry = project(name, value, budget, rate_hours.get(name), horizon_h)
-        ledger.append(entry)
-        if isinstance(budget, (int, float)) and budget >= 0:
-            if value > budget:
-                alerts.append(
-                    _alert(
-                        "critical",
-                        "BUDGET_EXCEEDED",
-                        name,
-                        f"{name}={value} is over its budget {budget}",
-                    )
-                )
-            elif budget > 0 and value / budget >= warn_ratio:
-                alerts.append(
-                    _alert(
-                        "warn",
-                        "BUDGET_TRENDING",
-                        name,
-                        f"{name}={value}/{budget} ({value / budget:.0%} spent)"
-                        + (
-                            f", eta {entry['eta_hours']}h at {entry['rate_per_hour']}/h"
-                            if entry["eta_hours"] is not None
-                            else ""
-                        ),
-                    )
-                )
-            projected = entry["projected_at_horizon"]
-            if (
-                isinstance(projected, (int, float))
-                and projected > budget
-                and value <= budget
-                and budget > 0
-            ):
-                alerts.append(
-                    _alert(
-                        "warn",
-                        "BUDGET_FORECAST",
-                        name,
-                        f"{name} projects to {projected} in {horizon_h}h "
-                        f"(budget {budget})",
-                    )
-                )
-
-    if not attribution.get("ok"):
-        unattributed = attribution.get("unattributed")
-        alerts.append(
-            _alert(
-                "critical",
-                "ATTRIBUTION_GAP",
-                "queue.dropped_total",
-                attribution.get("reason")
-                + (
-                    f": dropped_total={counters.get('dropped_total')} but "
-                    f"by_source explains {attribution.get('attributed')} "
-                    f"(unattributed {unattributed})"
-                    if unattributed is not None
-                    else ""
-                ),
-            )
-        )
-
-    for name, state in services.items():
-        if state != "RUNNING":
-            alerts.append(
-                _alert("critical", "SERVICE_NOT_RUNNING", name, f"{name} is {state}")
-            )
-
-    if "error" in health:
-        alerts.append(
-            _alert("critical", "DAEMON_UNREACHABLE", "health", health["error"])
-        )
-    else:
-        if health.get("degraded") is True or str(health.get("state", "")).upper() == (
-            "DEGRADED"
-        ):
-            alerts.append(
-                _alert(
-                    "critical",
-                    "DAEMON_DEGRADED",
-                    "health",
-                    f"daemon reports DEGRADED (state={health.get('state')}, "
-                    f"runtime_state={health.get('runtime_state')})",
-                )
-            )
-    if elapsed_h is not None and uptime_h is not None and uptime_h + 0.05 < elapsed_h:
-        alerts.append(
-            _alert(
-                "critical",
-                "DAEMON_RESTART",
-                "uptime",
-                f"daemon uptime {uptime_h:.2f}h is shorter than the "
-                f"{elapsed_h:.2f}h window (the process restarted inside it)",
-            )
-        )
-
-    queue_size = counters.get("queue_size")
-    depth_peak = counters.get("depth_peak")
-    depth = counters.get("depth")
-    if _num(queue_size) and _num(depth_peak) and queue_size > 0:
-        fill = depth_peak / queue_size
-        if fill >= HEADROOM_CRITICAL:
-            alerts.append(
-                _alert(
-                    "critical",
-                    "QUEUE_HEADROOM",
-                    "depth_peak",
-                    f"queue peak {depth_peak}/{queue_size} ({fill:.0%}) left no headroom",
-                )
-            )
-        elif fill >= HEADROOM_WARN:
-            alerts.append(
-                _alert(
-                    "warn",
-                    "QUEUE_HEADROOM",
-                    "depth_peak",
-                    f"queue peak {depth_peak}/{queue_size} ({fill:.0%}) is close to "
-                    "the size where the backlog starts shedding",
-                )
-            )
-    if _num(queue_size) and _num(depth) and queue_size > 0 and depth / queue_size >= 0.25:
-        alerts.append(
-            _alert(
-                "warn",
-                "QUEUE_BACKLOG",
-                "depth",
-                f"queue depth {depth}/{queue_size} right now ({depth / queue_size:.0%})",
-            )
-        )
-
-    volumes = host.get("volumes") or []
-    for volume in volumes:
-        free = volume.get("free_gb")
-        if not isinstance(free, (int, float)):
-            continue
-        if free < DISK_CRITICAL_GB:
-            alerts.append(
-                _alert(
-                    "critical",
-                    "DISK_LOW",
-                    volume.get("mount", "?"),
-                    f"{free} GiB free",
-                )
-            )
-        elif free < DISK_WARN_GB:
-            alerts.append(
-                _alert("warn", "DISK_LOW", volume.get("mount", "?"), f"{free} GiB free")
-            )
-    ram_available = host.get("ram_available_gb")
-    ram_total = host.get("ram_total_gb")
-    if isinstance(ram_available, (int, float)) and isinstance(ram_total, (int, float)):
-        if ram_total > 0 and ram_available / ram_total < RAM_WARN_RATIO:
-            alerts.append(
-                _alert(
-                    "warn",
-                    "RAM_LOW",
-                    "host",
-                    f"{ram_available} GiB of {ram_total} GiB available",
-                )
-            )
-
-    if not process.get("available"):
-        alerts.append(
-            _alert(
-                "warn",
-                "PROCESS_UNREADABLE",
-                "aegis",
-                str(process.get("reason") or "process footprint unavailable"),
-            )
-        )
-    else:
-        previous_rss = (previous_counters or {}).get("_rss_mb")
-        rss = process.get("rss_mb")
-        if (
-            isinstance(previous_rss, (int, float))
-            and isinstance(rss, (int, float))
-            and previous_rss > 0
-        ):
-            growth = rss / previous_rss - 1.0
-            if growth > 0.20 and rss - previous_rss > 128:
-                alerts.append(
-                    _alert(
-                        "warn",
-                        "PROCESS_RSS_GROWTH",
-                        "aegis",
-                        f"RSS {previous_rss} MB -> {rss} MB ({growth:+.0%}) since the "
-                        "previous sample; a leak projects to exhaustion",
-                    )
-                )
-
-    if repo.get("truth_verify_ok") is False:
-        alerts.append(
-            _alert(
-                "warn",
-                "TRUTH_STALE",
-                "truth",
-                f"tools/truth.py verify exited {repo.get('truth_verify_exit')}",
-            )
-        )
-
-    return alerts, ledger
+        alerts.extend(handler(check, ctx))
+    return alerts, ctx.ledger
 
 
 def verdict(alerts: list[dict]) -> tuple[str, int]:
@@ -770,6 +1182,19 @@ def load_previous(path: pathlib.Path | None) -> dict | None:
     return counters
 
 
+def load_history(directory: pathlib.Path, limit: int = 240) -> list[dict]:
+    """Every readable snapshot in the directory, oldest first, for the trend."""
+    rows: list[dict] = []
+    if not directory.exists():
+        return rows
+    for path in sorted(directory.glob("census-*.json")):
+        try:
+            rows.append(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            continue
+    return rows[-limit:]
+
+
 def write_snapshot(path: pathlib.Path, snapshot: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
@@ -779,13 +1204,284 @@ def write_snapshot(path: pathlib.Path, snapshot: dict) -> None:
     )
 
 
+# ── the panel ─────────────────────────────────────────────────────────────
+
+_CSS = """
+:root{--bg:#0f1216;--panel:#171c22;--line:#232b34;--ink:#e6edf3;--dim:#8b97a5;
+--ok:#3fb950;--warn:#d29922;--bad:#f85149;--accent:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",
+"Noto Sans Thai",system-ui,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;
+gap:18px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:600}
+.badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;
+letter-spacing:.04em}
+.OK{background:rgba(63,185,80,.16);color:var(--ok);border:1px solid var(--ok)}
+.WARN{background:rgba(210,153,34,.16);color:var(--warn);border:1px solid var(--warn)}
+.CRITICAL{background:rgba(248,81,73,.16);color:var(--bad);border:1px solid var(--bad)}
+.meta{color:var(--dim);font-size:12px}
+main{padding:22px 28px 60px;max-width:1500px}
+section{margin:0 0 26px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);
+margin:0 0 10px;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card .k{color:var(--dim);font-size:12px}
+.card .v{font-size:22px;font-weight:600;margin:4px 0 2px}
+.card .s{color:var(--dim);font-size:12px}
+.bar{height:6px;border-radius:4px;background:#0a0d11;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.bar.warn>i{background:var(--warn)}
+.bar.bad>i{background:var(--bad)}
+table{width:100%;border-collapse:collapse;background:var(--panel);
+border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);
+font-size:13px;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;
+letter-spacing:.05em}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.chip{padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.chip.warn{background:rgba(210,153,34,.16);color:var(--warn)}
+.chip.critical{background:rgba(248,81,73,.16);color:var(--bad)}
+.chip.info{background:rgba(88,166,255,.16);color:var(--accent)}
+.chip.OK{background:rgba(63,185,80,.16);color:var(--ok)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.muted{color:var(--dim)}
+.spark{display:block;width:100%;height:44px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+footer{color:var(--dim);font-size:12px;border-top:1px solid var(--line);
+padding:16px 28px}
+"""
+
+
+def _esc(value) -> str:
+    return html.escape("" if value is None else str(value))
+
+
+def _bar(used_ratio, severity_hint: str) -> str:
+    if not isinstance(used_ratio, (int, float)):
+        return '<div class="bar"><i style="width:0%"></i></div>'
+    pct = max(0.0, min(1.0, float(used_ratio))) * 100
+    klass = "bar"
+    if pct >= 100:
+        klass = "bar bad"
+    elif pct >= 70:
+        klass = "bar warn"
+    return f'<div class="{klass}"><i style="width:{pct:.1f}%"></i></div>'
+
+
+def _spark(history: list[dict], counter: str) -> str:
+    points: list[float] = []
+    for row in history:
+        value = (row.get("counters") or {}).get(counter)
+        if isinstance(value, (int, float)):
+            points.append(float(value))
+    if len(points) < 2:
+        return '<span class="muted">trend needs two samples</span>'
+    low, high = min(points), max(points)
+    span = high - low or 1.0
+    width, height = 320.0, 44.0
+    step = width / (len(points) - 1)
+    coords = " ".join(
+        f"{i * step:.1f},{height - ((value - low) / span) * (height - 6) - 3:.1f}"
+        for i, value in enumerate(points)
+    )
+    return (
+        f'<svg class="spark" viewBox="0 0 {width:.0f} {height:.0f}" '
+        f'preserveAspectRatio="none" role="img" aria-label="{_esc(counter)} trend">'
+        f'<polyline fill="none" stroke="#58a6ff" stroke-width="1.6" '
+        f'points="{coords}"/></svg>'
+        f'<span class="muted">{len(points)} samples, min {low:g} / max {high:g}</span>'
+    )
+
+
+def render_html(snapshot: dict, history: list[dict] | None = None) -> str:
+    """One self-contained page: no server, no external assets, opens offline."""
+    history = history or []
+    label = snapshot.get("verdict", "?")
+    repo = snapshot.get("repo") or {}
+    daemon = snapshot.get("daemon") or {}
+    queue = snapshot.get("queue") or {}
+    host = snapshot.get("host") or {}
+    process = snapshot.get("process") or {}
+    board = snapshot.get("board") or {}
+    release = board.get("release") or {}
+    alerts = snapshot.get("alerts") or []
+    ledger = snapshot.get("ledger") or []
+    registry = snapshot.get("registry") or {}
+    counters = snapshot.get("counters") or {}
+
+    cards = []
+    for row in ledger:
+        used = row.get("used_ratio")
+        note = []
+        if row.get("rate_per_hour") is not None:
+            note.append(f"{row['rate_per_hour']}/h")
+        if row.get("eta_hours") is not None:
+            note.append(f"eta {row['eta_hours']}h")
+        if row.get("projected_at_horizon") is not None:
+            note.append(f"proj {row['projected_at_horizon']}")
+        used_text = f"{used:.0%}" if isinstance(used, (int, float)) else "no budget"
+        cards.append(
+            '<div class="card">'
+            f'<div class="k">{_esc(row.get("name"))}</div>'
+            f'<div class="v">{_esc(row.get("value"))}'
+            f'<span class="muted mono"> / {_esc(row.get("budget"))}</span></div>'
+            f'<div class="s">{_esc(used_text)} · {_esc(" · ".join(note))}</div>'
+            f"{_bar(used, str(row.get('severity', '')))}"
+            "</div>"
+        )
+    cards.append(
+        '<div class="card">'
+        '<div class="k">queue depth / peak / size</div>'
+        f'<div class="v">{_esc(queue.get("depth"))}'
+        f'<span class="muted mono"> / {_esc(queue.get("depth_peak"))}'
+        f' / {_esc(queue.get("queue_size"))}</span></div>'
+        f'<div class="s">pushed {_esc(queue.get("pushed_total"))}</div>'
+        f'{_bar((queue.get("depth_peak") or 0) / queue.get("queue_size") if isinstance(queue.get("queue_size"), (int, float)) and queue.get("queue_size") else None, "")}'
+        "</div>"
+    )
+    cards.append(
+        '<div class="card">'
+        '<div class="k">daemon</div>'
+        f'<div class="v">{_esc(daemon.get("state"))}'
+        f'<span class="muted mono"> uptime {_esc(daemon.get("uptime_hours"))}h</span></div>'
+        f'<div class="s">health {_esc(daemon.get("health_state"))} · pid '
+        f'{_esc(daemon.get("pid"))} · rss {_esc(process.get("rss_mb"))} MB · '
+        f'threads {_esc(process.get("threads"))}</div>'
+        "</div>"
+    )
+    free = ", ".join(
+        f'{volume.get("mount")} {volume.get("free_gb")} GiB'
+        for volume in host.get("volumes") or []
+    )
+    cards.append(
+        '<div class="card">'
+        '<div class="k">host</div>'
+        f'<div class="v">{_esc(host.get("ram_available_gb"))}'
+        f'<span class="muted mono"> / {_esc(host.get("ram_total_gb"))} GiB RAM free</span></div>'
+        f'<div class="s">{_esc(free)}</div>'
+        "</div>"
+    )
+
+    alert_rows = "".join(
+        f'<tr><td><span class="chip {_esc(a.get("severity"))}">'
+        f'{_esc(a.get("severity"))}</span></td>'
+        f'<td class="mono">{_esc(a.get("code"))}</td>'
+        f'<td class="mono">{_esc(a.get("subject"))}</td>'
+        f'<td>{_esc(a.get("message"))}</td></tr>'
+        for a in alerts
+    ) or '<tr><td colspan="4" class="muted">no alert</td></tr>'
+
+    ledger_rows = "".join(
+        f'<tr><td class="mono">{_esc(r.get("name"))}</td>'
+        f'<td class="num">{_esc(r.get("value"))}</td>'
+        f'<td class="num">{_esc(r.get("budget"))}</td>'
+        f'<td class="num">{_esc(r.get("headroom"))}</td>'
+        f'<td class="num">{_esc(r.get("rate_per_hour"))}</td>'
+        f'<td class="num">{_esc(r.get("eta_hours"))}</td>'
+        f'<td>{_bar(r.get("used_ratio"), "")}</td></tr>'
+        for r in ledger
+    ) or '<tr><td colspan="7" class="muted">no counter check enabled</td></tr>'
+
+    service_rows = "".join(
+        f'<tr><td class="mono">{_esc(name)}</td>'
+        f'<td><span class="chip {"OK" if state == "RUNNING" else "critical"}">'
+        f'{_esc(state)}</span></td>'
+        f'<td class="mono">{_esc((snapshot.get("start_modes") or {}).get(name))}</td></tr>'
+        for name, state in (snapshot.get("services") or {}).items()
+    )
+    sources = queue.get("by_source") or []
+    source_rows = "".join(
+        f'<tr><td class="mono">{_esc(row.get("name"))}</td>'
+        f'<td class="num">{_esc(row.get("pushed"))}</td>'
+        f'<td class="num">{_esc(row.get("dropped"))}</td></tr>'
+        for row in sources
+        if isinstance(row, dict)
+    ) or '<tr><td colspan="3" class="muted">no by_source rows</td></tr>'
+
+    storage_rows = "".join(
+        f'<tr><td class="mono">{_esc(row.get("path"))}</td>'
+        f'<td class="num">{_esc(row.get("files"))}</td>'
+        f'<td class="num">{_esc(row.get("mb"))}</td></tr>'
+        for row in snapshot.get("storage") or []
+    ) or '<tr><td colspan="3" class="muted">nothing watched</td></tr>'
+
+    check_rows = "".join(
+        f'<tr><td class="mono">{_esc(check.get("id"))}</td>'
+        f'<td class="mono">{_esc(check.get("kind"))}</td>'
+        f'<td><span class="chip {"OK" if check.get("enabled", True) else "warn"}">'
+        f'{"on" if check.get("enabled", True) else "off"}</span></td>'
+        f'<td class="mono">{_esc(check.get("budget", check.get("expect", "")))}</td>'
+        f'<td class="muted">{_esc(check.get("note", ""))}</td></tr>'
+        for check in registry.get("checks") or []
+    )
+
+    trend = "".join(
+        f'<div class="card"><div class="k mono">{_esc(row.get("name"))}</div>'
+        f"{_spark(history, str(row.get('name')))}</div>"
+        for row in ledger
+    )
+
+    return f"""<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AEGIS census — {_esc(snapshot.get("checked_at"))}</title>
+<style>{_CSS}</style></head>
+<body>
+<header>
+  <h1>AEGIS NIDS — census</h1>
+  <span class="badge {_esc(label)}">{_esc(label)}</span>
+  <span class="meta">sampled {_esc(snapshot.get("checked_at"))} · window
+  {_esc(snapshot.get("elapsed_hours"))}h of {_esc(snapshot.get("horizon_hours"))}h ·
+  exit {_esc(snapshot.get("exit_code"))}</span>
+  <span class="meta mono">HEAD {_esc((repo.get("head") or "")[:12])} ·
+  source {_esc((repo.get("source_commit") or "")[:12])} ·
+  dirty {_esc(len(repo.get("dirty_paths") or []))} ·
+  truth {"ok" if repo.get("truth_verify_ok") else "STALE"}</span>
+  <span class="meta">board: {"shippable" if release.get("shippable") else "not shippable"}
+  · open {_esc(", ".join(release.get("open") or []) or "none")} ·
+  evidence {_esc(board.get("evidence_entries"))}</span>
+</header>
+<main>
+<section><h2>Budgets</h2><div class="cards">{"".join(cards)}</div></section>
+<section><h2>Alerts ({len(alerts)})</h2>
+<table><thead><tr><th>severity</th><th>code</th><th>subject</th><th>detail</th></tr></thead>
+<tbody>{alert_rows}</tbody></table></section>
+<section><h2>Counter ledger</h2>
+<table><thead><tr><th>counter</th><th class="num">value</th><th class="num">budget</th>
+<th class="num">headroom</th><th class="num">rate/h</th><th class="num">eta h</th>
+<th>spent</th></tr></thead><tbody>{ledger_rows}</tbody></table></section>
+<section class="grid2">
+  <div><h2>Services</h2><table><thead><tr><th>service</th><th>state</th>
+  <th>start</th></tr></thead><tbody>{service_rows}</tbody></table></div>
+  <div><h2>Drops by source</h2><table><thead><tr><th>source</th>
+  <th class="num">pushed</th><th class="num">dropped</th></tr></thead>
+  <tbody>{source_rows}</tbody></table></div>
+</section>
+<section><h2>Trend</h2><div class="cards">{trend}</div></section>
+<section class="grid2">
+  <div><h2>Storage</h2><table><thead><tr><th>path</th><th class="num">files</th>
+  <th class="num">MB</th></tr></thead><tbody>{storage_rows}</tbody></table></div>
+  <div><h2>Registry</h2><table><thead><tr><th>check</th><th>kind</th><th>state</th>
+  <th>budget</th><th>note</th></tr></thead><tbody>{check_rows}</tbody></table>
+  <p class="muted">Loaded from <span class="mono">{_esc(registry.get("source"))}</span>.
+  Edit that file to enable, disable, retune or add a check.</p></div>
+</section>
+</main>
+<footer>{" ".join(_esc(item) for item in snapshot.get("limitations") or [])}</footer>
+</body></html>
+"""
+
+
 # ── main ──────────────────────────────────────────────────────────────────
 
 
-def _parse_budgets(overrides: list[str], loss_budget: int, shed_budget: int) -> dict:
-    budgets = {name: loss_budget for name in LOSS_COUNTERS}
-    for name in SHED_COUNTERS:
-        budgets[name] = shed_budget
+def _parse_budgets(overrides: list[str]) -> dict:
+    budgets: dict = {}
     for item in overrides:
         if "=" not in item:
             raise SystemExit(f"--budget expects name=value, got {item!r}")
@@ -801,24 +1497,67 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", type=pathlib.Path, default=None, help="snapshot path")
     parser.add_argument("--no-write", action="store_true", help="survey without writing")
-    parser.add_argument("--loss-budget", type=int, default=3500)
-    parser.add_argument("--shed-budget", type=int, default=20000)
+    parser.add_argument(
+        "--registry",
+        type=pathlib.Path,
+        default=None,
+        help=f"registry file to follow (default {REGISTRY_PATH})",
+    )
+    parser.add_argument(
+        "--init-registry",
+        nargs="?",
+        const=str(REGISTRY_PATH),
+        default=None,
+        metavar="PATH",
+        help="write the default registry so it can be edited, then exit",
+    )
+    parser.add_argument(
+        "--html",
+        nargs="?",
+        const="dashboard",
+        default=None,
+        metavar="PATH",
+        help="also render the panel ('dashboard' = <snapshot dir>/dashboard.html)",
+    )
     parser.add_argument(
         "--budget",
         action="append",
         default=[],
         metavar="NAME=VALUE",
-        help="override one counter's budget (repeatable)",
+        help="override one counter budget from the registry (repeatable)",
     )
     parser.add_argument(
         "--since",
         default=None,
         help="window start (ISO-8601 local) to check for a restart inside it",
     )
-    parser.add_argument("--horizon-hours", type=float, default=24.0)
-    parser.add_argument("--warn-ratio", type=float, default=WARN_RATIO_DEFAULT)
+    parser.add_argument("--horizon-hours", type=float, default=None)
     parser.add_argument("--previous", type=pathlib.Path, default=None)
     args = parser.parse_args(argv)
+
+    if args.init_registry:
+        target = pathlib.Path(args.init_registry)
+        if target.exists():
+            print(f"registry already exists, not overwriting: {target}")
+            return 0
+        registry, problems = validate_registry(default_registry())
+        if problems:
+            print("built-in registry is invalid: " + "; ".join(problems), file=sys.stderr)
+            return 3
+        write_registry(target, registry)
+        print(f"wrote {target} ({len(registry['checks'])} checks)")
+        return 0
+
+    registry, problems, registry_source = load_registry(args.registry)
+    if problems or registry is None:
+        print("registry is not usable:", file=sys.stderr)
+        for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        print(
+            "Fix the file, or run --init-registry to start from the defaults.",
+            file=sys.stderr,
+        )
+        return 3
 
     now = dt.datetime.now()
     snapshot_path = args.json
@@ -836,16 +1575,30 @@ def main(argv: list[str] | None = None) -> int:
 
     counters = observe(health, queue)
     attribution = reconcile(queue)
-    services = service_states()
-    start_modes = service_start_modes()
+    service_checks = [
+        check
+        for check in registry["checks"]
+        if check["kind"] == "service" and check.get("enabled", True)
+    ]
+    names: list[str] = []
+    for check in service_checks:
+        for name in check.get("expect") or []:
+            if name not in names:
+                names.append(name)
+    services = service_states(names)
+    start_modes = service_start_modes(names)
     host = host_facts()
     process = process_facts((health or {}).get("pid"))
     repo = repo_facts()
     board = board_facts()
 
-    storage = storage_facts(
-        [ROOT / "logs", ROOT / "admin-evidence", INSTALL_DIR / "logs", INSTALL_DIR / "runtime"]
-    )
+    watch_paths: list[str] = []
+    for check in registry["checks"]:
+        if check["kind"] == "storage" and check.get("enabled", True):
+            for item in check.get("watch") or []:
+                if item.get("path") not in watch_paths:
+                    watch_paths.append(item["path"])
+    storage = storage_facts(watch_paths)
 
     uptime_ms = (health or {}).get("uptime_ms") or (status or {}).get("uptime_ms")
     uptime_h = uptime_ms / 3_600_000 if isinstance(uptime_ms, (int, float)) else None
@@ -859,15 +1612,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"could not parse --since: {args.since!r}", file=sys.stderr)
             return 3
 
-    budgets = _parse_budgets(args.budget, args.loss_budget, args.shed_budget)
-    live_budget = ((health or {}).get("data_integrity") or {}).get("loss_budget")
-    if isinstance(live_budget, (int, float)) and not args.budget:
-        budgets["queue_dropped_total"] = int(live_budget)
+    horizon_h = args.horizon_hours
+    if horizon_h is None:
+        horizon_h = (registry.get("defaults") or {}).get("horizon_hours", 24.0)
 
     alerts, ledger = evaluate(
+        registry=registry,
         counters=counters,
-        previous_counters=previous,
-        budgets=budgets,
         services=services,
         health=health,
         queue=queue,
@@ -875,24 +1626,32 @@ def main(argv: list[str] | None = None) -> int:
         host=host,
         process=process,
         repo=repo,
-        horizon_h=args.horizon_hours,
-        warn_ratio=args.warn_ratio,
+        storage=storage,
+        previous_counters=previous,
+        horizon_h=float(horizon_h),
         elapsed_h=elapsed_h,
         uptime_h=uptime_h,
+        now=now,
+        budget_overrides=_parse_budgets(args.budget),
     )
     label, code = verdict(alerts)
 
     snapshot = {
         "tool": "system_census",
-        "schema": 1,
+        "schema": 2,
         "checked_at": now.isoformat(timespec="seconds"),
         "verdict": label,
         "exit_code": code,
         "since": args.since,
         "elapsed_hours": round(elapsed_h, 2) if elapsed_h is not None else None,
-        "horizon_hours": args.horizon_hours,
+        "horizon_hours": float(horizon_h),
         "previous_snapshot": str(previous_path) if previous_path else None,
-        "budgets": budgets,
+        "registry": {
+            "source": registry_source,
+            "name": registry.get("name"),
+            "checks": registry["checks"],
+            "defaults": registry.get("defaults") or {},
+        },
         "counters": counters,
         "attribution": attribution,
         "ledger": ledger,
@@ -907,7 +1666,7 @@ def main(argv: list[str] | None = None) -> int:
             "pid": (health or {}).get("pid"),
             "subsystems": (health or {}).get("subsystems") or [],
             "deps": (health or {}).get("deps") or [],
-            "metrics": metrics if "error" not in metrics else metrics,
+            "metrics": metrics,
         },
         "queue": {
             "depth": (queue or {}).get("depth"),
@@ -926,22 +1685,38 @@ def main(argv: list[str] | None = None) -> int:
         "limitations": [
             "read-only sample; it measures what the daemon and SCM publish at one instant",
             "a rate needs two samples: the first run only establishes the baseline",
-            "evidence level E4 (system integration on this host); it is not a release gate",
+            "checks and thresholds come from the registry file, not from this code",
+            "E4-class host observation; it is not a release gate",
         ],
     }
 
     if snapshot_path is not None and not args.no_write:
         write_snapshot(snapshot_path, snapshot)
+    html_path = None
+    if args.html:
+        directory = (snapshot_path.parent if snapshot_path else SNAPSHOT_DIR)
+        html_path = (
+            directory / "dashboard.html"
+            if args.html == "dashboard"
+            else pathlib.Path(args.html)
+        )
+        history = load_history(directory)
+        html_path.parent.mkdir(parents=True, exist_ok=True)
+        html_path.write_text(render_html(snapshot, history), encoding="utf-8", newline="\n")
 
     print(f"CENSUS {label}  {snapshot['checked_at']}  exit={code}")
-    print(f"  head {repo.get('head', '?')[:12]}  source {(repo.get('source_commit') or '?')[:12]}"
-          f"  dirty {len(repo.get('dirty_paths') or [])}  truth_ok {repo.get('truth_verify_ok')}")
     print(
-        "  services "
-        + " ".join(f"{name}={state}" for name, state in services.items())
+        f"  head {repo.get('head', '?')[:12]}  source "
+        f"{(repo.get('source_commit') or '?')[:12]}"
+        f"  dirty {len(repo.get('dirty_paths') or [])}  truth_ok {repo.get('truth_verify_ok')}"
+    )
+    print(f"  registry {registry_source} ({len(registry['checks'])} checks)")
+    print(
+        "  services " + " ".join(f"{name}={state}" for name, state in services.items())
     )
     print(
-        f"  daemon state={snapshot['daemon']['state']} health={snapshot['daemon']['health_state']}"
+        f"  daemon state={snapshot['daemon']['state']} "
+        f"health={snapshot['daemon']['health_state']}"
         f" uptime={snapshot['daemon']['uptime_hours']}h pid={snapshot['daemon']['pid']}"
         f" rss={process.get('rss_mb')}MB"
     )
@@ -954,7 +1729,7 @@ def main(argv: list[str] | None = None) -> int:
         print("  ledger (spent/budget, rate/h, eta_h, projected):")
         for row in ledger:
             print(
-                f"    {row['name']:<26} {row['value']}/{row['budget']}  "
+                f"    {row['name']:<28} {row['value']}/{row['budget']}  "
                 f"rate={row['rate_per_hour']}  eta={row['eta_hours']}  "
                 f"proj={row['projected_at_horizon']}"
             )
@@ -967,12 +1742,16 @@ def main(argv: list[str] | None = None) -> int:
     if alerts:
         print("  alerts:")
         for alert in alerts:
-            print(f"    [{alert['severity']}] {alert['code']} {alert['subject']}: "
-                  f"{alert['message']}")
+            print(
+                f"    [{alert['severity']}] {alert['code']} {alert['subject']}: "
+                f"{alert['message']}"
+            )
     else:
         print("  alerts: none")
     if snapshot_path is not None and not args.no_write:
         print(f"  snapshot {snapshot_path}")
+    if html_path is not None:
+        print(f"  panel {html_path}")
     return code
 
 

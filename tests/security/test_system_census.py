@@ -1,16 +1,18 @@
-"""E2 regression for the whole-system census (CENSUS-001).
+"""E2 regression for the registry-driven census (CENSUS-001 / CENSUS-002).
 
 The soak gate already fails on a lost row, but it can only fail at the end of
 the window and only for the six counters it knows. The census answers the
-earlier questions — how fast, how much left, and is any of it unexplained — so
-these tests pin the rules that make it a gate instead of a dashboard:
+earlier questions — how fast, how much left, is any of it unexplained, and is
+anything we rely on actually being watched — so these tests pin the rules that
+make it a gate instead of a dashboard:
 
   * an unreadable counter is critical, never zero,
   * a counter that went backwards means a restart, so its deltas are void,
   * a drop total no `by_source` row explains is critical (the 2026-12-03 ETW
     shed was attributed; an unattributed one must not read the same),
-  * budget spend, burn rate and eta are arithmetic, not impressions,
-  * a warn never outranks a critical and neither is silently dropped.
+  * the registry decides what runs: a disabled check stays silent, a retuned
+    budget takes effect, a typo is refused instead of quietly skipping a check,
+  * the panel renders the same verdict the CLI exits with, with escaped text.
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ def load_tool():
 
 CENSUS = load_tool()
 NOW = dt.datetime(2026, 12, 4, 12, 0, 0)
+REGISTRY, _ = CENSUS.validate_registry(CENSUS.default_registry())
 
 
 def zero_integrity(**over) -> dict:
@@ -79,22 +82,31 @@ def health(**over) -> dict:
     return block
 
 
-RUNNING = {name: "RUNNING" for name in CENSUS.SERVICES}
+RUNNING = {name: "RUNNING" for name in CENSUS.LOSS_COUNTERS[:0]} or {
+    "AegisNids": "RUNNING",
+    "AegisAggregator": "RUNNING",
+    "AegisWfp": "RUNNING",
+    "AegisMinifilter": "RUNNING",
+}
 
 
-def run(**over):
+def run(registry: dict | None = None, **over):
     kwargs = dict(
+        registry=registry or REGISTRY,
         counters=CENSUS.observe(health(), queue_stats()),
-        previous_counters=None,
-        budgets={name: 0 for name in CENSUS.LOSS_COUNTERS}
-        | {"queue_dropped_total": 3500, "shed_overload": 20000, "source_quota_shed": 20000},
         services=dict(RUNNING),
         health=health(),
         queue=queue_stats(),
         attribution=CENSUS.reconcile(queue_stats()),
-        host={"volumes": [{"mount": "C:\\", "free_gb": 100.0}], "ram_available_gb": 8.0, "ram_total_gb": 32.0},
+        host={
+            "volumes": [{"mount": "C:\\", "free_gb": 100.0}],
+            "ram_available_gb": 8.0,
+            "ram_total_gb": 32.0,
+        },
         process={"available": True, "rss_mb": 200.0},
         repo={"truth_verify_ok": True},
+        storage=[],
+        previous_counters=None,
         horizon_h=24.0,
         now=NOW,
     )
@@ -106,20 +118,31 @@ def codes(alerts) -> set[str]:
     return {a["code"] for a in alerts}
 
 
+def registry_with(**changes) -> dict:
+    """Default registry with per-check overrides, keyed by check id."""
+    data = CENSUS.default_registry()
+    for check in data["checks"]:
+        if check["id"] in changes:
+            check.update(changes[check["id"]])
+    registry, problems = CENSUS.validate_registry(data)
+    assert not problems, problems
+    return registry
+
+
 # ── the sample itself ─────────────────────────────────────────────────────
 
 
 def test_a_clean_sample_produces_no_alert() -> None:
     alerts, ledger = run()
     assert alerts == [], alerts
-    assert len(ledger) == len(CENSUS.LOSS_COUNTERS) + len(CENSUS.SHED_COUNTERS)
+    assert len(ledger) == 8  # six loss counters + two shed counters
 
 
 def test_observe_never_turns_a_missing_counter_into_zero() -> None:
     counters = CENSUS.observe({"data_integrity": {"queue_dropped_total": 5}}, {})
     assert counters["queue_dropped_total"] == 5
-    assert counters["nose_frames_dropped"] is None
-    assert counters["depth"] is None
+    assert counters.get("nose_frames_dropped") is None
+    assert counters.get("depth") is None
 
 
 def test_a_missing_counter_is_critical_not_clean() -> None:
@@ -131,15 +154,104 @@ def test_a_missing_counter_is_critical_not_clean() -> None:
 
 
 def test_a_counter_going_backwards_is_a_restart_not_a_clean_delta() -> None:
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=100))
     previous = {"queue_dropped_total": 900, "_checked_at": "2026-12-04T11:00:00"}
-    counters = CENSUS.observe(health(data_integrity=zero_integrity(queue_dropped_total=100)), queue_stats())
     alerts, _ = run(
-        counters=counters,
+        counters=CENSUS.observe(payload, queue_stats()),
+        health=payload,
         previous_counters=previous,
-        attribution=CENSUS.reconcile(queue_stats()),
-        health=health(data_integrity=zero_integrity(queue_dropped_total=100)),
     )
     assert "COUNTER_REGRESSION" in codes(alerts)
+
+
+# ── the registry decides what runs ────────────────────────────────────────
+
+
+def test_an_unknown_kind_is_refused_not_silently_skipped() -> None:
+    data = CENSUS.default_registry()
+    data["checks"][0]["kind"] = "counterr"
+    registry, problems = CENSUS.validate_registry(data)
+    assert registry is None
+    assert any("unknown kind" in problem for problem in problems)
+
+
+def test_a_duplicate_id_is_refused() -> None:
+    data = CENSUS.default_registry()
+    data["checks"].append(dict(data["checks"][0]))
+    registry, problems = CENSUS.validate_registry(data)
+    assert registry is None
+    assert any("duplicate id" in problem for problem in problems)
+
+
+def test_a_counter_check_needs_a_budget_and_a_known_source() -> None:
+    data = CENSUS.default_registry()
+    for check in data["checks"]:
+        if check["id"] == "queue_dropped_total":
+            check.pop("budget")
+            check["source"] = "somewhere"
+    registry, problems = CENSUS.validate_registry(data)
+    assert registry is None
+    assert any("budget" in problem for problem in problems)
+    assert any("source" in problem for problem in problems)
+
+
+def test_a_disabled_check_stays_silent() -> None:
+    registry = registry_with(queue_dropped_total={"enabled": False})
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=9999))
+    alerts, ledger = run(
+        registry=registry,
+        counters=CENSUS.observe(payload, queue_stats()),
+        health=payload,
+    )
+    assert "BUDGET_EXCEEDED" not in codes(alerts)
+    assert all(row["name"] != "queue_dropped_total" for row in ledger)
+
+
+def test_a_retuned_budget_takes_effect_without_a_code_change() -> None:
+    registry = registry_with(queue_dropped_total={"budget": 100})
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=3057))
+    alerts, _ = run(
+        registry=registry,
+        counters=CENSUS.observe(payload, queue_stats()),
+        health=payload,
+    )
+    assert "BUDGET_EXCEEDED" in codes(alerts)
+    assert any("100" in a["message"] for a in alerts if a["code"] == "BUDGET_EXCEEDED")
+
+
+def test_a_cli_budget_override_beats_the_registry() -> None:
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=500))
+    alerts, ledger = run(
+        counters=CENSUS.observe(payload, queue_stats()),
+        health=payload,
+        budget_overrides={"queue_dropped_total": 400},
+    )
+    assert "BUDGET_EXCEEDED" in codes(alerts)
+    row = next(r for r in ledger if r["name"] == "queue_dropped_total")
+    assert row["budget"] == 400
+
+
+def test_a_new_service_can_be_watched_by_editing_the_registry() -> None:
+    registry = registry_with(services={"expect": ["AegisNids", "AegisNewSensor"]})
+    alerts, _ = run(registry=registry, services={"AegisNids": "RUNNING"})
+    assert any(
+        a["code"] == "SERVICE_NOT_RUNNING" and a["subject"] == "AegisNewSensor"
+        for a in alerts
+    )
+
+
+def test_a_watched_path_warns_when_it_grows_past_its_threshold() -> None:
+    alerts, _ = run(
+        storage=[
+            {
+                "path": str(ROOT / "logs"),
+                "exists": True,
+                "files": 10,
+                "mb": 9000.0,
+            }
+        ]
+    )
+    assert "STORAGE_LARGE" in codes(alerts)
 
 
 # ── budgets, rates, forecasts ─────────────────────────────────────────────
@@ -167,24 +279,28 @@ def test_projection_reports_headroom_rate_eta_and_horizon() -> None:
 
 
 def test_exhausted_budget_is_critical() -> None:
-    counters = dict(CENSUS.observe(health(data_integrity=zero_integrity(queue_dropped_total=3600)), queue_stats()))
-    alerts, _ = run(counters=counters)
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=3600))
+    alerts, _ = run(counters=CENSUS.observe(payload, queue_stats()), health=payload)
     assert "BUDGET_EXCEEDED" in codes(alerts)
 
 
 def test_high_spend_warns_even_before_the_budget_is_gone() -> None:
-    counters = dict(CENSUS.observe(health(data_integrity=zero_integrity(queue_dropped_total=3000)), queue_stats()))
-    alerts, _ = run(counters=counters)
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=3000))
+    alerts, _ = run(counters=CENSUS.observe(payload, queue_stats()), health=payload)
     assert "BUDGET_TRENDING" in codes(alerts)
     assert all(a["severity"] != "critical" for a in alerts)
 
 
-def test_a_counter_that_project_into_failure_warns_now() -> None:
-    counters = dict(CENSUS.observe(health(data_integrity=zero_integrity(queue_dropped_total=1000)), queue_stats()))
+def test_a_counter_that_projects_into_failure_warns_now() -> None:
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=1000))
     # 1000 rows in 6 h is 166.7/h: inside the 3500 budget now, but the horizon
     # projection is 5000, so the failure is already visible.
     previous = {"queue_dropped_total": 0, "_checked_at": "2026-12-04T06:00:00"}
-    alerts, ledger = run(counters=counters, previous_counters=previous)
+    alerts, ledger = run(
+        counters=CENSUS.observe(payload, queue_stats()),
+        health=payload,
+        previous_counters=previous,
+    )
     row = next(r for r in ledger if r["name"] == "queue_dropped_total")
     assert row["rate_per_hour"] == round(1000 / 6, 3)
     assert row["projected_at_horizon"] > 3500
@@ -217,16 +333,12 @@ def test_reconcile_fails_closed_without_attribution() -> None:
 
 
 def test_a_drop_no_source_explains_is_critical() -> None:
-    queue = queue_stats(
-        dropped_total=500,
-        by_source=[{"name": "capture_etw", "dropped": 0}],
-    )
+    queue = queue_stats(dropped_total=500, by_source=[{"name": "capture_etw", "dropped": 0}])
     alerts, _ = run(
         counters=CENSUS.observe(health(), queue),
         queue=queue,
         attribution=CENSUS.reconcile(queue),
     )
-    assert "ATTRIBUTION_GAP" in codes(alerts)
     assert any(a["code"] == "ATTRIBUTION_GAP" and a["severity"] == "critical" for a in alerts)
 
 
@@ -235,11 +347,19 @@ def test_a_drop_no_source_explains_is_critical() -> None:
 
 def test_near_full_queue_peak_warns_and_a_full_one_is_critical() -> None:
     near = queue_stats(depth_peak=14500)
-    alerts, _ = run(counters=CENSUS.observe(health(), near), queue=near, attribution=CENSUS.reconcile(near))
-    assert "QUEUE_HEADROOM" in codes(alerts)
+    alerts, _ = run(
+        counters=CENSUS.observe(health(), near),
+        queue=near,
+        attribution=CENSUS.reconcile(near),
+    )
+    assert any(a["code"] == "QUEUE_HEADROOM" and a["severity"] == "warn" for a in alerts)
 
     full = queue_stats(depth_peak=16300)
-    alerts, _ = run(counters=CENSUS.observe(health(), full), queue=full, attribution=CENSUS.reconcile(full))
+    alerts, _ = run(
+        counters=CENSUS.observe(health(), full),
+        queue=full,
+        attribution=CENSUS.reconcile(full),
+    )
     assert any(a["code"] == "QUEUE_HEADROOM" and a["severity"] == "critical" for a in alerts)
 
 
@@ -276,7 +396,7 @@ def test_a_stale_truth_map_is_reported_as_a_warning() -> None:
     assert any(a["code"] == "TRUTH_STALE" and a["severity"] == "warn" for a in alerts)
 
 
-# ── verdict ───────────────────────────────────────────────────────────────
+# ── verdict and the panel ─────────────────────────────────────────────────
 
 
 def test_verdict_precedence_and_exit_codes() -> None:
@@ -294,3 +414,77 @@ def test_snapshot_is_written_with_lf_endings(tmp_path: Path) -> None:
     assert b"\r\n" not in raw
     assert raw.endswith(b"\n")
     assert b'"verdict": "OK"' in raw
+
+
+def snapshot_for_html(**over) -> dict:
+    alerts, ledger = run(**over)
+    label, code = CENSUS.verdict(alerts)
+    return {
+        "checked_at": "2026-12-04T12:00:00",
+        "verdict": label,
+        "exit_code": code,
+        "elapsed_hours": 18.9,
+        "horizon_hours": 24.0,
+        "counters": CENSUS.observe(health(), queue_stats()),
+        "ledger": ledger,
+        "alerts": alerts,
+        "services": dict(RUNNING),
+        "start_modes": {name: "DEMAND_START" for name in RUNNING},
+        "daemon": {"state": "RUNNING", "health_state": "RUNNING", "uptime_hours": 18.9, "pid": 11100},
+        "queue": {"depth": 0, "depth_peak": 7170, "queue_size": 16384, "pushed_total": 9, "by_source": []},
+        "host": {"ram_available_gb": 6.2, "ram_total_gb": 15.8, "volumes": [{"mount": "C:\\", "free_gb": 58.0}]},
+        "process": {"rss_mb": 136.0, "threads": 40},
+        "storage": [{"path": str(ROOT / "logs"), "files": 2238, "mb": 217.2}],
+        "repo": {"head": "c150cd7" * 5, "source_commit": "a3acb97" * 5, "dirty_paths": [], "truth_verify_ok": True},
+        "board": {"release": {"shippable": False, "open": ["soak_24h"]}, "evidence_entries": 316},
+        "registry": {"source": "admin-evidence/census/registry.json", "checks": REGISTRY["checks"]},
+        "limitations": ["read-only sample"],
+    }
+
+
+def test_the_panel_shows_the_same_verdict_the_cli_exits_with() -> None:
+    page = CENSUS.render_html(snapshot_for_html())
+    assert "CENSUS" not in page  # the panel has its own header, not the CLI banner
+    assert 'class="badge OK"' in page
+    assert "no alert" in page
+
+
+def test_the_panel_names_an_alert_and_escapes_it() -> None:
+    payload = health(data_integrity=zero_integrity(queue_dropped_total=99999))
+    page = CENSUS.render_html(
+        snapshot_for_html(counters=CENSUS.observe(payload, queue_stats()), health=payload)
+    )
+    assert 'class="badge CRITICAL"' in page
+    assert "BUDGET_EXCEEDED" in page
+    escaped = CENSUS.render_html(
+        {
+            **snapshot_for_html(),
+            "alerts": [
+                {
+                    "severity": "warn",
+                    "code": "X",
+                    "subject": "<script>alert(1)</script>",
+                    "message": "a & b",
+                }
+            ],
+        }
+    )
+    assert "<script>alert(1)</script>" not in escaped
+    assert "&lt;script&gt;" in escaped
+
+
+def test_the_panel_shows_the_registry_so_an_operator_can_see_what_runs() -> None:
+    page = CENSUS.render_html(snapshot_for_html())
+    for check in ("queue_dropped_total", "attribution", "services", "storage"):
+        assert check in page
+    assert "admin-evidence/census/registry.json" in page
+
+
+def test_the_panel_draws_a_trend_only_when_two_samples_exist() -> None:
+    snapshot = snapshot_for_html()
+    one = CENSUS.render_html(snapshot, [snapshot])
+    assert "trend needs two samples" in one
+    earlier = {**snapshot, "checked_at": "2026-12-04T11:00:00"}
+    earlier["counters"] = {**snapshot["counters"], "queue_dropped_total": 0}
+    two = CENSUS.render_html(snapshot, [earlier, snapshot])
+    assert "<polyline" in two
