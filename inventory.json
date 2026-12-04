@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-03T13:17:25.235453+00:00",
+  "generated_at": "2026-12-04T08:07:47.611732+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3359,
+  "total_files": 3365,
   "by_class": {
     "canonical-docs": 522,
-    "canonical-build": 331,
+    "canonical-build": 334,
     "unclassified": 25,
-    "canonical-source": 1954,
-    "canonical-test": 425,
+    "canonical-source": 1956,
+    "canonical-test": 426,
     "canonical-config": 68,
     "legacy": 34
   },
@@ -168,7 +168,13 @@
       "path": ".github/workflows/ci.yml",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 19040
+      "size": 18226
+    },
+    {
+      "path": ".github/workflows/drivers-wdk.yml",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 2362
     },
     {
       "path": ".github/workflows/host-regression.yml",
@@ -2238,7 +2244,7 @@
       "path": "ci_coverage.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5647
+      "size": 5924
     },
     {
       "path": "CMakeLists.txt",
@@ -2754,7 +2760,7 @@
       "path": "docs/ai-context/10-current-phase.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 64778
+      "size": 65855
     },
     {
       "path": "docs/ai-context/governance.md",
@@ -3336,7 +3342,7 @@
       "path": "docs/KERNEL_NIDS_COMPLETION_PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 116817
+      "size": 116853
     },
     {
       "path": "docs/MASTER_TARGET_ALIGNMENT_2026-09-14.md",
@@ -4050,7 +4056,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1522257
+      "size": 1527715
     },
     {
       "path": "FLOW_MAP.json",
@@ -4158,7 +4164,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 533324
+      "size": 533486
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4434,7 +4440,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 431074
+      "size": 431203
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -15549,6 +15555,12 @@
       "size": 42922
     },
     {
+      "path": "scripts/census.cmd",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 428
+    },
+    {
       "path": "scripts/check_brain.py",
       "class": "canonical-source",
       "role": "source",
@@ -15583,6 +15595,18 @@
       "class": "canonical-source",
       "role": "source",
       "size": 3226
+    },
+    {
+      "path": "scripts/close_soak_gate.cmd",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 351
+    },
+    {
+      "path": "scripts/close_soak_gate.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 7379
     },
     {
       "path": "scripts/create_test_vectors.py",
@@ -18588,7 +18612,7 @@
       "path": "tests/release/test_ci_gates.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 8557
+      "size": 10044
     },
     {
       "path": "tests/release/test_driver_packaging_sources.py",
@@ -19117,6 +19141,12 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 6165
+    },
+    {
+      "path": "tests/security/test_system_census.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 11231
     },
     {
       "path": "tests/security/test_t16_security_hardening.py",
@@ -20029,6 +20059,12 @@
       "class": "canonical-source",
       "role": "source",
       "size": 12438
+    },
+    {
+      "path": "tools/system_census.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 35629
     },
     {
       "path": "tools/taxii_push.py",
