@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-04T08:07:47.611732+00:00",
+  "generated_at": "2026-12-04T08:08:56.180106+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 3365,
@@ -2220,7 +2220,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 140332
+      "size": 136280
     },
     {
       "path": "build_truth.json",
@@ -4164,7 +4164,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 533486
+      "size": 534324
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -4440,7 +4440,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 431203
+      "size": 431836
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
