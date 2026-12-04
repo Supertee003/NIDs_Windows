@@ -1,4 +1,4 @@
-# Production Readiness — current HEAD (build source `f4cde3c`)
+# Production Readiness — current HEAD (build source `a3acb97`, board at `b74cd32`)
 
 > Records-only. This document defines what "production ready" means for this
 > product, maps tests to evidence to gates, and records the operational
@@ -20,7 +20,7 @@ true at the same build source commit** (`git_source`, ADR-0008):
 4. `tools/host_preflight.py` PASS on the clean host (drivers Valid, 4/4 services
    RUNNING, topology PASS, duplicate-pair probe recorded).
 5. Release signature verifies on the **current candidate**
-   (`release/T20-final/b597e71`) with the owner-approved anchor
+   (`release/T20-final/b64a8de`) with the owner-approved anchor
    `txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5keJ6o=`; `waivers.json` empty.
 6. `tools/release_engineering.py --verify` → all recorded digests match.
 7. `tools/evidence_debt.py` → 0 new unnamed product files; `check_summary.py`
@@ -32,10 +32,12 @@ true at the same build source commit** (`git_source`, ADR-0008):
     gate closed. "Production ready" never means "blocking".
 11. On-call owner assigned for the release window and steady state (§4).
 
-As of this document: gates 1, 2, 4, 5, 6, 7, 8 are evidenced; gate 3 (soak) is
-**OPEN** — the fresh window started `2026-11-19T04:38:09` and is due
-`2026-11-20T04:38:09`. Gate 9 is a recorded decision pending owner sign-off.
-**No tag and no GitHub Release until gate 3 and the board are 6/6.**
+As of 2026-12-04: gates 1, 2, 4, 5, 6, 7, 8 are evidenced and gate 3 (soak)
+**closed PASS** on the window `2026-12-03T20:17:17` → `2026-12-04T20:17:17`
+(checked at 24.17 h, 3057/3500 rows, no problems), so the board is **6/6
+SHIPPABLE with no open gates** (`analysis/current-head/SOAK-CLOSE-001-20261204.md`).
+Gate 9 is a recorded decision pending owner sign-off.
+**No tag and no GitHub Release without owner confirmation.**
 
 ## 2. Scope truth (read before making any release claim)
 
@@ -54,11 +56,11 @@ As of this document: gates 1, 2, 4, 5, 6, 7, 8 are evidenced; gate 3 (soak) is
 
 | Gate | Test / tool | Evidence (path or ID) | E-level | Current? |
 |---|---|---|---|---|
-| `truth_artifacts` | `python tools/truth.py verify`; `tools/rebuild_truth.py` | `TRUTH_VALID` output; maps at `head_sha=f4cde3c` | E1 | yes |
-| `component_audit` | `zig build test --summary all` (3339 pass/10 skip/0 fail); `pytest tests/ -q --ignore=tests/test_e2e.py -m "not host_live"` (1400 pass/4 skip); `tests/runtime` (315/1); `test_aegisctl.py` (46/4 deselected); RULE-LAYER 5/5 | `analysis/current-head/` slice records; `build_manifest.json` | E2 | yes at `f4cde3c` |
-| `release_signature` | `tools/final_audit.py --release-check`; `sign_release.py --verify`; `verify_detached_signature` | `release/T20-final/b597e71/signatures.json` (digest `02562BC9…`); anchor doc `docs/gates/RELEASE_TRUST_ANCHOR.md` | E7 (release verification only) | yes |
+| `truth_artifacts` | `python tools/truth.py verify`; `tools/rebuild_truth.py` | `TRUTH_VALID` output; maps at `head_sha=f4cde3c` | E1 | yes — maps carry `a3acb97` |
+| `component_audit` | `zig build test --summary all` (3339 pass/10 skip/0 fail); `pytest tests/ -q --ignore=tests/test_e2e.py -m "not host_live"` (1400 pass/4 skip); `tests/runtime` (315/1); `test_aegisctl.py` (46/4 deselected); RULE-LAYER 5/5 | `analysis/current-head/` slice records; `build_manifest.json` | E2 | yes (build source `a3acb97`) |
+| `release_signature` | `tools/final_audit.py --release-check`; `sign_release.py --verify`; `verify_detached_signature` | `release/T20-final/b64a8de/signatures.json` (digest `D50F1523…`); anchor doc `docs/gates/RELEASE_TRUST_ANCHOR.md` | E7 (release verification only) | yes |
 | `clean_host_e5` | `tools/host_preflight.py`; `tools/upgrade_rollback.py`; driver thumbprint check; duplicate-pair probe | `admin-evidence/e5-clean-host-20261119-final/preflight-20261119.json`; `analysis/current-head/RB-024-F4CDE3C-20261119.md`; `RB-024-result.json` (674/674 digests) | E5 | yes |
-| `soak_24h` | `tools/host_soak_check.py --start auto --baseline auto --hours 24 --loss-budget 3500 --shed-budget 20000`; hourly `--start <recorded> --baseline <saved>` rechecks | `soak-24h-f4cde3c-start.json`, `soak-24h-f4cde3c.baseline.json`, `soak-f4cde3c-check-*.log`, `soak-24h-f4cde3c-final.json` (pending) | E5 | **OPEN** — running |
+| `soak_24h` | `tools/host_soak_check.py --start 2026-12-03T20:17:17 --baseline analysis/current-head/soak-baseline-20261203.json --hours 24 --loss-budget 3500 --shed-budget 20000`; driven fail-closed by `scripts/close_soak_gate.cmd` | `admin-evidence/e5-soak-20261204/soak-24h.json` (local-only) with `soak-24h-final.json` beside it; verdict also in `docs/gates/T20_100pct_audit.json` | E5 | yes — PASS at 24.17/24.0 h, `SOAK-CLOSE-001` |
 | `evidence_debt` | `tools/evidence_debt.py`; `tools/check_summary.py` | 0 unnamed product files; `SUMMARY_VALID` | E1 | yes |
 
 Detection evidence references (supports `component_audit`, does not close a gate
@@ -131,8 +133,14 @@ production SRE") and `RB-010`.
 
 ## 7. Completion gate
 
-When the 24 h window returns PASS: copy the final artifact to
-`soak-24h-f4cde3c-final.json`, run `tools/final_audit.py --release-check`,
-update `EVIDENCE_INDEX.json` and `check_summary.py --write`, confirm board
-6/6, then report. Tag `v1.1` and publish **only** after owner confirmation —
-never before.
+The 24 h window returned PASS on 2026-12-04 (`SOAK-CLOSE-001`): the window
+artifact is `admin-evidence/e5-soak-20261204/soak-24h.json` with a copy at
+`soak-24h-final.json` beside it, `tools/final_audit.py --release-check` reports
+6/6 with no open gates, `EVIDENCE_INDEX.json` carries the closure entry, and
+`scripts/check_summary.py` reports `SUMMARY_VALID`. Tag `v1.1` and publish
+**only** after owner confirmation — never before.
+
+Changing `src/` from here re-opens the soak gate: a new build source needs its
+own rebuild, digest refresh and a full 24 h window before the board is 6/6
+again. A source edit is therefore not a records change and must not be mixed
+with one.

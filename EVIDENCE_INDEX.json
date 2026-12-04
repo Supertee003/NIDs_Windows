@@ -1,7 +1,7 @@
 {
   "head_sha": "a3acb974c3e21d018585afe1077ecbc825042d77",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-12-03",
+  "last_updated_at": "2026-12-04",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; the 99 tracked files are retained in the operator archive and restored to the ignored admin-evidence/ directory. The 63 evidence entries that cite these paths remain historical records.",
@@ -9639,6 +9639,36 @@
         "Watch mode costs one sample per interval, and each sample spawns sc.exe, git and truth.py, so a very short interval adds host work; 60 s was used here for that reason.",
         "E2 is the pinned level: the rules are unit-tested; the live runs are a single-host observation (E4-class)."
       ]
+    },
+    {
+      "id": "SOAK-CLOSE-001-E5-20261204",
+      "head_sha": "b74cd32",
+      "timestamp": "2026-12-04",
+      "level": "E5",
+      "flow_id": "OPS-SOAK-001",
+      "component": "tools/host_soak_check.py + tools/final_audit.py + scripts/close_soak_gate.cmd + admin-evidence/e5-soak-20261204/soak-24h.json",
+      "title": "The 24 h soak window passed and the release board closed 6/6 with no open gates",
+      "description": "The window that started 2026-12-03T20:17:17 local for build source a3acb97 was checked at 2026-12-04T20:27:28 (24.17 of 24.0 h) by tools/host_soak_check.py against the saved baseline analysis/current-head/soak-baseline-20261203.json: verdict PASS, problems [], all four services RUNNING, daemon RUNNING with health_state RUNNING and 24.19 h uptime, no SCM restarts and no counter regression. queue_dropped_total spent 3057 of the 3500 loss budget, shed_overload stayed 0, and the nose rejected/dropped/pipe-error and minifilter ring/pipeline counters were all 0. The only drop source was capture_etw, from a single startup burst that had finished by 23:10 on the first night: 3057 spent, then 0.0 per hour for the remaining 16+ hours. scripts/close_soak_gate.cmd -Push then ran the recorded closure sequence fail-closed: soak verdict, final_audit.py --release-check (it refuses to continue unless the board is shippable with no open gates), commit, tools/rebuild_truth.py, commit, release_engineering.py --refresh-digests, commit, release_engineering.py --verify, truth.py verify, push.",
+      "files_verified": [
+        "admin-evidence/e5-soak-20261204/soak-24h.json",
+        "docs/gates/T20_100pct_audit.json",
+        "docs/gates/T20_100pct_audit.md",
+        "EVIDENCE_INDEX.json"
+      ],
+      "actual": "soak-24h.json: verdict PASS, elapsed_hours 24.17, problems [], services 4/4 RUNNING, daemon_uptime_hours 24.19, counters_delta queue_dropped_total 3057 against loss_budget 3500, shed_overload 0. final_audit.py --release-check: release SHIPPABLE, 0/6 gates open, soak_24h PASS at 24.17/24.0 h. Commit chain ed98393 (verdict) -> 4e19fb4 (truth rebuild, valid true, source_commit a3acb97) -> b74cd32 (digest refresh: 675 artifacts kept, 1 digest updated, 0 missing). release_engineering.py --verify: 675/675 artifacts match source_commit=a3acb97. truth.py verify: TRUTH_VALID, 14 checks PASS. Push be23983..b74cd32 to origin/codex/o2-etw-context. CI run 47344023437 for b74cd32 completed success, 13/13 jobs, 0 failures. The census watcher was stopped before the closure so the snapshot writes could not dirty the worktree the commit chain requires to be clean.",
+      "not_run": "No source file was changed, so this closes the gate for build source a3acb97 only. The ETW pacing and class-reservation follow-up recorded in QLOSS-ETW-CAP-001 is deliberately not part of this window: editing src/ here would move the build source without a rebuild and invalidate both the truth maps and this window. The 443 rows of headroom were never exercised by a second burst, so the window proves the observed shape and not that a repeat burst fits. No tag and no GitHub Release were created; both wait on owner confirmation.",
+      "limitations": [
+        "E5 covers this host and this window only. It is not kernel qualification, not E7 release signing and not a fleet deployment claim.",
+        "The window passed with 3057 of a 3500 budget spent by one startup burst; the remaining risk is a repeat burst, not a rate. See QLOSS-ETW-CAP-001.",
+        "The window artifact lives in admin-evidence/, which is local-only and git-ignored, so an auditor can open it on this host but not from the published repository; the verdict, counters and commit chain are reproduced in the tracked closure record."
+      ],
+      "result": "PASS_E5_WINDOW_CLOSED_BOARD_6_OF_6",
+      "evidence_artifact": "analysis/current-head/SOAK-CLOSE-001-20261204.md",
+      "artifacts": [
+        "analysis/current-head/SOAK-CLOSE-001-20261204.md",
+        "admin-evidence/e5-soak-20261204/soak-24h.json",
+        "docs/gates/T20_100pct_audit.json"
+      ]
     }
   ],
   "known_gaps": [
@@ -16308,10 +16338,10 @@
     "E2_count": 143,
     "E3_count": 14,
     "E4_count": 4,
-    "E5_count": 121,
+    "E5_count": 122,
     "E6_count": 1,
     "E7_count": 3,
-    "E5_with_artifact_count": 71,
+    "E5_with_artifact_count": 72,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone."
