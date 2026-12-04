@@ -1033,7 +1033,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 23219,
-      "sha256": "a8b51778733701384a5bfb794fe13623539e0e7d5b3c5427325e45cbb6bbd409",
+      "sha256": "57560978d5a3ce06565f61cd80a61442d254bb84594984565b1310aa3a9a7764",
       "language": "json"
     },
     {
@@ -4100,6 +4100,12 @@
       "path": "tools/stix_export.py",
       "size": 12438,
       "sha256": "2c2c8e80b0ab6703664a0a1775a005b08a2e3a33690f3bd981f3a5c5086d6f41",
+      "language": "python/cython"
+    },
+    {
+      "path": "tools/system_census.py",
+      "size": 35629,
+      "sha256": "9fa7cc29e1bdbee3c87b2fda41d32fed44dd1fabb7f9a6ed164acc4747f5e590",
       "language": "python/cython"
     },
     {
