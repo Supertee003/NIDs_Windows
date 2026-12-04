@@ -23,6 +23,14 @@ counter, add a path to watch — and this tool follows the file. Defaults live i
     python tools/system_census.py                     # run what the file says
     python tools/system_census.py --html              # + render the panel
 
+Real time:
+
+    python tools/system_census.py --watch --interval 15 --html --since ... \
+        --window-hours 24
+
+Watch mode rewrites the snapshot and the panel every interval and the panel
+reloads itself, so the numbers move without a listening socket on the host.
+
 Surfaces:
   * `--json PATH`  machine snapshot (default: admin-evidence/census/census-<ts>.json)
   * `--html PATH`  one self-contained HTML panel built from the snapshot and the
@@ -51,6 +59,7 @@ import json
 import pathlib
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = pathlib.Path(__file__).resolve().parent
@@ -705,6 +714,175 @@ def project(name: str, value, budget, rate, horizon_h: float) -> dict:
     return entry
 
 
+def burst_series(history: list[dict] | None, counter: str) -> list[tuple[dt.datetime, float]]:
+    """Per-sample growth of one counter: [(at, delta)] from the recorded samples.
+
+    A drop counter does not move like a clock: it sits flat and then jumps by
+    thousands in one interval. A mean rate hides that, so the forecast is built
+    from the deltas themselves — how big the largest jump was, and how much
+    headroom is left to absorb another one.
+    """
+    series: list[tuple[dt.datetime, float]] = []
+    previous_value = None
+    for snapshot in history or []:
+        value = (snapshot.get("counters") or {}).get(counter)
+        raw_at = snapshot.get("checked_at")
+        if _num(value) is None or not isinstance(raw_at, str):
+            continue
+        try:
+            at = dt.datetime.fromisoformat(raw_at)
+        except ValueError:
+            continue
+        if previous_value is not None:
+            series.append((at, float(value) - float(previous_value)))
+        previous_value = float(value)
+    return series
+
+
+def _forecast_text(
+    current,
+    budget,
+    headroom,
+    rate_recent,
+    eta,
+    remaining_h,
+    max_burst,
+    ratio,
+) -> tuple[str, str]:
+    if _num(current) is None or _num(budget) is None:
+        return "UNKNOWN", "counter or budget unreadable; there is nothing to project"
+    if headroom is not None and headroom < 0:
+        return (
+            "FAILED",
+            f"already over budget by {abs(headroom)}; the window is lost whatever happens next",
+        )
+    if remaining_h is None:
+        return (
+            "UNKNOWN",
+            f"no --since, so the window end is unknown; headroom {headroom} at "
+            f"{rate_recent if rate_recent is not None else 0}/h",
+        )
+    if isinstance(rate_recent, (int, float)) and rate_recent > 0:
+        if eta is not None and eta <= remaining_h:
+            return (
+                "FAIL_EXPECTED",
+                f"at {rate_recent}/h the {headroom} headroom runs out in {eta} h, "
+                f"before the window ends in {remaining_h} h",
+            )
+        return (
+            "PASS_EXPECTED",
+            f"at {rate_recent}/h the {headroom} headroom lasts {eta} h, past the "
+            f"{remaining_h} h left",
+        )
+    if max_burst > 0:
+        if ratio is not None and ratio < 1:
+            return (
+                "FRAGILE",
+                f"flat at 0/h right now, but one more burst the size of the largest "
+                f"seen ({max_burst:g}) would exceed the budget by "
+                f"{max_burst - headroom:g}; headroom is only {ratio}x a burst",
+            )
+        return (
+            "PASS_EXPECTED",
+            f"flat at 0/h; one more burst the size of the largest seen ({max_burst:g}) "
+            f"still fits in the {headroom} headroom ({ratio}×)",
+        )
+    return (
+        "PASS_EXPECTED",
+        f"no drop recorded in the samples on disk; {headroom} headroom untouched",
+    )
+
+
+def forecast(
+    counter: str,
+    *,
+    current,
+    budget,
+    history: list[dict] | None,
+    now: dt.datetime,
+    window_end: dt.datetime | None,
+    recent_hours: float = 1.0,
+    baseline=None,
+) -> dict:
+    """Will this counter still fit in its budget when the window closes?
+
+    Answers with the pieces a person can check: the burst sizes actually
+    observed, the rate over the last hour, the eta at that rate, and how many
+    of the largest observed bursts would still fit.
+    """
+    series = burst_series(history, counter)
+    bursts = [delta for _, delta in series if delta > 0]
+    max_burst = max(bursts) if bursts else 0.0
+    # The sample files only start when the census starts, so the drop that
+    # happened before the first sample is invisible to them. The window
+    # baseline closes that gap: current - baseline is everything this window
+    # has lost, and that is the size a repeat burst would be.
+    window_drop = None
+    if _num(current) is not None and _num(baseline) is not None:
+        window_drop = max(0.0, float(current) - float(baseline))
+    burst_reference = max([max_burst, window_drop or 0.0])
+    cutoff = now - dt.timedelta(hours=recent_hours)
+    recent = sum(delta for at, delta in series if at >= cutoff and delta > 0)
+    rate_recent = round(recent / recent_hours, 3) if recent_hours > 0 else None
+    remaining_h = None
+    if isinstance(window_end, dt.datetime):
+        remaining_h = round(max(0.0, (window_end - now).total_seconds() / 3600), 2)
+    headroom = None
+    if _num(current) is not None and _num(budget) is not None:
+        headroom = budget - current
+    eta = None
+    if isinstance(headroom, (int, float)) and isinstance(rate_recent, (int, float)):
+        if rate_recent > 0:
+            eta = round(headroom / rate_recent, 2)
+    projected = None
+    if (
+        isinstance(current, (int, float))
+        and isinstance(rate_recent, (int, float))
+        and remaining_h is not None
+    ):
+        projected = round(current + rate_recent * remaining_h, 1)
+    ratio = None
+    if isinstance(headroom, (int, float)) and burst_reference > 0:
+        ratio = round(headroom / burst_reference, 2)
+    expectation, text = _forecast_text(
+        current,
+        budget,
+        headroom,
+        rate_recent,
+        eta,
+        remaining_h,
+        burst_reference,
+        ratio,
+    )
+    last_burst_at = None
+    for at, delta in reversed(series):
+        if delta > 0:
+            last_burst_at = at.isoformat(timespec="seconds")
+            break
+    return {
+        "counter": counter,
+        "current": current,
+        "budget": budget,
+        "headroom": headroom,
+        "remaining_hours": remaining_h,
+        "window_end": window_end.isoformat(timespec="seconds") if window_end else None,
+        "rate_recent_per_hour": rate_recent,
+        "recent_hours": recent_hours,
+        "eta_hours": eta,
+        "projected_at_window_end": projected,
+        "burst_count": len(bursts),
+        "max_burst": max_burst,
+        "baseline": baseline,
+        "window_drop": window_drop,
+        "burst_reference": burst_reference,
+        "last_burst_at": last_burst_at,
+        "headroom_in_bursts": ratio,
+        "expectation": expectation,
+        "text": text,
+        "samples": len(series),
+    }
+
+
 def _alert(severity: str, code: str, subject: str, message: str) -> dict:
     return {
         "severity": severity,
@@ -1183,19 +1361,31 @@ def load_previous(path: pathlib.Path | None) -> dict | None:
 
 
 def load_history(directory: pathlib.Path, limit: int = 240) -> list[dict]:
-    """Every readable snapshot in the directory, oldest first, for the trend."""
+    """The newest readable snapshots, oldest first, for the trend.
+
+    Selecting by mtime before reading keeps a watch loop cheap: after hours at
+    a 15 s interval there are thousands of files, and globbing plus reading all
+    of them every cycle would grow without bound.
+    """
     rows: list[dict] = []
     if not directory.exists():
         return rows
-    for path in sorted(directory.glob("census-*.json")):
+    paths = sorted(
+        directory.glob("census-*.json"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )[: max(1, limit)]
+    for path in reversed(paths):
         try:
             rows.append(json.loads(path.read_text(encoding="utf-8")))
         except (OSError, ValueError):
             continue
-    return rows[-limit:]
+    rows.sort(key=lambda row: str(row.get("checked_at") or ""))
+    return rows
 
 
 def write_snapshot(path: pathlib.Path, snapshot: dict) -> None:
+    """Write one snapshot as newline-terminated UTF-8 (never CRLF)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n",
@@ -1298,8 +1488,14 @@ def _spark(history: list[dict], counter: str) -> str:
     )
 
 
-def render_html(snapshot: dict, history: list[dict] | None = None) -> str:
-    """One self-contained page: no server, no external assets, opens offline."""
+def render_html(
+    snapshot: dict, history: list[dict] | None = None, refresh_seconds: float = 0.0
+) -> str:
+    """One self-contained page: no server, no external assets, opens offline.
+
+    `refresh_seconds` adds a meta refresh so a watcher that rewrites this file
+    keeps the page current without a listening socket on the host.
+    """
     history = history or []
     label = snapshot.get("verdict", "?")
     repo = snapshot.get("repo") or {}
@@ -1426,9 +1622,48 @@ def render_html(snapshot: dict, history: list[dict] | None = None) -> str:
         for row in ledger
     )
 
+    forecasts = snapshot.get("forecast") or {}
+    primary = forecasts.get("queue_dropped_total") or (
+        next(iter(forecasts.values())) if forecasts else None
+    )
+    refresh_meta = (
+        f'<meta http-equiv="refresh" content="{int(refresh_seconds)}">'
+        if refresh_seconds and refresh_seconds > 0
+        else ""
+    )
+    forecast_html = ""
+    if primary:
+        tone = {
+            "PASS_EXPECTED": "OK",
+            "FRAGILE": "WARN",
+            "UNKNOWN": "WARN",
+        }.get(str(primary.get("expectation")), "CRITICAL")
+        forecast_html = (
+            '<section><h2>Forecast — will it still fit when the window closes?</h2>'
+            '<div class="cards">'
+            f'<div class="card"><div class="k">expectation</div>'
+            f'<div class="v"><span class="chip {tone}">{_esc(primary.get("expectation"))}</span></div>'
+            f'<div class="s">{_esc(primary.get("text"))}</div></div>'
+            f'<div class="card"><div class="k">remaining window</div>'
+            f'<div class="v">{_esc(primary.get("remaining_hours"))}'
+            f'<span class="muted mono"> h</span></div>'
+            f'<div class="s">ends {_esc(primary.get("window_end"))}</div></div>'
+            f'<div class="card"><div class="k">headroom</div>'
+            f'<div class="v">{_esc(primary.get("headroom"))}</div>'
+            f'<div class="s">{_esc(primary.get("headroom_in_bursts"))}× the largest '
+            f'burst seen in this window ({_esc(primary.get("burst_reference"))}; '
+            f'{_esc(primary.get("burst_count"))} sampled)</div></div>'
+            f'<div class="card"><div class="k">rate, last hour</div>'
+            f'<div class="v">{_esc(primary.get("rate_recent_per_hour"))}'
+            f'<span class="muted mono"> /h</span></div>'
+            f'<div class="s">eta {_esc(primary.get("eta_hours"))} h · '
+            f'projected {_esc(primary.get("projected_at_window_end"))}</div></div>'
+            '</div></section>'
+        )
+
     return f"""<!doctype html>
 <html lang="th"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">{refresh_meta}
 <title>AEGIS census — {_esc(snapshot.get("checked_at"))}</title>
 <style>{_CSS}</style></head>
 <body>
@@ -1448,6 +1683,7 @@ def render_html(snapshot: dict, history: list[dict] | None = None) -> str:
 </header>
 <main>
 <section><h2>Budgets</h2><div class="cards">{"".join(cards)}</div></section>
+{forecast_html}
 <section><h2>Alerts ({len(alerts)})</h2>
 <table><thead><tr><th>severity</th><th>code</th><th>subject</th><th>detail</th></tr></thead>
 <tbody>{alert_rows}</tbody></table></section>
@@ -1493,7 +1729,7 @@ def _parse_budgets(overrides: list[str]) -> dict:
     return budgets
 
 
-def main(argv: list[str] | None = None) -> int:
+def _cycle(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", type=pathlib.Path, default=None, help="snapshot path")
     parser.add_argument("--no-write", action="store_true", help="survey without writing")
@@ -1532,6 +1768,27 @@ def main(argv: list[str] | None = None) -> int:
         help="window start (ISO-8601 local) to check for a restart inside it",
     )
     parser.add_argument("--horizon-hours", type=float, default=None)
+    parser.add_argument(
+        "--window-hours",
+        type=float,
+        default=None,
+        help="length of the window being scored, for the forecast (default: horizon)",
+    )
+    parser.add_argument(
+        "--refresh-seconds",
+        type=float,
+        default=0.0,
+        help="reload the panel every N seconds (watch mode sets this)",
+    )
+    parser.add_argument(
+        "--baseline",
+        type=pathlib.Path,
+        default=None,
+        help=(
+            "window-start counter snapshot (same shape as the soak baseline); the "
+            "forecast then knows what this window already lost before the census started"
+        ),
+    )
     parser.add_argument("--previous", type=pathlib.Path, default=None)
     args = parser.parse_args(argv)
 
@@ -1636,6 +1893,41 @@ def main(argv: list[str] | None = None) -> int:
     )
     label, code = verdict(alerts)
 
+    window_h = args.window_hours if args.window_hours is not None else float(horizon_h)
+    window_end = None
+    if args.since:
+        try:
+            window_end = dt.datetime.fromisoformat(args.since) + dt.timedelta(
+                hours=window_h
+            )
+        except ValueError:
+            window_end = None
+    history = load_history(SNAPSHOT_DIR)
+    overrides = _parse_budgets(args.budget)
+    baseline_values: dict = {}
+    if args.baseline is not None:
+        try:
+            baseline_doc = json.loads(args.baseline.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            print(f"baseline unreadable: {exc}", file=sys.stderr)
+            return 3
+        baseline_values.update(baseline_doc.get("data_integrity") or {})
+        for key in ("shed_overload", "source_quota_shed", "dropped_total"):
+            if key in baseline_doc:
+                baseline_values[key] = baseline_doc[key]
+    forecasts = {
+        check["id"]: forecast(
+            check["id"],
+            current=counters.get(check["id"]),
+            budget=overrides.get(check["id"], check.get("budget")),
+            history=history,
+            now=now,
+            window_end=window_end,
+            baseline=baseline_values.get(check["id"]),
+        )
+        for check in counter_checks(registry)
+    }
+
     snapshot = {
         "tool": "system_census",
         "schema": 2,
@@ -1682,6 +1974,10 @@ def main(argv: list[str] | None = None) -> int:
         "repo": repo,
         "board": board,
         "alerts": alerts,
+        "forecast": forecasts,
+        "window_hours": window_h,
+        "window_end": window_end.isoformat(timespec="seconds") if window_end else None,
+        "refresh_seconds": args.refresh_seconds,
         "limitations": [
             "read-only sample; it measures what the daemon and SCM publish at one instant",
             "a rate needs two samples: the first run only establishes the baseline",
@@ -1702,7 +1998,11 @@ def main(argv: list[str] | None = None) -> int:
         )
         history = load_history(directory)
         html_path.parent.mkdir(parents=True, exist_ok=True)
-        html_path.write_text(render_html(snapshot, history), encoding="utf-8", newline="\n")
+        html_path.write_text(
+            render_html(snapshot, history, refresh_seconds=args.refresh_seconds),
+            encoding="utf-8",
+            newline="\n",
+        )
 
     print(f"CENSUS {label}  {snapshot['checked_at']}  exit={code}")
     print(
@@ -1733,6 +2033,20 @@ def main(argv: list[str] | None = None) -> int:
                 f"rate={row['rate_per_hour']}  eta={row['eta_hours']}  "
                 f"proj={row['projected_at_horizon']}"
             )
+    primary = forecasts.get("queue_dropped_total") or (
+        next(iter(forecasts.values())) if forecasts else None
+    )
+    if primary:
+        print(
+            f"  forecast [{primary['expectation']}] {primary['text']}"
+        )
+        print(
+            f"    headroom {primary['headroom']} (as {primary['headroom_in_bursts']}x the "
+            f"largest burst {primary['burst_reference']:g}), rate "
+            f"{primary['rate_recent_per_hour']}/h, "
+            f"remaining {primary['remaining_hours']}h of the window, "
+            f"projected {primary['projected_at_window_end']}"
+        )
     if attribution.get("by_source"):
         print(
             "  attribution "
@@ -1752,6 +2066,71 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  snapshot {snapshot_path}")
     if html_path is not None:
         print(f"  panel {html_path}")
+    return code
+
+
+def _split_watch_args(argv: list[str]) -> tuple[bool, float, list[str]]:
+    """Pull --watch/--interval out, leaving everything else for the cycle."""
+    watch = False
+    interval = 15.0
+    rest: list[str] = []
+    index = 0
+    while index < len(argv):
+        token = argv[index]
+        if token == "--watch":
+            watch = True
+        elif token == "--interval":
+            if index + 1 >= len(argv):
+                raise SystemExit("--interval expects seconds")
+            try:
+                interval = float(argv[index + 1])
+            except ValueError:
+                raise SystemExit("--interval expects seconds as a number") from None
+            index += 1
+        elif token.startswith("--interval="):
+            try:
+                interval = float(token.split("=", 1)[1])
+            except ValueError:
+                raise SystemExit("--interval expects seconds as a number") from None
+        else:
+            rest.append(token)
+        index += 1
+    if interval <= 0:
+        raise SystemExit("--interval must be greater than 0")
+    return watch, interval, rest
+
+
+def main(argv: list[str] | None = None) -> int:
+    """One sample, or a refresh loop with --watch.
+
+    Watch mode does not open a socket: it rewrites the snapshot and the panel,
+    and the panel reloads itself, so a live view costs no listening port on the
+    host. The exit code is the last cycle's verdict.
+    """
+    raw = list(sys.argv[1:] if argv is None else argv)
+    watch, interval, rest = _split_watch_args(raw)
+    if not watch:
+        return _cycle(rest)
+    cycle = 0
+    code = 0
+    try:
+        while True:
+            cycle += 1
+            try:
+                code = _cycle(rest + ["--refresh-seconds", str(interval)])
+            except SystemExit:
+                raise
+            except Exception as exc:  # noqa: BLE001 - a bad cycle must not kill the loop
+                print(f"cycle {cycle} failed: {type(exc).__name__}: {exc}", file=sys.stderr)
+                code = 3
+            print(
+                f"-- cycle {cycle} {dt.datetime.now().isoformat(timespec='seconds')}"
+                f" exit={code}; next in {interval:g}s (Ctrl+C to stop)",
+                flush=True,
+            )
+            time.sleep(interval)
+    except KeyboardInterrupt:
+        print("-- watch stopped")
     return code
 
 

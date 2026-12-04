@@ -488,3 +488,130 @@ def test_the_panel_draws_a_trend_only_when_two_samples_exist() -> None:
     earlier["counters"] = {**snapshot["counters"], "queue_dropped_total": 0}
     two = CENSUS.render_html(snapshot, [earlier, snapshot])
     assert "<polyline" in two
+
+
+# ── real time + forecast ──────────────────────────────────────────────────
+
+
+def sample(counter_value: int, at: str) -> dict:
+    return {"checked_at": at, "counters": {"queue_dropped_total": counter_value}}
+
+
+def test_burst_series_reads_the_deltas_between_samples() -> None:
+    history = [
+        sample(0, "2026-12-04T10:00:00"),
+        sample(0, "2026-12-04T10:15:00"),
+        sample(3057, "2026-12-04T10:30:00"),
+        sample(3057, "2026-12-04T10:45:00"),
+    ]
+    series = CENSUS.burst_series(history, "queue_dropped_total")
+    assert [delta for _, delta in series] == [0.0, 3057.0, 0.0]
+    assert CENSUS.burst_series(None, "queue_dropped_total") == []
+    assert CENSUS.burst_series([{"checked_at": "x"}], "queue_dropped_total") == []
+
+
+def test_forecast_says_pass_when_flat_and_a_repeat_burst_still_fits() -> None:
+    flat = [sample(100, "2026-12-04T11:00:00"), sample(100, "2026-12-04T11:30:00")]
+    result = CENSUS.forecast(
+        "queue_dropped_total",
+        current=100,
+        budget=3500,
+        history=flat,
+        now=NOW,
+        window_end=NOW + dt.timedelta(hours=4.6),
+        baseline=0,
+    )
+    assert result["rate_recent_per_hour"] == 0.0
+    assert result["headroom"] == 3400
+    assert result["window_drop"] == 100
+    assert result["expectation"] == "PASS_EXPECTED"
+    assert result["remaining_hours"] == 4.6
+
+
+def test_forecast_flags_a_repeat_of_the_burst_this_window_already_had() -> None:
+    """The live 2026-12-03 window: 3057 spent, 3500 budget, 4.6 h left, flat.
+
+    A mean rate says "safe", and it would be wrong: the only observed burst was
+    larger than the headroom, so one repeat fails the window. That is the
+    answer an operator needs, so it is pinned.
+    """
+    flat = [sample(3057, "2026-12-04T11:00:00"), sample(3057, "2026-12-04T11:30:00")]
+    result = CENSUS.forecast(
+        "queue_dropped_total",
+        current=3057,
+        budget=3500,
+        history=flat,
+        now=NOW,
+        window_end=NOW + dt.timedelta(hours=4.6),
+        baseline=0,
+    )
+    assert result["expectation"] == "FRAGILE"
+    assert result["burst_reference"] == 3057
+    assert result["headroom_in_bursts"] == round(443 / 3057, 2)
+    assert "exceed the budget" in result["text"]
+
+
+def test_forecast_fails_when_the_rate_outruns_the_window() -> None:
+    burning = [sample(1000, "2026-12-04T11:00:00"), sample(2500, "2026-12-04T11:30:00")]
+    result = CENSUS.forecast(
+        "queue_dropped_total",
+        current=2500,
+        budget=3500,
+        history=burning,
+        now=NOW,
+        window_end=NOW + dt.timedelta(hours=4.0),
+        baseline=1000,
+    )
+    assert result["rate_recent_per_hour"] == 1500.0
+    assert result["eta_hours"] == round(1000 / 1500, 2)
+    assert result["expectation"] == "FAIL_EXPECTED"
+
+
+def test_forecast_refuses_to_guess_without_a_window_end() -> None:
+    result = CENSUS.forecast(
+        "queue_dropped_total",
+        current=10,
+        budget=3500,
+        history=[],
+        now=NOW,
+        window_end=None,
+    )
+    assert result["expectation"] == "UNKNOWN"
+    assert result["remaining_hours"] is None
+
+
+def test_forecast_reports_a_counter_that_is_already_over() -> None:
+    result = CENSUS.forecast(
+        "queue_dropped_total",
+        current=4000,
+        budget=3500,
+        history=[],
+        now=NOW,
+        window_end=NOW + dt.timedelta(hours=1),
+    )
+    assert result["expectation"] == "FAILED"
+    assert result["headroom"] == -500
+
+
+def test_the_panel_reloads_itself_when_a_refresh_is_asked_for() -> None:
+    snapshot = snapshot_for_html()
+    assert "http-equiv=\"refresh\"" not in CENSUS.render_html(snapshot)
+    live = CENSUS.render_html(snapshot, [snapshot], refresh_seconds=15)
+    assert '<meta http-equiv="refresh" content="15">' in live
+
+
+def test_watch_flags_are_removed_before_the_cycle_sees_them() -> None:
+    watch, interval, rest = CENSUS._split_watch_args(
+        ["--watch", "--interval", "30", "--html", "--since", "2026-12-03T20:17:17"]
+    )
+    assert watch is True
+    assert interval == 30.0
+    assert rest == ["--html", "--since", "2026-12-03T20:17:17"]
+
+    watch, interval, rest = CENSUS._split_watch_args(["--html"])
+    assert watch is False
+    assert interval == 15.0
+    assert rest == ["--html"]
+
+    watch, interval, _ = CENSUS._split_watch_args(["--watch", "--interval=5"])
+    assert watch is True and interval == 5.0
