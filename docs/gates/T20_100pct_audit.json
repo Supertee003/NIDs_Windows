@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "be23983",
+  "commit": "772788e",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "SHIPPABLE"
@@ -56,7 +56,7 @@
         "id": "soak_24h",
         "ok": true,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261204\\soak-24h.json is PASS at 24.17/24.0 h with no problems"
+        "detail": "admin-evidence\\e5-soak-20261204\\soak-24h-final.json is PASS at 24.17/24.0 h with no problems"
       },
       {
         "id": "evidence_debt",
