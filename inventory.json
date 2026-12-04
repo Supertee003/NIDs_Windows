@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-04T13:28:02.418914+00:00",
+  "generated_at": "2026-12-04T13:42:46.833570+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3366,
+  "total_files": 3367,
   "by_class": {
-    "canonical-docs": 523,
+    "canonical-docs": 524,
     "canonical-build": 334,
     "unclassified": 25,
     "canonical-source": 1956,
@@ -1026,7 +1026,7 @@
       "path": "analysis/current-head/QLOSS-ETW-CAP-001-20261204.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5624
+      "size": 6979
     },
     {
       "path": "analysis/current-head/QLOSS-ETW-PRIORITY-001-20261111.md",
@@ -1201,6 +1201,12 @@
       "class": "canonical-build",
       "role": "build-config",
       "size": 386
+    },
+    {
+      "path": "analysis/current-head/SOAK-CLOSE-001-20261204.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3834
     },
     {
       "path": "analysis/current-head/SOAK-GATE-002-20261110.md",
@@ -3066,7 +3072,7 @@
       "path": "docs/gates/PRODUCTION_READINESS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9119
+      "size": 9777
     },
     {
       "path": "docs/gates/RELEASE_TRUST_ANCHOR.md",
@@ -4062,7 +4068,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1535242
+      "size": 1539317
     },
     {
       "path": "FLOW_MAP.json",

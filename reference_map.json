@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-04T13:28:02.425516+00:00",
+  "generated_at": "2026-12-04T13:42:46.843514+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3366,
+  "total_files": 3367,
   "by_role": {
-    "documentation": 508,
+    "documentation": 509,
     "build-config": 323,
     "other": 25,
     "lockfile": 6,
@@ -1115,6 +1115,10 @@
     "analysis/current-head/soak-check-20261109.json": {
       "class": "canonical-build",
       "role": "build-config"
+    },
+    "analysis/current-head/SOAK-CLOSE-001-20261204.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
     },
     "analysis/current-head/SOAK-GATE-002-20261110.md": {
       "class": "canonical-docs",
