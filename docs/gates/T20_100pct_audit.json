@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "7eaedfa",
+  "commit": "6859c47",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -24,14 +24,12 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "truth_artifacts",
       "release_signature",
       "clean_host_e5",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
-      "truth_artifacts",
       "release_signature",
       "clean_host_e5",
       "soak_24h"
@@ -43,9 +41,9 @@
     "gates": [
       {
         "id": "truth_artifacts",
-        "ok": false,
+        "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source a175c5c (ancestor of HEAD; source history and worktree clean); EVIDENCE_INDEX INVALID:"
+        "detail": "TRUTH_VALID — artifacts carry build source a175c5c (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",

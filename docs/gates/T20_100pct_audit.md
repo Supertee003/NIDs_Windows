@@ -5,8 +5,8 @@
 > release; the two are reported separately and never merged.
 
 - Component audit: **COMPLETE**
-- Release: **NOT SHIPPABLE** — open gates: truth_artifacts, release_signature, clean_host_e5, soak_24h
-- Commit: `7eaedfa`
+- Release: **NOT SHIPPABLE** — open gates: release_signature, clean_host_e5, soak_24h
+- Commit: `6859c47`
 - Part I modules: 66/66 pass
 - Part I production failures: 0
 - Part II holds: 5/5
@@ -16,7 +16,7 @@
 
 | Gate | State | Owner | Evidence |
 |---|---|---|---|
-| `truth_artifacts` | OPEN | none | TRUTH_VALID — artifacts carry build source a175c5c (ancestor of HEAD; source history and worktree clean); EVIDENCE_INDEX INVALID: |
+| `truth_artifacts` | PASS | none | TRUTH_VALID — artifacts carry build source a175c5c (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries |
 | `component_audit` | PASS | none | modules 66/66, prod failures 0, part_ii 5/5, golden path declared=True |
 | `release_signature` | OPEN | owner | release\T20-final\b64a8de\signatures.json was built from b64a8de, which does not contain the current runtime commit a175c5c96b6a294c826b191a4c03665470b8ed76; the signed tree predates the shipped runtime |
 | `clean_host_e5` | OPEN | owner | the PASS artifacts predate the installer/driver hash binding (re-run host_preflight.py with the current tool) |
