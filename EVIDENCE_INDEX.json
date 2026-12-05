@@ -13080,7 +13080,8 @@
       "evidence_artifact": "analysis/current-head/DEPLOY-LOGFIX-INTEGRATION-20261205.md",
       "artifacts": [
         "analysis/current-head/DEPLOY-LOGFIX-INTEGRATION-20261205.md"
-      ]
+      ],
+      "window_outcome": "Window closed at 2026-12-05T21:47:52 after 1.67 h as a zero-loss diagnostic (all counter deltas 0, PASS from both tool versions); it is not a 24 h verdict. The build was replaced by the merged main build at 21:53-21:54."
     },
     {
       "id": "MERGE-CONSOLIDATION-E2-20261205",
@@ -13108,6 +13109,60 @@
         "analysis/current-head/MERGE-CONSOLIDATION-20261205.md",
         "EVIDENCE_INDEX.json",
         "src/pipeline/runtime_state.zig"
+      ]
+    },
+    {
+      "id": "SOAK-DIAG-1H-C6A8415-E5-20261205",
+      "head_sha": "c6a8415",
+      "timestamp": "2026-12-05",
+      "level": "E5",
+      "flow_id": "OPS-SOAK-001",
+      "component": "tools/host_soak_check.py (c6a8415 and b59d31c versions) against the integration build on this host",
+      "title": "The integration-build window was closed after 1.67 h as a zero-loss diagnostic, not a 24 h verdict",
+      "description": "The window opened at 2026-12-05T20:07:51 on the integration build (source c6a8415, installed exe sha256 9F7D2351...) was frozen at 2026-12-05T21:47:52 because that build is about 3.7 k source lines behind the consolidated main tree and could never close soak_24h for it. tools/host_soak_check.py was run twice with --hours 1 --loss-budget 0 --shed-budget 0 against the saved baseline: once with the tool as it existed at c6a8415 and once with the b59d31c tool, which adds the daemon process-generation restart check.",
+      "files_verified": [
+        "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md",
+        "tools/host_soak_check.py"
+      ],
+      "actual": "elapsed_hours 1.67; four services RUNNING; counters_delta all zero (queue_dropped_total, nose_frames_rejected, nose_frames_dropped, nose_pipe_errors, minifilter_ring_dropped, minifilter_pipeline_dropped, shed_overload); problems []; verdict PASS from both tool versions. During the window a real file-write burst (file_write 485,138, all filtered; name_delete_filtered 78,780) produced no queue refusal. The first run of the c6a8415 tool returned FAIL only with ModuleNotFoundError: No module named 'aegisctl' because it was executed outside tools/; re-running with PYTHONPATH set returned PASS with all-zero deltas.",
+      "not_run": "No 24 h verdict exists for c6a8415: the window was deliberately closed at 1.67 h. This entry does not close soak_24h, does not cover the merged tree, and is not a release qualification.",
+      "limitations": [
+        "A 1.67 h diagnostic cannot substitute for the 24 h gate.",
+        "The window measured the integration line, which is not the shipping source.",
+        "The installed binary was unsigned."
+      ],
+      "result": "PASS_1H_DIAGNOSTIC_ONLY",
+      "evidence_artifact": "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md",
+      "artifacts": [
+        "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md"
+      ]
+    },
+    {
+      "id": "DEPLOY-MERGED-B59D31C-E5-20261205",
+      "head_sha": "b59d31c",
+      "timestamp": "2026-12-05",
+      "level": "E5",
+      "flow_id": "OPS-SOAK-001",
+      "component": "C:\\Program Files\\AEGIS NIDS\\runtime (merged build) + D:\\NIDs_Windows\\nose\\aegis-nose.exe",
+      "title": "The consolidated main build and the merged Go nose were deployed and a new zero-loss window was opened",
+      "description": "At 2026-12-05T21:53-21:54 the merged main build (source b59d31c) replaced the integration build: aegis_nids.exe sha256 6FED3D6F..., aegis_pep.dll 416360DE..., aegis_etw_helper.dll 189E66AC..., aegis_fim_helper.dll 9C7A1187..., aegis_wfp_user.dll FE813216.... The Go nose was replaced as well (1C749F04..., 6,989,312 B) because git diff 0a3a174..b59d31c over nose/ is 1,198 insertions in 15 files; it was started with the same arguments (-capture -iface \\Device\\NPF_Loopback). The previous files are in D:\\aegis-tmp\\deploy-backup-merged-20261205-215341 and the deploy report is D:\\aegis-tmp\\deploy-merged-20261205-215341.json. A new zero-loss window opened at 2026-12-05T22:05:54 (D:\\aegis-tmp\\soak-merged\\active).",
+      "files_verified": [
+        "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md",
+        "src/core/log_paths.zig",
+        "src/capture/minifilter_reader.zig",
+        "nose/pipe_writer.go"
+      ],
+      "actual": "Post-deploy at 21:54:15: service Running, runtime_state RUNNING, degraded false, nose_connected true, nose_frames_rejected 0, nose_pipe_errors 0, pushed_total 4,168, dropped_total 0, fim_self_filtered 13, D:\\AEGIS\\logs\\aegis_core.ndjson 4,508,363 B and growing, C:\\Windows\\System32\\logs\\aegis_core.ndjson frozen at 48,508,997 B. At 13.3 min of the new window: pushed 117,451, dropped 0, depth 0, peak 1,918, source_quota_shed 0, reserved_tail_shed 0, shed_overload 0, fim_self_filtered 300, WFP npcap_primary with kernel_owned false and state ok, all seven sources with dropped 0. The V3 producer identity fields (producer_epoch, producer_generation, duplicate/gap/invalid/regression) are all 0.",
+      "not_run": "The 24 h verdict is not recorded: the window opened 2026-12-05T22:05:54 and was still open when this entry was written. The WFP driver (aegis_wfp.sys, 2026-12-03) and the minifilter driver were not rebuilt; drivers/wfp_callout differs from the installed driver by 51 lines. aegis_ipc.dll (2026-09-24) and the aggregator binary were left in place because their sources are identical to b59d31c. No signature exists for this build.",
+      "limitations": [
+        "E5 covers this host and this window only.",
+        "The installed runtime and nose are unsigned; no release signature, driver, HLK or kernel-IDS qualification is claimed.",
+        "The driver binary is not built from b59d31c, so a release from this source must rebuild and sign it.",
+        "soak_24h remains OPEN until the 24 h check passes."
+      ],
+      "evidence_artifact": "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md",
+      "artifacts": [
+        "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md"
       ]
     }
   ],
@@ -19784,11 +19839,11 @@
     "E2_count": 192,
     "E3_count": 19,
     "E4_count": 5,
-    "E5_count": 131,
+    "E5_count": 133,
     "E6_count": 2,
     "E7_count": 5,
-    "E5_with_artifact_count": 81,
-    "E5_with_resolvable_artifact_count": 49,
+    "E5_with_artifact_count": 83,
+    "E5_with_resolvable_artifact_count": 51,
     "E5_with_unresolvable_artifact_count": 32,
     "unresolvable_artifact_pointer_count": 48,
     "known_gaps_count": 287
