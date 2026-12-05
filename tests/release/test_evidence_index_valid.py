@@ -10,6 +10,7 @@ No tree writes.
 from __future__ import annotations
 
 import json
+import subprocess
 from collections import Counter
 from pathlib import Path
 
@@ -20,6 +21,34 @@ LEVELS = ("E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7")
 
 def _load() -> dict:
     return json.loads(INDEX.read_text(encoding="utf-8"))
+
+
+def _tracked_paths() -> set[str] | None:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(REPO), "ls-files", "-z"],
+            capture_output=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return {p.decode("utf-8", "replace") for p in out.split(b"\0") if p}
+
+
+def _resolves(pointer: str) -> bool:
+    """Same rule as scripts/check_summary.py: the repository is the universe.
+
+    Counting on-disk existence made the recorded summary false for anyone with
+    a fresh checkout (the operator archive under admin-evidence/ is untracked),
+    so both the tool and this test ask what git carries.
+    """
+    tracked = _tracked_paths()
+    if tracked is None:
+        return (INDEX.parent / pointer).exists()
+    path = pointer.replace("\\", "/")
+    while path.startswith("./"):
+        path = path[2:]
+    return path in tracked
 
 
 def test_no_duplicate_keys_anywhere():
@@ -61,12 +90,12 @@ def test_level_summary_matches_entries():
     with_artifact = [e for e in e5 if e.get("evidence_artifact")]
     assert summary.get("E5_with_artifact_count") == len(with_artifact)
     resolvable = [e for e in with_artifact
-                  if (INDEX.parent / e["evidence_artifact"]).exists()]
+                  if _resolves(e["evidence_artifact"])]
     assert summary.get("E5_with_resolvable_artifact_count") == len(resolvable)
     assert summary.get("E5_with_unresolvable_artifact_count") == len(with_artifact) - len(resolvable)
     all_ptr = [e for e in d["evidence"] if e.get("evidence_artifact")]
     all_resolvable = [e for e in all_ptr
-                      if (INDEX.parent / e["evidence_artifact"]).exists()]
+                      if _resolves(e["evidence_artifact"])]
     assert summary.get("unresolvable_artifact_pointer_count") == len(all_ptr) - len(all_resolvable)
     assert summary.get("known_gaps_count") == len(d.get("known_gaps", []))
 
@@ -78,7 +107,7 @@ def test_unresolvable_artifact_pointers_carry_explicit_status():
     bad = []
     for e in _load().get("evidence", []):
         pointer = e.get("evidence_artifact")
-        if not pointer or (INDEX.parent / pointer).exists():
+        if not pointer or _resolves(pointer):
             continue
         status = e.get("artifact_status")
         if status not in {"historical", "missing"}:

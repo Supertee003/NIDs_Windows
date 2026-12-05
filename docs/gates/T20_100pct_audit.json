@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "1b0f5b2",
+  "commit": "7eaedfa",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -45,7 +45,7 @@
         "id": "truth_artifacts",
         "ok": false,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source bc71029 (ancestor of HEAD; source history and worktree clean); EVIDENCE_INDEX INVALID:"
+        "detail": "TRUTH_VALID — artifacts carry build source a175c5c (ancestor of HEAD; source history and worktree clean); EVIDENCE_INDEX INVALID:"
       },
       {
         "id": "component_audit",
@@ -57,7 +57,7 @@
         "id": "release_signature",
         "ok": false,
         "owner": "owner",
-        "detail": "release\\T20-final\\b64a8de\\signatures.json was built from b64a8de, which does not contain the current runtime commit bc710294089ac61eff408b61692f90a94ec4ee83; the signed tree predates the shipped runtime"
+        "detail": "release\\T20-final\\b64a8de\\signatures.json was built from b64a8de, which does not contain the current runtime commit a175c5c96b6a294c826b191a4c03665470b8ed76; the signed tree predates the shipped runtime"
       },
       {
         "id": "clean_host_e5",

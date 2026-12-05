@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -48,8 +49,54 @@ def save(d: dict) -> None:
     INDEX.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+def _normalise(pointer: str) -> str:
+    path = pointer.replace("\\", "/")
+    while path.startswith("./"):
+        path = path[2:]
+    return path
+
+
+def _tracked_paths() -> set[str] | None:
+    """Repository-relative paths git knows about, or None when git is absent."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(INDEX.parent), "ls-files", "-z"],
+            capture_output=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return {p.decode("utf-8", "replace") for p in out.split(b"\0") if p}
+
+
+_tracked_cache: set[str] | None = None
+_tracked_loaded = False
+
+
+def tracked() -> set[str] | None:
+    global _tracked_cache, _tracked_loaded
+    if not _tracked_loaded:
+        _tracked_cache = _tracked_paths()
+        _tracked_loaded = True
+    return _tracked_cache
+
+
 def resolves(pointer: str) -> bool:
-    return (INDEX.parent / pointer).exists()
+    """Can an auditor who clones this repository open the artifact?
+
+    Visibility must not depend on which scratch directory the current operator
+    happens to have left in the working copy. Counting on-disk existence made
+    the same commit produce two different summaries: this host resolves the 32
+    pointer-only entries because their operator archive is present locally, a
+    fresh checkout does not. The deliverable is what the repository carries, so
+    that is the universe; an untracked copy here never makes a pointer
+    resolvable for anyone else. Falls back to on-disk existence when git is not
+    available (e.g. an unpacked release tarball).
+    """
+    known = tracked()
+    if known is None:
+        return (INDEX.parent / pointer).exists()
+    return _normalise(pointer) in known
 
 
 def recompute(d: dict) -> dict:
@@ -115,7 +162,7 @@ def validate(d: dict) -> list[str]:
                     f"{e.get('id')}: E5 claim with no artifact pointer and no artifact_status marker"
                 )
         pointer = e.get("evidence_artifact")
-        if pointer and not (root / pointer).exists():
+        if pointer and not resolves(pointer):
             status = e.get("artifact_status")
             if status not in {"historical", "missing"}:
                 problems.append(
