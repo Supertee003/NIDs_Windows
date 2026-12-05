@@ -1033,7 +1033,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 23219,
-      "sha256": "c2d42e64ccd37428ffd44c041060161b38d6343a599426eb5807709773e350b0",
+      "sha256": "f2dac2e3b9e7ad06c32d1a5dafc1dfc0c3740faf785847567b68826ad43ba3bd",
       "language": "json"
     },
     {
@@ -2046,8 +2046,8 @@
     },
     {
       "path": "src/control/handler_registry.zig",
-      "size": 167862,
-      "sha256": "071879c564aad2368e2fa6871b886c8790da68146def2ab2fb733d252f237949",
+      "size": 169190,
+      "sha256": "bc46bf712ca786a17154b438c44cef6fbcacede4825eb752a11f19d797bcca47",
       "language": "zig"
     },
     {
@@ -2562,8 +2562,8 @@
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
-      "size": 52915,
-      "sha256": "0de8b0054f5cd9eb75d57e71a9d6e7e3acc5386cde74a1fc1923a1b59f030392",
+      "size": 57194,
+      "sha256": "770847f63ba4d36584b2663728938bab454a3c7522b6b984cd70985075e17d38",
       "language": "zig"
     },
     {
@@ -3492,14 +3492,14 @@
     },
     {
       "path": "src/windows/etw_native.c",
-      "size": 20622,
-      "sha256": "dc70b35e6ca7ed73dd88e608b76ef3ece694a3c29d19e6d710e8013c2b425c8d",
+      "size": 22926,
+      "sha256": "28cd0fb32e10ab9fa85a91b2ec355fb11749742c595bfc8e8457705238916e6d",
       "language": "c/c++"
     },
     {
       "path": "src/windows/etw_realtime.zig",
-      "size": 46971,
-      "sha256": "b27b8ec67be0ede277f57b68189ea859001541c31abeaa9d8e0fcc394c2f8b22",
+      "size": 48724,
+      "sha256": "b3983c891143095097e886a2d5e02a6d6fc3603360b2453d981fd57208c7dd9a",
       "language": "zig"
     },
     {
