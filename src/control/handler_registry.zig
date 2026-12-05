@@ -698,7 +698,7 @@ const handlers = struct {
         var out = std.ArrayList(u8).init(a);
         errdefer out.deinit();
         var writer = out.writer();
-        writer.print("{{\"boot_id\":{},\"boot_started_ms\":{},\"uptime_ms\":{},\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"shed_overload\":{},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"native_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
+        writer.print("{{\"boot_id\":{},\"boot_started_ms\":{},\"uptime_ms\":{},\"queue_size\":{},\"depth\":{},\"depth_peak\":{},\"reserved_network_slots\":{},\"source_occupancy_cap\":{},\"critical_slots\":{},\"critical_pushed_total\":{},\"reserved_tail_shed\":{},\"source_quota_shed\":{},\"pushed_total\":{},\"dropped_total\":{},\"minifilter_pipeline_dropped\":{},\"fim_self_filtered\":{},\"shed_overload\":{},\"shed_attribution\":{{\"first_ms\":{},\"last_ms\":{},\"peak_depth\":{}}},\"fim_probe\":{{\"batch_records\":{},\"batch_duplicates\":{},\"batch_duplicates_per_pid\":{},\"batch_overflow\":{},\"native_overflow\":{},\"minifilter\":{{\"records\":{},\"duplicates\":{},\"duplicates_per_pid\":{},\"duplicates_same_ts\":{}}},\"native_poll\":{{\"records\":{},\"duplicates\":{}}}}},\"by_source\":[", .{
             state_mod.bootId(),
             state_mod.bootStartedMs(),
             state_mod.uptimeMs(),
@@ -714,7 +714,11 @@ const handlers = struct {
             pushed_total,
             dropped_total,
             state_mod.g_minifilter_pipeline_dropped.load(.acquire),
+            state_mod.g_fim_self_filtered.load(.acquire),
             telemetry.g_shed_overload.load(.acquire),
+            state_mod.g_quota_shed_first_ms.load(.acquire),
+            state_mod.g_quota_shed_last_ms.load(.acquire),
+            state_mod.g_quota_shed_peak_depth.load(.acquire),
             state_mod.g_fim_batch_records.load(.acquire),
             state_mod.g_fim_batch_duplicates.load(.acquire),
             state_mod.g_fim_batch_duplicates_per_pid.load(.acquire),
@@ -2499,6 +2503,15 @@ test "queueStats emits parseable JSON with shed and etw keys (GAP-015)" {
     try std.testing.expectEqual(@as(i64, @intCast(event_queue.RESERVED_NETWORK_SLOTS)), root.get("reserved_network_slots").?.integer);
     try std.testing.expect(root.get("reserved_tail_shed").?.integer >= 0);
     try std.testing.expect(root.contains("shed_overload"));
+    // DIAG-SHED-ATTR-001: a refusal total alone cannot say when it happened;
+    // the attribution block places it in time and depth.
+    const shed_attr = root.get("shed_attribution").?.object;
+    try std.testing.expect(shed_attr.contains("first_ms"));
+    try std.testing.expect(shed_attr.contains("last_ms"));
+    try std.testing.expect(shed_attr.contains("peak_depth"));
+    try std.testing.expect(shed_attr.get("first_ms").?.integer >= 0);
+    try std.testing.expect(shed_attr.get("last_ms").?.integer >= 0);
+    try std.testing.expect(shed_attr.get("peak_depth").?.integer >= 0);
     // ADR-0012 measurement gate: the duplicate probe is always reported, so
     // the gate's ratio is read from the daemon, not inferred from a log.
     try std.testing.expect(root.contains("fim_probe"));

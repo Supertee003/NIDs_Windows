@@ -272,6 +272,23 @@ fn pushEventFull(ev: event.IpcEvent, payload: []const u8, src_ipv6: ?[16]u8, dst
         // attributed separately so the cause is not confused with a full queue.
         _ = state.g_queue_drops.fetchAdd(1, .monotonic);
         _ = state.g_source_quota_shed.fetchAdd(1, .monotonic);
+        // DIAG-SHED-ATTR-001: stamp the first and last refusal and the deepest
+        // queue seen while refusing, so a soak report can separate one burst
+        // from sustained pressure. Measurement only; the refusal is unchanged.
+        const shed_ms = std.time.milliTimestamp();
+        if (state.g_quota_shed_first_ms.load(.monotonic) == 0) {
+            _ = state.g_quota_shed_first_ms.cmpxchgStrong(0, shed_ms, .monotonic, .monotonic);
+        }
+        state.g_quota_shed_last_ms.store(shed_ms, .monotonic);
+        var shed_peak = state.g_quota_shed_peak_depth.load(.monotonic);
+        while (depth > shed_peak) {
+            shed_peak = state.g_quota_shed_peak_depth.cmpxchgWeak(
+                shed_peak,
+                depth,
+                .monotonic,
+                .monotonic,
+            ) orelse break;
+        }
         _ = g_ingress_dropped[src_ord].fetchAdd(1, .monotonic);
         _ = g_ingress_kind_dropped[source_kind_idx].fetchAdd(1, .monotonic);
         return false;
@@ -1005,6 +1022,13 @@ test "QLOSS-FAIRSHARE-001 a host storm cannot consume the whole host tail" {
     // what lets an operator tell starvation policy from a full queue.
     try std.testing.expect(state.g_source_quota_shed.load(.acquire) - shed0 >= 1);
     try std.testing.expectEqual(tail0, state.g_reserved_tail_shed.load(.acquire));
+    // DIAG-SHED-ATTR-001: the refusal is placeable in time and depth, so a soak
+    // report can tell a burst from sustained pressure without new logging.
+    try std.testing.expect(state.g_quota_shed_first_ms.load(.acquire) > 0);
+    try std.testing.expect(
+        state.g_quota_shed_last_ms.load(.acquire) >= state.g_quota_shed_first_ms.load(.acquire),
+    );
+    try std.testing.expect(state.g_quota_shed_peak_depth.load(.acquire) >= 1);
 
     // The rest of the host tail is still reachable by another host sensor.
     ev.source = .capture_etw;
