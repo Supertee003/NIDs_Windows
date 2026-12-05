@@ -52,22 +52,27 @@ LOADER_NAME = "boot-sequence.ps1"
 # 2026-11-20 window showed why that is not enough: the main-tree installer was
 # run from the wrong directory and silently deployed the old runtime plus
 # unsigned drivers. These pins bind the verdict to the exact signed bytes.
+# Bound to the QLOSS-ETW-PACE-001 build source (`1814fa4`, merged as `a175c5c`):
+# the daemon that carries the ETW pause, the two driver images that installer
+# packaged from the owner-signed candidate `release/T20-final/531b2b1`, and that
+# installer itself (`python tools/installer.py --package`). Every value was read
+# off the host AFTER the install, so a host running anything else fails closed.
 INSTALLED_IMAGE_PINS = {
     "runtime": (
         r"C:\Program Files\AEGIS NIDS\runtime\aegis_nids.exe",
-        "FBD9BDB3456C9C7DAFCBF1B0C3FBDAD9778F61C3186167856E373CC376185474",
+        "4B61D55CE6B301906744C0C8DE5E039A93A2525FA1AC9AF531E7894C889D3CB2",
     ),
     "wfp": (
         r"C:\Windows\System32\drivers\aegis_wfp.sys",
-        "B26AC754C92B7BD0616EEBD73EB2A153A25C77C04FD7B5EF00B81FCE8C287877",
+        "38EE33DE6650EC825BB88B7D987ADED24BC18056A8AD4E5DD31027265FF1CF84",
     ),
     "minifilter": (
         r"C:\Windows\System32\drivers\aegis_minifilter.sys",
-        "C836A981AC74074B222CC9456BC7C6AD0960F7FD88B51220353A1D2D62AA3107",
+        "C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73",
     ),
 }
-INSTALLER_NAME = "aegis_setup_6.0.0_trial.exe"
-INSTALLER_SHA256 = "D2267E720266807D6CB0EDBF5B83F6C6648FF75B4448D433117CDEA6031C3B83"
+INSTALLER_NAME = "aegis_setup.exe"
+INSTALLER_SHA256 = "F5EA211CE2416126F82BCBFF825D2D62803BC1D4F33DEC48B7E87ECB3E8E730C"
 BINDING_CHECK_IDS = (
     "image_hash_runtime", "image_hash_wfp", "image_hash_minifilter", "installer_hash",
 )
