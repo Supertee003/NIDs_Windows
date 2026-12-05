@@ -67,8 +67,21 @@ closed (no inferred acceptance, no silent truncation).
 ## Provenance rules
 
 - `flags` bit1 set ⇒ `capture_sequence`, `producer_epoch`,
-  `producer_generation`, `interface_id` are meaningful.
-- `flags` bit1 clear ⇒ all four provenance fields MUST be zero.
+  `producer_generation`, `interface_id` are meaningful and MUST all be
+  nonzero (V3-PRODUCER-IDENTITY-001). A partial tuple fails closed.
+- `flags` bit1 clear ⇒ all four provenance fields MUST be zero; these
+  frames are legacy/metadata-only and carry no producer identity claim.
+- `capture_sequence` is a dedicated producer counter, distinct from the
+  base `CanonicalEvent.event_id`. It MUST increase for each admitted frame
+  from one producer and MUST NOT be reused within the same
+  `(producer_epoch, producer_generation, interface_id)` key.
+- `producer_epoch` is start-time metadata (seconds). `producer_generation`
+  is a durable, per-interface restart generation issued by Go Nose before
+  capture starts; it increments on every live start and is never hardcoded.
+  A new generation may legitimately reuse sequence 1.
+- Zig ingress keys dedup/replay on the full tuple. Exact replay and
+  regression are rejected before queue admission and counted as identity
+  drops; gaps and bounded-table evictions are admitted but visible.
 - Provenance identifies the acquisition producer. It is not a trust
   signature and MUST NOT be used to authorize enforcement.
 
@@ -86,13 +99,15 @@ closed (no inferred acceptance, no silent truncation).
 
 ## Decoder rules
 
-- Dispatch on the `version` field.
-- v1: 109+ bytes → frozen path (tail ignored, null sidecars).
-- v2: 133+ bytes → full IPv6 reconstruction; `version == 2` with 109 bytes is
-  malformed.
+- Dispatch on the `version` field, then enforce the exact length for that
+  version (AUDIT-002). Version and length must agree.
+- v1: exactly 109 bytes → frozen path (null sidecars).
+- v2: exactly 133 bytes → full IPv6 reconstruction.
 - v3: exact length `165 + payload_len` → strict envelope validation, then
   expose payload + envelope in the decode product.
-- Anything else → reject. No version fallback, no silent truncation.
+- Anything else → reject. No version fallback, no silent truncation, no
+  ignored tail. On the live pipe path the rejection is counted in
+  `nose_frames_rejected`.
 - `struct_size` stays the producer's in-memory layout tag (128) for every
   live producer, exactly as v2 pins it. It is never the wire length.
 

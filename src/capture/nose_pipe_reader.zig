@@ -26,6 +26,38 @@ const std = @import("std");
 const canonical = @import("../contract/canonical_event.zig");
 const pipeline_queue = @import("../pipeline/event_queue.zig");
 const runtime_state = @import("../pipeline/runtime_state.zig");
+const source_arbiter = @import("source_arbiter.zig");
+const producer_identity = @import("producer_identity.zig");
+
+// ============================================================
+// OBSERVABILITY-001: bounded Nose backpressure (PACE-MF-001 pattern)
+// ============================================================
+// The reader used to drop immediately on a full queue share. The Go pipe
+// writer is the natural upstream buffer, so a short bounded pause lets the
+// consumer drain and turns a would-be real loss into a counted wait. The hard
+// bound matters: a stuck consumer must end in a counted drop, never a hung
+// reader. Same strict limits and stop-signal check as the minifilter pacer.
+const NOSE_PACE_MARGIN: u64 = 256;
+const NOSE_PACE_MAX_WAITS_MS: u32 = 5;
+
+/// Pure gate: wait when our own Npcap ingress share is within `margin` of cap.
+pub fn noseShouldPace(occupancy: u64, cap: u64, margin: u64) bool {
+    return occupancy + margin >= cap;
+}
+
+fn paceBeforeSubmit(stopSignal: *std.atomic.Value(bool)) void {
+    var waits: u32 = 0;
+    while (waits < NOSE_PACE_MAX_WAITS_MS and !stopSignal.load(.acquire) and
+        noseShouldPace(
+        pipeline_queue.sourceOccupancy(.capture_npcap),
+        pipeline_queue.SOURCE_OCCUPANCY_CAP,
+        NOSE_PACE_MARGIN,
+    )) {
+        std.time.sleep(1 * std.time.ns_per_ms);
+        waits += 1;
+        _ = runtime_state.g_nose_pace_waits.fetchAdd(1, .monotonic);
+    }
+}
 
 // ============================================================
 // Win32 Pipe Constants
@@ -151,9 +183,9 @@ extern "kernel32" fn GetLastError() callconv(.C) u32;
 // Helpers
 // ============================================================
 
-const PIPE_NAME: [20:0]u16 = .{ '\\', '\\', '.', '\\', 'p', 'i', 'p', 'e', '\\', 'a', 'e', 'g', 'i', 's', '_', 'n', 'o', 's', 'e', 0 };
+const DEFAULT_PIPE_NAME: [20:0]u16 = .{ '\\', '\\', '.', '\\', 'p', 'i', 'p', 'e', '\\', 'a', 'e', 'g', 'i', 's', '_', 'n', 'o', 's', 'e', 0 };
 
-fn createPipeServer() !usize {
+fn createPipeServer(pipe_name: [*:0]const u16) !usize {
     // During orderly lifecycle recovery the previous owner can have closed
     // its control pipe while the Nose pipe handle is still draining. Keep the
     // single-instance authority (nMaxInstances=1), but give that owner a
@@ -186,7 +218,7 @@ fn createPipeServer() !usize {
     defer _ = LocalFree(pipe_sd);
     while (attempt < 120) { // 60 seconds at 500 ms intervals
         const handle = CreateNamedPipeW(
-            &PIPE_NAME,
+            pipe_name,
             PIPE_ACCESS_INBOUND,
             PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_NOWAIT,
             1, // single instance: never allow duplicate Nose authorities
@@ -245,10 +277,15 @@ pub const PipeReaderStats = struct {
     frames_dropped: u64 = 0,
     frames_submitted: u64 = 0,
     frames_rejected: u64 = 0,
+    identity_rejected: u64 = 0,
     pipe_errors: u64 = 0,
 };
 
 var g_reader_stats = PipeReaderStats{};
+// V3-PRODUCER-IDENTITY-001: the guard persists across pipe reconnects so a
+// restarted Nose with a NEW generation can resume sequence 1 without being
+// confused with the previous process, while a replayed old tuple is refused.
+var g_producer_guard = producer_identity.Guard{};
 // This is the last event ID observed by the runtime, retained for health and
 // forensic observability.  Monotonicity is checked per producer connection
 // below, because Go Nose currently starts a new process-local sequence after
@@ -272,7 +309,16 @@ pub fn getReaderStats() PipeReaderStats {
 /// Call from a dedicated thread at startup:
 ///   const t = try std.Thread.spawn(.{}, runPipeReaderLoop, .{&stop_flag});
 pub fn runPipeReaderLoop(stopSignal: *std.atomic.Value(bool)) void {
-    const server = createPipeServer() catch |e| {
+    runPipeReaderLoopNamed(stopSignal, &DEFAULT_PIPE_NAME);
+}
+
+/// I44-E3-SEAM: identical production reader loop with an explicit pipe name.
+/// The runtime entrypoint above is unchanged and still binds the canonical
+/// \\.\pipe\aegis_nose. This seam exists only so an isolated exact-delta
+/// harness can own its own single-instance pipe without displacing a live
+/// daemon; it adds no new ingress path, authority or wire contract.
+pub fn runPipeReaderLoopNamed(stopSignal: *std.atomic.Value(bool), pipe_name: [*:0]const u16) void {
+    const server = createPipeServer(pipe_name) catch |e| {
         std.log.err("[NOSE PIPE] create pipe server failed: {} (GetLastError={d})", .{ e, GetLastError() });
         runtime_state.markWorkerFailure(.nose);
         return;
@@ -307,6 +353,9 @@ pub fn runPipeReaderLoop(stopSignal: *std.atomic.Value(bool)) void {
                 if (stopSignal.load(.acquire)) break;
                 std.log.err("[NOSE PIPE] ConnectNamedPipe error: {d}", .{err});
                 g_reader_stats.pipe_errors += 1;
+                // OBSERVABILITY-001 (issue #44): local stats are invisible to
+                // health; the authoritative counter must move too.
+                _ = runtime_state.g_nose_pipe_errors.fetchAdd(1, .monotonic);
                 std.time.sleep(100 * std.time.ns_per_ms);
                 continue;
             }
@@ -327,16 +376,13 @@ pub fn runPipeReaderLoop(stopSignal: *std.atomic.Value(bool)) void {
         std.log.info("[NOSE PIPE] client disconnected, waiting for next...", .{});
     }
 
-    std.log.info("[NOSE PIPE] reader loop exiting (read={d} drop={d} submitted={d})",
-        .{ g_reader_stats.frames_read, g_reader_stats.frames_dropped, g_reader_stats.frames_submitted });
+    std.log.info("[NOSE PIPE] reader loop exiting (read={d} drop={d} submitted={d})", .{ g_reader_stats.frames_read, g_reader_stats.frames_dropped, g_reader_stats.frames_submitted });
 }
 
 fn readClientLoop(server: usize, stopSignal: *std.atomic.Value(bool)) void {
-    // A connection is a producer generation boundary for the current wire
-    // contract.  Keep duplicate/non-monotonic checks strict within that
-    // connection, but do not compare a restarted Nose sequence with the old
-    // connection's final event ID.  Cross-generation identity continuity is
-    // a separate contract task requiring an epoch/durable identity field.
+    // V3-PRODUCER-IDENTITY-001: identity is keyed by the v3 tuple, not by pipe
+    // connection. The legacy event_id anomaly counters remain for telemetry,
+    // but admission now uses the persistent producer guard below.
     var previous_connection_event_id: u64 = 0;
     while (!stopSignal.load(.acquire)) {
         // Read length header (u32 LE)
@@ -359,7 +405,7 @@ fn readClientLoop(server: usize, stopSignal: *std.atomic.Value(bool)) void {
             std.log.err("[NOSE PIPE] absurd frame length {d}: dropping connection to resync (nose will reconnect)", .{frameLen});
             g_reader_stats.frames_dropped += 1;
             g_reader_stats.pipe_errors += 1;
-            _ = runtime_state.g_nose_frames_dropped.fetchAdd(1, .monotonic);
+            runtime_state.recordNoseFrameDrop(.framing);
             _ = runtime_state.g_nose_pipe_errors.fetchAdd(1, .monotonic);
             break;
         }
@@ -374,7 +420,7 @@ fn readClientLoop(server: usize, stopSignal: *std.atomic.Value(bool)) void {
                 remaining -= @intCast(toRead);
             }
             g_reader_stats.frames_dropped += 1;
-            _ = runtime_state.g_nose_frames_dropped.fetchAdd(1, .monotonic);
+            runtime_state.recordNoseFrameDrop(.framing);
             continue;
         }
 
@@ -384,6 +430,14 @@ fn readClientLoop(server: usize, stopSignal: *std.atomic.Value(bool)) void {
         if (!readExact(server, payload_slice, stopSignal)) {
             std.log.warn("[NOSE PIPE] frame payload read failed: GetLastError={d}", .{GetLastError()});
             g_reader_stats.pipe_errors += 1;
+            g_reader_stats.frames_dropped += 1;
+            // OBSERVABILITY-001 (issue #44): the length header committed us to
+            // a frame, so an aborted payload is both an I/O error and a lost
+            // frame (local + authoritative, same dual accounting as resync).
+            // The cause is `midframe`, not framing: the header was valid and
+            // the payload read failed.
+            _ = runtime_state.g_nose_pipe_errors.fetchAdd(1, .monotonic);
+            runtime_state.recordNoseFrameDrop(.midframe);
             break;
         }
 
@@ -407,6 +461,9 @@ fn readClientLoop(server: usize, stopSignal: *std.atomic.Value(bool)) void {
         };
         const event = frame.event;
 
+        // Legacy telemetry only: event_id is a base-event identity, not the
+        // producer key. It is still counted/anomalied but never gates a v3
+        // provenance-bearing frame.
         if (event.event_id == previous_connection_event_id) {
             _ = runtime_state.g_nose_duplicate_event_ids.fetchAdd(1, .monotonic);
             std.log.warn("[NOSE PIPE] duplicate event_id={d}", .{event.event_id});
@@ -418,19 +475,83 @@ fn readClientLoop(server: usize, stopSignal: *std.atomic.Value(bool)) void {
         g_last_event_id = event.event_id;
         runtime_state.g_nose_last_event_id.store(event.event_id, .monotonic);
 
+        // V3-PRODUCER-IDENTITY-001: fail closed on a partial tuple, an exact
+        // replay, or a regression. Gaps/evictions are visible but admitted.
+        const identity_eval = g_producer_guard.evaluate(frame.envelope);
+        switch (identity_eval.decision) {
+            .invalid => {
+                _ = runtime_state.g_nose_producer_invalid.fetchAdd(1, .monotonic);
+                g_reader_stats.identity_rejected += 1;
+                runtime_state.recordNoseFrameDrop(.identity);
+                std.log.warn("[NOSE PIPE] v3 provenance tuple incomplete: event_id={d}", .{event.event_id});
+                continue;
+            },
+            .duplicate => {
+                _ = runtime_state.g_nose_producer_duplicate.fetchAdd(1, .monotonic);
+                g_reader_stats.identity_rejected += 1;
+                runtime_state.recordNoseFrameDrop(.identity);
+                std.log.warn("[NOSE PIPE] duplicate producer sequence: event_id={d}", .{event.event_id});
+                continue;
+            },
+            .regression => {
+                _ = runtime_state.g_nose_producer_regression.fetchAdd(1, .monotonic);
+                g_reader_stats.identity_rejected += 1;
+                runtime_state.recordNoseFrameDrop(.identity);
+                std.log.warn("[NOSE PIPE] non-monotonic producer sequence: event_id={d}", .{event.event_id});
+                continue;
+            },
+            .gap => _ = runtime_state.g_nose_producer_gap.fetchAdd(1, .monotonic),
+            .evicted => _ = runtime_state.g_nose_producer_evictions.fetchAdd(1, .monotonic),
+            .accepted, .legacy => {},
+        }
+        if (identity_eval.identity) |id| {
+            runtime_state.g_nose_last_capture_sequence.store(id.capture_sequence, .monotonic);
+            runtime_state.g_nose_last_producer_epoch.store(id.producer_epoch, .monotonic);
+            runtime_state.g_nose_last_producer_generation.store(id.producer_generation, .monotonic);
+            runtime_state.g_nose_last_interface_id.store(id.interface_id, .monotonic);
+        }
+
+        // VISIBILITY-001: enforce the arbiter's packet-side permission AT THE
+        // SUBMIT POINT (it used to be log-only). In kernel-primary ingress the
+        // frame is drained and counted as shadow — visible, never a silent
+        // loss, and never a second detection authority alongside WFP. Every
+        // other mode, including the pre-publish `undecided` state, submits
+        // exactly as before (so the running soak is unaffected).
+        if (source_arbiter.noseFrameIsShadowed(
+            runtime_state.g_capture_mode.load(.acquire),
+            runtime_state.g_wfp_provider_state.load(.acquire),
+        )) {
+            _ = runtime_state.g_nose_shadow_frames.fetchAdd(1, .monotonic);
+            std.log.debug("[NOSE PIPE] frame shadowed (kernel-primary ingress): event_id={d}", .{event.event_id});
+            continue;
+        }
+
         // Submit directly to the queue consumed by event_processor. There is
         // no second acquisition queue between canonical validation and detect.
         // The full DecodedFrame goes in so v2 sidecars survive to the flow
         // stage (V6-FLOW-036) and v3 payload/provenance reaches Zig detection.
         // v1/v2 frames carry no wire payload (metadata-only compatibility);
         // legacy v3-unaware callers still supply an empty slice.
-        if (pipeline_queue.pushDecodedFrame(&frame, frame.payload)) {
-            g_reader_stats.frames_submitted += 1;
-            _ = runtime_state.g_nose_frames_submitted.fetchAdd(1, .monotonic);
-            std.log.debug("[NOSE PIPE] canonical event submitted: event_id={d}", .{event.event_id});
-        } else {
-            g_reader_stats.frames_dropped += 1;
-            _ = runtime_state.g_nose_frames_dropped.fetchAdd(1, .monotonic);
+        // OBSERVABILITY-001: bounded backpressure before the admission attempt.
+        // A pause is not a loss (the Go pipe buffers upstream); after the hard
+        // 5 ms bound the existing counted-drop path below still applies.
+        paceBeforeSubmit(stopSignal);
+        switch (pipeline_queue.pushDecodedFrameDetailed(&frame, frame.payload)) {
+            .accepted => {
+                g_reader_stats.frames_submitted += 1;
+                _ = runtime_state.g_nose_frames_submitted.fetchAdd(1, .monotonic);
+                std.log.debug("[NOSE PIPE] canonical event submitted: event_id={d}", .{event.event_id});
+            },
+            .rejected_shape => {
+                // Codec-impossible shape (bad magic/version, mixed sidecars,
+                // direction > 1): a codec defect, not a full queue.
+                g_reader_stats.frames_dropped += 1;
+                runtime_state.recordNoseFrameDrop(.shape);
+            },
+            .dropped_capacity => {
+                g_reader_stats.frames_dropped += 1;
+                runtime_state.recordNoseFrameDrop(.capacity);
+            },
         }
     }
 }
@@ -443,6 +564,18 @@ test "PipeReaderStats default zeros" {
     const stats = PipeReaderStats{};
     try std.testing.expect(stats.frames_read == 0);
     try std.testing.expect(stats.frames_dropped == 0);
+}
+
+test "OBSERVABILITY-001 noseShouldPace gates on the near-full share" {
+    const cap: u64 = 1000;
+    const margin: u64 = NOSE_PACE_MARGIN;
+    // Well below the cap: no backpressure.
+    try std.testing.expect(!noseShouldPace(100, cap, margin));
+    try std.testing.expect(!noseShouldPace(cap - margin - 1, cap, margin));
+    // At/inside the margin: pause. Boundary is inclusive (occupancy+margin>=cap).
+    try std.testing.expect(noseShouldPace(cap - margin, cap, margin));
+    try std.testing.expect(noseShouldPace(cap - 1, cap, margin));
+    try std.testing.expect(noseShouldPace(cap, cap, margin));
 }
 
 test "FRAME_SIZE matches canonical wire payload" {

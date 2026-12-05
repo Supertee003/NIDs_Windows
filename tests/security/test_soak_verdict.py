@@ -42,6 +42,21 @@ def zero_integrity(**over) -> dict:
     return block
 
 
+def test_nose_drop_causes_are_not_soak_loss_counters():
+    # issue #44: the four cause counters are diagnostic subsets of
+    # `nose_frames_dropped`. Adding them to LOSS_COUNTERS would double-count
+    # the same lost frame and make a real zero-loss window fail.
+    tool = load_tool()
+    assert "nose_frames_dropped" in tool.LOSS_COUNTERS
+    assert not any(name.startswith("nose_frames_dropped_") for name in tool.LOSS_COUNTERS)
+    for detector_counter in (
+        "correlator_errors",
+        "anomaly_detector_errors",
+        "threat_tracker_errors",
+    ):
+        assert detector_counter not in tool.LOSS_COUNTERS
+
+
 def base_kwargs(**over):
     kwargs = dict(
         elapsed_h=25.0,
@@ -224,6 +239,31 @@ def test_baseline_counter_going_backwards_fails_closed() -> None:
         **base_kwargs(health=live, queue={"shed_overload": 5_310}, baseline=_baseline())
     )
     assert any("queue_dropped_total went backwards" in p for p in problems)
+
+
+def test_process_generation_change_invalidates_window_even_without_backwards_counter() -> None:
+    # OBSERVABILITY-001: a daemon restart can reset counters and rebuild them
+    # past the baseline before the next probe. The backwards-counter check then
+    # sees nothing, so the process-generation token is the authoritative signal.
+    base = _baseline()
+    base["data_integrity"]["process_generation_ms"] = 1_700_000_000_000
+    live = _live_after_baseline()
+    live["data_integrity"]["process_generation_ms"] = 1_700_000_500_000
+    problems, _ = load_tool().evaluate(
+        **base_kwargs(health=live, queue={"shed_overload": 5_310}, baseline=base)
+    )
+    assert any("process generation changed" in p for p in problems)
+
+
+def test_same_process_generation_does_not_invalidate_window() -> None:
+    base = _baseline()
+    base["data_integrity"]["process_generation_ms"] = 1_700_000_000_000
+    live = _live_after_baseline()
+    live["data_integrity"]["process_generation_ms"] = 1_700_000_000_000
+    problems, _ = load_tool().evaluate(
+        **base_kwargs(health=live, queue={"shed_overload": 5_310}, baseline=base)
+    )
+    assert not any("process generation" in p for p in problems)
 
 
 def test_baseline_missing_a_counter_fails_closed() -> None:

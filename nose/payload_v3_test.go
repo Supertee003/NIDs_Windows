@@ -8,6 +8,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"hash/crc32"
 	"os"
 	"testing"
@@ -299,6 +300,19 @@ func TestDeserializeV3RejectsDirtyTailAndTrailing(t *testing.T) {
 	}
 }
 
+// B2: direct DeserializeV3 calls must pin version 3 before the v1-prefix
+// patch; dispatch already does this, the exported helper did not.
+func TestDeserializeV3RejectsForgedVersion(t *testing.T) {
+	raw := readV3Vector(t, "event_v3_008.bin")
+	for _, version := range []uint16{1, 2, 4} {
+		forged := append([]byte(nil), raw...)
+		binary.LittleEndian.PutUint16(forged[4:6], version)
+		if _, err := DeserializeV3(forged); err == nil {
+			t.Fatalf("direct v3 decode accepted forged version %d", version)
+		}
+	}
+}
+
 // captureAttachment semantics: presence, completeness, bounded payload.
 func TestCaptureAttachmentSemantics(t *testing.T) {
 	prov := captureProvenance{epoch: 11, generation: 2, interfaceID: 0xCAFE}
@@ -336,5 +350,30 @@ func TestCaptureAttachmentSemantics(t *testing.T) {
 	payload, env = captureAttachment(big, gopacket.CaptureInfo{Length: len(big)}, 45, prov)
 	if env.Completeness != PayloadTruncated || len(payload) != EventV3MaxPayload {
 		t.Fatalf("over-max frame must clamp and report truncated: env=%+v len=%d", env, len(payload))
+	}
+}
+
+// V3-PRODUCER-IDENTITY-001: Go must reject a partial tuple when the
+// provenance-valid flag is set, matching Zig ingress and wire_v3.md.
+func TestV3EnvelopeRejectsPartialProvenanceTuple(t *testing.T) {
+	base := envV3_007()
+	mutations := []struct {
+		name string
+		zero func(*V3Envelope)
+	}{
+		{"capture_sequence", func(e *V3Envelope) { e.CaptureSequence = 0 }},
+		{"producer_epoch", func(e *V3Envelope) { e.ProducerEpoch = 0 }},
+		{"producer_generation", func(e *V3Envelope) { e.ProducerGeneration = 0 }},
+		{"interface_id", func(e *V3Envelope) { e.InterfaceID = 0 }},
+	}
+	for _, tc := range mutations {
+		env := base
+		tc.zero(&env)
+		if err := env.Validate(payload007()); err == nil {
+			t.Fatalf("partial provenance tuple %s accepted", tc.name)
+		}
+	}
+	if err := base.Validate(payload007()); err != nil {
+		t.Fatalf("complete provenance tuple rejected: %v", err)
 	}
 }

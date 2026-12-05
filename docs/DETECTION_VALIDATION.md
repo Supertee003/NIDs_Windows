@@ -1,14 +1,69 @@
-# Detection Validation — current HEAD (build source `0f290e1`)
+# Detection Validation — v1.1 branch (build source `a53eda8`)
+
+> **Provenance.** The 23-rule matrix and FP/FN register below were measured at
+> build source `f4cde3c` (the last host-verified candidate, `b597e71`). The
+> source delta `f4cde3c`→`a53eda8` is additive control-plane/observability work
+> (RULE-COVERAGE-001 … POLICY-MUTATE-001, all E2, no host effect, no wire/codec
+> change). The matrix has **not** been re-measured on the host at `a53eda8`; no
+> E5 is claimed for this branch. See `analysis/current-head/RECONCILE-DOCS-READINESS-20261119.md`.
+
+> **Current source (P1/P8 hygiene, then 2026-11-25/26 C6/S1/S2/S3/S4 rebase):** `a26c573`,
+> `43a8bcc`, `7822f4c`, `493648f`, `4bc8244` and `f1f89c1` were successive build sources and are
+> now HISTORICAL. The current build source is `aa3b7b0` (loopback BPF fix on the exact Npcap
+> selector); `4dd3393` added versioned canonical policy
+> bytes V1 at E2 with brain seam registration at `4dd3393`, source `2673bd2`; S3 added durable
+> v3 producer identity issuance/admission at E2; S2 added active control-v2 nonce/replay
+> enforcement; S1 added
+> the read-only R2003 command-line producer; `7822f4c` carried the C6 capture lifecycle proof;
+> P2-44 `9105ff5` added observability counters, P2b `661fb76` tightened wire-length decoding;
+> P8 source-truth `2129dcd` added only authority/quarantine disclosure comments; P8-I44 `e406cbb`
+> split nose drop causes by exclusive counter, counted detector allocation failures as detection
+> degradation, and named the lifecycle fresh-loss input; P8-I44-E3 `03bb86d` added an explicit
+> pipe-name seam and ran the real `-inject` exact-delta harness on a private pipe at E3;
+> `a26c573` removed a stale "production-ready" label and added an oversize-wire reject guard
+> in the Go Nose writer; `43a8bcc` made Go comment hygiene only; `7822f4c` changed capture
+> visibility, shutdown and monotonic-time producers — no rule, wire-layout or authority change).
+> The matrix has **not** been re-measured as a whole at `aa3b7b0` nor at its predecessors
+> `4dd3393` / `f1f89c1` / `4bc8244` / `493648f` / `7822f4c`. All E3/E4/E5 records at `43a8bcc`
+> and narrow E3/E4/E5 at `7822f4c` are HISTORICAL relative to `aa3b7b0` and prove only the
+> `-inject` pipe-reader lifecycle and exact deltas; they do not re-run the detection matrix,
+> soak, loss rate, install or signing. One narrow current-source result exists: R9006 has an
+> E6 PASS at `aa3b7b0` from the two loopback host_live tests with attributable rows
+> (`analysis/current-head/MASTER-AUDIT-LOOPBACK-BPF-E6-AA3B7B0-20261126.md`). The other E5/E6
+> rows below remain HISTORICAL at `f4cde3c`; no full current-source detection-matrix E5 is claimed.
+> `docs/portfolio/DETECTION_CATALOG.md` separates code-path 23/23 from host-evaluable 22/23
+> (R2003/FN-1); the generated 23-row projection is
+> [`docs/portfolio/DETECTION_MATRIX_CURRENT.md`](portfolio/DETECTION_MATRIX_CURRENT.md).
+>
+> **S1 (`493648f`, 2026-11-25).** The source half of FN-1 is closed at E2: the ETW helper
+> recovers `CommandLine` read-only from the started process on Kernel-Process `ProcessStart`
+> via `NtQueryInformationProcess` and emits the existing AEGT TLV kind 2; a Zig test proves
+> TLV decode -> `commandLine()` -> kernel_process automaton -> R2003 (hash `2485705370`).
+> No rule/wire/vector/authority change. Host-evaluable coverage remains **22/23** and every
+> E5/E6 row below stays HISTORICAL until a real installed-host `IEX` cradle run re-measures
+> the matrix; see `analysis/current-head/S1-R2003-CMDLINE-PRODUCER-20261125.md`.
+>
+> **NARROW CURRENT-SOURCE ADDENDUM (`aa3b7b0`).**
+> `analysis/current-head/R2003-CMDLINE-HOST-PROOF-E5-AA3B7B0-20261126.md` is a narrow E5
+> re-measurement of R2003 with one positive row and two negative controls, not a full
+> 23/23 host matrix. FN-1 remains the original measured-host census limit; it is neither
+> silently closed for the whole matrix nor re-opened as a source gap. Every other E5/E6 row
+> below stays HISTORICAL at this source. The 22/23 census is unchanged.
+
+> **S3 (`f1f89c1`) / S4 (`2673bd2`, seam `4dd3393`), 2026-11-26.** S3 added durable per-interface
+> v3 producer identity issuance in Go Nose and duplicate/regression refusal at Zig ingress at E2;
+> S4 added an additive `POLICY_CANONICAL_BYTES_V1` encoder with four-language byte equality at E2.
+> Neither changes a rule, wire layout, authority or host effect. Host E3/E5 proof of the rebuilt
+> S2/S3 components and migration of legacy policy hashes remain OPEN; see
+> `analysis/current-head/S3-PRODUCER-IDENTITY-EVIDENCE-20261125.md`,
+> `analysis/current-head/S4-CANONICAL-POLICY-BYTES-EVIDENCE-20261126.md`, and the owner-run
+> `analysis/current-head/OWNER-RUN-HOST-PROOF-RUNBOOK-20261126.md`. Every E5/E6 row below stays
+> HISTORICAL until the matrix is re-measured on the current source.
 
 > Records-only. This document does not change rules, sensors, source, build, or
 > any gate verdict. It states what is actually proven, at which E-level, and
 > what remains a declared intent — so that "modules PASS" is never read as
 > "every detection is proven".
-
-**Consistency pin:** `tests/security/test_rule_matrix_consistency.py` fails if a
-rule id, layer, severity or action in `configs/Rules.json` has no matching row
-here (or vice versa), or if a row lacks a proof or E-level cell. The pin does
-not upgrade any level: a row that says E1 stays E1.
 
 ## 1. Scope and vocabulary
 
@@ -56,7 +111,7 @@ Legend for "Proof": `SYN` = synthetic observe-only fixture (E1/E2),
 | R1005 hosts file mod | KERNEL_FILE | High | Block | FX-12 | BLOCK_CANDIDATE / FILE_RULE_PROOF | SYN | E1 |
 | R2001 Mimikatz execution | KERNEL_PROCESS | Critical | Drop | FX-13 | BLOCK_CANDIDATE / PROCESS_SENSOR_PROOF | SYN | E1 |
 | R2002 svchost hollowing | KERNEL_PROCESS | Critical | Drop | FX-14 | BLOCK_CANDIDATE / PROCESS_SENSOR_PROOF | SYN | E1 |
-| R2003 PowerShell cradle | KERNEL_PROCESS | Critical | Block | FX-15 | BLOCK_CANDIDATE / PROCESS_SENSOR_PROOF | SYN; **FP-1 CLOSED at E5, FN-1 OPEN** (§5) | E1 |
+| R2003 PowerShell cradle | KERNEL_PROCESS | Critical | Block | FX-15 | BLOCK_CANDIDATE / PROCESS_SENSOR_PROOF | SYN; **FP-1 CLOSED at E5, FN-1 OPEN** in the original host census (§5); narrow E5 re-measurement at `aa3b7b0` (§4 addendum) | E1 |
 | R2004 certutil abuse | KERNEL_PROCESS | High | Block | FX-16 | BLOCK_CANDIDATE / PROCESS_SENSOR_PROOF | SYN | E1 |
 | R2005 procdump harvest | KERNEL_PROCESS | Critical | Drop | FX-17 | BLOCK_CANDIDATE / PROCESS_SENSOR_PROOF | SYN | E1 |
 | R3001 Cobalt Strike pipe | L2_PIPE | Critical | Drop | FX-18 | BLOCK_CANDIDATE / PIPE_RULE_PROOF | SYN | E1 |

@@ -32,6 +32,8 @@ WIRE_MAX_PAYLOAD: int = 65536
 
 EVENT_MAGIC: int = 0x41454731     # "AEG1"
 EVENT_VERSION: int = 1
+EVENT_STRUCT_SIZE: int = 128       # in-memory layout tag, not wire length
+RES_OFF_CONFIDENCE: int = 15       # reserved[15] = detector confidence
 WIRE_PAYLOAD_SIZE: int = 109       # canonical event payload (v1, frozen)
 WIRE_FRAME_SIZE: int = WIRE_HEADER_SIZE + WIRE_PAYLOAD_SIZE  # 125
 
@@ -109,8 +111,8 @@ class PayloadEnvelope:
 
     @staticmethod
     def decode(data: bytes) -> "PayloadEnvelope":
-        if len(data) < V3_ENVELOPE_SIZE:
-            raise ValueError("short v3 envelope")
+        if len(data) != V3_ENVELOPE_SIZE:
+            raise ValueError("v3 envelope length mismatch")
         (flags, completeness, reserved, payload_len, original_len, crc,
          seq, epoch, generation, interface_id) = struct.unpack_from(V3_ENVELOPE_FORMAT, data, 0)
         # wire_v3.md: any non-zero reserved byte is rejected fail closed. The
@@ -162,6 +164,12 @@ def validate_v3_envelope(env: PayloadEnvelope, payload: bytes) -> None:
         if (env.capture_sequence or env.producer_epoch or
                 env.producer_generation or env.interface_id):
             raise ValueError("v3 provenance without valid flag")
+    else:
+        # V3-PRODUCER-IDENTITY-001: parity with Zig ingress; a partial tuple
+        # cannot be deduplicated safely.
+        if not (env.capture_sequence and env.producer_epoch and
+                env.producer_generation and env.interface_id):
+            raise ValueError("v3 partial provenance tuple")
 
 
 class PayloadType(IntEnum):
@@ -223,7 +231,7 @@ class PolicyAction(IntEnum):
 class CanonicalEvent:
     magic: int = EVENT_MAGIC
     version: int = EVENT_VERSION
-    struct_size: int = WIRE_PAYLOAD_SIZE
+    struct_size: int = EVENT_STRUCT_SIZE
     event_id: int = 0
 
     timestamp_ms: int = 0
@@ -354,22 +362,24 @@ class WireCodec:
 
     @staticmethod
     def decode_event(data: bytes) -> Optional[CanonicalEvent]:
-        """Decode CanonicalEvent from 109 (v1) or 133 (v2) bytes.
+        """Decode an exact-length CanonicalEvent frame.
 
-        Version-dispatched: v1 → frozen path (v6 sidecars stay zero);
-        v2 → full-address reconstruction. Anything else → None.
+        Length is exact per version (v1=109, v2=133, v3=165+payload_len).
+        A version/length disagreement is malformed and rejected (AUDIT-002).
         """
         if len(data) < WIRE_PAYLOAD_SIZE:
             return None
         version = struct.unpack_from("<H", data, 4)[0]
         if version == EVENT_VERSION:
+            if len(data) != WIRE_PAYLOAD_SIZE:
+                return None
             return WireCodec._decode_v1(data)
         if version == EVENT_VERSION_V3:
             return WireCodec._decode_v3(data)
         if version != EVENT_VERSION_V2:
             return None
-        if len(data) < WIRE_V2_PAYLOAD_SIZE:
-            return None  # v2 with 109 bytes is malformed, never truncated
+        if len(data) != WIRE_V2_PAYLOAD_SIZE:
+            return None  # v2 length must be exact, never truncated or over-long
         e = WireCodec._decode_v1(data, EVENT_VERSION_V2)
         if e is None:
             return None
@@ -395,6 +405,18 @@ class WireCodec:
          e.payload_length, e.payload_hash,
          paction, e.enforcement_status, e.defcon_impact, e.context_flags,
          e.reserved) = fields
+
+        # AEGIS-004b: v1 field gates (mirrors Zig/Go/brain; no wire change).
+        if e.struct_size != EVENT_STRUCT_SIZE:
+            return None
+        if not ((src <= 16) or src == 255):
+            return None
+        if not (etype <= 9 or etype == 0xFFFFFFFF):
+            return None
+        if paction > 5:
+            return None
+        if e.reserved[RES_OFF_CONFIDENCE] > 100:
+            return None
 
         try:
             e.source = EventSource(src)
@@ -550,8 +572,8 @@ class WireCodec:
             or WIRE_V3_HEADER_SIZE <= header.payload_length <= WIRE_V3_MAX_SIZE
         ):
             return None
-        if len(buf) < WIRE_HEADER_SIZE + header.payload_length:
-            return None
+        if len(buf) != WIRE_HEADER_SIZE + header.payload_length:
+            return None  # B4: exact frame length, no trailing bytes
 
         payload = buf[WIRE_HEADER_SIZE:WIRE_HEADER_SIZE + header.payload_length]
         computed_crc = zlib.crc32(payload) & 0xFFFFFFFF

@@ -1,4 +1,29 @@
-# Production Readiness — current HEAD (build source `a3acb97`, board at `b74cd32`)
+# Production Readiness — v1.1 branch (build source `a53eda8`)
+
+> **Document status: HISTORICAL (pre-release snapshot).** v1.1 was subsequently published with
+> 6/6 gates PASS (0 open) — see `V1.1-RELEASE-CLOSEOUT-20261122.md` and
+> `T20_100pct_audit.md`. The FAIL / NOT SHIPPABLE language below records the earlier candidate
+> only and is not the current release state.
+
+> **Reading rule.** The conditions below are the historical definition, not the gate board.  
+> Current product scope: [`docs/SCOPE.md`](../SCOPE.md); current board and per-gate status: [`release/release-status.json`](../../release/release-status.json).
+> The v1.1 **release-identity** board is `docs/gates/T20_100pct_audit.md` → SHIPPABLE, 6/6 PASS
+> (0 open), recorded at signed candidate `466a226` / build source `a53eda8`; release record
+> `analysis/current-head/V1.1-RELEASE-CLOSEOUT-20261122.md`. That board is immutable and is
+> **not** a re-run at the current build source `c01e809`. The current-source board is **5/6 PASS
+> with `soak_24h` OPEN — NOT SHIPPABLE**; see §6 and
+> `analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md`. No current-source soak or
+> E7 claim is made here.
+>
+> **Evidence-retention limit.** The board's `clean_host_e5` and `soak_24h` inputs are owner-attested
+> operator files under ignored `admin-evidence/`. They are not reproducible from a fresh clone;
+> see `EVIDENCE_INDEX.json` `artifact_retention` for the 18 archived / 30 unrecovered pointer split.
+
+> **Provenance.** Gates 1, 2, 4–8 were evidenced at build source `f4cde3c`
+> (candidate `b597e71`). The branch source is now `a53eda8` (additive E2 slices,
+> no host effect); the gate evidence has not been re-run on the host at
+> `a53eda8`, and gate 3 (soak) is **FAIL / NOT closed**. No release claim is
+> made for `a53eda8` until a new signed candidate passes an owner-named window.
 
 > Records-only. This document defines what "production ready" means for this
 > product, maps tests to evidence to gates, and records the operational
@@ -20,7 +45,7 @@ true at the same build source commit** (`git_source`, ADR-0008):
 4. `tools/host_preflight.py` PASS on the clean host (drivers Valid, 4/4 services
    RUNNING, topology PASS, duplicate-pair probe recorded).
 5. Release signature verifies on the **current candidate**
-   (`release/T20-final/b64a8de`) with the owner-approved anchor
+   (`release/T20-final/b597e71`) with the owner-approved anchor
    `txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5keJ6o=`; `waivers.json` empty.
 6. `tools/release_engineering.py --verify` → all recorded digests match.
 7. `tools/evidence_debt.py` → 0 new unnamed product files; `check_summary.py`
@@ -32,12 +57,13 @@ true at the same build source commit** (`git_source`, ADR-0008):
     gate closed. "Production ready" never means "blocking".
 11. On-call owner assigned for the release window and steady state (§4).
 
-As of 2026-12-04: gates 1, 2, 4, 5, 6, 7, 8 are evidenced and gate 3 (soak)
-**closed PASS** on the window `2026-12-03T20:17:17` → `2026-12-04T20:17:17`
-(checked at 24.17 h, 3057/3500 rows, no problems), so the board is **6/6
-SHIPPABLE with no open gates** (`analysis/current-head/SOAK-CLOSE-001-20261204.md`).
-Gate 9 is a recorded decision pending owner sign-off.
-**No tag and no GitHub Release without owner confirmation.**
+**Historical snapshot values (do not read as current):** as of this document, gates 1, 2, 4, 5, 6, 7, 8 are evidenced; gate 3 (soak) is
+**FAIL / NOT closed** — the window that started `2026-11-19T04:38:09` reached a
+terminal `SOAK_FAIL` at 18.03 h on the old signed candidate (`b597e71` / build
+source `f4cde3c`): daemon DEGRADED and `queue_dropped_total` 5177 over the 3500
+budget. A fresh window needs a **new signed candidate** and an owner-named
+baseline. Gate 9 is a recorded decision pending owner sign-off.
+**No tag and no GitHub Release until gate 3 and the board are 6/6.**
 
 ## 2. Scope truth (read before making any release claim)
 
@@ -56,12 +82,21 @@ Gate 9 is a recorded decision pending owner sign-off.
 
 | Gate | Test / tool | Evidence (path or ID) | E-level | Current? |
 |---|---|---|---|---|
-| `truth_artifacts` | `python tools/truth.py verify`; `tools/rebuild_truth.py` | `TRUTH_VALID` output; maps at `head_sha=f4cde3c` | E1 | yes — maps carry `a3acb97` |
-| `component_audit` | `zig build test --summary all` (3339 pass/10 skip/0 fail); `pytest tests/ -q --ignore=tests/test_e2e.py -m "not host_live"` (1400 pass/4 skip); `tests/runtime` (315/1); `test_aegisctl.py` (46/4 deselected); RULE-LAYER 5/5 | `analysis/current-head/` slice records; `build_manifest.json` | E2 | yes (build source `a3acb97`) |
-| `release_signature` | `tools/final_audit.py --release-check`; `sign_release.py --verify`; `verify_detached_signature` | `release/T20-final/b64a8de/signatures.json` (digest `D50F1523…`); anchor doc `docs/gates/RELEASE_TRUST_ANCHOR.md` | E7 (release verification only) | yes |
-| `clean_host_e5` | `tools/host_preflight.py`; `tools/upgrade_rollback.py`; driver thumbprint check; duplicate-pair probe | `admin-evidence/e5-clean-host-20261119-final/preflight-20261119.json`; `analysis/current-head/RB-024-F4CDE3C-20261119.md`; `RB-024-result.json` (674/674 digests) | E5 | yes |
-| `soak_24h` | `tools/host_soak_check.py --start 2026-12-03T20:17:17 --baseline analysis/current-head/soak-baseline-20261203.json --hours 24 --loss-budget 3500 --shed-budget 20000`; driven fail-closed by `scripts/close_soak_gate.cmd` | `admin-evidence/e5-soak-20261204/soak-24h.json` (local-only) with `soak-24h-final.json` beside it; verdict also in `docs/gates/T20_100pct_audit.json` | E5 | yes — PASS at 24.17/24.0 h, `SOAK-CLOSE-001` |
-| `evidence_debt` | `tools/evidence_debt.py`; `tools/check_summary.py` | 0 unnamed product files; `SUMMARY_VALID` | E1 | yes |
+| `truth_artifacts` | `python tools/truth.py verify`; `python scripts/check_summary.py` | `TRUTH_VALID` / `SUMMARY_VALID` at build source `c01e809` (check `git rev-parse HEAD` for the live records tip) | E1 | yes |
+| `component_audit` | `zig build test` (exit 0); `pytest -q -m "not host_live"` (1519 passed/1 skipped/18 deselected/27 subtests at `c01e809`); `go test ./...` (ok); RULE-LAYER 5/5 | `analysis/current-head/AEGIS-003-HEALTH-ADDITIVE-E2-20261128.md`; `build_manifest.json` (66/66 modules, 0 production failures) | E2 | yes at `c01e809` |
+| `release_signature` | `tools/final_audit.py --release-check`; `sign_release.py --verify`; `verify_detached_signature` | `release/T20-final/128c7f5/signatures.json` (digest `EBE91BB4…`, owner anchor `DCNPphsq…`, contains `c01e809`); `analysis/current-head/RELEASE-SIGNATURE-C01E809-20261128.md`. The `6c94b47` record is HISTORICAL. | E2 (release record verification only) | yes; published `v1.1`/`466a226` unchanged |
+| `clean_host_e5` | `tools/host_preflight.py`; `tools/upgrade_rollback.py`; driver thumbprint check; duplicate-pair probe | `admin-evidence/e5-clean-host-20261120-final/preflight-20261120.json` PASS, loader bound to pinned installer/runtime/driver hashes | E5 | yes (owner-attested, historical host window) |
+| `soak_24h` | `tools/host_soak_check.py --start <recorded> --hours 24 --baseline <snapshot>`; SYSTEM-scheduled owner finalizer with verified restore | **OPEN**: the 36.52 h PASS is HISTORICAL at `a53eda8` and predates `c01e809`. Four `aa3b7b0` windows carry no credit and are HISTORICAL at `c01e809`: three early voids (agent I/O; finalizer lost on server restart; owner-directed gaps-first void) plus `225843`, whose real finalizer verdict was `FAIL` (7 problems, generation change) and whose runtime was swapped at `21:47:03` by the stale `214622` finalizer. See `SOAK-ATTEMPT-VOID-AA3B7B0-20261126.md`, `SOAK-ATTEMPT-VOID-DEFER-AA3B7B0-20261126.md`, `SOAK-ATTEMPT-VOID-GAPS-FIRST-AA3B7B0-20261126.md`, `SOAK-225843-FINALIZER-FAIL-AA3B7B0-20261127.md`, `SOAK-VOID-LATE-FINALIZER-GAPS-FIRST-AA3B7B0-20261127.md` (all under `analysis/current-head/`); STOP-THE-LINE #55. | E0/E5 | **NOT PROVEN** — fresh, serialized window still required |
+| `evidence_debt` | `tools/evidence_debt.py`; `scripts/check_summary.py` | 0 unnamed product files; `SUMMARY_VALID` | E1 | yes |
+
+Current board: `python tools/final_audit.py --check` with `AEGIS_RELEASE_TRUSTED_PUBLIC_KEY=DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=` reports **5/6 PASS, `soak_24h` OPEN — NOT SHIPPABLE**. The `host_live` pytest pair is deliberately excluded from the local gate (`-m "not host_live"`); it passed only in the elevated current-source owner run and fails on the restored baseline. No test was relaxed or xfailed. One-page combined status: `analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md`.
+
+Current-source narrow E5 proofs for the canonical pipe reader and the R2003 producer are recorded
+in `PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md` and
+`R2003-CMDLINE-HOST-PROOF-E5-AA3B7B0-20261126.md`; they do not close a gate by themselves. The
+remaining non-soak gaps are `CLOSED as documented gap` in
+`analysis/current-head/REMAINING-GAPS-DISPOSITION-AA3B7B0-20261126.md` — a documentation status
+only. No evidence `status`, `level`, `result`, `status_basis` or gate verdict was promoted.
 
 Detection evidence references (supports `component_audit`, does not close a gate
 by itself): `DETECT-L4-001-20261116.md` (E5), `E6-BURST-001-20261114.md` (E6),
@@ -133,14 +168,15 @@ production SRE") and `RB-010`.
 
 ## 7. Completion gate
 
-The 24 h window returned PASS on 2026-12-04 (`SOAK-CLOSE-001`): the window
-artifact is `admin-evidence/e5-soak-20261204/soak-24h.json` with a copy at
-`soak-24h-final.json` beside it, `tools/final_audit.py --release-check` reports
-6/6 with no open gates, `EVIDENCE_INDEX.json` carries the closure entry, and
-`scripts/check_summary.py` reports `SUMMARY_VALID`. Tag `v1.1` and publish
-**only** after owner confirmation — never before.
-
-Changing `src/` from here re-opens the soak gate: a new build source needs its
-own rebuild, digest refresh and a full 24 h window before the board is 6/6
-again. A source edit is therefore not a records change and must not be mixed
-with one.
+When the owner finalizer returns the 24 h result: consume the recorded artifact
+at its actual path (do not reuse `soak-24h-f4cde3c-final.json`, which names a
+historical window). Accept it only with `verdict=PASS`, `elapsed_hours>=24`,
+`problems=[]` and `restore.verified=true`; then run `tools/final_audit.py --check`
+and re-read the resulting board. A PASS is a gate input, not an automatic
+6/6, not E7 and not a new release: re-run `check_summary.py --write` only if
+the evidence index is actually updated, and publish **only** after owner
+confirmation — never before. At build source `c01e809` the board is 5/6 with
+`soak_24h` OPEN and NOT SHIPPABLE. The `225843` result has been consumed and is
+`FAIL` with a mid-window runtime swap (#55); it is not a gate input that closes
+anything. A new window must be authorized and serialized before another verdict
+is evaluated.

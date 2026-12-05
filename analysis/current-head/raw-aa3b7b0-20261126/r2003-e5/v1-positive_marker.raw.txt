@@ -1,0 +1,25 @@
+{
+  "available": true,
+  "integrity": "ok",
+  "max_bytes": 32768,
+  "next_after": null,
+  "oldest_record_seq": 0,
+  "records": [
+    {
+      "direction": null,
+      "event_id": 2778,
+      "payload_len": 620,
+      "record_seq": 8755,
+      "rule_id": 2485705370,
+      "source": 10,
+      "source_name": "host_telemetry",
+      "source_space": "canonical",
+      "verified": true
+    }
+  ],
+  "records_matched": 1,
+  "records_returned": 1,
+  "ring_records": 15941,
+  "truncated": false,
+  "verified": true
+}

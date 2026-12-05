@@ -1,4 +1,10 @@
-# WFP IOCTL & Enforcement Status: IMPLEMENTED (lab-gated)
+# WFP IOCTL & Enforcement Status: HISTORICAL (lab-gated)
+
+> **Document status: HISTORICAL / SUPERSEDED.** The block-install description below belonged to an
+> earlier lab design. The current driver refuses `IOCTL_AEGIS_BLOCK_FLOW` at
+> `aegis_wfp.c:923-932`; the legacy block handler at `aegis_wfp.c:1171-1174` has no reachable
+> dispatch path, while startup can recover a pre-existing persistent filter (`:426-459`). See
+> `docs/architecture/SECURITY_BOUNDARIES.md` and `analysis/current-head/SOURCE_AUDIT-20261123.md`.
 
 Updated 2026-10-19; arbitration live-state note appended 2026-10-26
 (E5-C arbiter host proof). Supersedes the earlier "tracking-only" description
@@ -25,13 +31,16 @@ The WFP stack has two implemented layers:
      `IOCTL_AEGIS_READ_EVENTS` (read), `IOCTL_AEGIS_BLOCK_FLOW` (write),
      `IOCTL_AEGIS_GET_STATS` (read), `IOCTL_AEGIS_UNBLOCK_FLOW` (write),
      `IOCTL_AEGIS_QUERY_FILTER` (read);
-   - `IOCTL_AEGIS_BLOCK_FLOW` installs an exact-flow WFP filter
-     (remote IPv4 + port + protocol) with `FWP_ACTION_BLOCK` at
+   - **HISTORICAL / SUPERSEDED:** an earlier lab build installed an exact-flow
+     WFP filter (remote IPv4 + port + protocol) with `FWP_ACTION_BLOCK` at
      `FWPM_LAYER_ALE_AUTH_CONNECT_V4` for outbound (direction 0) or
-     `FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V4` for inbound capture
-     (direction 1), and returns its `filter_id`; unblock/query operate
-     on that id. The query input names the direction so an outbound
-     read-back can never attest an inbound filter.
+     `FWPM_LAYER_ALE_AUTH_RECV_ACCEPT_V4` for inbound (direction 1) and
+     returned a `filter_id`. The current driver does **not** install it:
+     `aegis_wfp.c:923-932` refuses `IOCTL_AEGIS_BLOCK_FLOW` with
+     `STATUS_NOT_SUPPORTED`; the handler at `:1171-1174` is unreachable from
+     dispatch. Startup can still recover a pre-existing persistent filter
+     (`:426-459`), which is why the current claim is "no reachable
+     host-effect creation path", not "no filter code exists".
 2. User-mode boundary:
    - `src/policy/wfp_ioctl.zig` is READ-ONLY telemetry transport
      (PEP-001): privileged block/unblock is prohibited in this module.
@@ -59,18 +68,25 @@ the owner explicitly (`src/capture/source_arbiter.zig`) and reports it in
 
 | mode | condition | Npcap rows | kernel rows |
 |---|---|---|---|
-| `npcap_primary` | Nose connected + ready and producing | submitted | drained, counted as shadow, NOT submitted |
+| `kernel_primary` | `AEGIS_CAPTURE_PRIMARY=kernel` opt-in and a kernel provider exists | **drained at the Nose submit point**, counted in `g_nose_shadow_frames`, NOT submitted | submitted |
+| `npcap_primary` | Nose connected + ready and producing (DEFAULT) | submitted | drained, counted as shadow, NOT submitted |
 | `kernel_fallback` | Nose absent, or Nose submitted-frame count stalled >= 10 s while the kernel keeps seeing rows | submitted if present | submitted (inbound + outbound) |
 | `split_lab` | `AEGIS_CAPTURE_SPLIT=1` opt-in, disjoint interfaces only | submitted | submitted |
 | `none` | neither source available | - | - |
 
-The kernel ring is always drained, even in shadow mode: a 2 MB ring must
-never overflow because the consumer disagreed with the mode. Shadow rows
-are evidence the kernel saw traffic the packet path did not deliver, and
-`g_wfp_shadow_rows` makes that countable instead of silent. Takeover is
-evidence-driven (kernel rows while the Nose submitted-frame counter stands still), so
-an idle network never flaps the mode; a resumed Nose stands the kernel
-back down before the next record is submitted.
+Both rings are always drained, even when their rows are shadowed: a full
+2 MB kernel ring or a blocked Nose pipe must never result from the consumer
+disagreeing with the mode. Shadow rows are evidence the losing source saw
+traffic the owner did not select; `g_wfp_shadow_rows` (kernel side) and
+`g_nose_shadow_frames` (Nose side, VISIBILITY-001) make both countable
+instead of silent. The Nose-side permission is **enforced at the submit
+point** (`packetSubmissionAllowed` in `nose_pipe_reader.zig`), not merely
+logged — an operator topology switch can never create a duplicate detection
+authority. Takeover is evidence-driven (kernel rows while the Nose
+submitted-frame counter stands still), so an idle network never flaps the
+mode; a resumed Nose stands the kernel back down before the next record is
+submitted. `AEGIS_CAPTURE_PRIMARY=kernel` supersedes `AEGIS_CAPTURE_SPLIT=1`
+and fails open to `npcap_primary` when no kernel provider exists.
 
 ## What gates enforcement today (by design)
 

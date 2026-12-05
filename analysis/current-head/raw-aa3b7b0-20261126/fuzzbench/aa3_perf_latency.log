@@ -1,0 +1,31 @@
+aegis_perf_bench.exe : AEGIS NIDS - Phase 41: Performance Benchmark Suite
+At line:1 char:253
++ ... TEXITCODE"; & zig-out\bin\aegis_perf_bench.exe latency > 'D:\aegis-tm ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (AEGIS NIDS - Ph...Benchmark Suite:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+=================================================
+
+
+================================================================================
+Performance Benchmark Report
+================================================================================
+
+Config: warmup=10, iterations=200
+
+--------------------------------------------------------------------------------
+  ProcessTracker (100 creates)                  200 ops       22157 ops/sec     45.13 us/op  p50=41300ns p95=66700ns 
+p99=72900ns
+  FileIntegrityStore (50 baselines + observes)      200 ops       62050 ops/sec     16.12 us/op  p50=15300ns 
+p95=19300ns p99=27400ns
+  RegistryWatchQueue (100 enqueues)             200 ops       81268 ops/sec     12.31 us/op  p50=12300ns p95=12300ns 
+p99=12400ns
+  Federation codec (10 encode+decode)           200 ops     1099505 ops/sec      0.91 us/op     209.7 MB/s  p50=900ns 
+p95=900ns p99=900ns
+  CrossNodeAggregator (50 reports)              200 ops      203273 ops/sec      4.92 us/op  p50=5000ns p95=7600ns 
+p99=9400ns
+  Full pipeline (4 events -> incidents)         200 ops       43404 ops/sec     23.04 us/op  p50=22900ns p95=23200ns 
+p99=25000ns
+--------------------------------------------------------------------------------
+

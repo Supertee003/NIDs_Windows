@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import ipaddress
+import math
 import os
 import socket
 import subprocess
@@ -100,7 +101,9 @@ def _query_daemon(command: str, payload: Optional[Dict[str, Any]] = None) -> Opt
     """Query the running Zig daemon; return None when it is unavailable."""
     if os.name != "nt":
         return None
-    request = {"command": command, "payload": payload or {}}
+    from ..envelope import build_v2_request
+
+    request_bytes = build_v2_request(command, payload)
     try:
         import ctypes
         from ctypes import wintypes
@@ -129,7 +132,6 @@ def _query_daemon(command: str, payload: Optional[Dict[str, Any]] = None) -> Opt
         if handle == invalid_handle:
             return None
         try:
-            request_bytes = json.dumps(request, separators=(",", ":")).encode("utf-8")
             sent = wintypes.DWORD(0)
             request_buf = ctypes.create_string_buffer(request_bytes)
             if not write_file(handle, request_buf, len(request_bytes), ctypes.byref(sent), None):
@@ -1079,12 +1081,27 @@ def _daemon_data_integrity(daemon_health: Dict[str, Any]) -> Dict[str, int]:
         "queue_dropped_total",
         "nose_frames_rejected",
         "nose_frames_dropped",
+        # issue #44: diagnostic subsets of the total. Projected for operators,
+        # never added to host_soak_check.LOSS_COUNTERS (that would double-count).
+        "nose_frames_dropped_framing",
+        "nose_frames_dropped_midframe",
+        "nose_frames_dropped_shape",
+        "nose_frames_dropped_capacity",
         "nose_pipe_errors",
+        # OBSERVABILITY-001 (issue #44): defensive pipeline counter, currently
+        # 0 because processEvent is infallible. Older daemons omit it; the
+        # projection stays without the field rather than fabricating a zero.
+        "pipeline_processing_errors",
         "minifilter_ring_dropped",
         "minifilter_pipeline_dropped",
         # LOSS-BUDGET-001: additive; older daemons omit it and the projection
         # simply stays without the field, which is why it is not defaulted to 0.
         "loss_budget",
+        # OBSERVABILITY-001: additive. shed_overload is a budgeted policy
+        # outcome (reported, never a degradation trigger). process_generation_ms
+        # pins counter-reset semantics to one daemon process generation.
+        "shed_overload",
+        "process_generation_ms",
     )
     projected: Dict[str, int] = {}
     for key in keys:
@@ -1093,6 +1110,64 @@ def _daemon_data_integrity(daemon_health: Dict[str, Any]) -> Dict[str, int]:
             continue
         projected[key] = value
     return projected
+
+
+def _daemon_detector_degradation(daemon_health: Dict[str, Any]) -> Dict[str, int]:
+    """Project detector allocation-failure counters without fabricating zeros.
+
+    P4-F6: these are detection-degradation signals, not event loss. A separate
+    object keeps them out of `data_integrity`, `data_loss_observed` and the
+    soak tool's loss counters. Older daemons omit the object entirely.
+    """
+    raw = daemon_health.get("detector_degradation")
+    if not isinstance(raw, dict):
+        return {}
+    keys = (
+        "correlator_errors",
+        "anomaly_detector_errors",
+        "threat_tracker_errors",
+    )
+    projected: Dict[str, int] = {}
+    for key in keys:
+        value = raw.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            continue
+        projected[key] = value
+    return projected
+
+
+def _daemon_resources(daemon_health: Dict[str, Any]) -> Dict[str, Any]:
+    """Project the additive sampled resources block from daemon health.
+
+    RESOURCE-TELEMETRY-001. cpu_percent is a float OR null (null = no previous
+    sample, never coerce to 0.0); byte fields and sampled_at_ms are non-negative
+    ints. A missing/malformed block stays empty rather than inventing a gauge.
+    """
+    raw = daemon_health.get("resources")
+    if not isinstance(raw, dict):
+        return {}
+    out: Dict[str, Any] = {}
+    for key in ("available", "seeded"):
+        value = raw.get(key)
+        if isinstance(value, bool):
+            out[key] = value
+    for key in ("working_set_bytes", "private_bytes", "sampled_at_ms"):
+        value = raw.get(key)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            continue
+        # sampled_at_ms == 0 is the producer's "no sample yet" sentinel.
+        if key == "sampled_at_ms" and value == 0:
+            continue
+        out[key] = value
+    if "cpu_percent" in raw:
+        value = raw["cpu_percent"]
+        if value is None:
+            out["cpu_percent"] = None
+        elif isinstance(value, (int, float)) and not isinstance(value, bool):
+            fvalue = float(value)
+            if math.isfinite(fvalue) and fvalue >= 0.0:
+                out["cpu_percent"] = fvalue
+    return out
 
 
 def get_health_payload() -> Dict[str, Any]:
@@ -1220,20 +1295,27 @@ def get_health_payload() -> Dict[str, Any]:
         ).upper()
         daemon_health_state = str(daemon_health.get("state", daemon_runtime_state)).upper()
         daemon_degraded = bool(daemon_health.get("degraded", False))
-        # CLI-STATE-001: the daemon owns two different states. `state` is the
-        # health contract, computed from live operational facts (workers,
-        # subsystems, data loss). `runtime_state` is the lifecycle state
-        # machine, which src/daemon.zig sets ONCE at startup and never
-        # re-promotes. The merge below stays fail-closed — a degraded lifecycle
-        # must not promote anything — but a lifecycle that contradicts a fully
-        # healthy health contract is a named condition an operator can act on,
-        # not an unattributable degradation.
+        # CLI-STATE-001 / P4-RUNTIME-TRUTH / P4-F7: the daemon owns two states.
+        # `state` is the health contract, computed from live facts (workers,
+        # subsystems, cumulative data loss). `runtime_state` is the lifecycle
+        # state machine: src/daemon.zig re-samples it every 5 s via
+        # reconcileLifecycle with `fresh_loss_observed` (loss since the previous
+        # poll), while health uses the cumulative loss budget. They can
+        # disagree in either direction. Both directions are named below; the
+        # merge stays fail-closed (a degraded surface never promotes).
         state_machine_disagrees = (
             daemon_runtime_state == "DEGRADED"
             and daemon_health_state == "RUNNING"
             and not daemon_degraded
             and workers_ready
             and canonical_subsystems_ready
+        )
+        # Opposite direction of the same gap: health still DEGRADED from a
+        # cumulative loss budget while the 5 s lifecycle sample is RUNNING.
+        health_state_disagrees = (
+            daemon_runtime_state == "RUNNING"
+            and daemon_health_state == "DEGRADED"
+            and not daemon_degraded
         )
         if "FAILED" in {computed_state, daemon_runtime_state, daemon_health_state}:
             effective_state = "FAILED"
@@ -1260,22 +1342,27 @@ def get_health_payload() -> Dict[str, Any]:
             "wfp": "READY" if shield_wfp_ready else "UNAVAILABLE",
             "error": None if shield_running else "rust_shield_not_ready",
         }
-        # `rust_pep` is the canonical enforcement authority.  Keep the old
-        # rust_shield projection only as a compatibility alias for clients
-        # that have not migrated yet; it is not a second subsystem/process.
+        # P4-RUNTIME-TRUTH: Rust PEP is the canonical DETECTION-ONLY policy
+        # evaluation authority. It mints evidence receipts; it never requests
+        # a host effect (AUTHORITY_MAP.json, RETIRE-HOST-EFFECT-001). Keep the
+        # old rust_shield projection only as a compatibility alias — it is not
+        # a second subsystem/process.
         rust_pep = dict(rust_shield)
         rust_pep["canonical"] = True
-        rust_pep["authority"] = "sole_enforcement_authority"
+        rust_pep["authority"] = "detection_only_policy_authority"
+        rust_pep["authority_model"] = "DETECTION_ONLY_NO_HOST_EFFECT"
         rust_shield["canonical"] = False
         rust_shield["alias_of"] = "rust_pep"
         return {
             "component": daemon_health.get("component", "core"),
-            "canonical_enforcement_authority": "rust_pep",
+            "canonical_detection_policy_authority": "rust_pep",
+            "authority_model": "DETECTION_ONLY_NO_HOST_EFFECT",
             "compatibility_aliases": {"rust_shield": "rust_pep"},
             "state": effective_state,
             "runtime_state": daemon_health.get("runtime_state", daemon_health.get("state", "DEGRADED")),
             "state_machine_state": daemon_runtime_state,
             "state_machine_disagrees": state_machine_disagrees,
+            "health_state_disagrees": health_state_disagrees,
             "rules_loaded": int(daemon_health.get("rules_loaded", 0) or 0),
             "policies_loaded": int(daemon_health.get("policies_loaded", 0) or 0),
             # CLI-SHOW-158: forward the daemon traffic gauges for operator
@@ -1317,6 +1404,12 @@ def get_health_payload() -> Dict[str, Any]:
             "workers": workers,
             "data_plane": data_plane,
             "data_integrity": _daemon_data_integrity(daemon_health),
+            # P4-F6: detection degradation is real but is not ingress loss.
+            # Keep it in its own additive object on older daemons it stays {}.
+            "detector_degradation": _daemon_detector_degradation(daemon_health),
+            # RESOURCE-TELEMETRY-001: sampled off the hot path; additive and
+            # empty on older daemons (no fabricated zero gauges).
+            "resources": _daemon_resources(daemon_health),
             "endpoint_ownership": summarize_endpoint_ownership(get_endpoint_ownership_cached()),
             "exactly_once": exactly_once,
         }
@@ -1347,7 +1440,8 @@ def _diagnostic_health_payload(reason: str) -> Dict[str, Any]:
     }
     return {
         "component": "control_api",
-        "canonical_enforcement_authority": "rust_pep",
+        "canonical_detection_policy_authority": "rust_pep",
+        "authority_model": "DETECTION_ONLY_NO_HOST_EFFECT",
         "compatibility_aliases": {"rust_shield": "rust_pep"},
         "state": "DEGRADED",
         "pid": os.getpid(),
@@ -1368,11 +1462,13 @@ def _diagnostic_health_payload(reason: str) -> Dict[str, Any]:
         },
         "subsystems": subsystem_payload,
         "data_integrity": {},
+        "detector_degradation": {},
         "tier3": {"ready": False, "state": "UNAVAILABLE"},
         "rust_pep": {
             "state": "UNAVAILABLE",
             "canonical": True,
-            "authority": "sole_enforcement_authority",
+            "authority": "detection_only_policy_authority",
+            "authority_model": "DETECTION_ONLY_NO_HOST_EFFECT",
             "pep_ready": False,
             "policy_authority": False,
             "provider_ready": False,

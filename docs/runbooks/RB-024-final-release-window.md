@@ -1,11 +1,26 @@
 ﻿# RB-024 — Final release window (install → prove → soak)
 
+> **⚠ HISTORICAL PINS — DO NOT EXECUTE THIS RUNBOOK LITERALLY FOR THE ACTIVE
+> RELEASE.** The candidate/installer/digest values below still name the retired
+> `b597e71` / `f4cde3c` window (installer `360B9C06...`). The active signed
+> candidate is **`466a226`** (build source `a53eda8`) and the only current
+> authority is
+> `analysis/current-head/SOAK-WINDOW-466A226-20261120.md` with its
+> `apply-466a226-and-preflight.ps1`, `reset-soak-baseline-466a226.ps1` and
+> `soak-466a226.ps1` helpers. This document is retained only as the **procedure
+> template** (order, 24 h hours, 3500/20000 budgets, baseline semantics).
+> `clean_host_e5` was re-opened by the hash-binding change and is re-closed by
+> the mandatory `reset-soak-baseline-466a226.ps1`; after that only `soak_24h`
+> remains. Do not infer the current gate count from anything below this banner.
+
 **Type:** Deployment / Release proof
 **Module:** `release_closeout`
 **Status:** OPERATOR ACTION (needs an elevated session; the soak needs 24 h of wall clock)
 **State (2026-12-04):** HISTORICAL procedure — run for build source `f4cde3c` / candidate `b597e71`. The gate has since closed on the `a3acb97` / `b64a8de` candidate with a 6/6 board and no open gates (`analysis/current-head/SOAK-CLOSE-001-20261204.md`). Read the steps below as the recorded procedure, not as current host state.
 
-This is the one window that turns `release: 5/6 gates` into a shippable release.
+**Historical procedure value (do not read as current):** this was the one window that turned the
+retired candidate's `release: 5/6 gates` into a shippable release. The current board is
+`docs/gates/T20_100pct_audit.md` (SHIPPABLE, 6/6 PASS, 0 open).
 Everything in it changes the host, so it is done once, in order, and nothing
 else touches the machine until the soak closes.
 
@@ -175,7 +190,7 @@ $env:AEGIS_RELEASE_TRUSTED_PUBLIC_KEY = 'txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5k
 python tools\final_audit.py --release-check
 ```
 
-## Result — 2026-11-19 (steps 1-6, current build source)
+## Result — 2026-11-19 (steps 1-6, build source `f4cde3c` at that time)
 
 `admin-evidence/e5-clean-host-20261119-final/RB-024-result.json` records the
 clean rerun against `release/T20-final/b597e71` on build source `f4cde3c`:
@@ -212,10 +227,10 @@ and both JSON measurements retained.
 
 ## Verification
 
-6/6 PASS is the release condition. Record the final delta path, the preflight
-path and the duplicate-measurement verdict in `EVIDENCE_INDEX.json` in the same
+6/6 PASS was the release condition for that retired candidate. Record the final delta path, the
+preflight path and the duplicate-measurement verdict in `EVIDENCE_INDEX.json` in the same
 commit that flips the board. A window that ends `IN_PROGRESS`, or whose newest
-artifact is a FAIL, is not verification — the board stays at 5/6.
+artifact is a FAIL, is not verification — that historical board stayed at 5/6.
 
 ## Rollback
 

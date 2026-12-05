@@ -63,7 +63,7 @@ pub const CanonicalEvent = extern struct {
     // --- Detection Results ---
     event_type: EventType,  // BLOCK/MATCH/FORWARD/IP_BLOCKED/REJECTED
     severity: u8,           // 0=Low, 1=Medium, 2=High, 3=Critical
-    rule_id: u32,           // Rule hash (SipHash64 from P-04)
+    rule_id: u32,           // Rule ID hash (FNV-1a, src/pipeline/rule_loader.zig)
     ruleset_version: u64,   // Which ruleset version matched
 
     // --- Payload Reference ---
@@ -524,6 +524,12 @@ pub fn validateV3Envelope(env: *const V3Envelope, payload: []const u8) bool {
     if (!env.provenanceValid()) {
         if (env.capture_sequence != 0 or env.producer_epoch != 0 or
             env.producer_generation != 0 or env.interface_id != 0) return false;
+    } else {
+        // V3-PRODUCER-IDENTITY-001: a producer-valid frame must carry a
+        // complete identity tuple. A partial tuple cannot be deduplicated
+        // safely, so it fails closed instead of being inferred.
+        if (env.capture_sequence == 0 or env.producer_epoch == 0 or
+            env.producer_generation == 0 or env.interface_id == 0) return false;
     }
     return true;
 }
@@ -594,18 +600,20 @@ pub fn serializeV2(event: *const CanonicalEvent, src6: [16]u8, dst6: [16]u8, buf
 
 /// Dispatch on the version field: v1 → frozen path (sidecars null),
 /// v2 → full-address reconstruction, anything else → null.
-/// v2 frames must carry the full tail; version==2 with 109 bytes is
-/// malformed (fail closed, never silently truncate).
+/// Every version is length-exact: v1 = 109, v2 = 133,
+/// v3 = 165 + payload_len. A version/length disagreement is malformed
+/// (fail closed, never silently truncate: AUDIT-002).
 pub fn deserializeDispatch(bytes: []const u8) ?DecodedFrame {
     if (bytes.len < WIRE_PAYLOAD_SIZE) return null;
     const ver = std.mem.readInt(u16, bytes[4..][0..2], .little);
     if (ver == EVENT_VERSION) {
+        if (bytes.len != WIRE_PAYLOAD_SIZE) return null;
         const event = deserializeFromBytes(bytes) orelse return null;
         return .{ .event = event, .src_ipv6 = null, .dst_ipv6 = null };
     }
     if (ver == EVENT_VERSION_V3) return deserializeV3(bytes);
     if (ver != EVENT_VERSION_V2) return null;
-    if (bytes.len < WIRE_V2_PAYLOAD_SIZE) return null;
+    if (bytes.len != WIRE_V2_PAYLOAD_SIZE) return null;
     const event = decodeFields(bytes) orelse return null;
     if (event.magic != EVENT_MAGIC) return null;
     if (event.struct_size != EVENT_SCHEMA_SIZE) return null;
@@ -764,9 +772,9 @@ pub fn serializeToBytes(event: *const CanonicalEvent, buf: []u8) !usize {
 
 /// Deserialize bytes into CanonicalEvent via explicit field-by-field decoding.
 /// STEP 2: No pointer cast, no alignment dependency.
-/// Frozen v1 path: 109-byte frames with version 1 (plus in-memory size).
+/// Frozen v1 path: exactly 109-byte frames with version 1.
 pub fn deserializeFromBytes(bytes: []const u8) ?CanonicalEvent {
-    if (bytes.len < WIRE_PAYLOAD_SIZE) return null;
+    if (bytes.len != WIRE_PAYLOAD_SIZE) return null;
     const event = decodeFields(bytes) orelse return null;
     if (!validate(&event)) return null;
     return event;
@@ -1457,20 +1465,19 @@ test "v3 shared vector 007 encodes byte-identical across languages" {
     try std.testing.expect(validateDecodedFrame(&frame));
 }
 
-test "over-length v1 frame decodes as v1 (version authoritative)" {
-    // Hardening parity with Go/Python/C++: version 1 with trailing bytes
-    // decodes on the frozen v1 path (first 109 bytes, tail ignored).
+test "over-length v1 frame is rejected (exact length authoritative)" {
+    // AUDIT-002: version 1 with trailing bytes is malformed. Accepting it
+    // silently discarded evidence (e.g. a v3 frame whose version byte was
+    // corrupted to 1); the receiver must fail closed and let the pipe
+    // reader count nose_frames_rejected.
     var ev = v6ProbeEvent();
     var buf: [WIRE_PAYLOAD_SIZE]u8 = undefined;
     _ = try serializeToBytes(&ev, &buf);
     var long: [WIRE_V2_PAYLOAD_SIZE]u8 = undefined;
     @memcpy(long[0..WIRE_PAYLOAD_SIZE], &buf);
     for (long[WIRE_PAYLOAD_SIZE..], 0..) |*b, i| b.* = @intCast(i);
-    const frame = deserializeDispatch(&long).?;
-    try std.testing.expectEqual(EVENT_VERSION, frame.event.version);
-    try std.testing.expect(frame.src_ipv6 == null);
-    try std.testing.expect(frame.dst_ipv6 == null);
-    try std.testing.expectEqual(ev.source_ip, frame.event.source_ip);
+    try std.testing.expect(deserializeDispatch(&long) == null);
+    try std.testing.expect(deserializeFromBytes(&long) == null);
 }
 
 test "TCP flags transport lane is valid, exact, and absence-distinct" {
@@ -1620,8 +1627,19 @@ test "v3 rejects tampered envelope and mismatched payload" {
     bad[WIRE_PAYLOAD_SIZE] = 1;
     try std.testing.expect(deserializeDispatch(bad[0..n]) == null);
 
-    // Extra trailing bytes are rejected: v3 length is exact.
+    // A frame one byte short of the exact v3 length is rejected.
     try std.testing.expect(deserializeDispatch(buf[0 .. n - 1]) == null);
+
+    // Extra trailing bytes are rejected: v3 length is exact (B1).
+    try std.testing.expect(deserializeDispatch(buf[0 .. n + 1]) == null);
+
+    // A v3-sized frame relabelled v1/v2 must not be downgraded into a
+    // metadata-only event: exact length is enforced per declared version.
+    for ([_]u16{ EVENT_VERSION, EVENT_VERSION_V2 }) |forged| {
+        bad = buf;
+        std.mem.writeInt(u16, bad[4..][0..2], forged, .little);
+        try std.testing.expect(deserializeDispatch(bad[0..n]) == null);
+    }
 
     // Reserved envelope byte is pinned to 0 by wire_v3.md. The encoder always
     // writes 0, so a set byte is a corrupt/foreign frame, not an extension.
@@ -1648,5 +1666,34 @@ test "validateDecodedFrame rejects v3/v1 shape mixing" {
     // A correctly shaped v3 frame passes.
     const ok = DecodedFrame{ .event = ev3, .src_ipv6 = null, .dst_ipv6 = null, .envelope = env, .payload = &payload };
     try std.testing.expect(validateDecodedFrame(&ok));
+}
+
+test "V3-PRODUCER-IDENTITY-001: provenance-valid requires a complete identity tuple" {
+    const payload = [_]u8{ 1, 2, 3 };
+    const base = V3Envelope{
+        .flags = V3PayloadFlags.PAYLOAD_PRESENT | V3PayloadFlags.PROVENANCE_VALID,
+        .completeness = .complete,
+        .payload_len = payload.len,
+        .original_len = payload.len,
+        .payload_crc32 = std.hash.Crc32.hash(&payload),
+        .capture_sequence = 7,
+        .producer_epoch = 11,
+        .producer_generation = 2,
+        .interface_id = 0xCAFE,
+    };
+    try std.testing.expect(validateV3Envelope(&base, &payload));
+
+    var partial = base;
+    partial.capture_sequence = 0;
+    try std.testing.expect(!validateV3Envelope(&partial, &payload));
+    partial = base;
+    partial.producer_epoch = 0;
+    try std.testing.expect(!validateV3Envelope(&partial, &payload));
+    partial = base;
+    partial.producer_generation = 0;
+    try std.testing.expect(!validateV3Envelope(&partial, &payload));
+    partial = base;
+    partial.interface_id = 0;
+    try std.testing.expect(!validateV3Envelope(&partial, &payload));
 }
 

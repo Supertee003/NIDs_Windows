@@ -33,6 +33,8 @@ static constexpr size_t   WIRE_MAX_PAYLOAD    = 65536;
 
 static constexpr uint32_t EVENT_MAGIC         = 0x41454731u; // "AEG1"
 static constexpr uint16_t EVENT_VERSION       = 1;
+static constexpr uint16_t EVENT_STRUCT_SIZE   = 128; // in-memory layout tag, not wire length
+static constexpr size_t   RES_OFF_CONFIDENCE  = 15;  // reserved[15] = detector confidence
 static constexpr size_t   WIRE_PAYLOAD_SIZE   = 109; // canonical event payload (v1, frozen)
 static constexpr size_t   WIRE_FRAME_SIZE     = WIRE_HEADER_SIZE + WIRE_PAYLOAD_SIZE; // 125
 
@@ -310,9 +312,20 @@ inline size_t aegis_wire_encode_event(uint8_t* buf, size_t buf_len, const Canoni
     return off; // 109
 }
 
-// Decode CanonicalEvent from bytes[0..109]. Returns true on success, false on validation failure.
+// Decode a CanonicalEvent v1 frame: exactly 109 bytes. Returns true on
+// success, false on validation failure (AUDIT-002: no trailing-byte tolerance).
 inline bool aegis_wire_decode_event(const uint8_t* bytes, size_t bytes_len, CanonicalEvent& out) {
-    if (bytes_len < WIRE_PAYLOAD_SIZE) return false;
+    if (bytes_len != WIRE_PAYLOAD_SIZE) return false;
+    // AEGIS-004b: v1 field gates (mirrors Zig/Go/brain; no wire change).
+    if (bytes[6] != (EVENT_STRUCT_SIZE & 0xFFu) ||
+        bytes[7] != static_cast<uint8_t>(EVENT_STRUCT_SIZE >> 8)) return false;
+    const uint8_t source_raw = bytes[32];
+    if (!((source_raw <= 16) || source_raw == 255)) return false;
+    const uint32_t event_type_raw = read_u32_le(bytes + 57);
+    if (!(event_type_raw <= 9 || event_type_raw == 0xFFFFFFFFu)) return false;
+    const uint8_t policy_action_raw = bytes[86];
+    if (policy_action_raw > 5) return false;
+    if (bytes[93 + RES_OFF_CONFIDENCE] > 100) return false;
     size_t off = 0;
 
     out.magic          = read_u32_le(bytes + off); off += 4;
@@ -393,7 +406,7 @@ inline size_t aegis_wire_encode_event_v2(uint8_t* buf, size_t buf_len, const Can
 // Decode a v2 frame (133 bytes) with full-address reconstruction.
 // Returns true on success, false on any validation failure.
 inline bool aegis_wire_decode_event_v2(const uint8_t* bytes, size_t bytes_len, CanonicalEvent& out) {
-    if (bytes_len < WIRE_V2_PAYLOAD_SIZE) return false;
+    if (bytes_len != WIRE_V2_PAYLOAD_SIZE) return false;
     // Decode the v1 prefix with the frozen validator, then lift the
     // version gate: decode_event demands schema 1.
     uint8_t prefix[WIRE_PAYLOAD_SIZE];
@@ -459,6 +472,10 @@ inline bool aegis_v3_envelope_valid(const V3Envelope& env, const uint8_t* payloa
     if ((env.flags & V3_FLAG_PROVENANCE_VALID) == 0) {
         if (env.capture_sequence != 0 || env.producer_epoch != 0 ||
             env.producer_generation != 0 || env.interface_id != 0) return false;
+    } else {
+        // V3-PRODUCER-IDENTITY-001: parity with Zig ingress.
+        if (env.capture_sequence == 0 || env.producer_epoch == 0 ||
+            env.producer_generation == 0 || env.interface_id == 0) return false;
     }
     return true;
 }
@@ -501,6 +518,8 @@ inline bool aegis_wire_decode_event_v3(const uint8_t* bytes, size_t bytes_len,
                                        CanonicalEvent& out, V3Envelope& env,
                                        const uint8_t** payload, size_t* payload_len) {
     if (bytes_len < WIRE_V3_HEADER_SIZE) return false;
+    // B3: the v1-prefix patch below must not relabel a foreign version.
+    if (read_u16_le(bytes + 4) != EVENT_VERSION_V3) return false;
     uint8_t prefix[WIRE_PAYLOAD_SIZE];
     ::memcpy(prefix, bytes, WIRE_PAYLOAD_SIZE);
     write_u16_le(prefix + 4, EVENT_VERSION);
@@ -541,12 +560,14 @@ inline bool aegis_wire_decode_event_v3(const uint8_t* bytes, size_t bytes_len,
     return true;
 }
 
-// Version-dispatched decode: 109-byte v1 (sidecars zeroed), 133-byte v2, or
-// a bounded v3 frame. For v3 the caller supplies envelope/payload outputs.
+// Version-dispatched decode with exact length per version: v1 = 109,
+// v2 = 133, v3 = 165 + payload_len. A version/length disagreement fails
+// closed (AUDIT-002). For v3 the caller supplies envelope/payload outputs.
 inline bool aegis_wire_decode_event_dispatch(const uint8_t* bytes, size_t bytes_len, CanonicalEvent& out) {
     if (bytes_len < WIRE_PAYLOAD_SIZE) return false;
     uint16_t ver = (uint16_t)bytes[4] | ((uint16_t)bytes[5] << 8);
     if (ver == EVENT_VERSION) {
+        if (bytes_len != WIRE_PAYLOAD_SIZE) return false;
         bool ok = aegis_wire_decode_event(bytes, bytes_len, out);
         if (!ok) return false;
         ::memset(out.src_ipv6, 0, 16);
@@ -590,7 +611,11 @@ inline size_t aegis_wire_encode_frame(uint8_t* buf, size_t buf_len, const Canoni
     return WIRE_FRAME_SIZE;
 }
 
-// Decode a complete wire frame. Returns true on success, false on validation failure.
+// Decode a complete LEGACY WEV1 container. No production caller: the live
+// Nose pipe uses a 4-byte length prefix plus the raw canonical frame. Kept as
+// a test-only compatibility helper, now with the same exact-length,
+// version-dispatched guards as the live codecs (B5). Never count this helper
+// as live pipe coverage.
 inline bool aegis_wire_decode_frame(const uint8_t* buf, size_t buf_len, CanonicalEvent& out) {
     if (buf_len < WIRE_HEADER_SIZE) return false;
 
@@ -600,17 +625,15 @@ inline bool aegis_wire_decode_frame(const uint8_t* buf, size_t buf_len, Canonica
     if (h.magic != WIRE_MAGIC) return false;
     if (h.version != WIRE_VERSION) return false;
     if (h.payload_type != static_cast<uint16_t>(PayloadType::canonical_event)) return false;
-    if (h.payload_length != WIRE_PAYLOAD_SIZE && h.payload_length != WIRE_V2_PAYLOAD_SIZE) return false;
-    if (buf_len < WIRE_HEADER_SIZE + h.payload_length) return false;
+    if (h.payload_length < WIRE_PAYLOAD_SIZE) return false;
+    if (buf_len != WIRE_HEADER_SIZE + h.payload_length) return false;  // no trailing bytes
 
-    // Verify CRC32.
+    // Verify CRC32 over the declared payload only.
     uint32_t computed_crc = aegis_crc32(buf + WIRE_HEADER_SIZE, h.payload_length);
     if (computed_crc != h.crc32) return false;
 
-    // Decode canonical event (version-dispatched).
-    if (h.payload_length == WIRE_PAYLOAD_SIZE)
-        return aegis_wire_decode_event(buf + WIRE_HEADER_SIZE, h.payload_length, out);
-    return aegis_wire_decode_event_v2(buf + WIRE_HEADER_SIZE, h.payload_length, out);
+    // Decode canonical event through the live exact-length dispatcher (v1/v2/v3).
+    return aegis_wire_decode_event_dispatch(buf + WIRE_HEADER_SIZE, h.payload_length, out);
 }
 
 } // namespace aegis

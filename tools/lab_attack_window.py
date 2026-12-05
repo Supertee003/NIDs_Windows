@@ -158,7 +158,7 @@ def event_log_path() -> Path:
     if override:
         return Path(override)
     candidates = [
-        Path(r"C:\Windows\System32\logs\aegis_core.ndjson"),
+        Path(r"D:\AEGIS\logs\aegis_core.ndjson"),
         REPO / "logs" / "aegis_core.ndjson",
     ]
     best: Path | None = None

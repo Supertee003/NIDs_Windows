@@ -24,8 +24,10 @@ now split, and the second half is computed from recorded artifacts:
   * `clean_host_e5`     — a post-install preflight artifact whose verdict is PASS
     and whose boot-task loader lives under the install directory (owner: needs a
     clean Windows host),
-  * `soak_24h`          — a soak artifact with `required_hours >= 24`, verdict
-    PASS and no problems (time: the current window is in progress),
+  * `soak_24h`          — a soak artifact declaring `required_hours >= 24`,
+    observing `elapsed_hours >= required_hours`, ordered `soak_start`/
+    `checked_at`, verdict PASS and no problems (V&R-03/V&R-08: a declared
+    24 h rule is not proof that 24 h were observed),
   * `evidence_debt`     — the unnamed-product-file ratchet has not grown.
 
 Every gate is fail-closed: an absent artifact is an open gate, never a pass, and
@@ -334,10 +336,13 @@ PROD_CLASSES = {"production", "security"}
 INSTALL_DIR = r"C:\Program Files\AEGIS NIDS"
 SOAK_HOURS = 24.0
 # Paths whose change means the runtime a soak measured is no longer this build.
-RUNTIME_PATHS = (
-    "src", "nose", "brain", "ts_policy", "shared", "contracts", "drivers", "go",
-    "build.zig", "CMakeLists.txt", "Cargo.toml", "rust-src",
-)
+# V&R-01: never keep a second boundary here. `tools/truth.py` is the canonical
+# ADR-0008 definition; importing it prevents a future configs/Cargo.lock/WDK
+# change from moving build source without invalidating release freshness.
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+from truth import SOURCE_PATHS as RUNTIME_PATHS  # noqa: E402
 
 
 def parse_timestamp(value) -> dt.datetime | None:
@@ -461,19 +466,44 @@ def evaluate_clean_host(artifacts: list[dict]) -> dict:
         match = re.search(r"(20\d{6})", path)
         return (match.group(1) if match else "", path)
 
-    for art in sorted(passing, key=date_key, reverse=True):
-        loader = str(art.get("loader") or "")
-        if INSTALL_DIR.lower() in loader.lower():
-            return {
-                "ok": True,
-                "detail": f"{art.get('path')} PASS with the loader under {INSTALL_DIR}",
-            }
-    if passing:
+    required = {
+        "image_hash_runtime", "image_hash_wfp", "image_hash_minifilter", "installer_hash",
+    }
+    ordered = sorted(passing, key=date_key, reverse=True)
+    installed_loader = [
+        a for a in ordered if INSTALL_DIR.lower() in str(a.get("loader") or "").lower()
+    ]
+    if passing and not installed_loader:
         return {
             "ok": False,
             "detail": "the only PASS artifacts have a boot-task loader outside the install "
                       "directory, i.e. they describe a hand-fixed lab host, not an install",
         }
+    bound = [
+        a for a in installed_loader
+        if required.issubset(a.get("binding_checks") or {})
+        and all(a["binding_checks"][k] for k in required)
+    ]
+    if bound:
+        art = bound[0]
+        return {
+            "ok": True,
+            "detail": f"{art.get('path')} PASS with the loader under {INSTALL_DIR}, "
+                      "bound to the pinned installer/runtime/driver hashes",
+        }
+    if installed_loader:
+        missing_binding = any(
+            not required.issubset(a.get("binding_checks") or {})
+            for a in installed_loader
+        )
+        detail = (
+            "the PASS artifacts predate the installer/driver hash binding "
+            "(re-run host_preflight.py with the current tool)"
+            if missing_binding else
+            "the PASS artifacts have wrong or unreadable installer/driver hashes; "
+            "the installed bytes are not the signed candidate"
+        )
+        return {"ok": False, "detail": detail}
     names = ", ".join(str(a.get("path")) for a in artifacts[:3])
     failed = next((a.get("failed") for a in artifacts if a.get("failed")), [])
     return {
@@ -483,10 +513,11 @@ def evaluate_clean_host(artifacts: list[dict]) -> dict:
 
 
 def evaluate_soak(artifacts: list[dict]) -> dict:
-    """A 24 h claim needs a 24 h artifact that is not older than the build."""
+    """A 24 h claim needs 24 observed hours on an artifact covering this build."""
     candidates = [
         art for art in artifacts
         if isinstance(art.get("required_hours"), (int, float))
+        and not isinstance(art.get("required_hours"), bool)
         and art["required_hours"] >= SOAK_HOURS
     ]
     if not candidates:
@@ -498,6 +529,14 @@ def evaluate_soak(artifacts: list[dict]) -> dict:
     problems = newest.get("problems") or []
 
     if str(newest.get("verdict")).upper() == "PASS" and not problems:
+        elapsed = newest.get("elapsed_hours")
+        if (not isinstance(elapsed, (int, float)) or isinstance(elapsed, bool)
+                or elapsed < newest["required_hours"]):
+            return {
+                "ok": False,
+                "detail": (f"{label}, but observed elapsed_hours is not a valid duration "
+                           "at or above the declared requirement"),
+            }
         if newest.get("stale") is True:
             return {"ok": False,
                     "detail": f"{label} but it predates the current runtime source commit; "
@@ -506,6 +545,14 @@ def evaluate_soak(artifacts: list[dict]) -> dict:
             return {"ok": False,
                     "detail": f"{label}, but the runtime source commit time is unreadable, "
                               "so freshness cannot be established"}
+        start = parse_timestamp(newest.get("soak_start"))
+        checked = parse_timestamp(newest.get("checked_at"))
+        if start is None or checked is None or checked < start:
+            return {
+                "ok": False,
+                "detail": (f"{label}, but soak_start/checked_at are missing, unreadable, "
+                           "or out of order"),
+            }
         return {"ok": True, "detail": f"{label} with no problems"}
 
     detail = label + (f", problems {problems}" if problems else "")
@@ -542,8 +589,14 @@ def release_gates(facts: dict) -> list[dict]:
         add(gate_id, result.get("ok") is True, owner, result.get("detail") or "unreadable")
 
     truth = facts.get("truth") or {}
-    add("truth_artifacts", truth.get("ok") is True, "none",
-        truth.get("detail") or "tools/truth.py verify did not run")
+    evidence_index = facts.get("evidence_index") or {}
+    add("truth_artifacts",
+        truth.get("ok") is True and evidence_index.get("ok") is True,
+        "none",
+        "; ".join(filter(None, [
+            truth.get("detail") or "tools/truth.py verify did not run",
+            evidence_index.get("detail") or "scripts/check_summary.py did not run",
+        ])))
 
     component = facts.get("component") or {}
     add("component_audit", component.get("ok") is True, "none",
@@ -627,6 +680,21 @@ def release_verdict(gates: list[dict]) -> dict:
         "unwaived": [g["id"] for g in unwaived],
         "owners": sorted({g["owner"] for g in open_gates if g["owner"] != "none"}),
     }
+
+
+def release_exit(verdict: dict, accept_waivers: bool) -> tuple[int, str | None]:
+    """V&R-08: an owner waiver is never a green release-check exit."""
+    if verdict["shippable"]:
+        return 0, None
+    if accept_waivers and verdict["shippable_with_waiver"]:
+        return 2, (
+            "WAIVED_NOT_SHIPPABLE: not a full shippable release; owner waiver on "
+            f"{', '.join(verdict['waived'])} is unproven (exit 2, never green)"
+        )
+    return 1, (
+        "FAIL: release gates open: "
+        f"{', '.join(verdict['unwaived'] or verdict['open'])}"
+    )
 
 
 # ── artifact collection (the only I/O in this half) ────────────────────────
@@ -713,6 +781,24 @@ def collect_release_facts(repo: Path = REPO) -> dict:
     except (OSError, subprocess.SubprocessError) as exc:
         facts["truth"] = {"ok": False, "detail": f"truth.py did not run: {exc}"}
 
+    # P3-EVIDENCE-HONESTY: TRUTH_VALID alone did not notice 48 unopenable
+    # evidence pointers. Run the read-only index validator as a second input
+    # to the SAME truth gate; the release board stays at six gates.
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(repo / "scripts" / "check_summary.py")],
+            capture_output=True, text=True, timeout=300, cwd=str(repo),
+        )
+        tail = (proc.stdout or proc.stderr).strip().splitlines()
+        verdict = next(
+            (line for line in reversed(tail)
+             if line.startswith("SUMMARY_VALID") or line.startswith("EVIDENCE_INDEX INVALID")),
+            f"exit {proc.returncode}",
+        )
+        facts["evidence_index"] = {"ok": proc.returncode == 0, "detail": verdict}
+    except (OSError, subprocess.SubprocessError) as exc:
+        facts["evidence_index"] = {"ok": False, "detail": f"check_summary.py did not run: {exc}"}
+
     runtime_commit, source_time = _runtime_source(repo)
     facts["runtime_commit"] = runtime_commit
 
@@ -762,6 +848,14 @@ def collect_release_facts(repo: Path = REPO) -> dict:
             "verdict": data.get("verdict"),
             "failed": data.get("failed") or [],
             "loader": boot.get("task_to_run"),
+            # PREFLIGHT-BINDING-001: a verdict without these checks predates the
+            # hash binding and cannot prove which bytes were installed.
+            "binding_checks": {
+                str(c.get("id")): bool(c.get("ok"))
+                for c in (data.get("checks") or [])
+                if isinstance(c, dict)
+                and str(c.get("id") or "").startswith(("image_hash_", "installer_hash"))
+            },
         })
     facts["preflights"] = preflights
 
@@ -781,6 +875,11 @@ def collect_release_facts(repo: Path = REPO) -> dict:
             "elapsed_hours": data.get("elapsed_hours"),
             "required_hours": data.get("required_hours"),
             "problems": data.get("problems") or [],
+            # SOAK-FACT-CARRY-001: evaluate_soak checks that soak_start and
+            # checked_at are ordered. Dropping soak_start here made every
+            # freshly recorded window fail at that check even when the JSON
+            # artifact carried both timestamps.
+            "soak_start": data.get("soak_start"),
             "checked_at": data.get("checked_at"),
             "stale": stale,
         })
@@ -924,15 +1023,10 @@ def main() -> int:
         print("FAIL: the component audit is incomplete", file=sys.stderr)
         return 1
     if args.release_check:
-        if verdict["shippable"]:
-            return 0
-        if args.accept_waivers and verdict["shippable_with_waiver"]:
-            print(f"FAIL: not a full shippable release; shipping with owner waiver on "
-                  f"{', '.join(verdict['waived'])} (unproven)", file=sys.stderr)
-            return 0
-        print(f"FAIL: release gates open: {', '.join(verdict['unwaived'] or verdict['open'])}",
-              file=sys.stderr)
-        return 1
+        code, error = release_exit(verdict, args.accept_waivers)
+        if error:
+            print(error, file=sys.stderr)
+        return code
     return 0
 
 

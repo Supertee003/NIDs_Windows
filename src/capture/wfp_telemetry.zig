@@ -65,10 +65,12 @@ pub const ParsedRecord = struct {
     rule_id: u32,
     severity: u8,
     payload: []const u8,
-    /// Null is absence of WFP flag evidence, not an observed zero byte.
-    tcp_flags: ?u8 = null,
     src_ipv6: ?[16]u8 = null,
     dst_ipv6: ?[16]u8 = null,
+    /// Raw TCP flags observed by the kernel sensor. Null means no evidence
+    /// (inbound WFP, non-TCP, or a failed transport-header gather), which
+    /// keeps L4 FLAGS rules from matching zero-filled metadata.
+    tcp_flags: ?u8 = null,
 
     /// Ring advance for this record (EVT-213: the 48-byte header plus
     /// everything the header's payload_length claims, always). For v6 rows
@@ -108,14 +110,8 @@ pub fn parseRecord(buf: []const u8) ?ParsedRecord {
         .rule_id = hdr.rule_id,
         .severity = sev,
         .payload = buf[@sizeOf(H)..total],
+        .tcp_flags = wfp_ioctl.wfpTcpFlags(hdr),
     };
-    // The 48-byte header layout is frozen. The driver sets bit1 only after
-    // validating an outbound TCP header, then stores raw flags in reserved's
-    // low byte. Inbound WFP rows leave this absent because their layer data
-    // begins after the transport header.
-    if ((hdr.flags & wfp_ioctl.EVENT_FLAG_TCP_FLAGS_VALID) != 0) {
-        rec.tcp_flags = @truncate(hdr.reserved & 0xff);
-    }
     if ((hdr.flags & FLAG_V6_SIDECAR) != 0) {
         // Acceptance is fail-closed: BOTH sidecar halves must be present.
         // A record flagged v6 whose claimed payload is shorter than the
@@ -149,7 +145,11 @@ pub fn decodedFrame(rec: ParsedRecord) canonical.DecodedFrame {
     ce.layer_id = rec.layer_id;
     ce.rule_id = rec.rule_id;
     ce.severity = rec.severity;
-    if (rec.tcp_flags) |tcp_flags| canonical.setTcpFlags(&ce, tcp_flags);
+    // RULE-COVERAGE-001: carry the kernel-observed TCP flags through the
+    // existing additive ContextFlags lane. No wire layout change; absence
+    // stays null so the queue sidecar is 0 ("no evidence") and L4 FLAGS
+    // rules cannot fire on a zero-filled field.
+    if (rec.tcp_flags) |flags| canonical.setTcpFlags(&ce, flags);
     if (rec.src_ipv6 != null) {
         ce.version = canonical.EVENT_VERSION_V2;
         ce.context_flags |= canonical.CONTEXT_V6_TRUNCATED;
@@ -173,12 +173,14 @@ fn captureSplitOptIn() bool {
     return v.len > 0 and !std.mem.eql(u8, v, "0") and !std.mem.eql(u8, v, "false");
 }
 
-/// Explicit primary-source selector. Only `wfp` opts in; availability is
-/// still decided by the arbiter, so this cannot claim a missing provider.
-fn wfpPrimaryOptIn() bool {
+/// VISIBILITY-001: explicit operator opt-in for kernel-primary ingress.
+/// Default is off — the normal posture remains one authority (Npcap). The
+/// value must name `kernel`; any other value (incl. absent) keeps Nose
+/// primary, so a typo cannot silently change the capture topology.
+pub fn capturePrimaryKernelOptIn() bool {
     const v = std.process.getEnvVarOwned(std.heap.page_allocator, "AEGIS_CAPTURE_PRIMARY") catch return false;
     defer std.heap.page_allocator.free(v);
-    return std.ascii.eqlIgnoreCase(v, "wfp");
+    return std.ascii.eqlIgnoreCase(v, "kernel");
 }
 
 fn logModeTransition(last: *source_arbiter.Mode, d: source_arbiter.Decision) void {
@@ -196,8 +198,13 @@ fn logModeTransition(last: *source_arbiter.Mode, d: source_arbiter.Decision) voi
 /// quiet, exit on supervisor stop. Driver-absent hosts sleep-retry and
 /// stamp the labeled `unavailable` provider state (queue.stats renders
 /// it). When the packet path owns ingress, kernel records are still
-/// drained but counted as shadow rows and never submitted — one
-/// authority at a time, no duplicated flow accounting.
+/// drained but counted as shadow rows and never submitted — normally one
+/// authority at a time, no duplicated flow accounting. DOCUMENTED EXCEPTION
+/// (F4): `kernel_fallback` with reason `nose_stalled` admits BOTH sources
+/// (`packet_may_submit=true`, `kernel_may_submit=true`) for the bounded
+/// stall-recovery window; duplicate flow rows are possible there and the
+/// mode/reason pair is published for control-plane visibility. `nose_absent`
+/// remains kernel-only.
 pub fn telemetryLoop(stopSignal: *std.atomic.Value(bool)) void {
     var ring: [RING_BUF]u8 = undefined;
     diag.info("[WFP TELEMETRY] loop starting (submit-only, no inspect/block)", .{});
@@ -205,7 +212,10 @@ pub fn telemetryLoop(stopSignal: *std.atomic.Value(bool)) void {
     var arbiter = source_arbiter.Arbiter{};
     var last_mode: source_arbiter.Mode = .undecided;
     const split_lab = captureSplitOptIn();
-    const wfp_primary = wfpPrimaryOptIn();
+    const kernel_primary = capturePrimaryKernelOptIn();
+    if (split_lab and kernel_primary) {
+        diag.warn("[WFP TELEMETRY] AEGIS_CAPTURE_PRIMARY=kernel supersedes AEGIS_CAPTURE_SPLIT=1; kernel owns ingress alone", .{});
+    }
     while (!stopSignal.load(.acquire)) {
         switch (rust_pep.read_events_status(&ring)) {
             .no_provider => {
@@ -224,7 +234,7 @@ pub fn telemetryLoop(stopSignal: *std.atomic.Value(bool)) void {
                     .kernel_available = false,
                     .kernel_row = false,
                     .split_lab = split_lab,
-                    .wfp_primary = wfp_primary,
+                    .kernel_primary = kernel_primary,
                     .now_ms = std.time.milliTimestamp(),
                 });
                 source_arbiter.publish(d);
@@ -250,7 +260,7 @@ pub fn telemetryLoop(stopSignal: *std.atomic.Value(bool)) void {
                         .kernel_available = true,
                         .kernel_row = false,
                         .split_lab = split_lab,
-                        .wfp_primary = wfp_primary,
+                        .kernel_primary = kernel_primary,
                         .now_ms = std.time.milliTimestamp(),
                     });
                     source_arbiter.publish(d);
@@ -272,7 +282,7 @@ pub fn telemetryLoop(stopSignal: *std.atomic.Value(bool)) void {
                             .kernel_available = true,
                             .kernel_row = true,
                             .split_lab = split_lab,
-                            .wfp_primary = wfp_primary,
+                            .kernel_primary = kernel_primary,
                             .now_ms = std.time.milliTimestamp(),
                         });
                         source_arbiter.publish(d);
@@ -344,38 +354,36 @@ test "outbound kernel records carry direction=1 into the canonical event" {
     try std.testing.expectEqual(@as(u32, 0xCB00710A), rec.dest_ip);
 }
 
-test "WFP TCP flag validity byte reaches canonical context lane" {
-    var buf: [48]u8 = [_]u8{0} ** 48;
-    std.mem.writeInt(u32, buf[20..24], 0, .little);
-    buf[16] = 6; // TCP
-    buf[17] = 1; // outbound
-    buf[19] = wfp_ioctl.EVENT_FLAG_TCP_FLAGS_VALID;
-    buf[32] = 0x29; // FIN|PSH|URG; reserved low byte is the sidecar
-
-    const rec = parseRecord(&buf) orelse return error.TestUnexpectedResult;
-    try std.testing.expectEqual(@as(?u8, 0x29), rec.tcp_flags);
-    const frame = decodedFrame(rec);
-    try std.testing.expectEqual(@as(?u8, 0x29), canonical.getTcpFlags(&frame.event));
-}
-
-test "WFP TCP flag absence is not fabricated as a valid zero" {
-    var buf: [48]u8 = [_]u8{0} ** 48;
-    buf[16] = 6; // TCP
-    buf[17] = 1; // outbound
-    buf[32] = 0; // no evidence bit, even though reserved is zero
-
-    const rec = parseRecord(&buf) orelse return error.TestUnexpectedResult;
-    try std.testing.expect(rec.tcp_flags == null);
-    const frame = decodedFrame(rec);
-    try std.testing.expect(canonical.getTcpFlags(&frame.event) == null);
-}
-
 test "parseRecord rejects truncation instead of partial-submit" {
     var tiny: [10]u8 = [_]u8{0} ** 10;
     try std.testing.expect(parseRecord(&tiny) == null);
     var hdr_only: [48]u8 = [_]u8{0} ** 48;
     hdr_only[20] = 8; // claims 8 payload bytes, none present
     try std.testing.expect(parseRecord(&hdr_only) == null);
+}
+
+test "RULE-COVERAGE-001: WFP TCP flags meta reaches the L4 matcher" {
+    const l4 = @import("../pipeline/l4_matcher.zig");
+    while (pipeline_queue.popEvent() != null) {}
+
+    var buf: [48]u8 = [_]u8{0} ** 48;
+    std.mem.writeInt(u32, buf[4..8], 0x0A000001, .little);
+    std.mem.writeInt(u16, buf[14..16], 4444, .little);
+    buf[16] = 6; // TCP
+    buf[17] = 1; // outbound (the only direction with flags evidence)
+    std.mem.writeInt(u32, buf[32..36], wfp_ioctl.WFP_TCP_FLAGS_PRESENT | 0x02, .little);
+
+    const rec = parseRecord(&buf) orelse return error.TestUnexpectedResult;
+    try std.testing.expectEqual(@as(?u8, 0x02), rec.tcp_flags);
+
+    const frame = decodedFrame(rec);
+    try std.testing.expectEqual(@as(?u8, 0x02), canonical.getTcpFlags(&frame.event));
+    try std.testing.expect(pipeline_queue.pushDecodedFrame(&frame, rec.payload));
+
+    const q = pipeline_queue.popEvent() orelse return error.TestUnexpectedResult;
+    try std.testing.expectEqual(@as(u8, 0x02), q.tcp_flags);
+    const rule = l4.Rule{ .rule_id = 0x9006, .protocol = 6, .flags_value = 0x02 };
+    try std.testing.expect(l4.matches(&rule, q.ev.src_port, q.ev.dst_port, q.ev.protocol, q.tcp_flags));
 }
 
 test "EVT-213: records advance by the 48-byte wrapped header stride" {

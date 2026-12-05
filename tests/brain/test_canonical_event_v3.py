@@ -62,6 +62,17 @@ def test_brain_rejects_non_zero_reserved_byte():
         ce.decode(bytes(raw))
 
 
+def test_brain_rejects_v3_frame_forged_as_v1_or_v2():
+    # AUDIT-002: a corrupted version byte must not turn an evidence-bearing
+    # v3 frame into a metadata-only v1/v2 event. Length is exact per version.
+    raw = _vector("event_v3_007.bin")
+    for forged_version in (1, 2):
+        mutated = bytearray(raw)
+        mutated[4:6] = forged_version.to_bytes(2, "little")
+        with pytest.raises(ValueError):
+            ce.decode(bytes(mutated))
+
+
 def test_brain_v1_and_v2_vectors_stay_metadata_only():
     v2 = ce.decode(_vector("event_v2_006.bin"))
     assert len(v2.src_ipv6) == 16
@@ -71,6 +82,36 @@ def test_brain_v1_and_v2_vectors_stay_metadata_only():
     v1 = ce.decode(_vector("event_v1_001.bin"))
     assert v1.src_ipv6 == b"\x00" * 16
     assert v1.payload_bytes == b""
+
+
+def test_brain_v1_field_gates_reject_untrusted_ordinals():
+    # AEGIS-004b: brain must agree with Zig/Go/reference Python on v1
+    # struct_size, enum ordinals and confidence (no wire layout change).
+    from shared.wire.wire_codec import RES_OFF_CONFIDENCE
+
+    raw = _vector("event_v1_001.bin")
+    assert ce.decode(raw) is not None
+
+    mutations = (
+        ("struct_size", 6, (109).to_bytes(2, "little")),
+        ("source", 32, bytes([17])),
+        ("event_type", 57, (10).to_bytes(4, "little")),
+        ("policy_action", 86, bytes([6])),
+        ("confidence", 93 + RES_OFF_CONFIDENCE, bytes([101])),
+    )
+    for label, offset, blob in mutations:
+        bad = bytearray(raw)
+        bad[offset:offset + len(blob)] = blob
+        with pytest.raises(ValueError):
+            ce.decode(bytes(bad))
+
+    edges = bytearray(raw)
+    edges[6:8] = ce.IN_MEMORY_STRUCT_SIZE.to_bytes(2, "little")
+    edges[32] = 255
+    edges[57:61] = (0xFFFFFFFF).to_bytes(4, "little")
+    edges[86] = 5
+    edges[93 + RES_OFF_CONFIDENCE] = 100
+    assert ce.decode(bytes(edges)) is not None
 
 
 def test_brain_v3_vectors_match_the_reference_python_codec():
@@ -86,3 +127,17 @@ def test_brain_v3_vectors_match_the_reference_python_codec():
         assert brain.source_ip == reference.source_ip
         assert brain.dest_port == reference.dest_port
         assert brain.payload_bytes == reference.payload_bytes
+
+
+def test_brain_rejects_partial_provenance_tuple():
+    # V3-PRODUCER-IDENTITY-001: parity with Zig ingress and wire_v3.md.
+    from dataclasses import replace
+
+    ev = ce.decode(_vector("event_v3_007.bin"))
+    assert ev.payload_flags & ce.V3_FLAG_PROVENANCE_VALID
+    ce.validate_v3_envelope(ev)
+    for field in ("capture_sequence", "producer_epoch",
+                  "producer_generation", "interface_id"):
+        partial = replace(ev, **{field: 0})
+        with pytest.raises(ValueError, match="partial provenance tuple"):
+            ce.validate_v3_envelope(partial)

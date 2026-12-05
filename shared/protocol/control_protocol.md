@@ -3,13 +3,19 @@
 **Contract ID:** CONTROL_PROTOCOL
 **Version:** 1.0
 **Status:** FROZEN
+
+> This header describes the frozen **v1** section below only. The daemon speaks
+> **v2** ("Version 2 (ACTIVE...)" near the end of this file); v1 is history, not
+> the active wire path. Freshness and `(request_id, nonce)` replay are declared
+> in v1 and are **not enforced** on active v2.
+
 **Languages:** TypeScript, Python, Zig
 
 ## Purpose
 
 Defines the control-plane IPC protocol between CLI/TUI/Web and Zig Runtime.
 TypeScript/Python submit commands; Zig validates and executes.
-Privileged actions flow through Rust PEP (never direct to WFP).
+Privileged actions flow through Rust PEP (never direct to WFP). *(v1 historical posture; active v2 block/quarantine handlers refuse host effects — detection-only, see `src/control/handler_registry.zig:2197-2208`.)*
 
 ## Transport
 
@@ -143,6 +149,9 @@ mutation/postcondition flags.
 | `policy.validate` | READ | no | Validate policies |
 | `policy.verify` | OPERATE | no | Verify policy signatures |
 | `policy.simulate` | OPERATE | no | Simulate policy execution |
+| `policy.enable` | PRIVILEGED | yes | Enable policy evidence verdicts; gates only the evidence label, never detection or a host effect (read-back postcondition) |
+| `policy.disable` | PRIVILEGED | yes | Disable policy evidence verdicts; detection, forensic records and PEP branch are unchanged (read-back postcondition) |
+| `policy.reload` | PRIVILEGED | yes | Re-read `configs/policies.json` and atomically swap the live evidence-verdict set; counter moves only after the swap |
 | `forensics.list` | READ | no | List forensic records |
 | `forensics.show` | READ | no | Show forensic record |
 | `forensics.verify` | OPERATE | no | Verify forensic integrity |
@@ -174,6 +183,34 @@ Records written before direction metadata was available report `null`.
 
 Legacy aliases (accepted, same command): `status`, `health`, `health.check`,
 `version`.
+
+### v2 request envelope (ACTIVE, enforced at dispatch)
+
+Every v2 request on `\\.\pipe\aegis_control` MUST be one JSON object with:
+
+```json
+{
+  "command": "system.health",
+  "payload": {},
+  "protocol_version": 2,
+  "request_id": "<32 hex chars>",
+  "nonce": "<32 hex chars>",
+  "issued_at_ms": <integer unix milliseconds>
+}
+```
+
+`src/control/handler_registry.zig` rejects a missing/unknown
+`protocol_version`, a malformed `nonce`, and an `issued_at_ms` outside the
+symmetric 60-second freshness window. `src/control/replay_guard.zig` consumes
+each nonce once in a bounded 1024-entry ring; an exact replay answers
+`REPLAY_DENIED`. Caller role is **never** read from JSON — it comes from the
+impersonated Windows token. The ring is process-local: a daemon restart resets
+it, which is an explicit limitation until a persisted replay ledger exists.
+No HMAC is used: the pipe ACL plus token impersonation authenticate the caller,
+so a shared secret would add a key-distribution fiction rather than authority.
+
+All active Python producers use `tools/aegisctl/envelope.py`; hand-built
+literal control requests are no longer valid v2 requests.
 
 Honest-state notes (read before automating these):
 - `runtime.start` is an idempotent assertion against the serving owner; it

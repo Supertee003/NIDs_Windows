@@ -1,0 +1,13 @@
+{
+  "available": true,
+  "integrity": "ok",
+  "max_bytes": 32768,
+  "next_after": null,
+  "oldest_record_seq": 0,
+  "records": [],
+  "records_matched": 0,
+  "records_returned": 0,
+  "ring_records": 8725,
+  "truncated": false,
+  "verified": true
+}

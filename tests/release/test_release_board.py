@@ -38,6 +38,7 @@ INSTALL = r"C:\Program Files\AEGIS NIDS"
 def facts(**over) -> dict:
     base = {
         "truth": {"ok": True, "detail": "TRUTH_VALID"},
+        "evidence_index": {"ok": True, "detail": "SUMMARY_VALID"},
         "component": {"ok": True, "detail": "modules 66/66"},
         "signatures": [
             {
@@ -63,6 +64,12 @@ def facts(**over) -> dict:
                 "verdict": "PASS",
                 "failed": [],
                 "loader": f'powershell.exe -File "{INSTALL}\\scripts\\boot-sequence.ps1"',
+                "binding_checks": {
+                    "image_hash_runtime": True,
+                    "image_hash_wfp": True,
+                    "image_hash_minifilter": True,
+                    "installer_hash": True,
+                },
             }
         ],
         "soaks": [
@@ -72,6 +79,7 @@ def facts(**over) -> dict:
                 "elapsed_hours": 24.4,
                 "required_hours": 24.0,
                 "problems": [],
+                "soak_start": "2026-11-15T09:00:00",
                 "checked_at": "2026-11-16T09:00:00",
                 "stale": False,
             }
@@ -111,6 +119,17 @@ def test_a_fully_evidenced_release_is_shippable() -> None:
     verdict = TOOL_MOD.release_verdict(TOOL_MOD.release_gates(facts()))
     assert verdict["shippable"] is True
     assert verdict["open"] == []
+
+
+def test_an_invalid_evidence_index_keeps_the_truth_gate_closed() -> None:
+    """P3-EVIDENCE-HONESTY: six gates stay six, but TRUTH_VALID is not enough."""
+    opened = gates(evidence_index={"ok": False, "detail": "EVIDENCE_INDEX INVALID"})
+    assert opened["truth_artifacts"]["ok"] is False
+    assert "EVIDENCE_INDEX INVALID" in opened["truth_artifacts"]["detail"]
+    assert len(TOOL_MOD.release_gates(facts())) == len(opened) == 6
+    assert TOOL_MOD.release_verdict(
+        TOOL_MOD.release_gates(facts(evidence_index={"ok": False, "detail": "invalid"}))
+    )["shippable"] is False
 
 
 def test_a_complete_component_audit_alone_never_closes_the_release() -> None:
@@ -274,6 +293,20 @@ def test_a_lab_host_pass_does_not_close_the_clean_host_gate() -> None:
     gate = opened["clean_host_e5"]
     assert gate["ok"] is False
     assert "outside the install directory" in gate["detail"]
+
+
+def test_an_unbound_pass_does_not_close_the_clean_host_gate() -> None:
+    """PREFLIGHT-BINDING-001: a verdict written before the installer/driver hash
+    binding cannot prove which bytes were installed, even with a good loader."""
+    opened = gates(preflights=[{
+        "path": "admin-evidence/e5-clean-host-20261120-final/preflight-20261120.json",
+        "verdict": "PASS",
+        "failed": [],
+        "loader": f'powershell.exe -File "{INSTALL}\\scripts\\boot-sequence.ps1"',
+    }])
+    gate = opened["clean_host_e5"]
+    assert gate["ok"] is False
+    assert "predate the installer/driver hash binding" in gate["detail"]
 
 
 def test_a_failed_preflight_names_the_open_check() -> None:

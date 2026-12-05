@@ -1,35 +1,110 @@
 # AEGIS Kernel NIDS for Windows
+
+[![Release v1.1](https://img.shields.io/badge/release-v1.1-2ea44f)](https://github.com/Supertee003/NIDs_Windows/releases/tag/v1.1)
+[![Scope: detection-only](https://img.shields.io/badge/scope-detection--only-blue)](docs/portfolio/ARCHITECTURE_EN.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 AEGIS is a Windows-native, kernel-assisted network intrusion detection system. It combines kernel network telemetry, host telemetry, rule matching, policy evaluation, operator control, and forensic evidence in one supervised runtime. Production behavior is detection-only: findings are recorded and explained, not applied as host blocking or quarantine.
 
-> **Release status:** The repository is maintained with production-grade contracts, authority boundaries, runbooks, and acceptance gates. The current release is approved for development, qualification, and observe-only operation. Enforcement activation is permanently outside the production product scope; historical IPS/WFP proof material is retained only as historical or lab evidence.
+> **Release status:** The repository is maintained with production-oriented contracts, authority boundaries, runbooks, and acceptance gates. The current release is approved for development, qualification, and observe-only operation. Enforcement activation is permanently outside the production product scope; historical IPS/WFP proof material is retained only as historical or lab evidence.
+>
+> **Canonical scope lock:** [`docs/SCOPE.md`](docs/SCOPE.md) — **AEGIS Kernel NIDS, detection-only / observe-only**, no production fleet deployment before qualification, no automatic blocking, no process termination, no host isolation, no IPS claim. It applies to this README, runtime, capability manifest, operations guide, demo and release notes. Status always comes from [`release/release-status.json`](release/release-status.json), never from a copied gate count.
 
-### Project 2 Runtime Gate
+## AEGIS in 60 seconds
 
-Before starting any Kali qualification probe, run the single fail-closed preflight:
+**Windows-native, kernel-assisted Network Intrusion Detection System — detection-only.** AEGIS
+watches real Windows network and host activity, normalizes it into one canonical event format,
+matches 23 rules, records a policy decision as evidence, and writes hash-chained forensic records.
+It records and explains findings; it never blocks, quarantines, or mutates the host.
 
-```powershell
-powershell -ExecutionPolicy Bypass `
-  -File .\scripts\project2_runtime_gate.ps1
-```
+![AEGIS NIDS live operator console](docs/portfolio/images/dashboard.png)
 
-The gate writes health, readiness, snapshot, enforcement-status, and a result receipt under `admin-evidence`. It passes only when the daemon is `RUNNING`, `degraded=false`, all 22 rules are active, forensic verification is true, the Go Nose worker is connected, and enforcement remains `detection-only` with `prevention_gate=closed`. If it fails, do not start the Kali probes.
+*Live, read-only operator console on the lab host. This snapshot reports `runtime=DEGRADED`;
+the `responder state DEGRADED` line is the control API echoing that daemon health state
+(`tools/aegisctl/api/control_api.py:974-980`), not an independent root cause. All runtime
+subsystems report `RUNNING` and the console shows authoritative daemon data.*
 
-### Unified Command Control Center
+| Question | Answer |
+|---|---|
+| What does it do? | Packet capture → canonical event → detect → policy evidence → forensic record → operator view |
+| Why is it interesting? | One runtime spanning six language families with a strict boundary: no layer may promote "detected" into "blocked" |
+| Stack | Zig runtime spine · Go packet acquisition · C/C++ Windows adapters (C and C++ are two toolchains in one family) · Rust detection-only PEP + crypto · Python analytics · TypeScript advisory policy authoring (no runtime artifact) |
+| Scale | 23 detection rules across L4, L7, kernel file/process, and pipe layers; 12M+ events observed on the current lab host ([measured values](docs/portfolio/OBSERVED_PERFORMANCE.md)) |
+| Proof | [`v1.1` release](https://github.com/Supertee003/NIDs_Windows/releases/tag/v1.1) — **published immutable identity only (HISTORICAL relative to current source):** SHIPPABLE, **6/6 gates PASS (0 open)**, 36.52 h owner-run soak PASS, 674/674 artifact hashes verified against **one** Ed25519 signature over `SHA256SUMS`; 1,471 Python tests (two-phase run at build source `a53eda8`, 0 skipped). `open=0` means zero gates open, not zero gates passed. Single source of status: [`release/release-status.json`](release/release-status.json); scope: [`docs/SCOPE.md`](docs/SCOPE.md) |
+| Boundary | observe-only; prevention gate closed; `host_effect_capable=false`; no WFP enforcement in production |
 
-AEGIS provides one unified operator control surface backed by the
-authenticated Zig control daemon. The operator surfaces do not create a
-second runtime authority.
+> **Current source vs published release.** The `v1.1` proof row above is the immutable published
+> release identity (`466a226` / `a53eda8`). The current build source is `aa3b7b0`; its additive
+> signed record is `release/T20-final/6c94b47`, and the current-source board is **5/6 PASS with
+> `soak_24h` OPEN — NOT SHIPPABLE**. Narrow `aa3b7b0` proofs cover the loopback E6 pair, S2
+> replay denial, S3 durable identity and a 100/s loopback load; no full Windows E5, soak, driver
+> or E7 claim is made. Details:
+> [`analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md`](analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md).
 
-Use the following commands from the repository root:
+*Counting convention: "six language families" groups C and C++ as one adapter family. The
+repository contains seven language toolchains (Zig, Go, C, C++, Rust, Python, TypeScript);
+TypeScript is advisory-only and emits no production artifact.*
 
-```powershell
-python tools\aegisctl.py snapshot
-python scripts\aegis_console_pro.py --role operator
-python scripts\Dashboard.py
-python scripts\aegis_console.py --mode dashboard
+**Watch the 2:27 demo:** [Traffic → Event → Detection → Dashboard → Forensic Record](docs/portfolio/DEMO.md) · [MP4](docs/portfolio/images/demo.mp4)
 
-```text
-The current verified operator state is:
+**Go deeper:** [Architecture explained in English](docs/portfolio/ARCHITECTURE_EN.md) · [Resume project section](docs/portfolio/RESUME_PROJECT.md) · [Evidence index](EVIDENCE_INDEX.json)
+
+### Scope and status, in one table
+
+This table is the answer to "is it an IDS or an IPS, and is blocking implemented, planned, or
+deliberately out of scope?" No implementation claim here implies a production host effect.
+
+| Area | Implemented | Verified | Production scope |
+|---|---|---|---|
+| Zig runtime / event pipeline | Yes | Build, unit/integration tests, Windows E5 lab | Yes — runtime owner |
+| Go Nose packet ingress | Yes | Build + Windows E5 capture preflight | Yes — acquisition only |
+| C/C++ WFP / ETW / FIM / Registry adapters | Yes | Observe-only E5 lab proofs for WFP and host-file/FIM telemetry; ETW/Registry coverage is per host profile; other families have synthetic fixtures only | Yes — telemetry evidence |
+| Detection rules (23) | Yes | 23/23 catalog + fixture-level pins; live positive proof on L4/R9006 with negative control; R2003 command-line producer narrow E5 at `aa3b7b0`; full matrix not re-measured | Yes — detection only |
+| Correlation / forensics / evidence receipts | Yes | Hash-chain verification on the current host | Yes — evidence only |
+| Release v1.1 | Yes | One Ed25519 signature over `SHA256SUMS`; 674/674 artifact hashes verified; 36.52 h soak PASS | Published, immutable |
+| Host blocking / WFP mutation / quarantine | Lab-only historical code | Lab qualification only | **Out of scope — not planned, not enabled** |
+
+### Known limitations — read before the proof numbers
+
+- No production host enforcement; the system is detection-only and observe-only.
+- L7 inspection is limited by current packet visibility; TLS payloads are not plaintext-inspected.
+- TCP stream reassembly is implemented but has no production caller; do not claim session-level reassembly.
+- Detection rule live-validation coverage is partial: the recorded census is 22/23 host-evaluable; R2003 was re-measured on the host at `aa3b7b0` (narrow E5), but the full matrix was not.
+- Control IPC now enforces nonce/replay at the source; exact replay denial has narrow E5 proof at `aa3b7b0`, not a full matrix proof.
+- Windows compatibility is limited to the tested configurations; no current-source full WFP E5 result is claimed.
+- No fresh 24 h soak exists at `aa3b7b0`; four attempts carry no credit (three voids plus the real `225843` FAIL with a mid-window runtime swap) and the board remains NOT SHIPPABLE.
+
+Full list with evidence boundaries: [Known limitations and open work](#known-limitations-and-open-work).
+Disposition of the remaining gaps — physical proof versus `CLOSED as documented gap`:
+[`REMAINING-GAPS-DISPOSITION-AA3B7B0-20261126.md`](analysis/current-head/REMAINING-GAPS-DISPOSITION-AA3B7B0-20261126.md).
+Status source: [`release/release-status.json`](release/release-status.json).
+
+### Detection coverage — what is and is not proven
+
+| Claim | Status | Boundary |
+|---|---|---|
+| Rule catalog | 23/23 rules have `match_pattern`, `regex_pattern`, a fixture vector, and a shared rule-ID hash | rule-ID census pinned by `tests/security/test_detection_contract_pin.py`; lab attack scripts are opt-in and skipped on a fresh clone |
+| Code-path evaluable | 23/23 | Zig evaluates `match_pattern`; Python `regex_pattern` is advisory Tier-2 analytics |
+| Host-evaluable | 22/23 | Recorded census at the measured host, where R2003 was blocked by FN-1: ProcessStart v0–v4 carry no `CommandLine`. Since `493648f` a read-only producer recovers it, and at `aa3b7b0` it has narrow E5 host proof; this census is not a new matrix result |
+| Synthetic proof | 23/23 at fixture level | E1/E2 pins only — not a claim of detection efficacy on live traffic |
+| Live host-positive proof | L4 family only; strongest on R9006 with a 40-port positive and 10-port negative control | one lab host/interface; loopback is a self-test binding |
+| Known gap | R2003 (PowerShell cradle) FN-1 on the recorded host | process telemetry has no `CommandLine` field in v0–v4; the read-only `NtQueryInformationProcess` producer has narrow E5 host proof at `aa3b7b0`, so the remaining gap is the un-re-measured full matrix |
+
+A synthetic fixture and a live detector firing are different evidence levels. There is no
+authoritative MITRE ATT&CK mapping in this repository. Details:
+[detection catalog](docs/portfolio/DETECTION_CATALOG.md),
+[23-row current-source matrix](docs/portfolio/DETECTION_MATRIX_CURRENT.md), and
+[source audit](analysis/current-head/SOURCE_AUDIT-20261123.md).
+
+### Operator surfaces and preflight
+
+AEGIS provides one unified operator control surface backed by the authenticated
+Zig control daemon; the operator surfaces do not create a second runtime
+authority. The fail-closed preflight, exact commands and state-reading rules
+live in [`docs/operations/OPERATOR_COMMANDS.md`](docs/operations/OPERATOR_COMMANDS.md),
+and detailed build/run steps in [`docs/operations/QUICK_START.md`](docs/operations/QUICK_START.md).
+
+The **historical `v1.1` release-gate operator state** (not the current board) was:
 
 | Area | Status |
 |---|---|
@@ -45,19 +120,31 @@ The current verified operator state is:
 | Forensic integrity | `OK` |
 | Forensic verification | `true` |
 
+**Current lab-host observation (2026-11-23):** the live daemon reports `runtime=DEGRADED`
+while all subsystems report `RUNNING`. The diagnostic line `responder state DEGRADED` is produced
+by the control API from the daemon's own health state
+(`tools/aegisctl/api/control_api.py:974-980`); it reports the state rather than causing it.
+The prevention gate remains closed and `host_effect_capable=false`. That is the state shown,
+unchanged, in the screenshot above. The specific counter that triggered demotion in this
+snapshot was not preserved in the cited evidence; do not infer one, and do not read this
+badge as a release-gate result. See the [failure matrix](docs/OPERATIONAL_FAILURE_MATRIX.md) and
+[observed runtime values](docs/portfolio/OBSERVED_PERFORMANCE.md) for the exact counters and the
+distinction between a release-gate result and a current host observation.
+
 All operator surfaces consume the daemon-owned snapshot. Process scans are
 diagnostic-only and are not promoted to runtime truth when the control daemon
 is available. Local logs may provide forensic detail but do not override the
 authoritative control response.
 
-A policy action such as `BLOCK` represents an intended policy decision. It
-must not be displayed as a confirmed host block unless a valid,
-receipt-backed postcondition contains `status=ENFORCED` and
-`host_effect_confirmed=true`.
+In historical lab qualification, a policy action such as `BLOCK` represents
+an intended policy decision. It must not be displayed as a confirmed host
+block unless a valid, receipt-backed postcondition contains
+`status=ENFORCED` and `host_effect_confirmed=true`. Production never opens
+the prevention gate, so this receipt path is not reachable in the shipped
+runtime.
 
 The current release is an observe-only, fail-closed Kernel NIDS release.
 Production host enforcement is not a pending feature; it is outside the product scope.
-```
 
 This README is the official entry point for developers, reviewers, lab operators, and release operators. It describes the production reference architecture, the current verified detection path, the required deployment controls, and the evidence needed to operate the Kernel NIDS safely. It distinguishes source implementation, diagnostic provider readiness, and actual host effect; provider readiness never opens the production prevention gate.
 
@@ -83,11 +170,14 @@ Network / host activity
         +--> Forensic record, audit trail and operator views
 ```
 
-The Zig daemon is the runtime owner. Production Rust PEP evaluates policy and returns an assessment for evidence; it does not authorize a host effect. The user-mode WFP adapter and kernel WFP callout retain historical lab-only mutation code, but a production build has no reachable path that can create or confirm a host filter. A privileged cleanup command can remove only a pre-existing filter marked with the AEGIS proof-provider GUID; it cannot create one. Those components may observe, analyze, request, or display state, but they must not independently mutate Windows filtering state.
+The Zig daemon is the runtime owner. Production Rust PEP evaluates policy and returns an assessment for evidence; it does not authorize a host effect. The user-mode WFP adapter and kernel WFP callout retain historical lab-only mutation code, but a production build has **no reachable host-effect creation path** (source call-graph reading, E1 — see the [source audit](analysis/current-head/SOURCE_AUDIT-20261123.md)). A privileged cleanup command can remove only a pre-existing filter marked with the AEGIS proof-provider GUID; it cannot create one, and a persistent filter left by an old lab run can be recovered at startup. Those components may observe, analyze, request, or display state, but they must not independently mutate Windows filtering state.
 
 A policy action named `BLOCK` is not evidence that a host block occurred. A confirmed block requires a valid `EnforcementReceipt` with a verified host postcondition.
 
 ## How to read the architecture
+
+Three boundary diagrams (component architecture, event lifecycle, trust boundary with
+validation points) are in [`docs/architecture/DIAGRAMS.md`](docs/architecture/DIAGRAMS.md).
 
 The architecture is easiest to understand as a sequence of **observation, normalization, detection, decision, authorization, effect, evidence, and presentation**. Each stage has one responsibility and a strict boundary. A later stage may reject an earlier result; it may not silently upgrade an earlier result.
 
@@ -101,7 +191,8 @@ The architecture is easiest to understand as a sequence of **observation, normal
    Convert source-specific data into CanonicalEvent or IpcEvent
           |
 3. Ingest
-   Zig daemon assigns runtime context, queues the event, and applies backpressure
+   Zig daemon assigns runtime context, queues the event, and drops on full
+   with observable shed counters (not blocking-producer backpressure)
           |
 4. Detect
    Rule engine and Brain produce evidence, rule ID, confidence, and severity
@@ -139,7 +230,7 @@ is outside the production product scope.
 | Normalizer | A valid canonical event was produced | That a policy decision was authorized |
 | Detector | A rule matched and evidence was produced | That the host was changed |
 | Policy | An intended action was selected | That WFP applied the action |
-| Rust PEP | The request was authorized, denied, or unavailable | A host effect without provider evidence |
+| Rust PEP | A policy assessment was returned, or the evaluator was unavailable | A host effect, or a production host-effect authorization, without provider evidence |
 | WFP provider | A filter operation was attempted or returned | A verified postcondition without read-back/verification |
 | Forensics | What the system observed and decided | A failed action was successful |
 | CLI/dashboard | What the authoritative backend attested | A `BLOCK` label is a confirmed block |
@@ -173,7 +264,7 @@ Network activity at a WFP classification layer
   -> canonical pipeline and forensic append
 ```
 
-The Go component is an ingress sensor. It does not own policy and does not call WFP. The WFP driver is a kernel telemetry provider and is not the policy authority. The Zig daemon owns the receiving paths, runtime state, event correlation, and control boundary. Rust PEP is the only component allowed to authorize a privileged host effect. This separation prevents a capture component or low-level adapter from becoming an unreviewed enforcement authority.
+The Go component is an ingress sensor. It does not own policy and does not call WFP. The WFP driver is a kernel telemetry provider and is not the policy authority. The Zig daemon owns the receiving paths, runtime state, event correlation, and control boundary. Rust PEP is a detection-only policy authority: it returns an assessment used as evidence, and no component in the production build can authorize a host effect. This separation prevents a capture component or low-level adapter from becoming an unreviewed enforcement authority.
 
 ### FIM event path
 
@@ -243,7 +334,7 @@ event_id
 
 If any link is missing, the incident may still be useful as detection evidence, but it must not be presented as a confirmed enforcement event. This identifier chain is also the basis for replay, cleanup, and post-incident review.
 
-### The five-question model: who, what, where, how, and why
+### The six-question model: who, what, where, how, when, and why
 
 Every AEGIS event should be understandable through the same operational questions. The questions are not a replacement for the event contract; they are a practical way to read the contract and the evidence together.
 
@@ -306,7 +397,7 @@ Production release decisions use evidence, not the presence of source files. The
 |---|---:|---:|---:|---:|
 | WFP kernel telemetry | Yes | Yes | Passed on isolated lab path | Not accepted |
 | Go Nose canonical ingress | Yes | Yes | Passed through the control/forensic path | Not applicable |
-| FIM real notifications | Yes | Yes | Proof and normalization in progress | Not applicable |
+| FIM real notifications | Yes | Yes | E5 host-file proof recorded at older source `87e780e`, not re-run at `a53eda8`; a native-watcher silent-overflow gap was found and is compensated by the minifilter lane | Not applicable |
 | ETW and Registry adapters | Yes | Worker paths present | Coverage must be verified per host profile | Not applicable |
 | Rule-22 synthetic qualification | Yes | Yes | Passed for the qualification fixtures | Not applicable |
 | EnforcementReceipt v1 validation | Retained boundary | Guarded | Structural tests passed | Not a production acceptance gate |
@@ -320,7 +411,7 @@ Production release decisions use evidence, not the presence of source files. The
 |---|---|
 | `src/` | Zig runtime, control plane, pipeline, policy boundary, forensic coordination, and Windows adapters |
 | `drivers/` | WFP kernel callout and communication code |
-| `rust-src/`, `shield/`, or Rust PEP build paths | Privileged policy enforcement boundary and native security helpers |
+| `rust-src/`, `shield/`, or Rust PEP build paths | Detection-only policy evaluation, plus native crypto/trust/TLS helpers |
 | `nose/` | Go network ingress and canonical event delivery |
 | `brain/` | Python/Cython detection and analytical support |
 | `ts_policy/` | TypeScript policy authoring and validation |
@@ -375,84 +466,20 @@ Windows development host / optional target  192.168.126.1
 
 Use a separate target VM when possible. Attacking the development host itself is less reproducible and increases operational risk.
 
-## Obtain the source
+## Build from source — quick pointer
 
-```powershell
-git clone <repository-url> AEGIS-NIDS
-Set-Location .\AEGIS-NIDS
-```
-
-If the repository is delivered as an archive, verify the archive checksum and record the source commit before building. All build, test, installer, and release paths must use the same repository root. Do not mix binaries from `Program Files`, an old release bundle, and the current checkout.
-
-## First-time setup
-
-Open an **elevated PowerShell** only when a step requires administrator access. Keep ordinary source inspection and unit tests unprivileged.
-
-Check the toolchain:
-
-```powershell
-zig version
-rustc --version
-cargo --version
-go version
-python --version
-cmake --version
-```
-
-Create the runtime directories used by the local runbook:
-
-```powershell
-New-Item -ItemType Directory -Force `
-  logs\pids, logs\runtime, logs\health, logs\build, pid | Out-Null
-```
-
-Create a deployment profile from the example and edit only host-specific values:
-
-```powershell
-Copy-Item config\deployment_profile.example.json config\deployment_profile.json
-```
-
-Do not place secrets, private policy signing keys, or production credentials in the repository.
-
-## Build from source
-
-Build from the repository root:
-
-```powershell
-.\scripts\build_all.bat
-```
-
-The build normally covers the native helpers, Zig daemon, Rust components, Go ingress, and Python/Cython support. The script can report `SKIP` when a toolchain is absent; `SKIP` is not a successful production build. For a complete release, every required component must report `OK`, and no required artifact may be missing. If a step reports `FAIL` or an expected component reports `SKIP`, stop and resolve that condition before starting the runtime.
-
-Run the repository verification commands:
-
-```powershell
-python tools\release_engineering.py --manifest
-python tools\release_engineering.py --verify
-python tools\aegisctl.py rules validate
-```
-
-The exact artifact names can change between release profiles. The authoritative artifact manifest and the current build output must agree. The release manifest is authoritative for the Go Nose filename; do not infer readiness from an old filename or from a stale `dist`, `build`, or `target` directory. At minimum, verify the current daemon path:
-
-```powershell
-Get-Item .\zig-out\bin\aegis_nids.exe
-Get-FileHash .\zig-out\bin\aegis_nids.exe -Algorithm SHA256
-```
-
-The running process must later point to this current build, not to an older executable under `C:\Program Files\AEGIS`.
+Toolchain table, source retrieval, directory setup, build command, manifest verification
+and current-daemon path check are in
+[**Local build and first start (detection-only)**](docs/operations/QUICK_START.md).
+`SKIP` is not a successful production build; every required component must report `OK`.
+Do not mix binaries from `Program Files`, an old release bundle and the current checkout.
 
 ## Start and verify detection-only mode
 
 Start the current daemon using the project’s documented service or development start procedure. Do not start multiple copies. The Zig daemon must own the control pipe and worker lifecycle.
 
-Verify the runtime through the control plane:
-
-```powershell
-python tools\aegisctl.py status
-python tools\aegisctl.py health
-python tools\aegisctl.py diagnose
-```
-
+Verify the runtime through the control plane using the commands in
+[`docs/operations/OPERATOR_COMMANDS.md`](docs/operations/OPERATOR_COMMANDS.md).
 A healthy observe-only system should expose the state of the runtime, worker readiness, data-plane counters, forensic status, WFP capability, FIM readiness, and the prevention gate. The expected safe posture is:
 
 ```text
@@ -468,19 +495,9 @@ receipt_required      = true
 
 ### CLI
 
-The CLI is the most reliable interface for engineering and automation:
-
-```powershell
-python tools\aegisctl.py status --json
-python tools\aegisctl.py health --json
-python tools\aegisctl.py metrics
-python tools\aegisctl.py rules list
-python tools\aegisctl.py rules validate
-python tools\aegisctl.py events count
-python tools\aegisctl.py events tail
-python tools\aegisctl.py incidents
-```
-
+The CLI is the most reliable interface for engineering and automation; the exact
+status, health, rule and event commands are in
+[`docs/operations/OPERATOR_COMMANDS.md`](docs/operations/OPERATOR_COMMANDS.md).
 Use the JSON forms in automation. Human-readable forms are intended for operators during a lab session.
 
 ### Web dashboard
@@ -628,22 +645,70 @@ AEGIS is marketed and operated as a production Kernel NIDS, not as an IPS. The c
 
 The correct product statement is **Windows-native Kernel NIDS with detection-only, observe-only, and forensic evidence capabilities**. Historical or lab IPS material must not be presented as a production feature.
 
+## Known limitations and open work
+
+This section is deliberately explicit: a portfolio is only as trustworthy as the gaps it
+admits. All items below are from the [source audit](analysis/current-head/SOURCE_AUDIT-20261123.md)
+(E1/E2 source reading). Items 3–5 were closed by [AUDIT-CLOSE-20261123](analysis/current-head/AUDIT-CLOSE-20261123.md)
+at build source `ab0fa17`; the remaining items are still open.
+
+| # | Limitation | Evidence boundary |
+|---|---|---|
+| 1 | The WFP block handler is still present in the lab driver binary but is not reachable from production code; WFP is fail-open observe-only telemetry | Source call-graph reading only (not disassembly). An old persistent filter can still be recovered at startup; cleanup can only remove a filter with the AEGIS proof-provider GUID |
+| 2 | TCP stream reassembly exists in `src/capture/stream_reassembly.zig` but has no production caller | Detection runs on single-packet prefixes. Do not claim session-level reassembly |
+| 3 | Canonical length/version mismatch (fixed at `ab0fa17`, issue #41 closed) | All codecs now require exact per-version length; a mismatch is rejected and counted in `nose_frames_rejected`. Still no E5 corrupted-frame injection test |
+| 4 | Zig counts `2116/2114/2109 passed, 11 skipped` were historical at `f0baadf` (issue #42 closed) | Those strings and the `ab0fa17` `3366/3376 passed, 10 skipped` run are historical; the current-source Python run at `aa3b7b0` is `1520 passed, 1 skipped, 18 deselected, 27 subtests` |
+| 5 | ABI framing contradiction (fixed at `ab0fa17`, issue #43 closed) | Active pipe framing is a 4-byte length prefix + payload (`113/137/169..1193` bytes); the old `125-byte` WEV1 contract is explicitly scoped as legacy |
+| 6 | Control IPC v2 nonce/replay was previously only declared | `4bc8244` enforces nonce/freshness/replay at the source; exact replay denial has narrow E5 proof at `aa3b7b0`, not a full matrix proof |
+| 7 | Loopback capture is a self-test binding, not a general live-network proof | The live host-positive proof is the bounded SYN burst from `192.168.1.39` to `192.0.2.1:1..40` on one interface, with a 10-port negative control |
+| 8 | R2003 (PowerShell cradle) FN-1 on the recorded host | Process telemetry in v0–v4 has no `CommandLine` field; the read-only source from `493648f` has narrow E5 host proof at `aa3b7b0`. The `22/23` census stays historical; the full matrix is still not re-measured |
+| 9 | No authoritative MITRE ATT&CK mapping, Splunk content, coverage-guided fuzz campaign, clean install/uninstall campaign, or full WFP E5 result for the current source | Deterministic 1,000-case fuzz and in-process bench are E2 PASS at `aa3b7b0`; a fixed-rate 100 connections/s loopback load is narrow E5 PASS. The listed campaign items stay `NOT_RUN`/`NOT_PROVEN` and are `CLOSED as documented gap`, not evidence |
+| 10 | The current lab snapshot has nonzero drop/shed counters (`minifilter_ring_dropped=1,341,156`, `alert_file.failed=7,028`) | The v1.1 soak measured zero loss **only during its recorded 36.52 h window**; never claim "zero loss ever" on this host |
+
+Source-side comment/capability overclaims were corrected at `ab0fa17` (issue #40 closed).
+None of these items changes the immutable `v1.1` release; they are listed so that a reviewer
+can separate "implemented", "tested at fixture level", and "proven on a live host".
+
 ## Documentation map
 
+**Technical overview**
+
+- [AEGIS in 60 seconds / live console screenshot](#aegis-in-60-seconds)
+- [Technical evidence quick reference](docs/portfolio/APPLY_NOW.md)
+- [2:27 demo: traffic → event → detection → dashboard → forensic record](docs/portfolio/DEMO.md)
+- [Architecture explained in English](docs/portfolio/ARCHITECTURE_EN.md)
+- [Component / lifecycle / trust-boundary diagrams](docs/architecture/DIAGRAMS.md)
+- [Local build and first start (detailed commands)](docs/operations/QUICK_START.md)
+- [Resume project section](docs/portfolio/RESUME_PROJECT.md)
+
+**For engineers and operators**
+
+- [Source tree structure (current HEAD)](docs/STRUCTURE.md)
+- [Security policy](SECURITY.md)
+- [Security threat model](docs/SECURITY_THREAT_MODEL.md)
+- [Security boundaries and privilege separation](docs/architecture/SECURITY_BOUNDARIES.md)
+- [Operational failure matrix](docs/OPERATIONAL_FAILURE_MATRIX.md)
+- [Technology decisions](docs/TECHNOLOGY_DECISIONS.md)
+- [Detection rule catalog](docs/portfolio/DETECTION_CATALOG.md)
+- [Canonical event schema](docs/CANONICAL_EVENT_SCHEMA.md)
+- [Test results](docs/testing/RESULTS.md)
+- [Observed host performance and counters](docs/portfolio/OBSERVED_PERFORMANCE.md)
+- [Source-level interview preparation](docs/portfolio/INTERVIEW_PREP.md)
+- [Source audit (E1/E2)](analysis/current-head/SOURCE_AUDIT-20261123.md)
 - [User operations guide](docs/USER_OPERATIONS_GUIDE.md)
 - [Local runbook](docs/runtime/LOCAL_RUNBOOK.md)
-- [Canonical contracts](docs/architecture/CONTRACTS.md)
+- [Canonical contracts — HISTORICAL](docs/architecture/CONTRACTS.md)
 - [Architecture truth](docs/architecture/ARCHITECTURE-TRUTH.md)
 - [Authority matrix](docs/architecture/authority-matrix.md)
-- [WFP IOCTL status](docs/WFP_IOCTL_STATUS.md)
+- [WFP IOCTL status — HISTORICAL](docs/WFP_IOCTL_STATUS.md)
 - [P0–P2 operator acceptance](docs/P0_P2_OPERATOR_ACCEPTANCE.md)
-- [Production handoff](docs/AEGIS_PRODUCTION_HANDOFF_2026-09-22.md)
+- [Production handoff — HISTORICAL](docs/AEGIS_PRODUCTION_HANDOFF_2026-09-22.md)
 - [Operator contract v1](contracts/operator_contract_v1.json)
 
 ## References
 
 [1]: docs/runtime/LOCAL_RUNBOOK.md "AEGIS Local Runbook"
 [2]: docs/USER_OPERATIONS_GUIDE.md "AEGIS User Operations Guide"
-[3]: docs/architecture/CONTRACTS.md "AEGIS Authoritative Contracts"
+[3]: docs/architecture/CONTRACTS.md "AEGIS Contracts (historical / superseded)"
 [4]: docs/architecture/authority-matrix.md "AEGIS Authority Matrix"
 [5]: docs/P0_P2_OPERATOR_ACCEPTANCE.md "AEGIS P0–P2 Operator Acceptance"

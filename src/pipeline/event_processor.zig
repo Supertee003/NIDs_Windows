@@ -29,7 +29,9 @@ const hist = @import("../reliability/latency_histogram.zig");
 const clock = @import("../reliability/monotonic_clock.zig");
 const state = @import("runtime_state.zig");
 const queue = @import("event_queue.zig");
+const producer_identity = @import("../capture/producer_identity.zig");
 const siem_mod = @import("../forensic/siem_forwarder.zig");
+const alert_log = @import("../forensic/alert_log.zig");
 const brain_mod = @import("../core/bridge_init.zig");
 const xdr_runtime = @import("../xdr/xdr_runtime.zig");
 const xdr_evidence_flow = @import("../xdr/xdr_evidence_flow.zig");
@@ -248,6 +250,35 @@ fn resolveRuleAutomaton(
     return .{ .automaton = null, .unavailable = unavailable };
 }
 
+// P4-F6 (issue #44): these three detector calls can fail on allocation. The
+// old `catch null` discarded the error and kept the event moving, which is the
+// right liveness choice but left detection degradation invisible. Count each
+// failure at its own site, warn, and keep the event flowing. These are NOT
+// event-loss counters and must never feed `data_loss_observed`.
+fn observeCorrelationCounted(corr: *corr_mod.Correlator, ev: *const event.IpcEvent) ?u32 {
+    return corr.observe(ev) catch |err| {
+        _ = state.g_correlator_observe_errors.fetchAdd(1, .monotonic);
+        diag.warn("correlation observe failed (event continues): {}", .{err});
+        return null;
+    };
+}
+
+fn observeAnomalyCounted(ad: *anom.AnomalyDetector, key: anom.EntityKey, value: f64) ?f64 {
+    return ad.observe(key, value) catch |err| {
+        _ = state.g_anomaly_observe_errors.fetchAdd(1, .monotonic);
+        diag.warn("anomaly observe failed (event continues): {}", .{err});
+        return null;
+    };
+}
+
+fn observeThreatCounted(tt: *tracker.ThreatTracker, ev: *const event.IpcEvent, weight: u16) ?*tracker.Incident {
+    return tt.observeFlowThreat(ev, weight) catch |err| {
+        _ = state.g_threat_tracker_observe_errors.fetchAdd(1, .monotonic);
+        diag.warn("threat observe failed (event continues): {}", .{err});
+        return null;
+    };
+}
+
 fn processEvent(
     qe: *const queue.QueuedEvent,
     _: *sig.AhoCorasick, // using g_active_ac global instead
@@ -369,6 +400,7 @@ fn processEvent(
                 ev.rule_id = matched_rule_id;
                 ev.kind = .signature_match;
                 _ = state.g_pipeline_detections.fetchAdd(1, .monotonic);
+                state.recordRuleFire(matched_rule_id); // OBSERVABILITY-001
             }
         }
     }
@@ -377,16 +409,14 @@ fn processEvent(
     // own packet metadata (protocol, exact TCP flags, target ports) and never
     // enter the AC. Both Npcap acquisition paths (direct Zig callback and
     // canonical Go Nose through the ContextFlags transport lane) supply
-    // trustworthy flags; other producers leave the sidecar at 0, so a flags
-    // rule cannot accidentally match their zero-filled metadata.
-    // Npcap carries an in-memory transport sidecar. WFP may enter this path
-    // only when its frozen 48-byte header explicitly marked the reserved-byte
-    // TCP flag evidence valid; a zero sidecar without that bit is absence, not
-    // an observed TCP flag value.
-    const wfp_tcp_flags_valid = ev.source == .capture_wfp and
-        (ev.flags & @import("../contract/canonical_event.zig").CONTEXT_TCP_FLAGS_VALID) != 0;
+    // trustworthy flags. RULE-COVERAGE-001: outbound WFP rows now also carry
+    // kernel-observed flags through the same ContextFlags lane; inbound WFP
+    // has no flags evidence and leaves the sidecar 0. Producers without flag
+    // evidence therefore cannot match exact-flags rules on zero-filled data,
+    // while PROTO: rules (R9002) can evaluate on any network source.
     if (matched_rule_id == 0 and l4_count > 0 and
-        (ev.source == .capture_npcap or wfp_tcp_flags_valid)) {
+        (ev.source == .capture_npcap or ev.source == .capture_wfp))
+    {
         for (l4_rules[0..l4_count]) |rule| {
             if (!l4.matches(&rule, ev.src_port, ev.dst_port, ev.protocol, qe.tcp_flags)) continue;
 
@@ -410,6 +440,7 @@ fn processEvent(
             ev.rule_id = matched_rule_id;
             ev.kind = .signature_match;
             _ = state.g_pipeline_detections.fetchAdd(1, .monotonic);
+            state.recordRuleFire(matched_rule_id); // OBSERVABILITY-001
             break;
         }
     }
@@ -431,6 +462,7 @@ fn processEvent(
                 ev.kind = .protocol_anomaly;
                 ev.severity = @enumFromInt(@min(anomaly.severity, @as(u8, 7)));
                 _ = state.g_pipeline_detections.fetchAdd(1, .monotonic);
+                state.recordRuleFire(protocol_anomaly_rule_id); // OBSERVABILITY-001
             }
         }
     }
@@ -447,13 +479,14 @@ fn processEvent(
     // used by rule_loader hashes. Observe-only: hits count and escalate
     // severity, they never invent host effects.
     if (shouldObserveCorrelation(ev.source)) {
-        if (corr.observe(ev) catch null) |corr_rule_id| {
+        if (observeCorrelationCounted(corr, ev)) |corr_rule_id| {
             if (matched_rule_id == 0) {
                 matched_rule_id = corr_rule_id;
                 ev.rule_id = corr_rule_id;
                 ev.kind = .correlation_match;
                 ev.severity = .alert;
                 _ = state.g_pipeline_detections.fetchAdd(1, .monotonic);
+                state.recordRuleFire(corr_rule_id); // OBSERVABILITY-001
                 _ = state.g_pipeline_correlations.fetchAdd(1, .monotonic);
             }
         }
@@ -468,7 +501,7 @@ fn processEvent(
     // 16B for v2, zero-padded u32 otherwise) — same rule as the flow key.
     const anom_key_bytes = anom.EntityKey{ .src_ip = anom.entityKeyBytes(qe.src_ipv6, ev.src_ip), .metric_kind = 2 }; // 2 = payload bytes
     const anom_bytes: f64 = @floatFromInt(qe.payload_len);
-    if (ad.observe(anom_key_bytes, anom_bytes) catch null) |z_score| {
+    if (observeAnomalyCounted(ad, anom_key_bytes, anom_bytes)) |z_score| {
         _ = z_score;
         // ANOM-COUNT-035: the detector already counted this emission in
         // ad.anomalies_emitted. The only other counter touched here is the
@@ -483,7 +516,7 @@ fn processEvent(
     var active_incident: ?tracker.Incident = null;
     var ev_severity = ev.severity; // track severity escalation
     if (matched_rule_id != 0 and !isHostTelemetrySource(ev.source)) {
-        if (tt.observeFlowThreat(ev, 10) catch null) |inc| {
+        if (observeThreatCounted(tt, ev, 10)) |inc| {
             // Incident created: threat score crossed threshold
             active_incident = inc.*;
             // Escalate event severity to incident severity
@@ -551,13 +584,20 @@ fn processEvent(
     const eval_ctx = policy.EvalContext{ .ev = &ev_copy };
     // Protocol anomalies are evidence-only. A nonzero event rule_id is useful
     // for receipts, but must not by itself authorize policy evaluation.
+    // POLICY-MUTATE-001: the privileged enable/disable gate moves ONLY the
+    // evidence verdict below. The rule match, severity, forensic record and
+    // the PEP assessment branch further down are unchanged whether the verdict
+    // is on or off. A live set published by policy.reload replaces the startup
+    // set; it is immutable while published, so this load cannot race a swap.
     if (matched_rule_id != 0 and !isHostTelemetrySource(ev.source)) {
-        if (ps.evaluate(eval_ctx)) |pol| {
-            matched_policy = pol;
-            policy_action = pol.action;
-            _ = state.g_pipeline_policies_matched.fetchAdd(1, .monotonic);
-            // Record policy match in trace (Policy has no version field; use 1)
-            decision_trace.setPolicy(pol.id, 1);
+        if (state.effectivePolicySet(ps)) |eval_ps| {
+            if (eval_ps.evaluate(eval_ctx)) |pol| {
+                matched_policy = pol;
+                policy_action = pol.action;
+                _ = state.g_pipeline_policies_matched.fetchAdd(1, .monotonic);
+                // Record policy match in trace (Policy has no version field; use 1)
+                decision_trace.setPolicy(pol.id, 1);
+            }
         }
     }
     t_prev = markStage(.correlation_to_policy, t_prev);
@@ -703,6 +743,51 @@ fn processEvent(
     if (detection_rule_id != 0 and state.g_evidence_log_enabled) {
         evidenceLog(ev, detection_rule_id, ev_severity, policy_action, matched_policy, confirmed_effect, pep_decision, receipt_filter_id, pep_req_id, decision_trace.trace_id, audit_id, qe.payload[0..qe.payload_len], qe.src_ipv6, qe.dst_ipv6, ids_evidence_receipt);
     }
+
+    // 11. ALERT-FILE-001: one LOCAL NDJSON alert line per detection.
+    // Independent of evidence-log and SIEM (both may be off); fixed file path
+    // only, no egress. Advisory: never a host-effect or enforcement claim.
+    if (detection_rule_id != 0) {
+        alertAppend(ev, detection_rule_id, ev_severity, policy_action, decision_trace.trace_id, audit_id, qe.src_ipv6, qe.dst_ipv6, qe.producer);
+    }
+}
+
+/// Project one detection onto the local alert file. Bounded fields only;
+/// no payload bytes are emitted. ALERT-FILE-001.
+fn alertAppend(ev: *const event.IpcEvent, rule_id: u32, severity: event.EventSeverity, action: policy.Action, trace_id: u64, audit_id: u64, src6: ?[16]u8, dst6: ?[16]u8, producer: ?producer_identity.ProducerIdentity) void {
+    if (rule_id == 0) return;
+    var src_buf: [48]u8 = undefined;
+    var dst_buf: [48]u8 = undefined;
+    // Both IPv4 buffers must live at function scope: the slices passed to
+    // append() point into them and are used after the if/else resolves.
+    var ip4_src_buf: [15]u8 = undefined;
+    var ip4_dst_buf: [15]u8 = undefined;
+    const src = if (src6) |s6| formatIp6(s6, &src_buf) else alert_log.formatIp4(&ip4_src_buf, ev.src_ip);
+    const dst = if (dst6) |d6| formatIp6(d6, &dst_buf) else alert_log.formatIp4(&ip4_dst_buf, ev.dst_ip);
+    const producer_sequence: ?u64 = if (producer) |p| p.capture_sequence else null;
+    const producer_epoch: ?u32 = if (producer) |p| p.producer_epoch else null;
+    const producer_generation: ?u32 = if (producer) |p| p.producer_generation else null;
+    const producer_interface: ?u32 = if (producer) |p| p.interface_id else null;
+    _ = alert_log.append(.{
+        .ts_ms = @intCast(@min(ev.timestamp_ns / 1_000_000, @as(u64, @intCast(std.math.maxInt(i64))))),
+        .event_id = ev.event_id,
+        .rule_id = rule_id,
+        .severity = @intFromEnum(severity),
+        .action = @tagName(action),
+        .status = "observed",
+        .src_ip = src,
+        .dst_ip = dst,
+        .src_port = ev.src_port,
+        .dst_port = ev.dst_port,
+        .protocol = ev.protocol,
+        .evidence = "local detection alert; no host effect",
+        .trace_id = trace_id,
+        .audit_id = audit_id,
+        .producer_capture_sequence = producer_sequence,
+        .producer_epoch = producer_epoch,
+        .producer_generation = producer_generation,
+        .producer_interface_id = producer_interface,
+    });
 }
 
 /// Project one detection onto the evidence NDJSON log (BE-EVI-097).
@@ -1209,6 +1294,10 @@ pub fn pipelineLoop(
             // Performance tracking
             const start = clock.nowNs();
             processEvent(&qe, ac, ad, ft, corr, tt, ps, pep_enf, forensic_ring, rules_loaded, hist.Stage.capture_to_decode) catch |err| {
+                // OBSERVABILITY-001 (issue #44): the event is already popped.
+                // Keep the failure visible. `processEvent` is infallible today,
+                // so this counter is defensive and stays at 0 until that changes.
+                _ = state.g_pipeline_processing_errors.fetchAdd(1, .monotonic);
                 diag.warn("pipeline processing error: {}", .{err});
             };
             state.g_perf_mutex.lock();
@@ -1313,4 +1402,42 @@ test "RULE-LAYER-SCOPE: each event source maps to its own rule layer" {
     try std.testing.expectEqual(@as(?usize, null), ruleLayerIndexForSource(.capture_host_net, .packet_captured));
     try std.testing.expectEqual(@as(?usize, null), ruleLayerIndexForSource(.detection_brain, .packet_captured));
     try std.testing.expectEqual(@as(?usize, null), ruleLayerIndexForSource(.system, .packet_captured));
+}
+
+test "P4-F6 forced allocation failures move only their named detector counter" {
+    var ev = event.IpcEvent.init(.packet_captured);
+    ev.src_ip = @bitCast([4]u8{ 192, 0, 2, 10 });
+
+    // Correlator: the matching spec forces getOrPut on the failing allocator.
+    {
+        const specs = [_]corr_mod.EventSpec{.{ .kind = .packet_captured }};
+        const rules = [_]corr_mod.CorrelationRule{.{ .id = 1, .events = &specs }};
+        var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = 0 });
+        var corr = corr_mod.Correlator.init(failing.allocator(), &rules);
+        defer corr.deinit();
+        const before = state.g_correlator_observe_errors.load(.acquire);
+        try std.testing.expectEqual(@as(?u32, null), observeCorrelationCounted(&corr, &ev));
+        try std.testing.expectEqual(before + 1, state.g_correlator_observe_errors.load(.acquire));
+    }
+
+    // Anomaly baseline insertion is the allocation that fails.
+    {
+        var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = 0 });
+        var ad = anom.AnomalyDetector.init(failing.allocator());
+        defer ad.deinit();
+        const key = anom.EntityKey{ .src_ip = [_]u8{ 192, 0, 2, 10 } ++ [_]u8{0} ** 12, .metric_kind = 2 };
+        const before = state.g_anomaly_observe_errors.load(.acquire);
+        try std.testing.expectEqual(@as(?f64, null), observeAnomalyCounted(&ad, key, 1.0));
+        try std.testing.expectEqual(before + 1, state.g_anomaly_observe_errors.load(.acquire));
+    }
+
+    // Threat tracker flow insertion is the allocation that fails.
+    {
+        var failing = std.testing.FailingAllocator.init(std.testing.allocator, .{ .fail_index = 0 });
+        var tt = tracker.ThreatTracker.init(failing.allocator());
+        defer tt.deinit();
+        const before = state.g_threat_tracker_observe_errors.load(.acquire);
+        try std.testing.expect(observeThreatCounted(&tt, &ev, 10) == null);
+        try std.testing.expectEqual(before + 1, state.g_threat_tracker_observe_errors.load(.acquire));
+    }
 }

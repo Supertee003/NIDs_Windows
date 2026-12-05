@@ -1,9 +1,9 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "0058221",
+  "commit": "8f01825",
   "declaration": {
     "component_audit": "COMPLETE",
-    "release": "SHIPPABLE"
+    "release": "NOT SHIPPABLE"
   },
   "part_i": {
     "total_modules": 66,
@@ -21,18 +21,24 @@
   "part_iii_golden_path_declared": true,
   "component_audit_complete": true,
   "release": {
-    "shippable": true,
-    "shippable_with_waiver": true,
-    "open": [],
+    "shippable": false,
+    "shippable_with_waiver": false,
+    "open": [
+      "soak_24h"
+    ],
     "waived": [],
-    "unwaived": [],
-    "owners": [],
+    "unwaived": [
+      "soak_24h"
+    ],
+    "owners": [
+      "time"
+    ],
     "gates": [
       {
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source a3acb97 (ancestor of HEAD; source history and worktree clean)"
+        "detail": "TRUTH_VALID — artifacts carry build source aa3b7b0 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -44,19 +50,19 @@
         "id": "release_signature",
         "ok": true,
         "owner": "owner",
-        "detail": "release\\T20-final\\b64a8de\\signatures.json cryptographically signs SHA256SUMS (D50F152339D9B14B...) with a ed25519 key; commit b64a8de contains runtime a3acb97"
+        "detail": "release\\T20-final\\6c94b47\\signatures.json cryptographically signs SHA256SUMS (94F65BCC7B6D4E9C...) with a ed25519 key; commit 6c94b47 contains runtime aa3b7b0"
       },
       {
         "id": "clean_host_e5",
         "ok": true,
         "owner": "owner",
-        "detail": "admin-evidence\\e5-clean-host-20261119-final\\preflight-20261119.json PASS with the loader under C:\\Program Files\\AEGIS NIDS"
+        "detail": "admin-evidence\\e5-clean-host-20261120-final\\preflight-20261120.json PASS with the loader under C:\\Program Files\\AEGIS NIDS, bound to the pinned installer/runtime/driver hashes"
       },
       {
         "id": "soak_24h",
-        "ok": true,
+        "ok": false,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261204\\soak-24h-final.json is PASS at 24.17/24.0 h with no problems"
+        "detail": "admin-evidence\\e5-clean-host-20261120-final\\soak-24h-delta-final.json is PASS at 36.52/24.0 h but it predates the current runtime source commit; it does not cover this build"
       },
       {
         "id": "evidence_debt",

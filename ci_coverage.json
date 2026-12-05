@@ -1,9 +1,8 @@
 {
     "gate_semantics": "canonical required missing = FAIL; canonical required non-success = FAIL; support = reported, non-fatal",
     "gate_job": "ci-matrix",
-      "workflows": [
-    ".github/workflows/ci.yml",
-    ".github/workflows/drivers-wdk.yml"
+    "workflows": [
+        ".github/workflows/ci.yml"
     ],
     "projects": [
         {
@@ -60,8 +59,9 @@
             "id": "ts-policy",
             "language": "typescript",
             "job": "ts-policy-build",
-            "required": true,
-            "classification": "CANONICAL"
+            "required": false,
+            "classification": "SUPPORT",
+            "note": "Advisory policy authoring only per AGENTS.md; the job runs and is reported but produces no runtime artifact and never gates canonical health."
         },
         {
             "id": "cython-scan",
@@ -106,10 +106,10 @@
         {
             "id": "drivers",
             "language": "c",
-            "job": "drivers-wdk",
+            "job": "drivers-wdk-build",
             "required": false,
             "classification": "SUPPORT",
-            "note": "WFP callout + minifilter sources. Built by the separate manual workflow .github/workflows/drivers-wdk.yml (workflow_dispatch) until a hosted WDK run is observed green, so the delivery pipeline carries neither an unverified red signal nor a permanently skipped grey cell; package-release treats the .sys files as optional and records them as absent. The operator build path stays scripts/wdk_build_production.ps1 + scripts/wdk_build_minifilter.ps1 and install drill DEPLOY-120 (E5) remains the verification gate."
+            "note": "WFP callout + minifilter sources. Runs on every push in .github/workflows/ci.yml on windows-2022 using the canonical WDK scripts, but is deliberately outside ci-matrix.needs and classified SUPPORT/non-required; a red driver build blocks package-release but does not create a canonical ci-matrix FAIL. Operator build path stays scripts/build_drivers.bat and install drill DEPLOY-120 (E5) remains the verification gate."
         },
         {
             "id": "e2e",
@@ -123,8 +123,9 @@
             "id": "security-scan",
             "language": "yaml",
             "job": "security-scan",
-            "required": true,
-            "classification": "CANONICAL"
+            "required": false,
+            "classification": "SUPPORT",
+            "note": "Advisory by CI-GATE-107 decision: ci.yml pins Trivy but uses exit-code 0 until a triage SLA exists. The job runs and is reported; it cannot produce a canonical FAIL."
         },
         {
             "id": "ci-matrix",

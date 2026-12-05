@@ -21,6 +21,7 @@ from dataclasses import dataclass, replace
 
 EVENT_MAGIC = 0x41454731
 EVENT_VERSION = 1
+IN_MEMORY_STRUCT_SIZE = 128  # producer in-memory layout tag, not wire length
 WIRE_SIZE = 109
 # Wire v2 (T2-V6-022a): v1 109 bytes ++ 24-byte IPv6 tail (src[4..16],
 # dst[4..16] network order). Bit2 keeps its meaning in both versions.
@@ -110,7 +111,7 @@ class CanonicalEvent:
     defcon_impact: int
     context_flags: int
     reserved: bytes
-    struct_size: int = WIRE_SIZE  # producer in-memory layout tag, preserved
+    struct_size: int = IN_MEMORY_STRUCT_SIZE  # producer in-memory layout tag
     # Full IPv6 identity (wire v2 only): complete addresses in network
     # order; zeros when decoded from v1 (truncated identity + bit2).
     src_ipv6: bytes = b"\x00" * 16
@@ -128,18 +129,22 @@ class CanonicalEvent:
 
 
 def decode(buf: bytes) -> CanonicalEvent:
-    """Decode 109+ (v1) or 133+ (v2) wire bytes; validate magic/version/enums."""
+    """Decode an exact-length canonical wire frame; validate magic/version/enums.
+
+    Length is exact per version (v1=109, v2=133, v3=165+payload_len).
+    A version/length disagreement is malformed and rejected (AUDIT-002).
+    """
     if len(buf) < WIRE_SIZE:
         raise ValueError(f"wire frame must be at least {WIRE_SIZE} bytes, got {len(buf)}")
     version = struct.unpack_from("<H", buf, 4)[0]
     if version == EVENT_VERSION:
-        # v1 prefix of either length (parity with Go/Zig decoders, which
-        # read the first 109 bytes and ignore any tail).
+        if len(buf) != WIRE_SIZE:
+            raise ValueError(f"v1 frame must be exactly {WIRE_SIZE} bytes, got {len(buf)}")
         return _decode_v1(buf)
     if version == EVENT_VERSION_V3:
         return _decode_v3(buf)
-    if version != EVENT_VERSION_V2 or len(buf) < WIRE_V2_SIZE:
-        raise ValueError(f"unsupported version {version} (v2 needs 133+ bytes)")
+    if version != EVENT_VERSION_V2 or len(buf) != WIRE_V2_SIZE:
+        raise ValueError(f"malformed v2 frame for version {version} (needs {WIRE_V2_SIZE} bytes)")
     ev = _decode_v1(buf)
     tail = buf[WIRE_SIZE:WIRE_V2_SIZE]
     return replace(
@@ -156,6 +161,8 @@ def _decode_v1(buf: bytes) -> CanonicalEvent:
         raise ValueError(f"bad magic 0x{f[0]:08X}")
     if f[1] not in (EVENT_VERSION, EVENT_VERSION_V2, EVENT_VERSION_V3):
         raise ValueError(f"unsupported version {f[1]}")
+    if f[2] != IN_MEMORY_STRUCT_SIZE:
+        raise ValueError(f"struct_size must be {IN_MEMORY_STRUCT_SIZE}, got {f[2]}")
     if f[6] not in _VALID_SOURCES:
         raise ValueError(f"unknown source {f[6]}")
     if f[16] not in _VALID_EVENT_TYPES:
@@ -272,6 +279,12 @@ def validate_v3_envelope(ev: CanonicalEvent) -> None:
         if (ev.capture_sequence or ev.producer_epoch or
                 ev.producer_generation or ev.interface_id):
             raise ValueError("v3 provenance without valid flag")
+    else:
+        # V3-PRODUCER-IDENTITY-001: parity with Zig ingress; a partial tuple
+        # cannot be deduplicated safely.
+        if not (ev.capture_sequence and ev.producer_epoch and
+                ev.producer_generation and ev.interface_id):
+            raise ValueError("v3 partial provenance tuple")
 
 
 def encode_v3(ev: CanonicalEvent) -> bytes:

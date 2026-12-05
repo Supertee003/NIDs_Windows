@@ -4,15 +4,73 @@
 
 
 
-**HEAD:** `c6a8415cc17b30bc60e36e5dca3708569a3bcc9f` (build source commit — ADR-0008)
+**HEAD:** `29ca6cd2b1aac64c4ea979ca4362bc356a3516c8` (build source commit — ADR-0008)
 
-**RECORDS TIP:** `c3cc44f` (records head before this edit; a commit cannot contain its own SHA)
+**RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
-**BRANCH:** `codex/o2-etw-context`
+**BRANCH:** `main`
 
-**GENERATED:** 2026-11-03T14:45:00+07:00
+**GENERATED:** 2026-11-26 (current-source closeout re-anchor; later records-only commits do not move the build source)
 
 **GENERATOR:** Manus + `tools/rebuild_truth.py` (ADR-0008 source-commit stamp)
+
+> **SOURCE CHANGE (2026-11-25, C6):** build source advanced `43a8bcc` →
+> `7822f4c` by a capture visibility / shutdown / monotonic-time source slice.
+> Go Nose BPF now admits `vlan or ip or ip6`; the Zig decoder unwraps up to two
+> VLAN tags (802.1Q + 802.1ad) and walks common IPv6 extension headers with a
+> bounded, fail-closed chain; `monotonic_ns` now comes from a process-relative
+> origin; capture errors return to main instead of `os.Exit` in the goroutine;
+> collectors and the live-talkers loop observe a stop channel. **No** wire
+> layout, golden vector, rule, authority, host-effect or release identity
+> change. E2 unit proof plus E3 narrow private-pipe `-inject` exact-delta proof
+> (`go test ./...`, Zig decoder tests, full `zig build test` 2142 passed /
+> 10 skipped; harness SHA256 `3CAB8A36…C67`) are current at `7822f4c`.
+> Narrow E4/E5 at `7822f4c` is also current (owner-run elevated canonical-pipe
+> `-inject` with a verified stop/inject/restore lifecycle). Full current-head
+> Windows E5 / kernel IDS qualification and detection efficacy remain
+> **NOT_PROVEN**. See `analysis/current-head/C6-SOURCE-PATCH-DECLARATION-20261125.md`,
+> `analysis/current-head/MASTER-AUDIT-C6-CAPTURE-20261125.md`,
+> `analysis/current-head/MASTER-AUDIT-C6-E3-CURRENT-SOURCE-20261125.md`,
+> `analysis/current-head/MASTER-AUDIT-C6-E4E5-CURRENT-SOURCE-20261125.md` and the
+> consolidated `analysis/current-head/MASTER-AUDIT-C6-FINAL-CLOSEOUT-20261125.md`.
+>
+> **SOURCE CHANGE (2026-11-25, prior):** build source advanced `a26c573` →
+> `43a8bcc` by a comment-only Go Nose hygiene slice (P4 F1/F2). No wire, schema,
+> golden-vector, rule, authority, host-effect or release change. The issue #44
+> `-inject` E3/E4/E5 proof recorded at `a26c573` is **HISTORICAL** with respect
+> to that source. E3 was re-executed on a private pipe, and the owner
+> subsequently ran the elevated canonical-pipe E4/E5 with a verified
+> stop/inject/restore lifecycle; both passed at `43a8bcc` and are **HISTORICAL**
+> with respect to `7822f4c`. See
+> `analysis/current-head/MASTER-AUDIT-P8-I44-SOURCE-43A8BCC-E4E5-20261125.md`
+> and `analysis/current-head/MASTER-AUDIT-FINAL-RESIDUALS-20261125.md`.
+
+> **RELEASE UPDATE (2026-11-22):** `v1.1` was published from signed candidate
+> `466a226` (build source `a53eda8`) with all six gates PASS and a genuine
+> 36.52 h soak PASS. `a53eda8` descends from the earlier v2.0.0 build source
+> `7c604d5`; the lower version string is a retained closure-line name, not a
+> rollback. v2.0.0 statements below are HISTORICAL for release identity.
+> Authority: `analysis/current-head/V1.1-RELEASE-CLOSEOUT-20261122.md`.
+
+> **CURRENT SOURCE STATE (2026-11-26):** build source is `aa3b7b0` and the
+> records tip at that re-anchor was `8f01825` (check `git rev-parse HEAD` for
+> later records-only commits). The published v1.1 identity above is unchanged. A
+> new additive owner-approved Ed25519 record exists at
+> `release/T20-final/6c94b47` (public anchor
+> `DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=`; private key outside the
+> tree). Current-source narrow proof: loopback E6 pair, S2 replay denial E5,
+> S3 durable producer identity E5, controlled 100/s loopback load E5, fuzz +
+> in-process bench E2 (coverage-guided fuzz NOT_RUN). `python
+> tools/final_audit.py --check` with that anchor reports **5/6 PASS,
+> `soak_24h` OPEN — NOT SHIPPABLE**: the 36.52 h PASS predates this source.
+> Four `aa3b7b0` attempts carry no credit (agent I/O; finalizer lost on a server
+> restart; owner-directed void; the `225843` window whose runtime was swapped
+> mid-window and whose real finalizer verdict was `FAIL`). No E7 release
+> qualification is claimed. Records:
+> `analysis/current-head/SOAK-225843-FINALIZER-FAIL-AA3B7B0-20261127.md` and
+> `SOAK-VOID-LATE-FINALIZER-GAPS-FIRST-AA3B7B0-20261127.md`. One-page combined
+> status: `analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md`;
+> anchor record: `docs/gates/RELEASE_TRUST_ANCHOR.md`.
 
 > HISTORY REWRITE (2026-11-06): published history was rewritten to remove
 > `aegis-audit-*/` (13.8 GB of scan dumps) and the local-only
@@ -24,11 +82,12 @@
 
 ## Current Operational Truth — 2026-11-17
 
-- Production mode is detection-only. Rust PEP remains the sole detection-only policy/crypto authority and no host-effect authority exists; `src/policy/wfp_production.zig` fails closed and is not a production WFP enforcement route.
+- Production mode is detection-only. Rust PEP is the detection-only policy/evidence and crypto/trust authority; no host-effect authority exists. `src/policy/wfp_production.zig` fails closed and is not a production WFP enforcement route.
 - Current-head companion documents: `docs/DETECTION_VALIDATION.md` (23-rule coverage/evidence matrix, FP/FN register), `docs/gates/PRODUCTION_READINESS.md` (definition of done, test->evidence->gate map, on-call), `docs/runbooks/RB-020-observability-manual.md` (metric surfaces + production-SRE gaps), `analysis/current-head/RUST-FOUNDATION-STATUS-20261119.md` (Rust authority boundary and retirement commits).
 - Go Nose sends length-prefixed CanonicalEvent frames over `\\.\pipe\aegis_nose` to the Zig reader; C/C++ adapters use separate C ABI contracts.
 - Python Brain inspection is optional. UDP offers are fire-and-forget; opt-in findings return only as advisory sensor events. The Phase-B BrainAdvisor dispatcher is test-harness-only. XDR is advisory recording-only at current HEAD: XDR-WIRE-001 feeds the selected fabric from detection-identity events, and XDR-RECEIPT-002 persists frozen multi-source assessments as IDS Evidence Receipts after forensic hash read-back with replay. The receipt value is discarded; no scoring, policy, PEP, DEFCON, ActionDispatcher, or host-effect consumer exists. Windows E5 for the detection-only path is recorded in `analysis/current-head/PROJECT-CLOSEOUT-20261117.md` (v2.0.0).
-- Current evidence establishes Windows E5 for the shipped detection-only release `v2.0.0` (build source `7c604d5`); it does not establish kernel qualification, production driver signing, or E7. Treat older deployment/evidence narratives below as historical unless their source commit and current-head proof are explicitly verified.
+- Earlier Windows E5 evidence was recorded for the historical v2.0.0 build source `7c604d5`; it does not establish kernel qualification, production driver signing, or E7. Published release identity is `v1.1` / signed candidate `466a226` / build source `a53eda8`; current build source is `aa3b7b0` (loopback BPF fix; predecessor `4dd3393` with S4 versioned canonical policy bytes at E2, source `2673bd2` + seam registration `4dd3393`; S3 durable v3 producer identity issuance/admission at E2; S2 `4bc8244` added active control-v2 nonce/replay/freshness at E2; S1 `493648f` added the read-only R2003 command-line producer at E2; `7822f4c` is the predecessor with C6 capture proof). At `aa3b7b0` a narrow E6 host proof passes both loopback host_live tests with attributable R9006 rows (`analysis/current-head/MASTER-AUDIT-LOOPBACK-BPF-E6-AA3B7B0-20261126.md`); `4dd3393` and earlier host claims are HISTORICAL. Treat older deployment/evidence narratives below as historical unless their source commit and current-head proof are explicitly verified. **Update 2026-11-28 (owner option B):** AEGIS-004a moved the build source to `3e7e5918b74afc26a350270811aea74499003637`, AEGIS-008 then moved it to `3c78c96ebf397b4e1fa052963acc4bdd6a6945d8`, and AEGIS-004b then moved it to `473b3fe4820568f9384b6768c25af59578e84f08`; AEGIS-003 then moved it to `c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce`; the `aa3b7b0` statement above is HISTORICAL. AEGIS-004a and AEGIS-008 are E2 only (`analysis/current-head/AEGIS-004A-CODEC-STRICT-E2-20261128.md`, `analysis/current-head/AEGIS-008-SENSOR-E2-20261128.md`); AEGIS-004b is E2 plus a narrow private-pipe E3 counter proof (`analysis/current-head/AEGIS-004B-V1-GATES-E2E3-20261128.md`) and is not a host E5 proof. AEGIS-003 adds additive health diagnostics at E2 only (`analysis/current-head/AEGIS-003-HEALTH-ADDITIVE-E2-20261128.md`); it adds no `UNKNOWN` state, host action or E3/E4/E5 claim. The owner then delegated the owner-only signature: an additional signed tree at records commit `128c7f5` contains `c01e809` and `release_signature` is PASS (`analysis/current-head/RELEASE-SIGNATURE-C01E809-20261128.md`). Board is 5/6 with `soak_24h` alone OPEN, NOT SHIPPABLE. `AGENTS.md` and `build_manifest.json` carry the current build source.
+- Issue #44 observability was proven at `a26c573` (records-only 2026-11-25 re-execution of the unmodified harness: E3 isolated-pipe `-inject` plus E4/E5 elevated Windows-host `-inject` on the canonical `\\.\pipe\aegis_nose` with verified stop/restore lifecycle). That source and the earlier `03bb86d` entries are HISTORICAL relative to `aa3b7b0`; they are not substituted for current-source proof. At `aa3b7b0` the narrow proofs are the loopback E6 pair, S2 exact replay denial E5, S3 durable identity E5 and a 100/s loopback load E5. No service-consumer/Nose-producer, full rule-matrix, soak, install, signing, E6/E7 or zero-loss claim is made. Evidence: `analysis/current-head/MASTER-AUDIT-LOOPBACK-BPF-E6-AA3B7B0-20261126.md`, `analysis/current-head/S2S3-HOST-PROOF-E5-AA3B7B0-20261126.md`, `analysis/current-head/CURRENT_HEAD_FUZZ_BENCH-20261126.md`; historical: `analysis/current-head/MASTER-AUDIT-P8-I44-CURRENT-SOURCE-20261125.md`.
 - G2 enforcement lab is retired, not pending (2026-11-17): on a single-host window the signed lab policy matched the 443 canary (`policy=3`) and the installed PEP answered `decision=escalate reason=8 filter_id=0` for block/quarantine (direct FFI probe, `PepRequest` 64 B). `EVI-G2-PEP-CACHE-001-LAB-20261023` is CLOSED as superseded by RETIRE-HOST-EFFECT-001 / issue #25, and the host was restored hash-identically. The direction-verify, duplicate-filter, and unblock steps did not run and are not claimed. Evidence: `analysis/current-head/G2-ENFORCEMENT-RETIRED-20261117.md`.
 - Wi-Fi frame duplication is closed as not reproducible (2026-11-17): the older counter keyed on address/id/seq fields and therefore counted TCP Dup ACKs. A raw-byte probe (equal length + equal sha256 within 2 ms) reproduces 5/14 duplicated host_tx frames in the 02:39 capture and finds 0 in 29,060 frames taken later the same day, including 1,126 fps with the Go Nose handle attached (nose: 26,300 captured / 26,300 canonical / 0 dropped). `CAPTURE-DUP-WIFI-001` is CLOSED; the 02:39 root cause is not claimed. Reopen if the byte-level probe reports a nonzero pair count. Evidence: `analysis/current-head/CAPTURE-DUP-WIFI-20261117.md`.
 
@@ -52,7 +111,7 @@
 
 
 
-AEGIS is a **Security Operations Machine** — a Windows-native Network Intrusion Detection System with seven-language architecture. It is NOT a single-file project. It is a runtime with capture, detection, policy observation, forensics, and control planes; production host-effect activation is out of scope.
+AEGIS is a **Security Operations Machine** — a Windows-native Network Intrusion Detection System with six language families (seven toolchains; TypeScript advisory-only, no production artifact). It is NOT a single-file project. It is a runtime with capture, detection, policy observation, forensics, and control planes; production host-effect activation is out of scope.
 
 
 
@@ -243,7 +302,7 @@ cd ts_policy && npm run typecheck && npm run test:all   → (advisory only, no o
 
 | CONTRACT-01 | CANONICAL_EVENT | 109-byte event schema | All sensors → Zig |
 
-| CONTRACT-02 | PEP_ABI | PEP request/response (64/16 bytes) | Zig ↔ Rust |
+| CONTRACT-02 | PEP_ABI | PepRequest 64 bytes / PepResponse 24 bytes; separate evidence-only PepAssessmentResponse 16 bytes | Zig ↔ Rust |
 
 | CONTRACT-03 | RUNTIME_ABI | Module lifecycle + worker stages | Zig ↔ all |
 
@@ -281,7 +340,7 @@ cd ts_policy && npm run typecheck && npm run test:all   → (advisory only, no o
 
 
 
-- **Final enforcement authority:** Rust PEP (`rust-src/lib.rs`)
+- **Detection-only policy/evidence authority:** Rust PEP (`rust-src/lib.rs`); no host-effect authority exists
 
 - **Runtime orchestration:** Zig core (`src/main.zig`)
 
@@ -295,7 +354,7 @@ cd ts_policy && npm run typecheck && npm run test:all   → (advisory only, no o
 
 
 
-**Never bypass Rust PEP. Never create a second runtime. Never create a second enforcement authority.**
+**Never bypass Rust PEP. Never create a second runtime. Never create a second detection-policy authority or a host-effect authority.**
 
 
 
@@ -347,7 +406,7 @@ cd ts_policy && npm run typecheck && npm run test:all   → (advisory only, no o
 
 
 
-Current source/build slice (2026-11-03; source commit `f7c626df89bc18b31d0132181d0a4632d6b1e6f3`):
+HISTORICAL @ 2026-11-03 (source commit `f7c626df89bc18b31d0132181d0a4632d6b1e6f3`; current build source is `a26c573`):
 
 - E5-DEPLOY-F7C626D (2026-11-03): the current-source package (SHA-256 `983C9A5D...`) was installed silently on the Windows host after capturing a d02261e rollback point. The installed daemon is now `D34D350A...`, byte-identical to the workspace build from `f7c626d`, with `build_manifest.json` source `f7c626d`. 35/36 verification checks passed: all payload hashes, service image path, driver signatures/load, capture pins, single-nose instance, and `prevention_gate=closed` / `enforcement_mode=detection-only` / `tier3_enforcing=false`. The one blocked check was the RB-021 preflight, which could not see the Kali/Victim ARP neighbors because the isolated lab VMs were not running. Both guests were later powered on and the preflight returned `RB021_PREFLIGHT_PASS` on this deployment (RB021-PREFLIGHT-PASS-20261103, E1; 16 named checks — the earlier "17/17" was a miscount); the same run found the machine `AEGIS_DAEMON_IFACE` pin still pointing at lab VMnet1, removed it, and confirmed host capture live again (337 -> 677 packets in 12 s). That deployment event sent no canary and enabled no host effect.
 - E5-DEPLOY-05EBBA0-RING4M (2026-11-06, E5; source `05ebba0`): the QLOSS loss chain was closed by measurement, not by clearing counters. The allow-row audit volume was the original backpressure (`940714b`); once removed the pipeline queue dropped nothing over 143 s/120 samples (max depth 3,988 of the 15,360 reserve boundary); the last loss was kernel ring burst overflow (8,627 records / 157 s ~55/s while draining ~1,250/s). `AEGIS_RING_SIZE` 1 MiB -> 4 MiB (driver `10C41E80...`, test-signed, daemon unchanged `6B8183F4...`), no layout or message change. Deployed with 27/27 checks plus verified rollback of the install tree and the System32 driver (`082F6A43...`). A fresh 180 s window reported ring/pipeline/queue drops all 0 over 178,499 drained rows and `readiness` `degraded=false` / `overall_gate=true`. **Correction: that window was not steady state** — a later host burst produced 10,408 pipeline-queue drops (FIM 9,553, ETW 855) with `ring_dropped` still 0, and readiness returned to `degraded=true`. The ring fix holds; queue burst headroom does not, so QLOSS-HEALTH-001 is PARTIALLY CLOSED (`QLOSS-QUEUE-BURST-20261106`). Sizing was then measured: `queue.stats` reports `depth_peak` (source `86024fb`), and a deliberate 20,000-file churn hit the boundary with 141,426 reserves-tail sheds, FIM 131,065 dropped of 519,226 pushed, ETW 18,798 of 427,807, ring 0 — capacity is the wrong lever (~36x the queue, ~950 MB, would be needed) (`QLOSS-FIM-STORM-20261106`). Per-source fair admission then landed and verifies at E5 (`fadc216`, daemon `1463BC10...`): a storming source may own at most half the host tail (7,680 of 15,360), so every other host sensor keeps the other half reachable — measured with ETW at 7,242 active of its share while FIM sat at 7,554, ring 0, 27/27 checks. The 80/20 split was measured first and rejected (ETW still lost 25,666 to FIM reaching the shared boundary). This is isolation, not loss reduction: FIM sheds its own excess and ETW's residual drops are its own overflow, so sensor-side aggregation/rate shaping remains the open decision (`QLOSS-FAIRSHARE-001-E5-20261107`). A critical admission class now protects FIM writes under `Windows\System32`/`SysWOW64` in a 1,024-slot reserve exempt from the per-source share (`ad9733c`, daemon `4F7FAEF7...`, measured `critical_pushed_total` 264 with `depth_peak` 14,345 and ring 0) — proven at unit level and by construction, not against a live System32 storm (`QLOSS-CRITICAL-001-E5-20261107`). Posture unchanged: gate closed, detection-only, `tier3_enforcing=false`. ReleaseSafe is now the default build: the previous binaries were unoptimized Debug, which put ~217 us of forensic append on the single consumer thread; after the change (`61ef9b2`) that mean fell to 38 us and a 60,000-file churn sustained 2,930 rows/s with 439 drops (0.12%), ring 0, depth drained to 0 (`QLOSS-CONSUMER-001-E5-20261107`). This corrects the earlier 1,325 rows/s capacity claim: that was a saturated drain rate, not the ceiling. Limits: test-signed driver (production signing open). Evidence: `admin-evidence/e5-deploy-05ebba0-20261106/closeout.md` and `EVIDENCE_INDEX.json#E5-DEPLOY-05EBBA0-RING4M`.
@@ -679,9 +738,9 @@ Previous phases:
   DEPLOY-120-E5-ATTEMPT-20261020 (E5 FAIL), DEPLOY-120-E5-20261020 (E5 PASS);
   gap DEPLOY-120-E5 CLOSED; kit gitignored.
 
-- CI truth source-commit semantics (2026-10-20): IMPLEMENTED - ADR-0008; truth.py keys on the last
-  source/build commit (current ee1010e), verifies ancestry + clean source paths; maps/AI_CONTEXT/EVI/
-  build_manifest/runtime_manifest carry the current build source commit (ee1010e); clean-checkout truth PASS + release PASS;
+- CI truth source-commit semantics (2026-10-20 snapshot; HISTORICAL commit ids): IMPLEMENTED - ADR-0008; truth.py keys on the last
+  source/build commit (`ee1010e` at that date), verifies ancestry + clean source paths; maps/AI_CONTEXT/EVI/
+  build_manifest/runtime_manifest carried that build source commit at the time; clean-checkout truth PASS + release PASS;
   full suite 963P/2S/27 subtests (exit 0); tests pinned at tests/release/test_truth_source_commit.py; EVI CI-TRUTH-SOURCE-COMMIT (E2). First
   hosted CI push still operator (no push).
 
@@ -833,7 +892,7 @@ cd ts_policy && npm run typecheck && npm run test:all   # TypeScript policy comp
 
 | `src/main.zig` | CANONICAL | Runtime spine (event fabric, flow, detection, correlation, dispatch, forensics, control pipe) | privileged enforcement, crypto |
 
-| `rust-src/lib.rs` | CANONICAL | Final enforcement authority: PEP, Ed25519, TLS, authorization | detection logic |
+| `rust-src/lib.rs` | CANONICAL | Detection-only policy evaluation, Ed25519/TLS trust, authorization evidence | detection logic, host effects |
 
 | `nose/main.go` | CANONICAL | Packet acquisition, flow collection, IPC reader, canonical event production | policy, enforcement |
 
@@ -907,7 +966,7 @@ golden path. OPTIONAL is operator-only.
 
 5. **Rust PEP** (`rust-src/lib.rs` → `aegis_pep.dll`) — Loaded in-process by Zig core
 
-   - Privileged action authorization
+   - Detection-only policy evaluation and authorization evidence (no host effect)
 
 
 
@@ -944,6 +1003,8 @@ golden path. OPTIONAL is operator-only.
 | Inventory | `inventory.json` | File inventory + classifications |
 
 | Reference map | `reference_map.json` | File → role mapping |
+
+> **Historical ABI vocabulary (P6-DOC-TRUTH).** `shared/abi/pep_abi.md` is a source-path ABI snapshot whose enforcement/`FINAL security authority` wording predates `RETIRE-HOST-EFFECT-001`. Its ABI bytes and layout are unchanged, but its authority narrative is **HISTORICAL**: current authority is `AUTHORITY_MAP.json` (detection-only, `is_final_enforcement: false`, no host-effect authority). The in-file banner is tracked in issue #45 because `shared/` is a build-source path under ADR-0008.
 
 
 

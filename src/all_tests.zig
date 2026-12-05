@@ -11,6 +11,9 @@ comptime {
     _ = @import("tests/core/diagnostics.zig");
     // Service-cwd bundle resolution: the installed layout must win over cwd.
     _ = @import("core/runtime_paths.zig");
+    // ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the daemon's own log paths and the
+    // FIM self-write predicate must run in the canonical suite.
+    _ = @import("core/log_paths.zig");
     // EVT-156: bridge_init carries inline unit tests (HMAC goldens + spool
     // join ownership) that never ran -- the module was never imported here.
     _ = @import("core/bridge_init.zig");
@@ -25,6 +28,7 @@ comptime {
     _ = @import("tests/capture/flow_table.zig");
     _ = @import("tests/capture/proto/parsers.zig");
     _ = @import("tests/capture/stream_reassembly.zig");
+    _ = @import("capture/producer_identity.zig");
     _ = @import("pipeline/data_plane_contract.zig");
     // SCOPE-101: fim_dedup carried 7 tests that only executed through a
     // transitive import; the probe contract must run in the canonical suite.
@@ -39,6 +43,7 @@ comptime {
     _ = @import("policy/policy_contract.zig");
     _ = @import("tests/policy/trust_store.zig");
     _ = @import("tests/policy/policy_signing.zig");
+    _ = @import("tests/policy/policy_canonical_v1.zig");
     _ = @import("tests/policy/pep_bindings.zig");
     _ = @import("tests/policy/action_dispatcher.zig");
     _ = @import("tests/policy/ts_ir_loader.zig");
@@ -62,6 +67,8 @@ comptime {
     _ = @import("tests/forensic/test_fault.zig");
     _ = @import("tests/forensic/test_release.zig");
     _ = @import("forensic/forensic_log.zig");
+    // ALERT-FILE-001: dedicated file-only alert writer (formatter + append tests).
+    _ = @import("forensic/alert_log.zig");
     // 34198a3: slicing-by-8 CRC substitution. Its tests pin byte equality
     // against std.hash.Crc32, so the file needs its own execution edge;
     // being imported by forensic_log alone is NOT a proven test edge.
@@ -76,6 +83,8 @@ comptime {
     _ = @import("tests/windows/fim.zig");
     _ = @import("tests/windows/registry_monitor.zig");
     _ = @import("tests/windows/host_net.zig");
+    // RESOURCE-TELEMETRY-001: pure cpuPercent/json tests + Windows stub.
+    _ = @import("windows/resource_telemetry.zig");
     _ = @import("tests/windows/injection_detector.zig");
     _ = @import("tests/windows/host_telemetry.zig");
     _ = @import("windows/adapter_contract.zig");
@@ -221,6 +230,7 @@ comptime {
     // Control plane contract + handlers (T3-TWOP-023 pins execute here).
     _ = @import("control/protocol.zig");
     _ = @import("control/handler_registry.zig");
+    _ = @import("control/replay_guard.zig");
     _ = @import("control/defcon.zig");
     // IDS-COV-001: direct edges ensure these inline tests execute in zig build test.
     _ = @import("capture/proto/l7_payload.zig");

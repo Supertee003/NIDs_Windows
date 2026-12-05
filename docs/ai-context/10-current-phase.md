@@ -1,5 +1,55 @@
 # 10 - Current Phase
 
+> **UPDATE (2026-11-22, HISTORICAL at `a53eda8`):** the published release is `v1.1` (signed candidate
+> `466a226`, build source `a53eda8`, 6/6 gates PASS, genuine 36.52 h soak, 0 open
+> gaps at that identity). The current board at `aa3b7b0` is **5/6 PASS, `soak_24h` OPEN, NOT
+> SHIPPABLE**; no E7 claim. The v2.0.0 status below is HISTORICAL for release identity; `a53eda8`
+> descends from `7c604d5`. The current build source is `aa3b7b0`
+> (loopback BPF fix; predecessor `4dd3393` with P2-44 `9105ff5`, P2a `d2f129e`, P2b `661fb76`, P8 source-truth `2129dcd`,
+> P8-I44 observability `e406cbb`, P8-I44-E3 isolated `-inject` proof `03bb86d`
+> (same source then received records-only E4/E5 elevated Windows-host `-inject`
+> proof on the canonical pipe), P1/P8 hygiene `a26c573`, F1/F2 hygiene `43a8bcc`,
+> C6 capture visibility/shutdown/monotonic source `7822f4c`, S1 R2003
+> command-line producer `493648f`, S2 active control-v2 replay guard `4bc8244`, S3 durable
+> v3 producer identity issuance/admission `f1f89c1`, S4 canonical policy bytes
+> `2673bd2` (seam registration `4dd3393`); P3–P7 and the
+> P8 V&R-08 closeout are records-only. E3/E4/E5 at `43a8bcc` is HISTORICAL;
+> E3 and narrow E4/E5 at `7822f4c` plus all `4dd3393` records are HISTORICAL
+> relative to `aa3b7b0`; the current-source host proof is narrow E6 loopback.
+> Full Windows E5 / kernel IDS qualification is NOT_PROVEN).
+> The immutable v1.1 release identity above is unchanged. Authority:
+> `analysis/current-head/V1.1-RELEASE-CLOSEOUT-20261122.md`.
+>
+> **UPDATE (2026-11-28, owner option B):** the `aa3b7b0` paragraphs above are
+> now HISTORICAL. AEGIS-004a moved the build source to `3e7e591` with
+> validation-only codec strictness at E2
+> (`analysis/current-head/AEGIS-004A-CODEC-STRICT-E2-20261128.md`); AEGIS-008
+> then moved it to `3c78c96ebf397b4e1fa052963acc4bdd6a6945d8` with hermetic
+> sensor coverage and a pipe sink seam at E2
+> (`analysis/current-head/AEGIS-008-SENSOR-E2-20261128.md`). AEGIS-004b then
+> moved it to `473b3fe4820568f9384b6768c25af59578e84f08` with v1 field gates
+> across C++/reference Python/brain and a private-pipe reject-counter pin
+> (`analysis/current-head/AEGIS-004B-V1-GATES-E2E3-20261128.md`): E2 plus narrow
+> E3 only, not host E5. AEGIS-003 then moved it to
+> `c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce` with additive health diagnostics
+> (`analysis/current-head/AEGIS-003-HEALTH-ADDITIVE-E2-20261128.md`): E2 only,
+> no `UNKNOWN` state and no host action. The board remains
+> 5/6 with `release_signature` PASS via the owner-delegated signature at
+> `release/T20-final/128c7f5` and `soak_24h` alone OPEN; NOT SHIPPABLE. No gate
+> threshold, waiver, verdict or release identity changed.
+
+> **CURRENT SOURCE CLOSEOUT (2026-11-26):** records tip `8f01825` at that
+> re-anchor (check `git rev-parse HEAD` for later records-only commits), build source
+> `aa3b7b0`. Additive signed record `release/T20-final/6c94b47` with owner key
+> `DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=`; `release_signature` PASS,
+> but the board is **5/6 with `soak_24h` OPEN — NOT SHIPPABLE**. Current-source
+> evidence: narrow loopback E6, S2/S3 E5 host proof, controlled 100/s
+> loopback E5, deterministic fuzz + in-process bench E2 (coverage-guided fuzz
+> NOT_RUN). Two soak attempts were voided and are recorded honestly; no fresh
+> 24 h verdict exists and no E7 qualification is claimed. Combined one-page
+> status: `analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md`.
+> Everything below this block that names older commits is HISTORICAL.
+
 ## Status: CLOSED — v2.0.0 shipped as a detection-only E5 release (2026-11-17)
 
 - **Project status record:** `analysis/current-head/PROJECT-CLOSEOUT-20261117.md`.
@@ -589,7 +639,7 @@ ONE EVENT
   -> ONE STATE AUTHORITY
   -> ONE EVIDENCE MODEL
   -> ONE DECISION AUTHORITY
-  -> ONE ENFORCEMENT AUTHORITY
+  -> ONE DETECTION POLICY AUTHORITY / NO HOST EFFECT
   -> ONE FORENSIC TRACE
   -> ONE REPLAY PATH
 ```
@@ -1001,3 +1051,163 @@ passed / 4 skipped.
 - Windows E5 is NOT_PROVEN: the driver is compiled but not deployed or loaded.
 See `analysis/current-head/RETIRE-HOST-EFFECT-001-20261109.md` and
 `EVIDENCE_INDEX.json#RETIRE-HOST-EFFECT-001-E2-20261109`.
+
+## Continuation - v1.1 capability gap closure, slices 1-8 (2026-11-19)
+
+- Owner directed the four gap-closure slices (RULE-COVERAGE-001,
+  VISIBILITY-001, OPERATOR-001, OBSERVABILITY-001) plus four more
+  "make-it-real" slices (RESOURCE-TELEMETRY-001, ALERT-FILE-001,
+  FP-FEEDBACK-001, POLICY-MUTATE-001) to proceed without waiting for the soak.
+- All eight are E2 only, detection-only, no wire/codec change, no host effect.
+  Build source moved to `a53eda8`; records rebaselined at `416662f`.
+- POLICY-MUTATE-001 makes `policy enable/disable/reload` real privileged
+  evidence-verdict verbs (protocol IDs 604-606) with a read-back postcondition:
+  an atomic gate wraps ONLY `ps.evaluate`, so rule match, severity, forensic
+  record and the PEP branch are never gated. `reload` parses
+  `configs/policies.json` into an immutable set, swaps it atomically and frees
+  retired sets only at shutdown after worker joins.
+- Soak disposition: the old signed candidate (`b597e71` / build source
+  `f4cde3c`) reached a terminal **SOAK_FAIL** at 18.03 h (daemon DEGRADED,
+  `queue_dropped_total` 5177 over the 3500 budget). Recorded honestly; the
+  release board row moved from OPEN to FAIL. `soak_24h` remains NOT closed and
+  the release stayed **NOT SHIPPABLE** at that recorded point. This section is
+  HISTORICAL: v1.1 was later published with 6/6 gates PASS (0 open) — see
+  `analysis/current-head/V1.1-RELEASE-CLOSEOUT-20261122.md`.
+- The eight slices have no E5: the worktree source is outside the old soak
+  window and no new signed candidate is installed. `docs/gates/T20_100pct_audit.*`
+  carry build source `a53eda8`; `tools/truth.py verify` = TRUTH_VALID.
+
+### Continuation - release-gate pin reconciliation (2026-11-20)
+
+- PATCH-ID CLOSURE-CI-RECONCILE-20261120 (records/tests only, build source still
+  `a53eda8`). Three red release pins closed: stale 674-artifact digest snapshot
+  refreshed to `a53eda8` (fixes `test_ac3_verify_mode_detects_drift` and all
+  three `fresh_deploy` plan tests); EVT-039 importer closure re-checked as a
+  pure-helper allow-list plus a stronger device-owner assertion (the PEP is
+  still the only caller of the WFP device transport); the drivers-WDK CI pin
+  updated to the deliberate CI-GREY-GATES design (`windows-2022`, authoritative
+  WDK scripts, no legacy .bat, no `workflow_dispatch` gate).
+- Native helpers + IPC bridge were built and staged locally only (gitignored)
+  so the runtime/installer tests get a true signal; no source, host, signed
+  candidate or soak change.
+- `tests/release`: 201 passed. Full suite: 1434 passed, 29 skipped,
+  1 xfailed, 1 xpassed, 2 failed - the same two E4 live-daemon tests, which
+  probe the installed DEGRADED daemon (host state, not a source regression).
+  `tools/truth.py verify` = TRUTH_VALID at `a53eda8`.
+
+## Post-patch rebaseline — source audit records patch (2026-11-23)
+
+- Records HEAD is this commit; build source remains `a53eda8` (no source/build-tree file was
+  changed, so all machine maps stay current per ADR-0008).
+- Audit evidence: `analysis/current-head/SOURCE_AUDIT-20261123.md` (E1/E2 only; no build, test or
+  host re-verification). EVIDENCE_INDEX gained `SOURCE-AUDIT-20261123-E1`; E1_count 39 -> 40.
+- Closed by this patch: P0 documentation contradictions (release-gate wording, demo timeline,
+  enforcement language in the operations guide, CONTRACTS.md authority status, L4 rule count,
+  local worktree path in the demo script, v1.1 release link), plus framing/reassembly/stale-evidence
+  wording in portfolio and architecture docs.
+- Still open: issues #40 (source-side capability/comment overclaims), #41 (length/version mismatch
+  can silently ignore trailing bytes — source fix needs staged one-schema-N-codecs), #42 (Zig counts
+  pinned to historical `f0baadf`), #43 (ABI framing doc contradiction tracked as P0 ABI-01).
+- Verification after patch: `TRUTH_VALID`, `BAD LINKS: none`, release-index tests 9/9 PASS,
+  pre-commit artifact scan clean. No E5 claim is added by this patch.
+
+## Post-patch rebaseline — documentation completeness rebase (2026-11-23)
+
+- Records HEAD is this docs-only commit; build source remains `a53eda8` (ADR-0008: no source,
+  wire, rule or build-tree file changed, so machine maps stay current).
+- `docs/STRUCTURE.md` rewritten as a source-verified map of the tracked tree at `a53eda8`:
+  `src/main.zig` entrypoint, canonical vs lab paths, `stream_reassembly.zig` unwired, no tracked
+  `core/` or root `lib.rs`, and an explicit auxiliary/not-in-runtime section (`bridge/`,
+  `go/aggregator/`, `mouth/`, `lib/`, `aegis_dashboard/`).
+- `README.md` rebased: removed the last "Rust PEP can authorize a host effect" and
+  "applies backpressure" statements, marked retained enforcement semantics historical,
+  qualified "no reachable host-effect creation path" as E1 call-graph reading, and added a
+  ten-row *Known limitations and open work* table mapping issues #40-#43 plus the audit's
+  evidence boundaries (no MITRE mapping, no nonce enforcement, nonzero lab loss counters).
+- Evidence: EVIDENCE_INDEX gained `DOCS-COMPLETENESS-20261123-E1`; E1_count 40 -> 41.
+- Verification: `TRUTH_VALID`, `BAD LINKS: none`, release-index tests 9/9 PASS. No new build,
+  test-suite run, or E5 claim.
+
+## Post-patch rebaseline — audit close #40-#43 (2026-11-23)
+
+- Build source moved from `a53eda8` to `ab0fa17` (`fix(codec): fail closed on canonical
+  version/length mismatch`). The source slice touched Zig, Go, both Python codecs, the C++
+  codec, protocol specs, source comments and the codec tests; no wire layout, golden vector,
+  rule or authority change.
+- Issues closed by this slice: #41 (exact per-version length at every decode boundary, so a
+  corrupted v3 version byte is rejected and counted in `nose_frames_rejected` instead of
+  degrading to metadata-only), #40 (source comments on stream reassembly/L7 authority,
+  rule hash, E3 claim, IPS enforcement), #43 (scope 125-byte WEV1 frame as legacy and state
+  the active 4-byte-length-prefix framing), #42 (historical Zig counts and the two-phase
+  Python sum explicitly labelled).
+- Rebaseline: `python tools/rebuild_truth.py` restamped all machine maps, manifests and
+  `AI_CONTEXT.md` to `ab0fa17`; `AGENTS.md` build-source line updated manually.
+- Verification: `zig build test --summary all` 3366/3376 passed, 10 skipped; Go codec tests
+  PASS; Python codec + release-index tests 47 passed; C++ harness PASS; `truth.py verify`
+  `TRUTH_VALID` at `ab0fa17`.
+- Evidence: `analysis/current-head/AUDIT-CLOSE-20261123.md` and EVIDENCE_INDEX entry
+  `AUDIT-CLOSE-20261123-E3`; E3_count 14 -> 15.
+- E-level: E2/E3 component proof only. No E4/E5 claim, no new soak, no signed-candidate
+  change, no re-key. `v1.1` remains immutable.
+
+## Post-patch rebaseline — C6 current-source proof closeout (2026-11-25)
+
+- Records HEAD is `f13bbbe`; build source remains `7822f4c` (ADR-0008: every C6
+  follow-up commit after the source slice is records-only, so machine maps stay
+  TRUTH_VALID at the source commit).
+- Current-source proof inventory: E2 unit (`go test ./...`, Zig decoder tests,
+  full `zig build test` 2142 passed / 10 skipped), narrow private-pipe E3 exact
+  deltas and owner-run elevated canonical-pipe E4/E5 exact deltas with a verified
+  stop/inject/restore lifecycle. Harness SHA256 `3CAB8A36…C67` for both E3 and
+  E4/E5 at this source.
+- Gate results at `f13bbbe`: `SUMMARY_VALID`, doc checker 0 FAIL / 0 WARN,
+  `TRUTH_VALID @ 7822f4c`, 674/674 recorded digests, selected pytest 273 passed,
+  `git diff --check` clean, worktree clean.
+- Consolidated record: `analysis/current-head/MASTER-AUDIT-C6-FINAL-CLOSEOUT-20261125.md`.
+  Historical `43a8bcc` E3/E4/E5 records remain HISTORICAL and are not used as
+  current truth.
+- S1 (`493648f`, build source): the R2003 FN-1 **source** gap is closed at E2.
+  `src/windows/etw_native.c` recovers `CommandLine` read-only from the started
+  process on Kernel-Process `ProcessStart` via `NtQueryInformationProcess` and
+  emits the existing AEGT TLV kind 2; `src/windows/etw_realtime.zig` proves
+  TLV -> `commandLine()` -> kernel_process automaton -> R2003 (hash
+  `2485705370`) with image-only/wire negative controls. No rule, wire, vector,
+  authority or host-effect change. Host E5 re-measurement remains owner action.
+  Evidence: `analysis/current-head/S1-R2003-CMDLINE-PRODUCER-20261125.md`.
+- S2 (`4bc8244`, build source): the active control-v2 source gap is closed at E2.
+  `src/control/handler_registry.zig` now requires `protocol_version=2`, a 32-hex
+  single-use nonce and a ±60 s `issued_at_ms`; `src/control/replay_guard.zig`
+  keeps a bounded 1024-entry ring and audits `STALE_REQUEST` / `REPLAY_DENIED`.
+  All Python producers share `tools/aegisctl/envelope.py`; token-derived role
+  authority is unchanged. No daemon swap or live replay E3/E5 was performed.
+  Evidence: `analysis/current-head/S2-CONTROL-REPLAY-EVIDENCE-20261125.md`.
+- S3 (`f1f89c1`, build source): the cross-process producer-identity source gap
+  is closed at E2. Go Nose issues a durable per-interface restart generation
+  from `AEGIS_NOSE_STATE_FILE` (or the user config dir) under an exclusive lock;
+  a dedicated `capture_sequence` is stamped in the v3 envelope. Zig ingress
+  validates a complete nonzero tuple and rejects duplicate/regression frames
+  before queue admission; gaps/evictions stay visible in health, and admitted
+  identity rides additively into alert evidence. No wire layout, rule ID,
+  policy hash, authority, or host-effect change. Live current-build E3/E5 proof
+  remains owner action. Evidence:
+  `analysis/current-head/S3-PRODUCER-IDENTITY-EVIDENCE-20261125.md`.
+- S4 (`2673bd2` + seam registration `4dd3393`, build source): the canonical
+  policy byte-stream gap is addressed by a new versioned, additive contract
+  `POLICY_CANONICAL_BYTES_V1` (`shared/policy/policy_canonical_v1.md`) with one
+  shared vector manifest consumed read-only by Python, TypeScript, Zig and
+  Rust. Exact bytes and digests match across all four languages at E2,
+  including delimiters, NUL, newline, Unicode, the 256-byte string cap and
+  u64 values above `2^53-1`. The legacy compiler hash, `canonicalDigest`,
+  seal text bytes, T7 JSON validator and ADR-0005 exact-file sidecar are
+  deliberately unchanged; migration of published hashes is a separate
+  reviewed change. Evidence:
+  `analysis/current-head/S4-CANONICAL-POLICY-BYTES-EVIDENCE-20261126.md`.
+- Honestly open: full current-head Windows E5 / kernel IDS qualification, the
+  23-rule matrix at this source (last measured `f4cde3c`), detection efficacy,
+  R2003 host E5 re-measurement (source producer now proven at E2), live E3/E5
+  replay proof for the S2 server (source enforcement now proven at E2), live
+  current-build E3/E5 proof of the S3 producer identity, migration of the
+  legacy policy hashes to the S4 V1 byte stream (published hashes/signatures
+  unchanged), a host measurement of the C6 VLAN/QinQ and
+  IPv6 extension walk, and soak/install/signing/E6/E7. Release identity remains
+  `v1.1` / `466a226` / `a53eda8`, 6/6 gates PASS, production observe-only.

@@ -4,7 +4,7 @@ AEGIS is operated as a single Windows security appliance. The operator should us
 
 ## First installation
 
-Install the pinned toolchains and Windows dependencies described in `docs/runtime/LOCAL_RUNBOOK.md`. Install Npcap when packet capture is required. Install the signed or test-signed WFP driver only on an isolated test host when enforcement testing is explicitly enabled. Create the runtime directories and copy `config/deployment_profile.example.json` to `config/deployment_profile.json`.
+Install the pinned toolchains and Windows dependencies described in `docs/runtime/LOCAL_RUNBOOK.md`. Install Npcap when packet capture is required. Install the test-signed WFP driver only on an isolated test host for detection-only telemetry qualification. Enforcement activation is out of scope for this product. Create the runtime directories and copy `config/deployment_profile.example.json` to `config/deployment_profile.json`.
 
 Build from the repository root:
 
@@ -49,11 +49,14 @@ python tools\aegisctl.py policy list
 python tools\aegisctl.py policy show --id R0056
 python tools\aegisctl.py policy verify
 python tools\aegisctl.py policy validate
+python tools\aegisctl.py policy enable
+python tools\aegisctl.py policy disable
+python tools\aegisctl.py policy reload
 ```
 
 Rule CRUD is atomic and validates the complete ruleset before replacing the canonical file. Use `rules add`, `rules update`, and `rules delete` only for reviewed changes.
 
-`policy enable/disable/reload` are fail-closed: there is no active-policy postcondition behind them yet, so they return JSON with `available: false` and **exit code 4** instead of reporting success (see `docs/AEGIS_Command_Capability_Matrix.md`). To change rule state today, edit the operator-state file `configs/disabled_rules.json` (untracked, like `policy_trust.json`) and apply it with `python tools\aegisctl.py rules reload`; `policy list` shows the disabled set as a local candidate until the reload lands.
+`policy enable`, `policy disable`, and `policy reload` are real privileged control verbs (POLICY-MUTATE-001). They change only the **evidence verdict**: enable/disable turn the policy-evaluation evidence label on/off, and reload re-reads `configs/policies.json` into the live set via an atomic swap. Each returns a daemon read-back postcondition; without a reachable daemon they fail closed with no local write (**exit code 4** when the control API is unavailable, exit 3/1 when the pipe refuses or the postcondition is unmet). They never gate a detection, never change a rule match or severity, and never cause a host effect. To change *rule* state, edit the operator-state file `configs/disabled_rules.json` (untracked, like `policy_trust.json`) and apply it with `python tools\aegisctl.py rules reload`; `policy list` shows the disabled set as a local candidate until the reload lands. Rules decide what to detect; policy decides what to record about a detection.
 
 ## Observe and investigate
 
@@ -61,13 +64,13 @@ Use `events count`, `events tail`, and `events stats` for live observation. Use 
 
 ## Test safely with WSL2
 
-Create an isolated WSL2 test network and use only a disposable local service on the Windows host. Record the attacker and host addresses, selected adapter, active ruleset digest, and enforcement mode before testing. Start with replay and detection-only tests. Then test bounded HTTP signatures, ICMP/TCP reconnaissance markers, and benign file/process markers. Enable block/drop canaries only after the decision trace is complete and rollback has been tested.
+Create an isolated WSL2 test network and use only a disposable local service on the Windows host. Record the attacker and host addresses, selected adapter, active ruleset digest, and enforcement mode before testing. Start with replay and detection-only tests. Then test bounded HTTP signatures, ICMP/TCP reconnaissance markers, and benign file/process markers. Use detection canaries only: a `Block`/`Drop` action is recorded as policy intent with `host_effect_confirmed=false`, and no canary sequence can change that.
 
 Do not run credential theft tools, ransomware, destructive payloads, or uncontrolled flood commands. The supported `simulate` and replay commands provide deterministic regression coverage without requiring harmful payloads.
 
 ## Stop, recover, and update
 
-Stop components through the control plane or the documented service stop procedure. Confirm that `aegisctl status` reports stopped and that no stale process owns the control pipe. For an update, snapshot configuration and evidence first, install the new release, run manifest verification and rule validation, then start in detection-only mode. Promote to enforcement only after the canary sequence reports success and rollback remains available.
+Stop components through the control plane or the documented service stop procedure. Confirm that `aegisctl status` reports stopped and that no stale process owns the control pipe. For an update, snapshot configuration and evidence first, install the new release, run manifest verification and rule validation, then start in detection-only mode. The prevention gate stays closed in every supported configuration. Lab IPS/canary material is historical and cannot be promoted in this product.
 
 ## Final operational checklist
 

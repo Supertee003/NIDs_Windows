@@ -78,7 +78,19 @@ REQUIRED_COUNTERS = ("in_events", "out_events", "errors", "dropped")
 # STEP-43 (CTRL-HEALTH-115): daemon also emits packets_captured (canonical
 # nose submissions) and flows_active (live flow-table gauge). Optional here
 # so older payloads still validate; when present they must be sane.
-OPTIONAL_INT_FIELDS = ("packets_captured", "flows_active")
+# AEGIS-003: additive diagnostic keys are also optional for older readers.
+OPTIONAL_INT_FIELDS = ("packets_captured", "flows_active", "last_transition_ms")
+OPTIONAL_DIAGNOSTIC_FIELDS = ("reason", "impact", "recovery_state")
+HEALTH_REASON_TOKENS = frozenset({
+    "none", "worker_failed", "core_pipeline_failed", "pipeline_not_ready",
+    "bridge_unavailable", "data_loss_observed", "subsystem_degraded",
+    "pipeline_init_failed", "sensor_init_failed", "nose_init_failed",
+    "etw_init_failed", "fim_init_failed", "registry_init_failed",
+})
+HEALTH_IMPACT_TOKENS = frozenset({
+    "none", "event_pipeline", "bridge_telemetry", "data_integrity", "subsystem_health",
+})
+RECOVERY_STATE_TOKENS = frozenset({"RECOVERING", "NOT_RECOVERING"})
 
 
 def validate_health_response(resp: dict[str, Any]) -> None:
@@ -114,6 +126,12 @@ def validate_health_response(resp: dict[str, Any]) -> None:
             if not isinstance(resp[field], int) or resp[field] < 0:
                 raise AssertionError(f"{field} must be non-negative int, "
                                      f"got {resp[field]!r}")
+    if "reason" in resp and resp["reason"] not in HEALTH_REASON_TOKENS:
+        raise AssertionError(f"reason {resp['reason']!r} not in controlled token set")
+    if "impact" in resp and resp["impact"] not in HEALTH_IMPACT_TOKENS:
+        raise AssertionError(f"impact {resp['impact']!r} not in controlled token set")
+    if "recovery_state" in resp and resp["recovery_state"] not in RECOVERY_STATE_TOKENS:
+        raise AssertionError(f"recovery_state {resp['recovery_state']!r} not in controlled token set")
 
 
 class TestHealthSchemaValidator(unittest.TestCase):
@@ -200,6 +218,25 @@ class TestHealthSchemaValidator(unittest.TestCase):
         with self.assertRaises(AssertionError):
             validate_health_response(r)
 
+    def test_additive_health_diagnostics_accepted_when_present(self):
+        r = self._good()
+        r["last_transition_ms"] = 1_763_000_000_000
+        r["reason"] = "bridge_unavailable"
+        r["impact"] = "bridge_telemetry"
+        r["recovery_state"] = "NOT_RECOVERING"
+        validate_health_response(r)
+
+    def test_invalid_health_diagnostic_token_rejected(self):
+        r = self._good(); r["reason"] = "UNKNOWN"
+        with self.assertRaises(AssertionError):
+            validate_health_response(r)
+        r = self._good(); r["impact"] = "host_effect"
+        with self.assertRaises(AssertionError):
+            validate_health_response(r)
+        r = self._good(); r["recovery_state"] = "UNKNOWN"
+        with self.assertRaises(AssertionError):
+            validate_health_response(r)
+
 
 class TestHealthSampleJsonFromContract(unittest.TestCase):
     """The exact JSON example in RUNTIME_CONTRACT.md §4.1 must pass the
@@ -214,6 +251,10 @@ class TestHealthSampleJsonFromContract(unittest.TestCase):
               "pid":         12345,
               "uptime_ms":   98217,
               "last_event_ms": 412,
+              "last_transition_ms": 1763000000000,
+              "reason": "none",
+              "impact": "none",
+              "recovery_state": "NOT_RECOVERING",
               "counters": {
                 "in_events":     1024,
                 "out_events":    1023,
@@ -423,6 +464,9 @@ class TestControlApiHealthPayload(unittest.TestCase):
             "nose_pipe_errors": 4,
             "minifilter_ring_dropped": 5,
             "minifilter_pipeline_dropped": 6,
+            # OBSERVABILITY-001: additive keys carried through the projection.
+            "shed_overload": 8,
+            "process_generation_ms": 1_700_000_000_000,
         }
         payload = self._payload_for(self._daemon_with(data_integrity=integrity))
         self.assertEqual(payload["data_integrity"], integrity)
@@ -584,6 +628,55 @@ class TestTrafficGaugesInHealth(unittest.TestCase):
         payload = self._payload_for(self._daemon_with())
         self.assertEqual(payload["packets_captured"], 0)
         self.assertEqual(payload["flows_active"], 0)
+
+
+class TestResourcesInHealth(unittest.TestCase):
+    """RESOURCE-TELEMETRY-001: sampled gauges projected honestly."""
+
+    def _daemon_with(self, **overrides):
+        base = {
+            "state": "RUNNING", "degraded": False, "uptime_ms": 1000,
+            "counters": {"in_events": 1, "out_events": 1, "errors": 0, "dropped": 0},
+            "capabilities": {}, "subsystems": {}, "data_integrity": {},
+        }
+        base.update(overrides)
+        return base
+
+    def _payload_for(self, daemon):
+        with patch.object(control_api, "_query_daemon_retry", return_value=daemon), \
+             patch.object(control_api, "get_all_status", return_value={}), \
+             patch.object(control_api, "compute_health_state", return_value=("RUNNING", False)):
+            return control_api.get_health_payload()
+
+    def test_resources_forwarded_verbatim(self):
+        r = {
+            "available": True, "seeded": True, "cpu_percent": 12.5,
+            "working_set_bytes": 268435456, "private_bytes": 201326592,
+            "sampled_at_ms": 1763550000123,
+        }
+        payload = self._payload_for(self._daemon_with(resources=r))
+        self.assertEqual(payload["resources"], r)
+
+    def test_null_cpu_is_preserved_not_coerced_to_zero(self):
+        r = {"available": True, "seeded": False, "cpu_percent": None}
+        payload = self._payload_for(self._daemon_with(resources=r))
+        self.assertIsNone(payload["resources"]["cpu_percent"])
+        self.assertFalse(payload["resources"]["seeded"])
+
+    def test_missing_resources_block_is_empty(self):
+        payload = self._payload_for(self._daemon_with())
+        self.assertEqual(payload["resources"], {})
+
+    def test_malformed_resources_fields_are_omitted(self):
+        r = {
+            "available": "yes", "seeded": 1,
+            "cpu_percent": float("nan"),
+            "working_set_bytes": -5,
+            "private_bytes": True,
+            "sampled_at_ms": 0,
+        }
+        payload = self._payload_for(self._daemon_with(resources=r))
+        self.assertEqual(payload["resources"], {})
 
 
 if __name__ == "__main__":

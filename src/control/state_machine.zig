@@ -11,6 +11,10 @@
 
 const std = @import("std");
 const runtime_state = @import("../pipeline/runtime_state.zig");
+const telemetry = @import("../pipeline/telemetry_threads.zig");
+// RESOURCE-TELEMETRY-001: sampled CPU/memory gauges. Pulled only from
+// healthJson (a control query) — never from the event pipeline (ADR-0013).
+const resource_telemetry = @import("../windows/resource_telemetry.zig");
 const defcon = @import("defcon.zig");
 const diag = @import("../core/diagnostics.zig");
 
@@ -159,6 +163,9 @@ pub const RuntimeState = struct {
     subsystems: [MAX_SUBSYSTEMS]SubsystemInfo = undefined,
     subsystem_count: usize = 0,
     started_at_ms: i64 = 0,
+    /// AEGIS-003: epoch-ms timestamp of the last SystemState change. Additive
+    /// health fact only; it does not create a new lifecycle state or authority.
+    last_transition_ms: i64 = 0,
     uptime_ms: i64 = 0,
     version: []const u8 = "5.0.0",
     build: []const u8 = "zig-0.13.0",
@@ -254,6 +261,7 @@ pub const RuntimeState = struct {
         defer self.mutex.unlock();
         const old = self.system_state;
         self.system_state = new_state;
+        self.last_transition_ms = std.time.milliTimestamp();
         // Audit log
         std.log.info("[STATE] System: {s} -> {s}", .{ old.toString(), new_state.toString() });
     }
@@ -270,8 +278,10 @@ pub const RuntimeState = struct {
         }
         if (any_failed and self.system_state == .running) {
             self.system_state = .degraded;
+            self.last_transition_ms = std.time.milliTimestamp();
         } else if (all_healthy and self.system_state == .degraded) {
             self.system_state = .recovering;
+            self.last_transition_ms = std.time.milliTimestamp();
         }
     }
 
@@ -280,17 +290,19 @@ pub const RuntimeState = struct {
     pub const PROMOTION_SAMPLES: u8 = 3;
     pub const PROMOTION_MIN_INTERVAL_MS: i64 = 5_000;
 
-    /// The facts a promotion may depend on. They are the same booleans the
-    /// health contract publishes, which is the point: the lifecycle cannot be
-    /// promoted on something health does not also believe.
+    /// The facts a promotion may depend on. `fresh_loss_observed` is
+    /// deliberately NOT the health contract's cumulative `data_loss_observed`:
+    /// the daemon samples fresh loss since the previous 5 s poll, so lifecycle
+    /// can recover while health stays DEGRADED under the cumulative budget.
+    /// P4-F7 names the difference instead of claiming identical booleans.
     pub const LifecycleFacts = struct {
         pipeline_ready: bool = false,
         pipeline_failed: bool = false,
         bridge_ready: bool = false,
-        data_loss_observed: bool = false,
+        fresh_loss_observed: bool = false,
 
         pub fn allClear(self: LifecycleFacts) bool {
-            return self.pipeline_ready and !self.pipeline_failed and self.bridge_ready and !self.data_loss_observed;
+            return self.pipeline_ready and !self.pipeline_failed and self.bridge_ready and !self.fresh_loss_observed;
         }
     };
 
@@ -317,6 +329,7 @@ pub const RuntimeState = struct {
             if (self.system_state == .running or self.system_state == .recovering) {
                 const old = self.system_state;
                 self.system_state = .degraded;
+                self.last_transition_ms = now_ms;
                 std.log.info("[STATE] System: {s} -> {s} (live facts disagree)", .{ old.toString(), self.system_state.toString() });
                 return self.system_state;
             }
@@ -340,6 +353,7 @@ pub const RuntimeState = struct {
             if (!self.system_state.canTransition(n)) return null;
             const old = self.system_state;
             self.system_state = n;
+            self.last_transition_ms = now_ms;
             std.log.info("[STATE] System: {s} -> {s} ({} clear samples)", .{ old.toString(), n.toString(), self.promote_streak });
             // Each step is paid for on its own: RECOVERING -> RUNNING must also
             // wait PROMOTION_SAMPLES, so the streak restarts after every step.
@@ -391,6 +405,7 @@ pub const RuntimeState = struct {
         const ver = self.version;
         const sub_count = self.subsystem_count;
         const subs = self.subsystems[0..sub_count];
+        const last_transition = self.last_transition_ms;
         self.mutex.unlock();
 
         var all_healthy = true;
@@ -410,18 +425,37 @@ pub const RuntimeState = struct {
         const nose_rejected = runtime_state.g_nose_frames_rejected.load(.acquire);
         const nose_dropped = runtime_state.g_nose_frames_dropped.load(.acquire);
         const nose_pipe_errors = runtime_state.g_nose_pipe_errors.load(.acquire);
+        const pipeline_processing_errors = runtime_state.g_pipeline_processing_errors.load(.acquire);
         const minifilter_ring_dropped = runtime_state.g_minifilter_dropped.load(.acquire);
         const minifilter_pipeline_dropped = runtime_state.g_minifilter_pipeline_dropped.load(.acquire);
+        // OBSERVABILITY-001: the soak tool reads this health payload, but
+        // `shed_overload` used to exist only on queue.stats (recorded honesty
+        // gap). Report the same counter here. It is deliberately NOT part of
+        // `data_loss_observed`: a shed-only storm (dropped=0) is a budgeted
+        // policy outcome, scored separately by `--shed-budget`, not DEGRADED.
+        const shed_overload = telemetry.g_shed_overload.load(.acquire);
         // RC-CLOSEOUT: the owner-approved envelope. A counter at or below the
         // budget is inside the declared loss envelope and must not flip the
         // runtime to DEGRADED; above it, the strict behaviour returns.
         const loss_budget = runtime_state.g_loss_budget.load(.acquire);
         const data_loss_observed = queue_drops > loss_budget or nose_rejected > loss_budget or
             nose_dropped > loss_budget or nose_pipe_errors > loss_budget or
+            pipeline_processing_errors > loss_budget or
             minifilter_ring_dropped > loss_budget or minifilter_pipeline_dropped > loss_budget;
         const operationally_ready = workers.pipeline and !core_pipeline_failed and bridge_ready and !data_loss_observed;
         const operational_state = if (operationally_ready) "RUNNING" else "DEGRADED";
         const health_degraded = !all_healthy or !workers.pipeline or core_pipeline_failed or !bridge_ready or data_loss_observed;
+        // AEGIS-003: additive diagnostics from facts already used above. They
+        // are controlled tokens, not new states and not gate inputs. `reason`
+        // names the first observable cause in a fixed priority order; `impact`
+        // names the diagnostic scope. Neither changes `state`/`degraded`.
+        const health_reason: []const u8 = if (workers.failed)
+            (if (workers.failure_reason.len > 0) workers.failure_reason else "worker_failed")
+        else if (core_pipeline_failed) "core_pipeline_failed" else if (!workers.pipeline) "pipeline_not_ready" else if (!bridge_ready) "bridge_unavailable" else if (data_loss_observed) "data_loss_observed" else if (!all_healthy) "subsystem_degraded" else "none";
+        const health_impact: []const u8 = if (!health_degraded) "none" else if (core_pipeline_failed or !workers.pipeline) "event_pipeline" else if (!bridge_ready) "bridge_telemetry" else if (data_loss_observed) "data_integrity" else "subsystem_health";
+        // Health-only projection of the existing RECOVERING state; no new
+        // lifecycle value and no UNKNOWN are introduced.
+        const recovery_state: []const u8 = if (ss == .recovering) "RECOVERING" else "NOT_RECOVERING";
         // FE-DEF-095a: daemon-owned DEFCON rides the health payload so every
         // UI reads one authority instead of computing its own ladder from
         // files. Additive fields; older readers ignore unknown keys.
@@ -440,17 +474,78 @@ pub const RuntimeState = struct {
         // counters mirrors the control_api mapping so the daemon itself
         // satisfies RUNTIME_CONTRACT §4.1.
         try writer.print(
-            \\{{"component":"core","version":"{s}","state":"{s}","runtime_state":"{s}","pid":{},"boot_id":{} ,"uptime_ms":{},"last_event_ms":{},"degraded":{},"rules_loaded":{},"policies_loaded":{},"defcon_level":{},"defcon_label":"{s}","capabilities":{{"wfp":{},"cpp_bridge":{},"udp_brain":{} }},"data_plane":{{"nose_connected":{},"nose_frames_read":{},"nose_frames_rejected":{},"nose_frames_submitted":{},"nose_frames_dropped":{},"nose_pipe_errors":{},"nose_last_event_id":{},"nose_duplicate_event_ids":{},"nose_non_monotonic_event_ids":{}}},"packets_captured":{},"flows_active":{},"counters":{{"in_events":{},"out_events":{},"errors":{},"dropped":{}}},
-        , .{ ver, operational_state, ss.toString(), pid, runtime_state.bootId(), uptime, runtime_state.lastEventAgeMs(runtime_state.g_last_event_ms.load(.acquire), std.time.milliTimestamp()), health_degraded, runtime_state.g_rules_loaded.load(.acquire), runtime_state.g_policies_loaded.load(.acquire), defcon_level, defcon.labelFor(defcon_level), wfp_ready, cpp_ready, udp_ready, runtime_state.g_nose_connected.load(.acquire), runtime_state.g_nose_frames_read.load(.acquire), runtime_state.g_nose_frames_rejected.load(.acquire), runtime_state.g_nose_frames_submitted.load(.acquire), runtime_state.g_nose_frames_dropped.load(.acquire), runtime_state.g_nose_pipe_errors.load(.acquire), runtime_state.g_nose_last_event_id.load(.acquire), runtime_state.g_nose_duplicate_event_ids.load(.acquire), runtime_state.g_nose_non_monotonic_event_ids.load(.acquire), runtime_state.g_nose_frames_submitted.load(.acquire), diag.metrics.flows_active.get(), runtime_state.g_nose_frames_read.load(.acquire), runtime_state.g_nose_frames_submitted.load(.acquire), runtime_state.g_nose_pipe_errors.load(.acquire), runtime_state.g_nose_frames_dropped.load(.acquire) });
-        try writer.print("\"data_integrity\":{{\"queue_dropped_total\":{},\"nose_frames_rejected\":{},\"nose_frames_dropped\":{},\"nose_pipe_errors\":{},\"minifilter_ring_dropped\":{},\"minifilter_pipeline_dropped\":{},\"loss_budget\":{}}},\"deps\":[", .{
+            \\{{"component":"core","version":"{s}","state":"{s}","runtime_state":"{s}","last_transition_ms":{},"reason":"{s}","impact":"{s}","recovery_state":"{s}","pid":{} ,"uptime_ms":{},"last_event_ms":{},"degraded":{},"rules_loaded":{},"policies_loaded":{},"defcon_level":{},"defcon_label":"{s}","capabilities":{{"wfp":{},"cpp_bridge":{},"udp_brain":{} }},
+        , .{ ver, operational_state, ss.toString(), last_transition, health_reason, health_impact, recovery_state, pid, uptime, runtime_state.lastEventAgeMs(runtime_state.g_last_event_ms.load(.acquire), std.time.milliTimestamp()), health_degraded, runtime_state.g_rules_loaded.load(.acquire), runtime_state.g_policies_loaded.load(.acquire), defcon_level, defcon.labelFor(defcon_level), wfp_ready, cpp_ready, udp_ready });
+        try writer.print(
+            \\"data_plane":{{"nose_connected":{},"nose_frames_read":{},"nose_frames_rejected":{},"nose_frames_submitted":{},"nose_frames_dropped":{},"nose_pipe_errors":{},"nose_last_event_id":{},"nose_duplicate_event_ids":{},"nose_non_monotonic_event_ids":{},"nose_producer_invalid":{},"nose_producer_duplicate":{},"nose_producer_regression":{},"nose_producer_gap":{},"nose_producer_evictions":{},"nose_last_capture_sequence":{},"nose_last_producer_epoch":{},"nose_last_producer_generation":{},"nose_last_interface_id":{}}},"packets_captured":{},"flows_active":{},"counters":{{"in_events":{},"out_events":{},"errors":{},"dropped":{}}},
+        , .{
+            runtime_state.g_nose_connected.load(.acquire),
+            runtime_state.g_nose_frames_read.load(.acquire),
+            runtime_state.g_nose_frames_rejected.load(.acquire),
+            runtime_state.g_nose_frames_submitted.load(.acquire),
+            runtime_state.g_nose_frames_dropped.load(.acquire),
+            runtime_state.g_nose_pipe_errors.load(.acquire),
+            runtime_state.g_nose_last_event_id.load(.acquire),
+            runtime_state.g_nose_duplicate_event_ids.load(.acquire),
+            runtime_state.g_nose_non_monotonic_event_ids.load(.acquire),
+            runtime_state.g_nose_producer_invalid.load(.acquire),
+            runtime_state.g_nose_producer_duplicate.load(.acquire),
+            runtime_state.g_nose_producer_regression.load(.acquire),
+            runtime_state.g_nose_producer_gap.load(.acquire),
+            runtime_state.g_nose_producer_evictions.load(.acquire),
+            runtime_state.g_nose_last_capture_sequence.load(.acquire),
+            runtime_state.g_nose_last_producer_epoch.load(.acquire),
+            runtime_state.g_nose_last_producer_generation.load(.acquire),
+            runtime_state.g_nose_last_interface_id.load(.acquire),
+            runtime_state.g_nose_frames_submitted.load(.acquire),
+            diag.metrics.flows_active.get(),
+            runtime_state.g_nose_frames_read.load(.acquire),
+            runtime_state.g_nose_frames_submitted.load(.acquire),
+            runtime_state.g_nose_pipe_errors.load(.acquire),
+            runtime_state.g_nose_frames_dropped.load(.acquire),
+        });
+        // OBSERVABILITY-001 / issue #44: additive keys inside data_integrity.
+        // The five `nose_frames_dropped_*` keys are DIAGNOSTIC SUBSETS of the
+        // total, not extra loss: they are never summed by the soak gate.
+        // `shed_overload` was recorded only on queue.stats before (soak reads
+        // health, hence the honesty gap). `process_generation_ms` is captured
+        // once at daemon start: monotonic counters reset at process start, so a
+        // generation change between soak baseline and delta makes the delta
+        // meaningless. It is a PROCESS generation token (not an OS reboot id).
+        // Older readers ignore all additive keys.
+        try writer.print("\"data_integrity\":{{\"queue_dropped_total\":{},\"nose_frames_rejected\":{},\"nose_frames_dropped\":{},\"nose_frames_dropped_framing\":{},\"nose_frames_dropped_midframe\":{},\"nose_frames_dropped_shape\":{},\"nose_frames_dropped_identity\":{},\"nose_frames_dropped_capacity\":{},\"nose_pipe_errors\":{},\"pipeline_processing_errors\":{},\"minifilter_ring_dropped\":{},\"minifilter_pipeline_dropped\":{},\"loss_budget\":{},\"shed_overload\":{},\"process_generation_ms\":{}}},", .{
             queue_drops,
             nose_rejected,
             nose_dropped,
+            runtime_state.g_nose_frames_dropped_framing.load(.acquire),
+            runtime_state.g_nose_frames_dropped_midframe.load(.acquire),
+            runtime_state.g_nose_frames_dropped_shape.load(.acquire),
+            runtime_state.g_nose_frames_dropped_identity.load(.acquire),
+            runtime_state.g_nose_frames_dropped_capacity.load(.acquire),
             nose_pipe_errors,
+            pipeline_processing_errors,
             minifilter_ring_dropped,
             minifilter_pipeline_dropped,
             loss_budget,
+            shed_overload,
+            runtime_state.g_process_generation_ms.load(.acquire),
         });
+        // P4-F6: detection degradation is visible but is NOT event loss. A
+        // separate object keeps it out of `data_loss_observed` and out of the
+        // soak tool's LOSS_COUNTERS. The event keeps flowing on every failure.
+        try writer.print("\"detector_degradation\":{{\"correlator_errors\":{},\"anomaly_detector_errors\":{},\"threat_tracker_errors\":{}}},", .{
+            runtime_state.g_correlator_observe_errors.load(.acquire),
+            runtime_state.g_anomaly_observe_errors.load(.acquire),
+            runtime_state.g_threat_tracker_observe_errors.load(.acquire),
+        });
+        // RESOURCE-TELEMETRY-001: additive, sampled off the hot path. Written
+        // through the pure json() helper so escaped-brace errors cannot truncate
+        // the health payload (successEnvelope re-parses it).
+        try writer.writeAll("\"resources\":");
+        const resources_json = try resource_telemetry.json(a, resource_telemetry.current());
+        defer a.free(resources_json);
+        try writer.writeAll(resources_json);
+        try writer.writeAll(",\"deps\":[");
 
         try writer.print("{{\"name\":\"bridge\",\"state\":\"{s}\"}},{{\"name\":\"pipeline\",\"state\":\"{s}\"}}],\"subsystems\":[", .{
             if (bridge_ready) "RUNNING" else "DEGRADED",
@@ -634,6 +729,153 @@ test "healthJson reports DEGRADED when ingress loss counters are nonzero" {
     try std.testing.expect(std.mem.indexOf(u8, out, "\"queue_dropped_total\":1") != null);
 }
 
+test "healthJson exposes pipeline processing errors and degrades on them (issue #44)" {
+    const saved = .{
+        runtime_state.g_queue_drops.load(.acquire),
+        runtime_state.g_nose_frames_rejected.load(.acquire),
+        runtime_state.g_nose_frames_dropped.load(.acquire),
+        runtime_state.g_nose_pipe_errors.load(.acquire),
+        runtime_state.g_pipeline_processing_errors.load(.acquire),
+        runtime_state.g_minifilter_dropped.load(.acquire),
+        runtime_state.g_minifilter_pipeline_dropped.load(.acquire),
+        runtime_state.g_loss_budget.load(.acquire),
+    };
+    defer {
+        runtime_state.g_queue_drops.store(saved[0], .monotonic);
+        runtime_state.g_nose_frames_rejected.store(saved[1], .monotonic);
+        runtime_state.g_nose_frames_dropped.store(saved[2], .monotonic);
+        runtime_state.g_nose_pipe_errors.store(saved[3], .monotonic);
+        runtime_state.g_pipeline_processing_errors.store(saved[4], .monotonic);
+        runtime_state.g_minifilter_dropped.store(saved[5], .monotonic);
+        runtime_state.g_minifilter_pipeline_dropped.store(saved[6], .monotonic);
+        runtime_state.g_loss_budget.store(saved[7], .monotonic);
+    }
+    runtime_state.g_queue_drops.store(0, .monotonic);
+    runtime_state.g_nose_frames_rejected.store(0, .monotonic);
+    runtime_state.g_nose_frames_dropped.store(0, .monotonic);
+    runtime_state.g_nose_pipe_errors.store(0, .monotonic);
+    runtime_state.g_pipeline_processing_errors.store(1, .monotonic);
+    runtime_state.g_minifilter_dropped.store(0, .monotonic);
+    runtime_state.g_minifilter_pipeline_dropped.store(0, .monotonic);
+    runtime_state.g_loss_budget.store(0, .monotonic);
+    var rs = RuntimeState{};
+    const workers = WorkerReadiness{ .pipeline = true, .sensor = true, .nose = true, .etw = true, .fim = true, .registry = true, .failed = false, .failure_reason = "", .failure_mask = 0 };
+    const out = try rs.healthJson(std.testing.allocator, 1234, true, true, true, true, workers);
+    defer std.testing.allocator.free(out);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"pipeline_processing_errors\":1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"state\":\"DEGRADED\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"degraded\":true") != null);
+}
+
+test "healthJson exposes cause splits and detector degradation without double-counting (issue #44)" {
+    const saved = .{
+        runtime_state.g_queue_drops.load(.acquire),
+        runtime_state.g_nose_frames_rejected.load(.acquire),
+        runtime_state.g_nose_frames_dropped.load(.acquire),
+        runtime_state.g_nose_frames_dropped_framing.load(.acquire),
+        runtime_state.g_nose_frames_dropped_midframe.load(.acquire),
+        runtime_state.g_nose_frames_dropped_shape.load(.acquire),
+        runtime_state.g_nose_frames_dropped_capacity.load(.acquire),
+        runtime_state.g_nose_pipe_errors.load(.acquire),
+        runtime_state.g_correlator_observe_errors.load(.acquire),
+        runtime_state.g_anomaly_observe_errors.load(.acquire),
+        runtime_state.g_threat_tracker_observe_errors.load(.acquire),
+        runtime_state.g_minifilter_dropped.load(.acquire),
+        runtime_state.g_minifilter_pipeline_dropped.load(.acquire),
+        runtime_state.g_loss_budget.load(.acquire),
+    };
+    defer {
+        runtime_state.g_queue_drops.store(saved[0], .monotonic);
+        runtime_state.g_nose_frames_rejected.store(saved[1], .monotonic);
+        runtime_state.g_nose_frames_dropped.store(saved[2], .monotonic);
+        runtime_state.g_nose_frames_dropped_framing.store(saved[3], .monotonic);
+        runtime_state.g_nose_frames_dropped_midframe.store(saved[4], .monotonic);
+        runtime_state.g_nose_frames_dropped_shape.store(saved[5], .monotonic);
+        runtime_state.g_nose_frames_dropped_capacity.store(saved[6], .monotonic);
+        runtime_state.g_nose_pipe_errors.store(saved[7], .monotonic);
+        runtime_state.g_correlator_observe_errors.store(saved[8], .monotonic);
+        runtime_state.g_anomaly_observe_errors.store(saved[9], .monotonic);
+        runtime_state.g_threat_tracker_observe_errors.store(saved[10], .monotonic);
+        runtime_state.g_minifilter_dropped.store(saved[11], .monotonic);
+        runtime_state.g_minifilter_pipeline_dropped.store(saved[12], .monotonic);
+        runtime_state.g_loss_budget.store(saved[13], .monotonic);
+    }
+    runtime_state.g_queue_drops.store(0, .monotonic);
+    runtime_state.g_nose_frames_rejected.store(0, .monotonic);
+    runtime_state.g_nose_frames_dropped.store(4, .monotonic);
+    runtime_state.g_nose_frames_dropped_framing.store(1, .monotonic);
+    runtime_state.g_nose_frames_dropped_midframe.store(1, .monotonic);
+    runtime_state.g_nose_frames_dropped_shape.store(1, .monotonic);
+    runtime_state.g_nose_frames_dropped_capacity.store(1, .monotonic);
+    runtime_state.g_nose_pipe_errors.store(0, .monotonic);
+    runtime_state.g_correlator_observe_errors.store(1, .monotonic);
+    runtime_state.g_anomaly_observe_errors.store(1, .monotonic);
+    runtime_state.g_threat_tracker_observe_errors.store(1, .monotonic);
+    runtime_state.g_minifilter_dropped.store(0, .monotonic);
+    runtime_state.g_minifilter_pipeline_dropped.store(0, .monotonic);
+    runtime_state.g_loss_budget.store(4, .monotonic);
+    var rs = RuntimeState{};
+    const workers = WorkerReadiness{ .pipeline = true, .sensor = true, .nose = true, .etw = true, .fim = true, .registry = true, .failed = false, .failure_reason = "", .failure_mask = 0 };
+    const out = try rs.healthJson(std.testing.allocator, 1234, true, true, true, true, workers);
+    defer std.testing.allocator.free(out);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_frames_dropped_framing\":1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_frames_dropped_midframe\":1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_frames_dropped_shape\":1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_frames_dropped_capacity\":1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"detector_degradation\":{\"correlator_errors\":1,\"anomaly_detector_errors\":1,\"threat_tracker_errors\":1}") != null);
+    // Total is inside the budget and causes/detector counters are subsets or
+    // non-loss, so this must stay RUNNING. No cause is counted twice.
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"state\":\"RUNNING\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"degraded\":false") != null);
+}
+
+test "healthJson exposes v3 producer identity counters additively" {
+    const saved = .{
+        runtime_state.g_nose_producer_invalid.load(.acquire),
+        runtime_state.g_nose_producer_duplicate.load(.acquire),
+        runtime_state.g_nose_producer_regression.load(.acquire),
+        runtime_state.g_nose_producer_gap.load(.acquire),
+        runtime_state.g_nose_producer_evictions.load(.acquire),
+        runtime_state.g_nose_last_capture_sequence.load(.acquire),
+        runtime_state.g_nose_last_producer_epoch.load(.acquire),
+        runtime_state.g_nose_last_producer_generation.load(.acquire),
+        runtime_state.g_nose_last_interface_id.load(.acquire),
+    };
+    defer {
+        runtime_state.g_nose_producer_invalid.store(saved[0], .monotonic);
+        runtime_state.g_nose_producer_duplicate.store(saved[1], .monotonic);
+        runtime_state.g_nose_producer_regression.store(saved[2], .monotonic);
+        runtime_state.g_nose_producer_gap.store(saved[3], .monotonic);
+        runtime_state.g_nose_producer_evictions.store(saved[4], .monotonic);
+        runtime_state.g_nose_last_capture_sequence.store(saved[5], .monotonic);
+        runtime_state.g_nose_last_producer_epoch.store(saved[6], .monotonic);
+        runtime_state.g_nose_last_producer_generation.store(saved[7], .monotonic);
+        runtime_state.g_nose_last_interface_id.store(saved[8], .monotonic);
+    }
+    runtime_state.g_nose_producer_invalid.store(1, .monotonic);
+    runtime_state.g_nose_producer_duplicate.store(2, .monotonic);
+    runtime_state.g_nose_producer_regression.store(3, .monotonic);
+    runtime_state.g_nose_producer_gap.store(4, .monotonic);
+    runtime_state.g_nose_producer_evictions.store(5, .monotonic);
+    runtime_state.g_nose_last_capture_sequence.store(42, .monotonic);
+    runtime_state.g_nose_last_producer_epoch.store(1_700_000_000, .monotonic);
+    runtime_state.g_nose_last_producer_generation.store(2, .monotonic);
+    runtime_state.g_nose_last_interface_id.store(0xCAFE, .monotonic);
+    var rs = RuntimeState{};
+    const workers = WorkerReadiness{ .pipeline = true, .sensor = true, .nose = true, .etw = true, .fim = true, .registry = true, .failed = false, .failure_reason = "", .failure_mask = 0 };
+    const out = try rs.healthJson(std.testing.allocator, 1234, true, true, true, true, workers);
+    defer std.testing.allocator.free(out);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_producer_invalid\":1") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_producer_duplicate\":2") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_producer_regression\":3") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_producer_gap\":4") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_producer_evictions\":5") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_last_capture_sequence\":42") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_last_producer_epoch\":1700000000") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_last_producer_generation\":2") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"nose_last_interface_id\":51966") != null);
+}
+
 test "healthJson accepts loss at or below the owner-approved budget" {
     const saved = .{
         runtime_state.g_queue_drops.load(.acquire),
@@ -669,6 +911,89 @@ test "healthJson accepts loss at or below the owner-approved budget" {
     try std.testing.expect(std.mem.indexOf(u8, out, "\"loss_budget\":2") != null);
 }
 
+test "healthJson exposes additive AEGIS-003 diagnostic keys without changing state" {
+    const saved = .{
+        runtime_state.g_queue_drops.load(.acquire),
+        runtime_state.g_nose_frames_rejected.load(.acquire),
+        runtime_state.g_nose_frames_dropped.load(.acquire),
+        runtime_state.g_nose_pipe_errors.load(.acquire),
+        runtime_state.g_pipeline_processing_errors.load(.acquire),
+        runtime_state.g_minifilter_dropped.load(.acquire),
+        runtime_state.g_minifilter_pipeline_dropped.load(.acquire),
+        runtime_state.g_loss_budget.load(.acquire),
+    };
+    defer {
+        runtime_state.g_queue_drops.store(saved[0], .monotonic);
+        runtime_state.g_nose_frames_rejected.store(saved[1], .monotonic);
+        runtime_state.g_nose_frames_dropped.store(saved[2], .monotonic);
+        runtime_state.g_nose_pipe_errors.store(saved[3], .monotonic);
+        runtime_state.g_pipeline_processing_errors.store(saved[4], .monotonic);
+        runtime_state.g_minifilter_dropped.store(saved[5], .monotonic);
+        runtime_state.g_minifilter_pipeline_dropped.store(saved[6], .monotonic);
+        runtime_state.g_loss_budget.store(saved[7], .monotonic);
+    }
+    runtime_state.g_queue_drops.store(0, .monotonic);
+    runtime_state.g_nose_frames_rejected.store(0, .monotonic);
+    runtime_state.g_nose_frames_dropped.store(0, .monotonic);
+    runtime_state.g_nose_pipe_errors.store(0, .monotonic);
+    runtime_state.g_pipeline_processing_errors.store(0, .monotonic);
+    runtime_state.g_minifilter_dropped.store(0, .monotonic);
+    runtime_state.g_minifilter_pipeline_dropped.store(0, .monotonic);
+    runtime_state.g_loss_budget.store(10, .monotonic);
+
+    var rs = RuntimeState{};
+    rs.last_transition_ms = 123456;
+    const healthy = WorkerReadiness{ .pipeline = true, .sensor = true, .nose = true, .etw = true, .fim = true, .registry = true, .failed = false, .failure_reason = "", .failure_mask = 0 };
+
+    const out = try rs.healthJson(std.testing.allocator, 1234, true, true, true, true, healthy);
+    defer std.testing.allocator.free(out);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"state\":\"RUNNING\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"last_transition_ms\":123456") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"reason\":\"none\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"impact\":\"none\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"recovery_state\":\"NOT_RECOVERING\"") != null);
+
+    const no_bridge = try rs.healthJson(std.testing.allocator, 1234, false, true, true, true, healthy);
+    defer std.testing.allocator.free(no_bridge);
+    try std.testing.expect(std.mem.indexOf(u8, no_bridge, "\"reason\":\"bridge_unavailable\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, no_bridge, "\"impact\":\"bridge_telemetry\"") != null);
+
+    const failed = WorkerReadiness{ .pipeline = false, .sensor = true, .nose = true, .etw = true, .fim = true, .registry = true, .failed = true, .failure_reason = "sensor_init_failed", .failure_mask = 16 };
+    const failed_out = try rs.healthJson(std.testing.allocator, 1234, true, true, true, true, failed);
+    defer std.testing.allocator.free(failed_out);
+    try std.testing.expect(std.mem.indexOf(u8, failed_out, "\"reason\":\"sensor_init_failed\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, failed_out, "\"impact\":\"event_pipeline\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, failed_out, "\"state\":\"DEGRADED\"") != null);
+
+    rs.system_state = .recovering;
+    const recovering_out = try rs.healthJson(std.testing.allocator, 1234, true, true, true, true, healthy);
+    defer std.testing.allocator.free(recovering_out);
+    try std.testing.expect(std.mem.indexOf(u8, recovering_out, "\"recovery_state\":\"RECOVERING\"") != null);
+}
+
+test "AEGIS-003: lifecycle transitions stamp last_transition_ms deterministically" {
+    var rs = RuntimeState{};
+    rs.registerSubsystem(.zig, "zig", "5.0.0", "");
+    rs.subsystemStarted(.zig, 1);
+    rs.system_state = .degraded;
+    const clear = RuntimeState.LifecycleFacts{ .pipeline_ready = true, .bridge_ready = true };
+    var t: i64 = 1_000;
+    const step = RuntimeState.PROMOTION_MIN_INTERVAL_MS;
+    try std.testing.expectEqual(@as(?SystemState, null), rs.reconcileLifecycle(t, clear));
+    t += step;
+    try std.testing.expectEqual(@as(?SystemState, null), rs.reconcileLifecycle(t, clear));
+    t += step;
+    try std.testing.expectEqual(@as(?SystemState, SystemState.recovering), rs.reconcileLifecycle(t, clear));
+    try std.testing.expectEqual(t, rs.last_transition_ms);
+    t += step;
+    try std.testing.expectEqual(@as(?SystemState, null), rs.reconcileLifecycle(t, clear));
+    t += step;
+    try std.testing.expectEqual(@as(?SystemState, null), rs.reconcileLifecycle(t, clear));
+    t += step;
+    try std.testing.expectEqual(@as(?SystemState, SystemState.running), rs.reconcileLifecycle(t, clear));
+    try std.testing.expectEqual(t, rs.last_transition_ms);
+}
+
 test "READY-PROMOTION: three clear samples promote DEGRADED -> RECOVERING -> RUNNING" {
     var rs = RuntimeState{};
     rs.registerSubsystem(.zig, "zig", "5.0.0", "");
@@ -678,7 +1003,7 @@ test "READY-PROMOTION: three clear samples promote DEGRADED -> RECOVERING -> RUN
         .pipeline_ready = true,
         .pipeline_failed = false,
         .bridge_ready = true,
-        .data_loss_observed = false,
+        .fresh_loss_observed = false,
     };
     var t: i64 = 1_000;
     const step = RuntimeState.PROMOTION_MIN_INTERVAL_MS;
@@ -727,7 +1052,7 @@ test "READY-PROMOTION: data loss above budget blocks promotion even with every w
         .pipeline_ready = true,
         .pipeline_failed = false,
         .bridge_ready = true,
-        .data_loss_observed = true,
+        .fresh_loss_observed = true,
     };
     var t: i64 = 1_000;
     var i: usize = 0;

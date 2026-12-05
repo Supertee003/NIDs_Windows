@@ -1,5 +1,5 @@
 {
-  "head_sha": "c6a8415cc17b30bc60e36e5dca3708569a3bcc9f",
+  "head_sha": "29ca6cd2b1aac64c4ea979ca4362bc356a3516c8",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "architecture": "Hub-and-Spoke with Plane Separation",
@@ -388,7 +388,7 @@
         "gopacket",
         "bubbletea"
       ],
-      "boundary": "Length-prefixed Windows named pipe -> Zig Nose reader; non-Windows development fallback uses loopback TCP",
+      "boundary": "Length-prefixed Windows named pipe -> Zig Nose reader; no TCP fallback is implemented (nose/pipe_writer.go:6,43); loopback capture is a labelled self-test binding, not a TCP transport fallback",
       "boundary_ring": "ring1_contract"
     },
     {

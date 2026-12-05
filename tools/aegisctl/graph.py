@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SERVICE_LOG = Path(r"C:\Windows\System32\logs\aegis_core.ndjson")
+SERVICE_LOG = Path(r"D:\AEGIS\logs\aegis_core.ndjson")
 DEV_LOG = REPO_ROOT / "logs" / "aegis_core.ndjson"
 DEFAULT_OUT = REPO_ROOT / "reports" / "threat_graph.html"
 DEFAULT_LIMIT = 500

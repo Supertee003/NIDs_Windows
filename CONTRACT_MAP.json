@@ -1,7 +1,8 @@
 {
-  "head_sha": "c6a8415cc17b30bc60e36e5dca3708569a3bcc9f",
+  "head_sha": "29ca6cd2b1aac64c4ea979ca4362bc356a3516c8",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
+  "historical_source_note": "P6-DOC-TRUTH: shared/abi/pep_abi.md is a source-path ABI snapshot whose enforcement / FINAL security authority narrative predates RETIRE-HOST-EFFECT-001. ABI bytes are unchanged; current authority is AUTHORITY_MAP.json (detection-only, is_final_enforcement=false, no host-effect authority). In-file banner tracked in issue #45.",
   "architecture": "Hub-and-Spoke with Plane Separation",
   "contracts": [
     {
@@ -17,15 +18,16 @@
       "magic": "0x41454731",
       "languages": [
         "Zig",
-        "C",
-        "Rust",
         "Go",
+        "C",
+        "C++",
         "Python"
       ],
+      "language_codec_status": "Zig authoritative codec; Go Nose producer codec; C/C++ and Python are test/reference codecs; Python brain is not production-wired; Rust canonical codec TBD (does not exist in source).",
       "cross_language": true,
       "frozen": true,
       "transport_notes": {
-        "Go Nose -> Zig runtime": "Length-prefixed binary CanonicalEvent frames over the Windows named pipe \\\\.\\pipe\\aegis_nose; non-Windows development uses a loopback TCP fallback. This is not a C ABI call.",
+        "Go Nose -> Zig runtime": "Length-prefixed binary CanonicalEvent frames over the Windows named pipe \\\\.\\pipe\\aegis_nose only; no TCP fallback is implemented (nose/pipe_writer.go dials via os.OpenFile only). Loopback capture is a labelled self-test, not a production or fallback adapter. This is not a C ABI call.",
         "C/C++ native adapters": "Use the separately declared C ABI adapter contracts."
       },
       "fields": {
@@ -59,7 +61,8 @@
         "PepDecision": "enum(u8): allow=0, block=1, rate_limit=2, quarantine=3, escalate=4, drop=5",
         "PepContext": "extern struct (24 bytes): caller_pid, caller_capability_mask, request_id, policy_version",
         "PepRequest": "extern struct (64 bytes): decision_kind, requested_action, flow_id, src/dst ip/port, protocol, policy_id, severity, direction@37 (0=outbound dst_ip/dst_port; 1=inbound peer src_ip + local dst_port), ctx@40",
-        "PepResponse": "extern struct (24 bytes): decision, reason, quota_remaining, signed_by, filter_id",
+        "PepResponse": "extern struct (24 bytes): decision, reason, quota_remaining, signed_by, filter_id; this is the aegis_pep_enforce response (rust-src/lib.rs:268-275, src/policy/pep_bindings.zig:80-86)",
+        "PepAssessmentResponse": "separate evidence-only extern struct (16 bytes): decision, reason, host_effect_confirmed, reserved[7] (rust-src/lib.rs:280-289); not the PEP ABI response and not a host-effect receipt",
         "PepFilterState": "packed struct (20 bytes): filter_id, remote_ipv4, remote_port, protocol, present, provider_status",
         "AEGIS_WFP_FILTER_QUERY": "packed struct (16 bytes): filter_id, direction@8, reserved[7]; direction 0=outbound, 1=inbound; an 8-byte legacy input is outbound-only"
       },
@@ -144,12 +147,12 @@
       "id": "CONTRACT-04",
       "name": "Control Protocol (IPC)",
       "file": "shared/protocol/control_protocol.md",
-      "implementation": "src/policy/control_ipc.zig",
+      "implementation": "src/control/protocol.zig (CONTROL_PROTOCOL_VERSION = 2) with handlers in src/control/handler_registry.zig and single-use freshness in src/control/replay_guard.zig; src/policy/control_ipc.zig is an unlinked v1 reference with zero production importers",
       "cli_implementation": "tools/aegisctl.py",
       "producer": "TypeScript/Python CLI",
       "consumer": "Zig Runtime (named pipe)",
       "schema": "JSON messages over named pipe",
-      "version": "1.0",
+      "version": "2.0 active; v1 frozen history",
       "magic": "0x4354524C",
       "languages": [
         "TypeScript",
@@ -157,7 +160,8 @@
         "Zig"
       ],
       "cross_language": true,
-      "frozen": true,
+      "frozen": false,
+      "historical_section": "v1 command table below is frozen history; v2 is the active daemon protocol",
       "transport": "Named pipe: \\\\.\\pipe\\aegis_control",
       "commands": {
         "READ": [
@@ -181,8 +185,8 @@
       "authorization": {
         "roles": "READ < OPERATE < PRIVILEGED",
         "acl": "Explicit caller-to-role mapping (no catch-all)",
-        "freshness": "now_ms within [issued_at_ms, issued_at_ms + timeout_ms]",
-        "replay": "(request_id, nonce) pair consumed once"
+        "freshness": "ENFORCED on active v2 (protocol_version=2): |now_ms - issued_at_ms| <= 60000, checked in src/control/handler_registry.zig:190-204 and src/control/replay_guard.zig:8,19,67-71",
+        "replay": "ENFORCED on active v2: single-use 16-byte nonce in a process-local 1024-entry ring (src/control/replay_guard.zig:11-21,65-81), wired at src/control/handler_registry.zig:205-215; restart resets state and deterministic eviction can reuse a nonce, so this is not a durable or keyed guarantee"
       }
     },
     {
@@ -221,7 +225,7 @@
       "name": "Wire Protocol v1",
       "file": "shared/protocol/wire_v1.h",
       "implementation": "src/contract/wire_event.zig",
-      "schema": "Binary frame: 16-byte header + 109-byte payload = 125 bytes",
+      "schema": "LEGACY WEV1 nominal: 16-byte header + 109-byte payload = 125 bytes; ACTIVE Nose pipe: 4-byte LE length prefix + canonical frame = 113 (v1) / 137 (v2) / 169..1193 (v3) bytes on the wire",
       "version": "1.0",
       "magic": "0x57455631"
     },
@@ -230,9 +234,29 @@
       "name": "Wire Protocol v2 (full IPv6 identity)",
       "file": "shared/protocol/wire_v2.md",
       "implementation": "src/contract/canonical_event.zig (serializeV2 / deserializeDispatch / validateDecodedFrame)",
-      "schema": "16-byte header + 133-byte payload = 149 bytes (v1 109-byte payload + 24-byte IPv6 tail); version field 1|2",
+      "schema": "Canonical v2 payload = 133 bytes (v1 109-byte payload + 24-byte IPv6 tail), version field 1|2; legacy WEV1 nominal total = 149 bytes; ACTIVE Nose pipe on-wire total = 137 bytes (4-byte LE prefix + 133)",
       "version": "2.0",
       "magic": "0x57455631 (WEV1, shared with v1; the version field selects v2)"
+    },
+    {
+      "id": "WIRE_PROTOCOL_V3",
+      "name": "Wire Protocol v3 (bounded evidence envelope + producer identity)",
+      "file": "shared/protocol/wire_v3.md",
+      "implementation": "src/contract/canonical_event.zig (V3Envelope/validateV3Envelope), src/capture/producer_identity.zig (ingress guard), nose/producer_identity.go (issuance)",
+      "schema": "Canonical v3 payload = 165 + payload_len bytes (v2 133-byte base + 32-byte envelope + 0..1024 bounded payload); on-wire total = 169..1193 including 4-byte LE length prefix; bit1 provenance tuple MUST be complete/nonzero and monotonic per (epoch, generation, interface)",
+      "version": "3.0",
+      "magic": "0x57455631 (WEV1, shared with v1/v2; version field 1|2 selects base, envelope suffix selects v3)",
+      "authority_note": "Producer identity is acquisition evidence only; Zig ingress owns dedup/admission and no component gains enforcement authority from this contract."
+    },
+    {
+      "id": "POLICY_CANONICAL_BYTES_V1",
+      "name": "Canonical Policy Bytes v1 (additive cross-language byte contract)",
+      "file": "shared/policy/policy_canonical_v1.md",
+      "implementation": "brain/policy_canonical_v1.py (Python), ts_policy/src/canonical_policy_bytes_v1.ts (TypeScript), src/policy/policy_canonical_v1.zig (Zig), rust-src/policy_canonical_v1.rs (Rust)",
+      "schema": "PC01RULE/PC01SETS/PC01SIGN: fixed-width LE integers, length-prefixed UTF-8 strings (0..256 bytes), explicit representation-B ordinals, 1..64 rules and 0..4 conditions; digests are SHA-256 over the versioned pre-image",
+      "version": "1.0",
+      "magic": "0x50433031 (PC01 prefix in ASCII magic fields)",
+      "authority_note": "Pure evidence/validation encoder only. It does not change legacy compiler hashes, policy_signing.canonicalDigest, the seal HMAC, the ADR-0005 exact-file Ed25519 sidecar, or any enforcement authority."
     },
     {
       "id": "FORENSIC_RECORD",

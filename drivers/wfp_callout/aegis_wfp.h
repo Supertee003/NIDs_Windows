@@ -180,11 +180,16 @@ typedef struct _AEGIS_WFP_FILTER_STATE {
  * fail-closed guard (payload_length >= 32 when bit0 set) never trips on
  * a record this driver emits. */
 #define AEGIS_EVENT_FLAG_V6_SIDECAR 0x01
-/* The header size is frozen. For outbound TCP records only, bit1 says that
- * reserved's low byte contains the raw TCP flags. Inbound WFP transport data
- * does not expose the transport header at this layer and leaves bit1 clear. */
-#define AEGIS_EVENT_FLAG_TCP_FLAGS_VALID 0x02
 #define AEGIS_V6_SIDECAR_SIZE       32  /* src16 (16) ++ dst16 (16) */
+
+/* RULE-COVERAGE-001: AEGIS_EVENT_HEADER.reserved (offset 32) is reused as
+ * TCP_FLAGS_META. Low 8 bits = raw TCP flags byte; bit8 = PRESENT. The
+ * 48-byte record layout and all field offsets are unchanged. Outbound TCP
+ * callouts set PRESENT when the transport header was readable; inbound WFP
+ * rows leave it clear because WFP delivers them starting at the L7 payload.
+ */
+#define AEGIS_TCP_FLAGS_MASK        0x000000FFUL
+#define AEGIS_TCP_FLAGS_PRESENT     0x00000100UL
 
 /* Ring used-space helper (call under spinlock) */
 #define AEGIS_RING_USED() \
@@ -208,11 +213,11 @@ typedef struct _AEGIS_EVENT_HEADER {
     UINT8   protocol;       /* 6=TCP, 17=UDP, 1=ICMP */
     UINT8   direction;      /* 0=inbound, 1=outbound */
     UINT8   layer_id;       /* WFP layer ID (low byte) */
-    UINT8   flags;          /* bit0=v6 sidecar; bit1=reserved low byte is TCP flags */
+    UINT8   flags;          /* O1: bit0 = AEGIS_EVENT_FLAG_V6_SIDECAR; rest reserved */
     UINT32  payload_length; /* EVT-231: payload bytes (0=empty/unavailable/unsupported; <= AEGIS_MAX_PAYLOAD_SIZE) */
     UINT32  rule_id;        /* Matched rule ID (0=none) */
     UINT32  severity;       /* 0=Low 1=Med 2=High 3=Critical */
-    UINT32  reserved;       /* low byte = raw TCP flags when flags bit1 is set */
+    UINT32  reserved;       /* RULE-COVERAGE-001: TCP_FLAGS_META (low 8=flags, bit8=PRESENT) */
     UINT32  reserved2;      /* Reserved - aligns timestamp to @40 (EVT-213) */
     UINT64  timestamp;      /* KeQueryPerformanceCounter */
 } AEGIS_EVENT_HEADER;

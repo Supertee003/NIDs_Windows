@@ -59,7 +59,6 @@ import re  # noqa: E402
 
 COVERAGE = REPO_ROOT / "ci_coverage.json"
 HOST_REGRESSION = REPO_ROOT / ".github" / "workflows" / "host-regression.yml"
-DRIVERS = REPO_ROOT / ".github" / "workflows" / "drivers-wdk.yml"
 
 _JOB_KEY = r"^  {job}:\s*$"
 _ANY_JOB_KEY = r"^  [A-Za-z0-9_-]+:\s*$"
@@ -133,47 +132,29 @@ def test_operator_tool_jobs_build_and_test_the_real_manifests():
     assert "cargo build --release --manifest-path aegis_dashboard/Cargo.toml" in dash
 
 
-def test_drivers_job_is_manual_only_until_a_run_is_verified():
-    """The WDK build cannot be PR-gated yet: needs WDK + test-signing, and
-    no hosted run has been observed green. A manual workflow keeps the driver
-    sources under bit-rot watch without adding an unverified red signal.
-
-    2026-12-03: it moved out of ci.yml. As a `workflow_dispatch`-only job it
-    still *rendered* on every push as a permanently skipped (grey) cell, which
-    reads as an unknown result next to real ones. A separate manual workflow
-    is only visible when a human runs it."""
-    assert DRIVERS.is_file(), "the manual WDK workflow must exist"
-    drivers = _job_block("drivers-wdk", DRIVERS)
-    # 2026-12-03: the job drives the canonical WDK scripts directly; the old
-    # build_drivers.bat escape route is gone on purpose (see the job comment).
-    assert "scripts\\wdk_build_production.ps1" in drivers
-    assert "scripts\\wdk_build_minifilter.ps1" in drivers
-
-    text = DRIVERS.read_text(encoding="utf-8")
-    triggers = text[text.index("\non:"):text.index("\njobs:")]
-    assert "workflow_dispatch" in triggers
-    assert "push" not in triggers and "pull_request" not in triggers, (
-        "the WDK build must not run on push/PR until a hosted run is verified"
+def test_drivers_job_runs_the_canonical_wdk_build_ungated():
+    """CI-GREY-GATES (2026-11-19): the WDK job was permanently grey because the
+    old `windows-latest` image ships no standalone WDK headers/libs
+    (actions/runner-images#14263). A grey required gate is unverified, so the
+    job now runs on every push on `windows-2022` (the image that still ships
+    the WDK) using the authoritative `build_truth.json` scripts and fails
+    closed when either canonical `build\\x64` output is missing or empty. The
+    legacy `build_drivers.bat` (which exits 0 on a failed compile and writes to
+    the wrong path) is gone. See
+    `analysis/current-head/CI-GREY-GATES-CLOSEOUT-20261119.md`."""
+    drivers = _job_block("drivers-wdk-build")
+    assert "windows-2022" in drivers, "drivers job must run on the WDK-capable image"
+    assert re.search(r"^    if:", drivers, re.M) is None, (
+        "drivers job must run on push, not stay gated to workflow_dispatch"
     )
-    assert "drivers-wdk-build" not in _workflow(), (
-        "a dispatch-only job inside ci.yml leaves a grey cell on every push"
+    assert "wdk_build_production.ps1" in drivers
+    assert "wdk_build_minifilter.ps1" in drivers
+    assert "build_drivers.bat" not in drivers, (
+        "the legacy .bat exits 0 on a failed compile; it must not come back"
     )
-
-
-def test_packaging_does_not_require_the_manual_driver_artifact():
-    """Red on 2026-12-03: package-release required kernel_drivers/*.sys, but
-    that artifact only comes from the manual WDK run, so every push failed at
-    'Stage canonical runtime layout'. The drivers are optional for packaging
-    (tools/installer.py records them as absent and skips their service
-    registration); a partial artifact must still fail closed."""
-    staging = _job_block("package-release")
-    assert 'throw "missing aegis_wfp.sys artifact"' not in staging, (
-        "packaging must not hard-fail on an artifact a push cannot produce"
-    )
-    assert "kernel_drivers artifact absent" in staging, (
-        "an absent driver artifact must be reported, not silently skipped"
-    )
-    assert "partial upload" in staging, "a partial driver artifact must fail closed"
+    assert r"build\x64\wfp\aegis_wfp.sys" in drivers
+    assert r"build\x64\minifilter\aegis_minifilter.sys" in drivers
+    assert "kernel_drivers" in drivers
 
 
 def test_every_required_coverage_project_reaches_the_gate():
@@ -196,7 +177,7 @@ def test_every_required_coverage_project_reaches_the_gate():
 
 def test_coverage_entries_reference_real_jobs_or_explain_the_gap():
     coverage = _coverage()
-    job_ids = _job_ids(CI) | _job_ids(HOST_REGRESSION) | _job_ids(DRIVERS)
+    job_ids = _job_ids(CI) | _job_ids(HOST_REGRESSION)
     for p in coverage["projects"]:
         if p.get("job"):
             assert p["job"] in job_ids, f"{p['id']}: job {p['job']!r} is in no workflow"

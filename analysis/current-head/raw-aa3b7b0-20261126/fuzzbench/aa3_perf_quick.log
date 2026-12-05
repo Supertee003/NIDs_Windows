@@ -1,0 +1,35 @@
+aegis_perf_bench.exe : AEGIS NIDS - Phase 41: Performance Benchmark Suite
+At line:1 char:147
++ ... TEXITCODE"; & zig-out\bin\aegis_perf_bench.exe quick > 'D:\aegis-tmp\ ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (AEGIS NIDS - Ph...Benchmark Suite:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+=================================================
+
+Running benchmarks (warmup=10, iterations=100)...
+
+================================================================================
+Performance Benchmark Report
+================================================================================
+
+Config: warmup=10, iterations=100
+
+--------------------------------------------------------------------------------
+  ProcessTracker (100 creates)                  100 ops       26599 ops/sec     37.60 us/op
+  FileIntegrityStore (50 baselines + observes)      100 ops       64608 ops/sec     15.48 us/op
+  RegistryWatchQueue (100 enqueues)             100 ops       76552 ops/sec     13.06 us/op
+  Federation codec (10 encode+decode)           100 ops     1169591 ops/sec      0.86 us/op     223.1 MB/s
+  CrossNodeAggregator (50 reports)              100 ops      176274 ops/sec      5.67 us/op
+  Full pipeline (4 events -> incidents)         100 ops       43634 ops/sec     22.92 us/op
+--------------------------------------------------------------------------------
+
+Threshold check:
+  [PASS] ProcessTracker (100 creates)                  actual=     26599 threshold=      1000
+  [PASS] FileIntegrityStore (50 baselines + observes)  actual=     64608 threshold=       500
+  [PASS] RegistryWatchQueue (100 enqueues)             actual=     76552 threshold=      5000
+  [PASS] Federation codec (10 encode+decode)           actual=   1169591 threshold=     10000
+  [PASS] CrossNodeAggregator (50 reports)              actual=    176274 threshold=      1000
+  [PASS] Full pipeline (4 events -> incidents)         actual=     43634 threshold=       500
+
+All thresholds passed - pipeline ready for production traffic.

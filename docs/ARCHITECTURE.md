@@ -33,16 +33,23 @@ WFP driver       = kernel telemetry, observe-only (block IOCTL = STATUS_NOT_SUPP
 ```text
 Npcap capture (passive) ──────┐
 Host telemetry (ETW/FIM/Reg) ─┤→ CanonicalEvent → EventPump → HostTelemetry
-ML flow detector ─────────────┘        → incidents → ClusterCoord → XdrEngine (CEF→SIEM)
+ML flow detector (NOT WIRED - test/CLI only) - - ┘        → incidents → ClusterCoord → XdrEngine (CEF→SIEM)
                                        → evidence only (no host effect)
 ```
 
 ## 3. Component Map — Phase 32–44 (สถานะตามจริง ตาม Rule 3)
 
+> **Path convention (P5-DETECTION-TRUTH).** The `ไฟล์` column below uses phase-era module names.
+> There is no `core/` directory in this tree; those names were manifest aliases, not filesystem
+> paths. Current sources live under `src/` (for example `src/detection/`, `src/capture/`,
+> `src/forensic/`). This table is a historical phase ledger — do not read `core/*` entries as
+> current paths. The ML row and the T1055 row are explicitly NOT WIRED; see section 5.
+
 | Phase | Component | ไฟล์ | สถานะ |
 |---|---|---|---|
 | 32 | Npcap capture sensor | `core/npcap_capture.zig` | REAL (field-verified, passive only) |
-| 33 | SIEM forwarder | `core/siem_forwarder.zig` | PARTIAL — file transport เท่านั้น, http/tcp ⏳ |
+| 33 | SIEM forwarder | `src/forensic/siem_forwarder.zig` | REAL send paths for file/http/https/tcp/udp; opt-in (`AEGIS_SIEM`), lab egress only |
+| 33A | Local alert file writer | `src/forensic/alert_log.zig` | REAL (ALERT-FILE-001) — fixed absolute path `D:\AEGIS\logs\alerts.ndjson` (`src/core/log_paths.zig`), no egress/transport/endpoint; one append line per detection; rotates at 100 MB × 7; dashboard tails read-only |
 | 35 | Backup/Recovery | `aegis_backup.ps1` / `aegis_restore.ps1` | REAL (scripts) |
 | 36 | ML flow detector | `core/ml_detector.zig` | REAL inference — model ฝึกจาก **synthetic** data, ยัง**ไม่ได้ wire** เข้า pipeline |
 | 37 | HIDS correlation | `core/host_telemetry.zig` | LOGIC REAL — รอ adapters ป้อน event จริง |
