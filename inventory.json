@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-05T16:41:36.173683+00:00",
+  "generated_at": "2026-12-05T18:00:05.460360+00:00",
   "generator": "generate_truth_artifacts.py",
-  "repo_root": "D:\\aegis-tmp\\wt-logfix",
+  "repo_root": "D:\\NIDs_Windows",
   "total_files": 4257,
   "by_class": {
     "canonical-docs": 711,
@@ -48,7 +48,7 @@
       "path": ".analysis/health-after-control-api-patch.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1975
+      "size": 1976
     },
     {
       "path": ".analysis/native-go-test.log.err",
@@ -60,7 +60,7 @@
       "path": ".analysis/native-verification-summary.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 366
+      "size": 375
     },
     {
       "path": ".analysis/native-zig-test.log.err",
@@ -828,7 +828,7 @@
       "path": "analysis/current-head/FIM-PROBE-IDENTITY-COMMENT-001-20261109.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2476
+      "size": 2477
     },
     {
       "path": "analysis/current-head/FIM-STOP-002-20261108.md",
@@ -858,7 +858,7 @@
       "path": "analysis/current-head/FOR-BATCH-001-20261108.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4217
+      "size": 4218
     },
     {
       "path": "analysis/current-head/FOREIGN-TOOLCHAIN-001-20261114.md",
@@ -1434,7 +1434,7 @@
       "path": "analysis/current-head/QLoss-E5-STEADY-WINDOW-20261109.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1863
+      "size": 1864
     },
     {
       "path": "analysis/current-head/QLOSS-ETW-CAP-001-20261204.md",
@@ -2298,7 +2298,7 @@
       "path": "analysis/current-head/SOAK-SUPERVISION-ADMIN-INSPECTION.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5302
+      "size": 5446
     },
     {
       "path": "analysis/current-head/SOAK-TERMINAL-FAIL-20261119.md",
@@ -2412,7 +2412,7 @@
       "path": "analysis/current-head/TEST-SCOPE-001-20261109.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4563
+      "size": 4647
     },
     {
       "path": "analysis/current-head/TIER2-CRATE-001-20261114.md",
@@ -2628,37 +2628,37 @@
       "path": "analysis/hostonly-wfp-20260922_215614/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 210
+      "size": 217
     },
     {
       "path": "analysis/hostonly-wfp-20260922_215614/wfp-proof.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 53017
+      "size": 54185
     },
     {
       "path": "analysis/hostonly-wfp-20260922_220510/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 104
+      "size": 108
     },
     {
       "path": "analysis/hostonly-wfp-20260929_162222/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 93
+      "size": 97
     },
     {
       "path": "analysis/KERNEL_FILE_SYNTHETIC_CANARY_20260924.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1106
+      "size": 1128
     },
     {
       "path": "analysis/KERNEL_PROCESS_SYNTHETIC_CANARY_20260924.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1241
+      "size": 1263
     },
     {
       "path": "analysis/KERNEL_RUNTIME_SERVICE_AUDIT_2026-10-02.md",
@@ -2670,7 +2670,7 @@
       "path": "analysis/L2_NATIVE_PIPE_EXACT_PROOF_20260924.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 934
+      "size": 955
     },
     {
       "path": "analysis/L2_NATIVE_PIPE_RUNTIME_PROOF_20260924.md",
@@ -2712,73 +2712,73 @@
       "path": "analysis/l7-hostonly-20260922_225758/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 165
+      "size": 171
     },
     {
       "path": "analysis/l7-hostonly-20260922_230010/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4
+      "size": 5
     },
     {
       "path": "analysis/l7-hostonly-20260922_230010/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 165
+      "size": 171
     },
     {
       "path": "analysis/l7-hostonly-20260922_230103/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4
+      "size": 5
     },
     {
       "path": "analysis/l7-hostonly-20260922_230103/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 165
+      "size": 171
     },
     {
       "path": "analysis/l7-hostonly-20260922_230145/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 165
+      "size": 171
     },
     {
       "path": "analysis/l7-hostonly-20260922_230256/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 116
+      "size": 122
     },
     {
       "path": "analysis/l7-hostonly-20260922_230256/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 165
+      "size": 171
     },
     {
       "path": "analysis/l7-hostonly-20260922_232340/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 116
+      "size": 122
     },
     {
       "path": "analysis/l7-hostonly-20260922_232340/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 165
+      "size": 171
     },
     {
       "path": "analysis/l7-hostonly-20260922_234614/payload.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 116
+      "size": 122
     },
     {
       "path": "analysis/l7-hostonly-20260922_234614/READY.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 165
+      "size": 171
     },
     {
       "path": "analysis/L7_HOSTONLY_PASS_20260922_234614.md",
@@ -2838,7 +2838,7 @@
       "path": "analysis/native-validation/summary.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 67
+      "size": 71
     },
     {
       "path": "analysis/NOSE_NPCAP_PIPE_HANDOFF_RESULT_20260922_234131.md",
@@ -2850,13 +2850,13 @@
       "path": "analysis/PHASE8_LAB_SCENARIO_MANIFEST.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11774
+      "size": 12121
     },
     {
       "path": "analysis/PHASE8_LAB_SCENARIO_MANIFEST.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2319
+      "size": 2354
     },
     {
       "path": "analysis/PHASE8_LAB_SCENARIO_RESULTS.json",
@@ -2910,37 +2910,37 @@
       "path": "analysis/RULE_22_DETECTION_FIXTURE_MANIFEST.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23416
+      "size": 24169
     },
     {
       "path": "analysis/RULE_22_DETECTION_FIXTURE_MANIFEST.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3901
+      "size": 3940
     },
     {
       "path": "analysis/RULE_22_OBSERVE_ONLY_MATCHING.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 11366
+      "size": 11771
     },
     {
       "path": "analysis/RULE_22_OBSERVE_ONLY_MATCHING.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 91
+      "size": 94
     },
     {
       "path": "analysis/RULE_22_POLICY_MAPPING_DRAFT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 15829
+      "size": 16351
     },
     {
       "path": "analysis/RULE_22_POLICY_MAPPING_DRAFT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3285
+      "size": 3320
     },
     {
       "path": "analysis/RULE_22_PRE_ATTACK_GAP_SCAN_20260923.md",
@@ -2952,43 +2952,43 @@
       "path": "analysis/RULE_22_PRE_ATTACK_READINESS_SCAN_20260924.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1184
+      "size": 1232
     },
     {
       "path": "analysis/RULE_22_QUALIFICATION_MATRIX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 21646
+      "size": 22329
     },
     {
       "path": "analysis/RULE_22_QUALIFICATION_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6241
+      "size": 6291
     },
     {
       "path": "analysis/RULE_22_SYNTHETIC_DETECTION_EVIDENCE.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 30635
+      "size": 31544
     },
     {
       "path": "analysis/RULE_22_SYNTHETIC_DETECTION_EVIDENCE.jsonl",
       "class": "unclassified",
       "role": "other",
-      "size": 23590
+      "size": 23613
     },
     {
       "path": "analysis/rules-22-run-20260922_181823_2208/summary.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 316
+      "size": 326
     },
     {
       "path": "analysis/rules-22-run-20260923_000110_940/summary.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 315
+      "size": 325
     },
     {
       "path": "analysis/run_native_validation.ps1",
@@ -3018,7 +3018,7 @@
       "path": "brain/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 29
+      "size": 30
     },
     {
       "path": "brain/acceptance_gates.py",
@@ -3294,7 +3294,7 @@
       "path": "bridge/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 29
+      "size": 30
     },
     {
       "path": "bridge/aegis_adapter.cpp",
@@ -3360,13 +3360,13 @@
       "path": "bridge/bridge_status.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 1553
+      "size": 1555
     },
     {
       "path": "bridge/CMakeLists.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5269
+      "size": 5417
     },
     {
       "path": "build.zig",
@@ -3378,7 +3378,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 145843
+      "size": 141435
     },
     {
       "path": "build_truth.json",
@@ -3420,7 +3420,7 @@
       "path": "config/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 8840
+      "size": 9141
     },
     {
       "path": "configs/aegis.conf",
@@ -3432,7 +3432,7 @@
       "path": "configs/canary_tests.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 5476
+      "size": 5665
     },
     {
       "path": "configs/cluster.example.json",
@@ -3450,13 +3450,13 @@
       "path": "configs/policy_trust.example.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 154
+      "size": 163
     },
     {
       "path": "configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 8840
+      "size": 9141
     },
     {
       "path": "configs/Rules.json.before-reload-test",
@@ -3966,7 +3966,7 @@
       "path": "docs/architecture/authority-matrix.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3397
+      "size": 3453
     },
     {
       "path": "docs/architecture/BUILD-TRUTH.md",
@@ -4314,61 +4314,61 @@
       "path": "docs/gates/T20_final_regression.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10994
+      "size": 11473
     },
     {
       "path": "docs/gates/T20_final_regression.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1128
+      "size": 1155
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/0c74e3f/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5273
+      "size": 5431
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/0c74e3f/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2875
+      "size": 2942
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/39fb44a/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5531
+      "size": 5689
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/39fb44a/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2875
+      "size": 2942
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/59c579c/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5526
+      "size": 5684
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/59c579c/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2875
+      "size": 2942
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/5dfc77d/evidence.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5270
+      "size": 5428
     },
     {
       "path": "docs/gates/T20_golden_path_evidence/5dfc77d/evidence.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2875
+      "size": 2942
     },
     {
       "path": "docs/gates/waivers.json",
@@ -4572,7 +4572,7 @@
       "path": "docs/KERNEL_NIDS_COMPLETION_PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 115789
+      "size": 116853
     },
     {
       "path": "docs/MASTER_TARGET_ALIGNMENT_2026-09-14.md",
@@ -5196,319 +5196,319 @@
       "path": "evidence/milestone-1-2-20260922-163230/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 300
+      "size": 306
     },
     {
       "path": "evidence/milestone-1-2-20260922-163347/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 300
+      "size": 306
     },
     {
       "path": "evidence/milestone-1-2-20260922-163559/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 300
+      "size": 306
     },
     {
       "path": "evidence/milestone-1-2-20260922-163652/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 300
+      "size": 306
     },
     {
       "path": "evidence/milestone-1-2-20260922-163808/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 300
+      "size": 306
     },
     {
       "path": "evidence/milestone-1-2-20260922-163830/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 300
+      "size": 306
     },
     {
       "path": "evidence/milestone-1-2-20260922-163855/README.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 300
+      "size": 306
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 378
+      "size": 386
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 43
+      "size": 44
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4150
+      "size": 4157
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 596
+      "size": 618
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 110
+      "size": 114
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 233
+      "size": 243
     },
     {
       "path": "evidence/phase8-lab-20260924-120120/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 30
+      "size": 31
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 378
+      "size": 386
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 43
+      "size": 44
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4150
+      "size": 4157
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 596
+      "size": 618
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 110
+      "size": 114
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 233
+      "size": 243
     },
     {
       "path": "evidence/phase8-lab-20260924-120828/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 30
+      "size": 31
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 378
+      "size": 386
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 43
+      "size": 44
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4150
+      "size": 4157
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 596
+      "size": 618
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 110
+      "size": 114
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 233
+      "size": 243
     },
     {
       "path": "evidence/phase8-lab-20260924-120838/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 30
+      "size": 31
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 378
+      "size": 386
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 43
+      "size": 44
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4150
+      "size": 4157
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 596
+      "size": 618
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 110
+      "size": 114
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 233
+      "size": 243
     },
     {
       "path": "evidence/phase8-lab-20260924-120844/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 30
+      "size": 31
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/artifact-digests.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 378
+      "size": 386
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/command.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 43
+      "size": 44
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/decision-trace.ndjson",
       "class": "unclassified",
       "role": "other",
-      "size": 4150
+      "size": 4157
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/environment.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 596
+      "size": 618
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/forensic-export.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 110
+      "size": 114
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/health-after.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/health-before.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 55
+      "size": 59
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/result.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 233
+      "size": 243
     },
     {
       "path": "evidence/phase8-lab-20260924-121122/test-output.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 30
+      "size": 31
     },
     {
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1821569
+      "size": 1801828
     },
     {
       "path": "FLOW_MAP.json",
@@ -5616,7 +5616,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 608937
+      "size": 682487
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5652,7 +5652,7 @@
       "path": "lib/vis-9.1.2/vis-network.min.js",
       "class": "canonical-source",
       "role": "source",
-      "size": 468787
+      "size": 468813
     },
     {
       "path": "Makefile",
@@ -5844,7 +5844,7 @@
       "path": "nose/run_nose.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1274
+      "size": 1327
     },
     {
       "path": "nose/sensor_coverage_test.go",
@@ -5898,7 +5898,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10098
+      "size": 9934
     },
     {
       "path": "pytest.ini",
@@ -5916,7 +5916,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 491513
+      "size": 549841
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -20556,7 +20556,7 @@
       "path": "sbom.spdx.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 350604
+      "size": 361635
     },
     {
       "path": "scripts/_probe_nose_proc.ps1",
@@ -20664,7 +20664,7 @@
       "path": "scripts/aegis_status.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1245
+      "size": 1274
     },
     {
       "path": "scripts/aegis_status.py",
@@ -20718,7 +20718,7 @@
       "path": "scripts/build_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10989
+      "size": 11243
     },
     {
       "path": "scripts/build_wfp_user_bridge.ps1",
@@ -20808,7 +20808,7 @@
       "path": "scripts/diag_aegis_dirs.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3378
+      "size": 3496
     },
     {
       "path": "scripts/diag_deep.bat",
@@ -20832,7 +20832,7 @@
       "path": "scripts/e5-o2-remote-sink.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 409
+      "size": 421
     },
     {
       "path": "scripts/e5_arbiter_handback.ps1",
@@ -21030,7 +21030,7 @@
       "path": "scripts/install_drivers.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8338
+      "size": 8601
     },
     {
       "path": "scripts/kali_hostonly_probe.sh",
@@ -21270,7 +21270,7 @@
       "path": "scripts/setup_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 3252
+      "size": 3382
     },
     {
       "path": "scripts/sign_wfp_driver_20261024.ps1",
@@ -21282,7 +21282,7 @@
       "path": "scripts/stop_aegis.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 766
+      "size": 786
     },
     {
       "path": "scripts/summary_detection_path.py",
@@ -21384,7 +21384,7 @@
       "path": "shared/__init__.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 29
+      "size": 30
     },
     {
       "path": "shared/abi/pep_abi.md",
@@ -21588,7 +21588,7 @@
       "path": "src/capture/npcap_adapter.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 26191
+      "size": 26598
     },
     {
       "path": "src/capture/npcap_capture.zig",
@@ -22038,7 +22038,7 @@
       "path": "src/federation/federation_tcp.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 43558
+      "size": 44730
     },
     {
       "path": "src/federation/node_registry.zig",
@@ -22878,7 +22878,7 @@
       "path": "src/tests/integration/golden_path_e3.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 11911
+      "size": 12213
     },
     {
       "path": "src/tests/integration/hids_integration.zig",
@@ -23442,7 +23442,7 @@
       "path": "tests/brain/test_error_counter.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4164
+      "size": 4271
     },
     {
       "path": "tests/brain/test_hot_reload.py",
@@ -23538,19 +23538,19 @@
       "path": "tests/contracts/event_vectors/event_vectors/golden_vectors.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4113
+      "size": 4260
     },
     {
       "path": "tests/contracts/event_vectors/event_vectors/README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2402
+      "size": 2467
     },
     {
       "path": "tests/contracts/event_vectors/event_vectors/vectors_metadata.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 7101
+      "size": 7339
     },
     {
       "path": "tests/contracts/event_vectors/generate_test_vectors.py",
@@ -23586,13 +23586,13 @@
       "path": "tests/contracts/federation_vectors/README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 926
+      "size": 951
     },
     {
       "path": "tests/contracts/federation_vectors/vectors_metadata.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 834
+      "size": 861
     },
     {
       "path": "tests/contracts/policy_signing/generate_policy_vectors.mjs",
@@ -23694,7 +23694,7 @@
       "path": "tests/cython/PROFILE_REPORT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1192
+      "size": 1220
     },
     {
       "path": "tests/cython/test_cython_benchmark.py",
@@ -23856,7 +23856,7 @@
       "path": "tests/pep/test_t8_rust_pep.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 11251
+      "size": 11505
     },
     {
       "path": "tests/policy_signing/test_canonical_policy_bytes_v1.py",
@@ -24114,7 +24114,7 @@
       "path": "tests/runtime/test_golden_path.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 18415
+      "size": 18867
     },
     {
       "path": "tests/runtime/test_harness_integration.py",
@@ -24198,7 +24198,7 @@
       "path": "tests/runtime/test_version.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 8363
+      "size": 8569
     },
     {
       "path": "tests/runtime/test_web_sse.py",
@@ -24744,7 +24744,7 @@
       "path": "tests/vectors/rules22/R0089.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1002
+      "size": 1035
     },
     {
       "path": "tests/vectors/rules22/R1001.json",
@@ -24900,7 +24900,7 @@
       "path": "tests/wfp/test_t11_windows_host.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 17719
+      "size": 18137
     },
     {
       "path": "tests/wfp/test_wfp_payload_slice.py",
