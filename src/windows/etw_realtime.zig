@@ -1042,6 +1042,27 @@ extern "aegis_etw_helper" fn aegis_etw_start(session_name: [*]const u8, provider
 extern "aegis_etw_helper" fn aegis_etw_stop(session_name: [*]const u8) c_int;
 extern "aegis_etw_helper" fn aegis_etw_set_callback(cb: *const fn (ctx: *anyopaque, rec: *const NativeEtwEvent, ext_data: [*]const u8, ext_len: usize) callconv(.C) void, ctx: *anyopaque) c_int;
 
+/// QLOSS-ETW-PACE-001: the native session's own accounting
+/// (`aegis_etw_stats_t`, ControlTraceW + EVENT_TRACE_CONTROL_QUERY).
+/// `events_lost` is the record count the SESSION discarded because its buffers
+/// were full. Once the consumer paces itself, this is the counter that proves
+/// back-pressure did not turn a counted pipeline shed into a silent
+/// provider-side loss: it is polled every second and published as `etw.events_lost`.
+pub const EtwSessionStats = extern struct {
+    events_lost: u32 = 0,
+    realtime_buffers_lost: u32 = 0,
+    log_buffers_lost: u32 = 0,
+    free_buffers: u32 = 0,
+};
+
+comptime {
+    if (@sizeOf(EtwSessionStats) != 16) {
+        @compileError("EtwSessionStats ABI drift: expected 16 bytes");
+    }
+}
+
+extern "aegis_etw_helper" fn aegis_etw_query_stats(out: *EtwSessionStats) c_int;
+
 fn wrapEtwEvent(c: *anyopaque, native: *const NativeEtwEvent, ext_data: [*]const u8, ext_len: usize) callconv(.C) void {
     const outer: *EtwSource = @ptrCast(@alignCast(c));
     var rec = EtwEventRecord{
@@ -1151,6 +1172,23 @@ pub fn shouldDecodeEtw(provider_guid: *const [16]u8, event_id: u16) bool {
 /// Pre-decode discards (see shouldDecodeEtw). Read by queue.stats; never
 /// read by any forward/drop decision.
 pub var g_etw_predecode_dropped: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
+
+/// QLOSS-ETW-PACE-001: last successfully queried session counters. Held as the
+/// helper's own values (no accumulation) so a failed query keeps the last
+/// truthful reading instead of resetting to zero. Read by queue.stats only.
+pub var g_etw_events_lost: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
+pub var g_etw_realtime_buffers_lost: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
+pub var g_etw_free_buffers: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
+
+/// Query the running session's loss accounting. Returns null when no session is
+/// active or the query failed, so the caller keeps the previous published value
+/// rather than claiming zero loss it did not observe.
+pub fn querySessionStats() ?EtwSessionStats {
+    if (@import("builtin").os.tag != .windows) return null;
+    var stats = EtwSessionStats{};
+    if (aegis_etw_query_stats(&stats) != 0) return null;
+    return stats;
+}
 
 test "EtwSource init produces a session name" {
     const s = EtwSource.init();
