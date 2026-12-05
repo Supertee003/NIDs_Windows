@@ -13103,8 +13103,9 @@
         "E2 is build and unit-test proof, not host verification.",
         "The merge changes about 3.7 k source lines relative to the deployed c6a8415 binary, so the running soak window is not evidence for this tree."
       ],
-      "evidence_artifact": "EVIDENCE_INDEX.json",
+      "evidence_artifact": "analysis/current-head/MERGE-CONSOLIDATION-20261205.md",
       "artifacts": [
+        "analysis/current-head/MERGE-CONSOLIDATION-20261205.md",
         "EVIDENCE_INDEX.json",
         "src/pipeline/runtime_state.zig"
       ]
