@@ -1,7 +1,7 @@
 {
-  "head_sha": "29ca6cd2b1aac64c4ea979ca4362bc356a3516c8",
+  "head_sha": "b59d31c628839da81e83cc82554e70c0556ac9ec",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-11-30",
+  "last_updated_at": "2026-12-05",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -13052,6 +13052,61 @@
         "analysis/current-head/SOAK-CLOSE-001-20261204.md",
         "admin-evidence/e5-soak-20261204/soak-24h.json",
         "docs/gates/T20_100pct_audit.json"
+      ],
+      "gate_policy_note": "Measured under that window's loss budget of 3,500 (3,057 spent by one startup ETW burst). The zero-loss gate in tools/host_soak_check.py today would reject the same window, so this record is historical for build source a3acb97 and is not evidence for the current build source."
+    },
+    {
+      "id": "DEPLOY-LOGFIX-INTEGRATION-E5-20261205",
+      "head_sha": "c6a8415",
+      "timestamp": "2026-12-05",
+      "level": "E5",
+      "flow_id": "OPS-SOAK-001",
+      "component": "C:\\Program Files\\AEGIS NIDS\\runtime\\aegis_nids.exe (sha256 9F7D2351...) + tools/host_soak_check.py",
+      "title": "The log-fix integration build was deployed on this host and opened a zero-loss soak window",
+      "description": "At 2026-12-05T20:07 local the installed runtime was replaced with the integration-line build (branch integration/logpath-on-codex, source c6a8415), which carries 87a038b (forensic writer moved to the absolute D:\\AEGIS\\logs path with 100 MB x 7 rotation) and the FIM self-write filter plus DIAG-SHED-ATTR-001. The installed image is C:\\Program Files\\AEGIS NIDS\\runtime\\aegis_nids.exe, sha256 9F7D23511C2E8153043C3ADEAF28B3EDECCEBC6F40596CDBCAA069F8ED9747C2, 5,270,016 bytes; the previous install was backed up to D:\\aegis-tmp\\deploy-backup-20261205-200702. The AegisNids service was RUNNING after the swap and a zero-loss baseline was captured at 2026-12-05T20:07:51 (D:\\aegis-tmp\\soak-logfix\\active\\baseline.json). A 5-minute sampler was started against tools/aegisctl.py queue --json.",
+      "files_verified": [
+        "analysis/current-head/DEPLOY-LOGFIX-INTEGRATION-20261205.md",
+        "src/core/log_paths.zig",
+        "src/forensic/forensic_log.zig",
+        "src/capture/minifilter_reader.zig"
+      ],
+      "actual": "queue.stats at 45.9 min of uptime: pushed_total 1,048,002, dropped_total 0, source_quota_shed 0, reserved_tail_shed 0, shed_overload 0, depth_peak 2,161 against the 7,168 per-source cap, fim_self_filtered 1, degraded false, runtime_state RUNNING, boot_id 1796476027993746901. A real file-write burst appeared inside the window (file_write 485,138, all 485,138 filtered; name_delete_filtered 78,780) and produced no queue refusal. The daemon log grew at D:\\AEGIS\\logs\\aegis_core.ndjson (3.8 MB) while the frozen System32 core log stayed at 48,508,997 bytes.",
+      "not_run": "The 24 h zero-loss verdict is not recorded yet: the window opened 2026-12-05T20:07:51 and was still open when this entry was written. This entry claims no soak PASS, does not cover the main head b59d31c (which adds about 3.7 k source lines over this binary and has never been deployed), and does not cover release signing.",
+      "limitations": [
+        "E5 covers this host and the build source c6a8415 only.",
+        "The installed binary is unsigned; no release signature, driver, HLK or kernel-IDS qualification is claimed.",
+        "The running window is a zero-loss soak (loss budget 0, shed budget 0) but it is not finished, so soak_24h stays OPEN."
+      ],
+      "evidence_artifact": "analysis/current-head/DEPLOY-LOGFIX-INTEGRATION-20261205.md",
+      "artifacts": [
+        "analysis/current-head/DEPLOY-LOGFIX-INTEGRATION-20261205.md"
+      ]
+    },
+    {
+      "id": "MERGE-CONSOLIDATION-E2-20261205",
+      "head_sha": "b59d31c",
+      "timestamp": "2026-12-05",
+      "level": "E2",
+      "flow_id": "REL-001",
+      "component": "main tree at b59d31c (merge of main ac01fbf and integration/logpath-on-codex 85b24b5)",
+      "title": "main is consolidated into one line and the merged Zig tree builds and tests clean",
+      "description": "Merge commit b59d31c folds integration/logpath-on-codex (87a038b/8092685 log fix, DIAG-SHED-ATTR-001 c6a8415, records 85b24b5) into main at ac01fbf. 35 conflicted paths were resolved with main as the source of record because main is the superset (absolute D:\\AEGIS\\logs paths, 100 MB x 7 rotation, FIM self-write filter, shed attribution, pipeline observability, nose pacing, alert_log, V3 producer identity); the codex-only BOOT-ID-001 surface was re-applied additively in src/pipeline/runtime_state.zig, src/control/handler_registry.zig and src/control/state_machine.zig. EVIDENCE_INDEX was unioned by id (main kept on collision; 17 codex-only records added, 414 total).",
+      "files_verified": [
+        "src/pipeline/runtime_state.zig",
+        "src/control/handler_registry.zig",
+        "src/control/state_machine.zig",
+        "EVIDENCE_INDEX.json"
+      ],
+      "actual": "zig build -Doptimize=ReleaseSafe: exit 0. zig build test: 3,399 passed, 11 skipped, 0 failed (exit 0). python tools/truth.py verify at b59d31c: TRUTH_VALID. No gate threshold, loss budget, waiver, verdict or evidence level was changed by this merge.",
+      "not_run": "The merged tree has not been deployed and has no host window, so E2 is its highest proved level. cargo build, the cmake C adapter build and go build were not re-run at b59d31c; they were last run at c6a8415 and must be re-run before this tree is packaged.",
+      "limitations": [
+        "E2 is build and unit-test proof, not host verification.",
+        "The merge changes about 3.7 k source lines relative to the deployed c6a8415 binary, so the running soak window is not evidence for this tree."
+      ],
+      "evidence_artifact": "EVIDENCE_INDEX.json",
+      "artifacts": [
+        "EVIDENCE_INDEX.json",
+        "src/pipeline/runtime_state.zig"
       ]
     }
   ],
@@ -19724,15 +19779,15 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 55,
-    "E2_count": 179,
+    "E1_count": 56,
+    "E2_count": 192,
     "E3_count": 19,
     "E4_count": 5,
-    "E5_count": 126,
+    "E5_count": 131,
     "E6_count": 2,
     "E7_count": 5,
-    "E5_with_artifact_count": 76,
-    "E5_with_resolvable_artifact_count": 44,
+    "E5_with_artifact_count": 81,
+    "E5_with_resolvable_artifact_count": 49,
     "E5_with_unresolvable_artifact_count": 32,
     "unresolvable_artifact_pointer_count": 48,
     "known_gaps_count": 287
