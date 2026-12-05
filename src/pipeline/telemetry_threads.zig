@@ -139,6 +139,47 @@ pub fn etwSharePressure(depth: u64, occupancy: u64) bool {
         occupancy +| ETW_SHARE_MARGIN >= queue.SOURCE_OCCUPANCY_CAP;
 }
 
+/// QLOSS-ETW-PACE-001: the ETW lane gets the same bounded back-pressure the
+/// minifilter already has (PACE-MF-001). The asymmetry was deliberate — lose a
+/// file write, keep a registry write — but it left every other burst class with
+/// no release valve: the lane simply filled its fair share and
+/// `source_quota_shed` spent loss budget directly (QLOSS-ETW-CAP-001 measured
+/// 3,057 rows from one startup burst, leaving 443 of a 3,500 budget).
+///
+/// The ETW session buffers behind this consumer, so a bounded pause converts a
+/// refused push into back-pressure. The bound is the same 5 ms as the minifilter
+/// loop: a stuck consumer must still end in a counted outcome, never in a hung
+/// ProcessTrace thread.
+///
+/// This is only acceptable as a pair. Pacing can move loss INSIDE the provider,
+/// which would be the silent-loss class this project treats as stop-the-line, so
+/// the native session's `events_lost` is queried once a second by `etwThread`
+/// and published as `etw.events_lost`. Without that counter the pause would be
+/// an unmeasured trade; with it, the trade is observable in queue.stats.
+pub const ETW_PACE_MARGIN: u64 = 256;
+pub const ETW_PACE_MAX_WAITS_MS: u32 = 5;
+
+/// Pure gate: wait while this source's own share is within `margin` of the cap.
+/// Saturating add so a counter near max cannot wrap into "no pressure".
+pub fn shouldPaceEtw(occupancy: u64, cap: u64, margin: u64) bool {
+    return occupancy +| margin >= cap;
+}
+
+/// Bounded waits taken instead of a refused push. A wait is not a loss; it is
+/// published so a lane that is permanently at its share is visible.
+pub var g_etw_pace_waits: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
+
+fn paceEtwShare() void {
+    var waits: u32 = 0;
+    while (waits < ETW_PACE_MAX_WAITS_MS and
+        !state.g_stop_requested.load(.acquire) and
+        shouldPaceEtw(queue.sourceOccupancy(.capture_etw), queue.SOURCE_OCCUPANCY_CAP, ETW_PACE_MARGIN))
+    {
+        std.time.sleep(1 * std.time.ns_per_ms);
+        waits += 1;
+    }
+}
+
 /// True for Kernel-File Write (Id 0x10) and NameDelete (Id 0x0B) only.
 /// The classifier owns the opcode mapping; this predicate mirrors its
 /// arms and the parity test below fails if the two ever disagree.
@@ -328,9 +369,21 @@ pub fn etwThread(source: *etw.EtwSource) void {
 
     // ETW runs on its own thread via ProcessTrace; just keep alive.
     // WD-BEAT-049: 100ms cadence, well under the 5s watchdog timeout.
+    // QLOSS-ETW-PACE-001: the same loop samples the session's own loss
+    // accounting once a second, so a paused consumer that overflows the
+    // provider's buffers shows up as `etw.events_lost` instead of vanishing.
+    var ticks: u32 = 0;
     while (!state.g_stop_requested.load(.acquire) and source.running.load(.acquire)) {
         state.g_wd.beatLazy(&state.g_wd_etw_slot, .host_telemetry, "etw");
         flushDeleteAggregate(std.time.milliTimestamp());
+        if (ticks % 10 == 0) {
+            if (etw.querySessionStats()) |s| {
+                etw.g_etw_events_lost.store(s.events_lost, .monotonic);
+                etw.g_etw_realtime_buffers_lost.store(s.realtime_buffers_lost, .monotonic);
+                etw.g_etw_free_buffers.store(s.free_buffers, .monotonic);
+            }
+        }
+        ticks +%= 1;
         std.time.sleep(100 * std.time.ns_per_ms);
     }
     diag.info("ETW thread stopped", .{});
@@ -530,6 +583,15 @@ fn etwCallback(ctx: *anyopaque, rec: *const etw.EtwEventRecord, ext_data: []cons
     // copied so forensic metadata cannot claim more payload than was retained.
     const payload_len = @min(ext_data.len, queue.MAX_PAYLOAD_BYTES);
     const payload = ext_data[0..payload_len];
+
+    // QLOSS-ETW-PACE-001: before the shed policy or the queue can refuse this
+    // row, give the lane a bounded chance to drain. The session's own buffer is
+    // the store behind the pause; `etw.events_lost` reports anything the pause
+    // costs there. Counted as a wait, never as a loss.
+    if (shouldPaceEtw(queue.sourceOccupancy(.capture_etw), queue.SOURCE_OCCUPANCY_CAP, ETW_PACE_MARGIN)) {
+        _ = g_etw_pace_waits.fetchAdd(1, .monotonic);
+        paceEtwShare();
+    }
 
     // GAP-015 G3/G4.1: storm shed — File-Write and NameDelete into a
     // nearly-full queue are discarded here (counted as shed policy, not
@@ -932,6 +994,24 @@ test "QLOSS-ETW-PRIORITY-001 sheds low-value ETW rows when its own share is near
     try std.testing.expect(etwSharePressure(0, std.math.maxInt(u64)));
     // The reservation is meaningful but small relative to the share.
     try std.testing.expect(ETW_SHARE_MARGIN < cap / 4);
+}
+
+test "QLOSS-ETW-PACE-001: ETW paces at its own share, and a saturated counter cannot wrap out of pressure" {
+    const cap = queue.SOURCE_OCCUPANCY_CAP;
+    // Below the margin there is nothing to wait for.
+    try std.testing.expect(!shouldPaceEtw(0, cap, ETW_PACE_MARGIN));
+    try std.testing.expect(!shouldPaceEtw(cap - ETW_PACE_MARGIN - 1, cap, ETW_PACE_MARGIN));
+    // At the margin, and past it, the lane waits instead of pushing.
+    try std.testing.expect(shouldPaceEtw(cap - ETW_PACE_MARGIN, cap, ETW_PACE_MARGIN));
+    try std.testing.expect(shouldPaceEtw(cap, cap, ETW_PACE_MARGIN));
+    // Saturating arithmetic: an absurd occupancy cannot wrap and look calm.
+    try std.testing.expect(shouldPaceEtw(std.math.maxInt(u64), cap, ETW_PACE_MARGIN));
+    // The pause line must not sit above the shed line, or a paced row would
+    // still be shed before the wait could help.
+    try std.testing.expect(ETW_PACE_MARGIN == ETW_SHARE_MARGIN);
+    // The bound is the same 5 ms as PACE-MF-001: a stuck consumer ends in a
+    // counted outcome, never in a hung ProcessTrace thread.
+    try std.testing.expect(ETW_PACE_MAX_WAITS_MS <= 5);
 }
 
 test "QLOSS-ETW-WRITEFILTER-001 admits only paths a current rule can act on" {

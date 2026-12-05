@@ -784,7 +784,13 @@ const handlers = struct {
             }) catch return null;
         }
         writer.writeAll("],\"etw\":{") catch return null;
-        writer.print("\"process_start\":{},\"file_name_create\":{},\"name_create_deduped\":{},\"file_name_delete\":{},\"name_delete_filtered\":{},\"delete_aggregate_events\":{},\"file_write\":{},\"file_write_filtered\":{},\"reg_create\":{},\"reg_set\":{},\"dropped_unmapped\":{},\"predecode_dropped\":{},\"shed_exempted\":{}}}", .{
+        // QLOSS-ETW-PACE-001: `events_lost` / `buffers_lost` are the SESSION's
+        // own loss (ControlTraceW QUERY), sampled once a second. They are what
+        // make the pacing trade measurable: a paused consumer that overflows the
+        // provider's buffers shows up here instead of vanishing. `free_buffers`
+        // is the session's remaining headroom and `pace_waits` counts bounded
+        // waits taken instead of a refused push (a wait is not a loss).
+        writer.print("\"process_start\":{},\"file_name_create\":{},\"name_create_deduped\":{},\"file_name_delete\":{},\"name_delete_filtered\":{},\"delete_aggregate_events\":{},\"file_write\":{},\"file_write_filtered\":{},\"reg_create\":{},\"reg_set\":{},\"dropped_unmapped\":{},\"predecode_dropped\":{},\"shed_exempted\":{},\"events_lost\":{},\"realtime_buffers_lost\":{},\"free_buffers\":{},\"pace_waits\":{}}}", .{
             telemetry.g_etw_classes.process_start.load(.acquire),
             telemetry.g_etw_classes.file_name_create.load(.acquire),
             telemetry.g_etw_classes.name_create_deduped.load(.acquire),
@@ -798,6 +804,10 @@ const handlers = struct {
             telemetry.g_etw_classes.dropped_unmapped.load(.acquire),
             etw_rt.g_etw_predecode_dropped.load(.acquire),
             telemetry.g_shed_exempted.load(.acquire),
+            etw_rt.g_etw_events_lost.load(.acquire),
+            etw_rt.g_etw_realtime_buffers_lost.load(.acquire),
+            etw_rt.g_etw_free_buffers.load(.acquire),
+            telemetry.g_etw_pace_waits.load(.acquire),
         }) catch return null;
         // EVT-211: kernel WFP telemetry health, stamped by the capture
         // loop. "unavailable" is a LABELED absence (no silent zero);
@@ -2534,6 +2544,13 @@ test "queueStats emits parseable JSON with shed and etw keys (GAP-015)" {
     try std.testing.expect(root.get("etw").?.object.contains("name_create_deduped"));
     try std.testing.expect(root.get("etw").?.object.contains("predecode_dropped"));
     try std.testing.expect(root.get("etw").?.object.contains("shed_exempted"));
+    // QLOSS-ETW-PACE-001: pacing is a paired change — the session's own loss
+    // counter and the wait counter it trades against must both be published,
+    // otherwise the pause would be an unmeasured loss trade.
+    try std.testing.expect(root.get("etw").?.object.contains("events_lost"));
+    try std.testing.expect(root.get("etw").?.object.contains("realtime_buffers_lost"));
+    try std.testing.expect(root.get("etw").?.object.contains("free_buffers"));
+    try std.testing.expect(root.get("etw").?.object.contains("pace_waits"));
     // EVT-211: the wfp health block must be present and parseable; state
     // is a string so operators can tell labeled absence from flowing.
     try std.testing.expect(root.contains("wfp"));

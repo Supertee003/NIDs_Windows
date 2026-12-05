@@ -38,6 +38,19 @@ typedef struct {
 typedef void (*aegis_etw_cb_t)(void* ctx, const aegis_etw_event_t* rec,
                                 const uint8_t* ext_data, size_t ext_len);
 
+/* QLOSS-ETW-PACE-001: session loss counters. A real-time session keeps unsent
+ * records in its own buffers, so a consumer that paces itself can move loss
+ * INTO the provider instead of the pipeline queue. That is a silent-loss class
+ * unless it is counted, so the helper exposes the controller's own accounting
+ * (ControlTraceW QUERY): EventsLost is the session's discarded-record count and
+ * FreeBuffers says how much room the pause still has. */
+typedef struct {
+    uint32_t events_lost;
+    uint32_t realtime_buffers_lost;
+    uint32_t log_buffers_lost;
+    uint32_t free_buffers;
+} aegis_etw_stats_t;
+
 typedef struct {
     TRACEHANDLE session_handle;
     volatile LONG64 consumer_handle;
@@ -431,6 +444,45 @@ int aegis_etw_stop(const char* session_name) {
     int rc = aegis_etw_stop_impl(session_name);
     ReleaseSRWLockExclusive(&g_lifecycle_lock);
     return rc;
+}
+
+/* QLOSS-ETW-PACE-001: read this session's own loss accounting.
+ *
+ * ControlTraceW(QUERY) writes into the EVENT_TRACE_PROPERTIES it is given, and
+ * the stored `g_session.properties` is what stop relies on, so the query uses a
+ * scratch buffer: asking a question must not disturb the state used to end the
+ * session. Returns 0 only on ERROR_SUCCESS; any other status is reported to the
+ * caller, which keeps its previously published values rather than inventing a
+ * zero. The lifecycle lock is taken shared so a query can never race stop. */
+int aegis_etw_query_stats(aegis_etw_stats_t* out) {
+    if (out == NULL) return -1;
+    memset(out, 0, sizeof(*out));
+
+    AcquireSRWLockShared(&g_lifecycle_lock);
+    if (g_session.session_handle == 0) {
+        ReleaseSRWLockShared(&g_lifecycle_lock);
+        return -2;
+    }
+    size_t prop_size = sizeof(EVENT_TRACE_PROPERTIES) + 256 * sizeof(WCHAR);
+    EVENT_TRACE_PROPERTIES* props = (EVENT_TRACE_PROPERTIES*)calloc(1, prop_size);
+    if (props == NULL) {
+        ReleaseSRWLockShared(&g_lifecycle_lock);
+        return -3;
+    }
+    props->Wnode.BufferSize = (ULONG)prop_size;
+    props->LoggerNameOffset = sizeof(EVENT_TRACE_PROPERTIES);
+
+    ULONG status = ControlTraceW(g_session.session_handle, g_session.session_name,
+                                 props, EVENT_TRACE_CONTROL_QUERY);
+    if (status == ERROR_SUCCESS) {
+        out->events_lost = props->EventsLost;
+        out->realtime_buffers_lost = props->RealTimeBuffersLost;
+        out->log_buffers_lost = props->LogBuffersLost;
+        out->free_buffers = props->FreeBuffers;
+    }
+    free(props);
+    ReleaseSRWLockShared(&g_lifecycle_lock);
+    return (int)status;
 }
 
 int aegis_etw_set_callback(aegis_etw_cb_t cb, void* ctx) {
