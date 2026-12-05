@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-05T17:53:47.311698+00:00",
+  "generated_at": "2026-12-05T18:24:26.840532+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3367,
+  "total_files": 3368,
   "by_class": {
-    "canonical-docs": 524,
+    "canonical-docs": 525,
     "canonical-build": 334,
     "unclassified": 25,
     "canonical-source": 1956,
@@ -264,13 +264,13 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9456
+      "size": 9143
     },
     {
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 59306
+      "size": 58323
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1027,6 +1027,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 6979
+    },
+    {
+      "path": "analysis/current-head/QLOSS-ETW-PACE-001-20261206.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5584
     },
     {
       "path": "analysis/current-head/QLOSS-ETW-PRIORITY-001-20261111.md",
@@ -1872,7 +1878,7 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 18760
+      "size": 18281
     },
     {
       "path": "brain/__init__.py",
@@ -2232,13 +2238,13 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 140530
+      "size": 136280
     },
     {
       "path": "build_truth.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4462
+      "size": 4342
     },
     {
       "path": "Cargo.lock",
@@ -2442,7 +2448,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 12512
+      "size": 12236
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -2772,7 +2778,7 @@
       "path": "docs/ai-context/10-current-phase.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 65855
+      "size": 64852
     },
     {
       "path": "docs/ai-context/governance.md",
@@ -3018,7 +3024,7 @@
       "path": "docs/CLI_COMMANDS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2039
+      "size": 1979
     },
     {
       "path": "docs/contracts/canonical-event-v1.md",
@@ -4074,7 +4080,7 @@
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 33440
+      "size": 32667
     },
     {
       "path": "go/aggregator/alert.go",
@@ -4434,7 +4440,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9693
+      "size": 9574
     },
     {
       "path": "pytest.ini",
@@ -15372,7 +15378,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23767
+      "size": 23219
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -16542,7 +16548,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 167862
+      "size": 169190
     },
     {
       "path": "src/control/protocol.zig",
@@ -17064,7 +17070,7 @@
       "path": "src/pipeline/telemetry_threads.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 52915
+      "size": 57194
     },
     {
       "path": "src/platform/win32_pipe.zig",
@@ -17994,13 +18000,13 @@
       "path": "src/windows/etw_native.c",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 20622
+      "size": 22926
     },
     {
       "path": "src/windows/etw_realtime.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 46971
+      "size": 48724
     },
     {
       "path": "src/windows/fim.zig",
@@ -18156,7 +18162,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 24686
+      "size": 24008
     },
     {
       "path": "tests/__init__.py",
@@ -20217,5 +20223,5 @@
       "size": 624
     }
   ],
-  "source_commit": "a3acb97"
+  "source_commit": "1814fa4"
 }
