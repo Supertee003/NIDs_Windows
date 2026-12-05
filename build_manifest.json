@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "bc71029",
+      "commit": "a175c5c",
       "source": "brain/"
     }
   ],
@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 23280,
-      "sha256": "e6f1a9cd32b517e339490b6e38980f4d7e559da942e131ff4ffac215112f930f",
+      "sha256": "0c435c8bed2b4fac23cbd3f9435903c0fca9f56fb6dda532e0d899c3f67f6b36",
       "language": "json"
     },
     {
@@ -2120,8 +2120,8 @@
     },
     {
       "path": "src/control/handler_registry.zig",
-      "size": 180762,
-      "sha256": "b8b8fef462310502dbe921eb96f8cc67907eb4bee03cb7711805784c8f1dd5a7",
+      "size": 182090,
+      "sha256": "18f029579496ed045a9881b6cd46ca0385e1ee6081ec493ae412f51edd4b1e09",
       "language": "zig"
     },
     {
@@ -2654,8 +2654,8 @@
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
-      "size": 52915,
-      "sha256": "0de8b0054f5cd9eb75d57e71a9d6e7e3acc5386cde74a1fc1923a1b59f030392",
+      "size": 57194,
+      "sha256": "770847f63ba4d36584b2663728938bab454a3c7522b6b984cd70985075e17d38",
       "language": "zig"
     },
     {
@@ -3596,14 +3596,14 @@
     },
     {
       "path": "src/windows/etw_native.c",
-      "size": 23933,
-      "sha256": "c511fc64674d1dde81a447ccec3b2e6186523f6712a34273a349d9cfc375a1f9",
+      "size": 26237,
+      "sha256": "40e9ad5aa1ab02e730fb0fa5d4b2a19a813eea7bf79dae6a90a3cf9b2547398d",
       "language": "c/c++"
     },
     {
       "path": "src/windows/etw_realtime.zig",
-      "size": 51041,
-      "sha256": "4a42111a703f448da2d978a7969d8fb7642f0501b19f44cd11a0ee19f9065b21",
+      "size": 52794,
+      "sha256": "c895b49c8bcd6ab265269d17b26c3effe343140895f949d13f89211183e42bbf",
       "language": "zig"
     },
     {
