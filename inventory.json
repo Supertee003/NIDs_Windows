@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-05T18:01:12.364564+00:00",
+  "generated_at": "2026-12-05T18:25:07.907376+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4257,
+  "total_files": 4258,
   "by_class": {
-    "canonical-docs": 711,
+    "canonical-docs": 712,
     "canonical-build": 444,
     "unclassified": 32,
     "canonical-source": 2457,
@@ -1441,6 +1441,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 6979
+    },
+    {
+      "path": "analysis/current-head/QLOSS-ETW-PACE-001-20261206.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5584
     },
     {
       "path": "analysis/current-head/QLOSS-ETW-PRIORITY-001-20261111.md",
@@ -3378,7 +3384,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 145843
+      "size": 141435
     },
     {
       "path": "build_truth.json",
@@ -4302,13 +4308,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57650
+      "size": 56246
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1822
+      "size": 1786
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5898,7 +5904,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 9626
     },
     {
       "path": "pytest.ini",
@@ -20532,7 +20538,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23828
+      "size": 23280
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -21732,7 +21738,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 180762
+      "size": 182090
     },
     {
       "path": "src/control/protocol.zig",
@@ -22272,7 +22278,7 @@
       "path": "src/pipeline/telemetry_threads.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 52915
+      "size": 57194
     },
     {
       "path": "src/platform/win32_pipe.zig",
@@ -23214,13 +23220,13 @@
       "path": "src/windows/etw_native.c",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 23933
+      "size": 26237
     },
     {
       "path": "src/windows/etw_realtime.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 51041
+      "size": 52794
     },
     {
       "path": "src/windows/fim.zig",
@@ -25557,5 +25563,5 @@
       "size": 624
     }
   ],
-  "source_commit": "bc71029"
+  "source_commit": "a175c5c"
 }
