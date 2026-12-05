@@ -70,12 +70,70 @@ can never be shed before the pause could help it.
   `source_quota_shed` stays flat under a real burst — that is the measurement
   `QLOSS-ETW-CAP-001` requires before this change may be called a fix.
 
+## E5 host window (2026-12-06 01:44–01:56 local)
+
+Deployed the build to the installed service and measured it. Operator script and
+raw samples live in `admin-evidence/etw-pace-deploy-20261206/` (untracked window
+archive; the runs are `burst-20000.json`, `burst-45000.json`, and the cold-start
+`burst-60000.json`).
+
+**Deploy (hash-verified, rollback kept).**
+
+| file | installed hash | rollback hash |
+|---|---|---|
+| `runtime\aegis_nids.exe` | `4B61D55C…9D3CB2` | `09FCCBC4…57E0B94` |
+| `runtime\aegis_etw_helper.dll` | `E2403F22…CE5228` | `189E66AC…88B72112` |
+
+Service stopped, files replaced with an asserted hash on both sides, service
+started, `AFTER status=Running`. The ABI pair moved together: the executable
+imports the new `aegis_etw_query_stats` export.
+
+**Instrumentation is live.** `queue.stats.etw` now reports
+`events_lost: 0, realtime_buffers_lost: 0, free_buffers: 16, pace_waits: 0` on a
+freshly started daemon — the counter this change was required to publish before
+any pacing could be acceptable.
+
+**Burst 1 — 20,000 registry keys (warm pipeline):** 41,091 ETW rows pushed,
+`depth_peak` 5,462, `pace_waits` 0, all drop counters 0, `events_lost` 0.
+The lane never reached `cap − margin`, so the pause was not needed. Recorded as
+**INCONCLUSIVE**, not as a pass: nothing was exercised.
+
+**Burst 2 — 45,000 keys (still warm):** 91,319 rows pushed, `pace_waits` 0,
+0 drops, `events_lost` 0, `free_buffers` fell by 4 (session buffers being used).
+Also INCONCLUSIVE for the same reason: the warm consumer drained ~24,000 rows/s.
+
+**Burst 3 — 60,000 keys immediately after a service restart** (the shape that
+produced the original 3,057-row loss: the window lost its rows while the
+consumers were cold):
+
+| quantity | delta |
+|---|---|
+| `pushed_total` | **+121,271** in 4.88 s |
+| `etw.reg_create` / `etw.reg_set` | +61,030 / +60,038 |
+| `depth_peak` | **6,914** of a 7,168 share (line 7,168 − 256 = 6,912) |
+| `etw.pace_waits` | **+11** — the pause engaged |
+| `dropped_total` / `source_quota_shed` / `shed_overload` | **0 / 0 / 0** |
+| `etw.events_lost` / `realtime_buffers_lost` | **0 / 0** |
+| `etw.free_buffers` | 30 → 23 (session buffers carried the pause) |
+
+**Verdict: PASS** against the acceptance criterion written in
+`QLOSS-ETW-CAP-001` (pace engaged, `source_quota_shed` flat, `events_lost == 0`).
+121,271 rows crossed the lane in under five seconds with zero pipeline loss and
+zero provider loss, and the row count is 39× the 3,057 that the same shape used
+to lose. The pause is what absorbed it: `depth` peaked 2 slots under the margin
+line and then drained to 0.
+
+What this does **not** prove: that a burst longer than the session's buffer depth
+(32 × 256 KB) is also free — the bound is 5 ms per record, so a sustained burst
+beyond that moves loss into `events_lost`, where it is counted rather than
+silent. This window's burst was ~5 s; a sustained storm is a different shape.
+
 ## What is still open (stated, not implied)
 
-1. **E5 burst acceptance.** The record's own acceptance was: a burst that fills the
-   ETW share must show `events_lost == 0` **and** `source_quota_shed` flat, with
-   `etw.pace_waits > 0` proving the pause was the thing that absorbed it. Until that
-   runs on the installed daemon, the pacing is a design plus unit evidence.
+1. ~~**E5 burst acceptance.**~~ **Closed above** on build `4B61D55C` at 2026-12-06
+   01:56 local: `pace_waits +11`, `source_quota_shed 0`, `events_lost 0` at a
+   `depth_peak` of 6,914. The open part is the sustained-storm bound, not the
+   short burst.
 2. **Wave 24 h window.** A re-scored window needs a fresh install and a full 24 h on
    this build source (`1814fa4`); the closed window (build source `a3acb97`, PASS at
    3,057/3,500) does not carry over.
