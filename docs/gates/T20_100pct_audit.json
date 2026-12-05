@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "531b2b1",
+  "commit": "b965493",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
