@@ -361,6 +361,15 @@ pub var g_reserved_tail_shed = std.atomic.Value(u64).init(0);
 /// occupancy cap rather than by a full queue. Counted in g_queue_drops too, so
 /// health still degrades; this counter only names the cause.
 pub var g_source_quota_shed = std.atomic.Value(u64).init(0);
+/// DIAG-SHED-ATTR-001: place the per-source refusals in time and depth. A bare
+/// total cannot answer whether the share was overrun by one burst or held over
+/// by sustained pressure, and that distinction decides whether the fix belongs
+/// in admission or in drain rate. First/last refusal (wall clock ms, 0 means
+/// none yet in this process generation) and the deepest queue seen at a
+/// refusal. Measurement only: no admission, budget or health behaviour changes.
+pub var g_quota_shed_first_ms = std.atomic.Value(i64).init(0);
+pub var g_quota_shed_last_ms = std.atomic.Value(i64).init(0);
+pub var g_quota_shed_peak_depth = std.atomic.Value(u64).init(0);
 /// QLOSS-CRITICAL-001: FIM events admitted because they target a protected
 /// system tree. Exposed so an operator can see that the reserved slice is
 /// actually carrying protection rather than sitting unused.
