@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-05T18:00:05.460360+00:00",
+  "generated_at": "2026-12-05T18:01:12.364564+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4257,
@@ -3378,7 +3378,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 141435
+      "size": 145843
     },
     {
       "path": "build_truth.json",
@@ -4302,13 +4302,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 56166
+      "size": 57650
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1819
+      "size": 1822
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5616,7 +5616,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 682487
+      "size": 682478
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5898,7 +5898,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9934
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -20532,7 +20532,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23280
+      "size": 23828
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
