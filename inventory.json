@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-05T19:10:36.499359+00:00",
+  "generated_at": "2026-12-05T19:18:26.104038+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4682,
+  "total_files": 4683,
   "by_class": {
-    "canonical-docs": 720,
+    "canonical-docs": 721,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2787,
@@ -1957,6 +1957,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3795
+    },
+    {
+      "path": "analysis/current-head/RB-024-WINDOW-20261206.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 6606
     },
     {
       "path": "analysis/current-head/RC-7D91E30-20261118.md",
@@ -4308,13 +4314,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57540
+      "size": 57538
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1786
+      "size": 1830
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5622,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 717531
+      "size": 752418
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5922,7 +5928,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 577630
+      "size": 605287
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

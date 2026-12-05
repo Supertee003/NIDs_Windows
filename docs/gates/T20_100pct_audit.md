@@ -5,8 +5,8 @@
 > release; the two are reported separately and never merged.
 
 - Component audit: **COMPLETE**
-- Release: **NOT SHIPPABLE** — open gates: clean_host_e5, soak_24h
-- Commit: `b965493`
+- Release: **NOT SHIPPABLE** — open gates: soak_24h
+- Commit: `f56e1a8`
 - Part I modules: 66/66 pass
 - Part I production failures: 0
 - Part II holds: 5/5
@@ -18,8 +18,8 @@
 |---|---|---|---|
 | `truth_artifacts` | PASS | none | TRUTH_VALID — artifacts carry build source a175c5c (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries |
 | `component_audit` | PASS | none | modules 66/66, prod failures 0, part_ii 5/5, golden path declared=True |
-| `release_signature` | PASS | owner | release\T20-final\531b2b1\signatures.json cryptographically signs SHA256SUMS (243490759248B677...) with a ed25519 key; commit 531b2b1 contains runtime a175c5c |
-| `clean_host_e5` | OPEN | owner | the PASS artifacts predate the installer/driver hash binding (re-run host_preflight.py with the current tool) |
+| `release_signature` | PASS | owner | release\T20-final\2ce2666\signatures.json cryptographically signs SHA256SUMS (9A37B50A6C0FF663...) with a ed25519 key; commit 2ce2666 contains runtime a175c5c |
+| `clean_host_e5` | PASS | owner | admin-evidence\e5-preflight-20261206\preflight-postboot.json PASS with the loader under C:\Program Files\AEGIS NIDS, bound to the pinned installer/runtime/driver hashes |
 | `soak_24h` | OPEN | time | admin-evidence\e5-soak-20261204\soak-24h-final.json is PASS at 24.17/24.0 h but it predates the current runtime source commit; it does not cover this build |
 | `evidence_debt` | PASS | none | unnamed product files 0 <= baseline 0 |
 

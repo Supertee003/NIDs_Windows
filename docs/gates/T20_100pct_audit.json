@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "b965493",
+  "commit": "f56e1a8",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -24,16 +24,13 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "clean_host_e5",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
-      "clean_host_e5",
       "soak_24h"
     ],
     "owners": [
-      "owner",
       "time"
     ],
     "gates": [
@@ -53,13 +50,13 @@
         "id": "release_signature",
         "ok": true,
         "owner": "owner",
-        "detail": "release\\T20-final\\531b2b1\\signatures.json cryptographically signs SHA256SUMS (243490759248B677...) with a ed25519 key; commit 531b2b1 contains runtime a175c5c"
+        "detail": "release\\T20-final\\2ce2666\\signatures.json cryptographically signs SHA256SUMS (9A37B50A6C0FF663...) with a ed25519 key; commit 2ce2666 contains runtime a175c5c"
       },
       {
         "id": "clean_host_e5",
-        "ok": false,
+        "ok": true,
         "owner": "owner",
-        "detail": "the PASS artifacts predate the installer/driver hash binding (re-run host_preflight.py with the current tool)"
+        "detail": "admin-evidence\\e5-preflight-20261206\\preflight-postboot.json PASS with the loader under C:\\Program Files\\AEGIS NIDS, bound to the pinned installer/runtime/driver hashes"
       },
       {
         "id": "soak_24h",

@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-05T19:10:36.509979+00:00",
+  "generated_at": "2026-12-05T19:18:26.111940+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4682,
+  "total_files": 4683,
   "by_role": {
-    "documentation": 705,
+    "documentation": 706,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1624,6 +1624,10 @@
       "role": "build-config"
     },
     "analysis/current-head/RB-024-F4CDE3C-20261119.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/RB-024-WINDOW-20261206.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
