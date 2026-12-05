@@ -182,6 +182,13 @@ typedef struct _AEGIS_WFP_FILTER_STATE {
 #define AEGIS_EVENT_FLAG_V6_SIDECAR 0x01
 #define AEGIS_V6_SIDECAR_SIZE       32  /* src16 (16) ++ dst16 (16) */
 
+/* RULE-COVERAGE-001 (merge fix): bit1 marks the low byte of `reserved` as
+ * validated raw TCP flags evidence. The Zig consumer declares the same
+ * value as src/policy/wfp_ioctl.zig EVENT_FLAG_TCP_FLAGS_VALID (1 << 1).
+ * Without this define the kernel callout does not compile, so the driver
+ * can never drift from the consumer contract silently. */
+#define AEGIS_EVENT_FLAG_TCP_FLAGS_VALID 0x02
+
 /* RULE-COVERAGE-001: AEGIS_EVENT_HEADER.reserved (offset 32) is reused as
  * TCP_FLAGS_META. Low 8 bits = raw TCP flags byte; bit8 = PRESENT. The
  * 48-byte record layout and all field offsets are unchanged. Outbound TCP
@@ -213,7 +220,7 @@ typedef struct _AEGIS_EVENT_HEADER {
     UINT8   protocol;       /* 6=TCP, 17=UDP, 1=ICMP */
     UINT8   direction;      /* 0=inbound, 1=outbound */
     UINT8   layer_id;       /* WFP layer ID (low byte) */
-    UINT8   flags;          /* O1: bit0 = AEGIS_EVENT_FLAG_V6_SIDECAR; rest reserved */
+    UINT8   flags;          /* bit0 = V6_SIDECAR; bit1 = TCP_FLAGS_VALID; rest reserved */
     UINT32  payload_length; /* EVT-231: payload bytes (0=empty/unavailable/unsupported; <= AEGIS_MAX_PAYLOAD_SIZE) */
     UINT32  rule_id;        /* Matched rule ID (0=none) */
     UINT32  severity;       /* 0=Low 1=Med 2=High 3=Critical */

@@ -25,6 +25,13 @@ jobs:
         uses: goto-bus-stop/setup-zig@v2
         with:
           version: ${{ env.ZIG_VERSION }}
+      # `zig build test` builds shield/target/release/sec_monitor.dll so the
+      # host-conditional screening proof executes instead of skipping. The
+      # runner image ships Rust, but pin the same toolchain as the PEP job so
+      # the edge cannot drift.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: ${{ env.RUST_VERSION }}
       - name: Install Npcap SDK
         shell: pwsh
         run: |

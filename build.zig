@@ -212,6 +212,25 @@ pub fn build(b: *std.Build) void {
     const run_tests = b.addRunArtifact(tests);
     run_tests.addPathDir(b.pathFromRoot("target/helpers"));
     run_tests.addPathDir(b.pathFromRoot("target/release"));
+    // TEST-HYGIENE-001: run the unit binary from the repository root so the
+    // host-conditional proofs (shield DLL, built exe PE flags) resolve their
+    // fixed relative paths instead of skipping. The loopback federation tests
+    // are hermetic (ephemeral 127.0.0.1 ports), so the default gate opts in
+    // instead of leaving nine grey skips in every run.
+    run_tests.setCwd(b.path("."));
+    run_tests.setEnvironmentVariable("AEGIS_TCP_INTEGRATION", "1");
+    // A cached run step must never report green for tests that did not execute.
+    run_tests.has_side_effects = true;
+    // The PE-flag proof machine-checks zig-out/bin/aegis_nids.exe; make the
+    // install edge a dependency so a clean checkout builds it first.
+    run_tests.step.dependOn(b.getInstallStep());
+    // The shield positive-path proof needs the cargo-built screening DLL. Build
+    // it as part of the test edge so the proof executes instead of skipping.
+    const shield_build = b.addSystemCommand(&.{
+        "cargo", "build", "--release", "--manifest-path", "shield/Cargo.toml",
+    });
+    shield_build.setCwd(b.path("."));
+    run_tests.step.dependOn(&shield_build.step);
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
 
@@ -229,7 +248,9 @@ pub fn build(b: *std.Build) void {
     });
     network_integration_tests.linkLibC();
     const run_network_integration = b.addRunArtifact(network_integration_tests);
+    run_network_integration.setCwd(b.path("."));
     run_network_integration.setEnvironmentVariable("AEGIS_TCP_INTEGRATION", "1");
+    run_network_integration.has_side_effects = true;
     const network_integration_step = b.step("test-network-integration", "Run real loopback TCP integration tests (authorized network host only)");
     network_integration_step.dependOn(&run_network_integration.step);
 
@@ -267,6 +288,9 @@ pub fn build(b: *std.Build) void {
     const run_out_of_unit = b.addRunArtifact(out_of_unit_tests);
     run_out_of_unit.addPathDir(b.pathFromRoot("target/helpers"));
     run_out_of_unit.addPathDir(b.pathFromRoot("target/release"));
+    run_out_of_unit.setCwd(b.path("."));
+    run_out_of_unit.setEnvironmentVariable("AEGIS_TCP_INTEGRATION", "1");
+    run_out_of_unit.has_side_effects = true;
     const out_of_unit_step = b.step("test-out-of-unit", "Run integration/proof harness tests (operator scope)");
     out_of_unit_step.dependOn(&run_out_of_unit.step);
     // SCOPE-103: the harnesses run in ~1s, so they belong in the default gate

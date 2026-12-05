@@ -177,7 +177,6 @@ static VOID AegisWfpEmitRecord(AEGIS_EVENT_HEADER *hdr, void *layerData,
             }
         }
         if (layerHeader != NULL) {
-            UINT8 tcpFlags = 0;
             if (aegis_wfp_get_tcp_flags(
                     (const unsigned char *)layerHeader,
                     availableBytes,

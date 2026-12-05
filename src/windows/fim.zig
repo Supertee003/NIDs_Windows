@@ -281,15 +281,18 @@ test "FimWatcher addRule" {
     try std.testing.expect(w.rules.items[0].recursive);
 }
 
-test "FimWatcher startAll on non-Windows fails" {
+test "FimWatcher startAll is fail-closed on unsupported roots" {
     var w = FimWatcher.init(std.testing.allocator);
     defer w.deinit();
-    try w.addRule("/tmp", true);
     if (@import("builtin").os.tag == .windows) {
-        // Native watcher validation belongs to the Windows acceptance harness.
-        // `/tmp` is a POSIX path and is not a valid Windows fixture.
-        return error.SkipZigTest;
+        // Windows fixture: a root that cannot be opened must not produce a
+        // false healthy watcher. The native session returns NULL, so startAll
+        // must report NoWatchersStarted instead of running=true with zero
+        // handles. This is a real host assertion, not a skip.
+        try w.addRule("C:\\AEGIS-FIM-TEST-DOES-NOT-EXIST-6f2d", false);
+        try std.testing.expectError(error.NoWatchersStarted, w.startAll());
     } else {
+        try w.addRule("/tmp", true);
         try std.testing.expectError(error.UnsupportedPlatform, w.startAll());
     }
 }
