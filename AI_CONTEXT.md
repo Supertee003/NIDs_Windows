@@ -4,7 +4,7 @@
 
 
 
-**HEAD:** `a3acb974c3e21d018585afe1077ecbc825042d77` (build source commit — ADR-0008)
+**HEAD:** `c6a8415cc17b30bc60e36e5dca3708569a3bcc9f` (build source commit — ADR-0008)
 
 **RECORDS TIP:** `c3cc44f` (records head before this edit; a commit cannot contain its own SHA)
 
