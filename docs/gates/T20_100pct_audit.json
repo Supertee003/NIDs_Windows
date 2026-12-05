@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "6859c47",
+  "commit": "531b2b1",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -24,13 +24,11 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "release_signature",
       "clean_host_e5",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
-      "release_signature",
       "clean_host_e5",
       "soak_24h"
     ],
@@ -53,9 +51,9 @@
       },
       {
         "id": "release_signature",
-        "ok": false,
+        "ok": true,
         "owner": "owner",
-        "detail": "release\\T20-final\\b64a8de\\signatures.json was built from b64a8de, which does not contain the current runtime commit a175c5c96b6a294c826b191a4c03665470b8ed76; the signed tree predates the shipped runtime"
+        "detail": "release\\T20-final\\531b2b1\\signatures.json cryptographically signs SHA256SUMS (243490759248B677...) with a ed25519 key; commit 531b2b1 contains runtime a175c5c"
       },
       {
         "id": "clean_host_e5",
