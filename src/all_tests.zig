@@ -14,6 +14,9 @@ comptime {
     // EVT-156: bridge_init carries inline unit tests (HMAC goldens + spool
     // join ownership) that never ran -- the module was never imported here.
     _ = @import("core/bridge_init.zig");
+    // ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the own-log path predicate and the
+    // absolute path literals are unit-pinned here (no filesystem effect).
+    _ = @import("core/log_paths.zig");
     // RB013-LOG: the daemon's diagnostic file-sink install is unit-pinned;
     // pull the runtime spine into the test graph.
     _ = @import("daemon.zig");

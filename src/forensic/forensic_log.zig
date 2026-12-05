@@ -21,6 +21,7 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
+const log_paths = @import("../core/log_paths.zig");
 const is_windows = builtin.os.tag == .windows;
 const win = if (is_windows) std.os.windows else struct {};
 
@@ -28,7 +29,12 @@ const win = if (is_windows) std.os.windows else struct {};
 // Configuration
 // ============================================================
 
-const LOG_FILE_PATH = "logs\\aegis_core.ndjson";
+// ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: an absolute producer-owned path, not
+// `logs\...` relative to the service cwd (C:\Windows\System32). The relative
+// path made every append a System32 write that R1001 matched, which wrote more
+// evidence into the same tree. See src/core/log_paths.zig.
+const LOG_FILE_PATH = log_paths.EVIDENCE_PATH;
+const LOG_ROTATED_DIR = log_paths.LOG_DIR;
 const LOG_MAX_FILE_SIZE: u64 = 100 * 1024 * 1024; // 100 MB rotation
 const LOG_MAX_FILES: usize = 7; // Keep 7 rotated files
 
@@ -54,11 +60,11 @@ pub fn init() void {
 
     if (g_initialized) return;
 
-    // Ensure logs/ directory exists (cross-platform)
-    std.fs.cwd().makePath("logs") catch |err| {
-        std.log.err("[FORENSIC] Failed to create logs/ dir: {}", .{err});
+    // Ensure the log directory exists (absolute, producer-owned: log_paths.zig)
+    if (!log_paths.ensureDir()) {
+        std.log.err("[FORENSIC] Failed to create log dir: {s}", .{log_paths.LOG_DIR});
         return;
-    };
+    }
 
     if (is_windows) {
         // Windows path: use Win32 API for shared-write access
@@ -171,7 +177,7 @@ fn checkRotation(handle: win.HANDLE) void {
 
     // Get current file size via std.fs (simpler than GetFileSizeEx)
     var file_size: u64 = 0;
-    if (std.fs.cwd().statFile("logs\\aegis_core.ndjson")) |stat| {
+    if (std.fs.cwd().statFile(LOG_FILE_PATH)) |stat| {
         file_size = stat.size;
     } else |_| return;
 
@@ -187,16 +193,16 @@ fn checkRotation(handle: win.HANDLE) void {
     while (i > 1) : (i -= 1) {
         var old_buf: [256]u8 = undefined;
         var new_buf: [256]u8 = undefined;
-        const old_path = std.fmt.bufPrint(&old_buf, "logs\\aegis_core.{d}.ndjson", .{i - 1}) catch continue;
-        const new_path = std.fmt.bufPrint(&new_buf, "logs\\aegis_core.{d}.ndjson", .{i}) catch continue;
+        const old_path = std.fmt.bufPrint(&old_buf, LOG_ROTATED_DIR ++ "\\aegis_core.{d}.ndjson", .{i - 1}) catch continue;
+        const new_path = std.fmt.bufPrint(&new_buf, LOG_ROTATED_DIR ++ "\\aegis_core.{d}.ndjson", .{i}) catch continue;
         // Try rename (ignore errors if old doesn't exist)
         std.fs.cwd().rename(old_path, new_path) catch {};
     }
     // Move current to .1
-    std.fs.cwd().rename("logs\\aegis_core.ndjson", "logs\\aegis_core.1.ndjson") catch {};
+    std.fs.cwd().rename(LOG_FILE_PATH, LOG_ROTATED_DIR ++ "\\aegis_core.1.ndjson") catch {};
 
     // Reopen new file
-    const path_w = std.unicode.utf8ToUtf16LeStringLiteral("logs\\aegis_core.ndjson");
+    const path_w = std.unicode.utf8ToUtf16LeStringLiteral(LOG_FILE_PATH);
     const new_handle = win.kernel32.CreateFileW(
         path_w,
         win.GENERIC_WRITE,

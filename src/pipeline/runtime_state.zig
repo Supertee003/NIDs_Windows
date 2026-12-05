@@ -373,6 +373,12 @@ pub var g_fim_minifilter_batch_duplicates_per_pid = std.atomic.Value(u64).init(0
 /// means duplication exists below the driver callback, which coalescing
 /// would hide rather than fix.
 pub var g_fim_minifilter_batch_duplicates_same_ts = std.atomic.Value(u64).init(0);
+/// ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: FIM writes whose payload is one of
+/// the daemon's own log files (core/log_paths.zig). They are not submitted to
+/// the rule engine, so an evidence append can never become the detection that
+/// writes the next evidence row. Counted, never silent; the legacy System32
+/// location is NOT exempt (a write there must still be detected).
+pub var g_fim_self_filtered = std.atomic.Value(u64).init(0);
 // Canonical Go Nose -> Zig reader counters. These are deliberately separate
 // from process liveness: RUNNING does not imply that the data plane is active.
 pub var g_nose_connected = std.atomic.Value(bool).init(false);

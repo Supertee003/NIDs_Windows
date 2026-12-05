@@ -27,6 +27,7 @@
 const std = @import("std");
 const bridge_init = @import("../core/bridge_init.zig");
 const diag = @import("../core/diagnostics.zig");
+const log_paths = @import("../core/log_paths.zig");
 const runtime_state = @import("../pipeline/runtime_state.zig");
 const pipeline_queue = @import("../pipeline/event_queue.zig");
 const fim_dedup = @import("../pipeline/fim_dedup.zig");
@@ -253,6 +254,15 @@ fn markUnavailable() void {
 /// the pipeline queue. Returns false when the queue is full (row dropped
 /// at ingress; counted).
 fn submitRecord(rec: *align(1) const AegisEventRecord, path_utf8: []const u8) bool {
+    // ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: a write to one of the daemon's own
+    // log files is sensor self-traffic, not host behaviour. Consuming it here
+    // (counted) is what makes the R1001 self-loop impossible even if a future
+    // log path lands under a system path rule. The legacy System32 location is
+    // not matched by log_paths.isOwnLogPath, so a write there still detects.
+    if (log_paths.isOwnLogPath(path_utf8)) {
+        _ = runtime_state.g_fim_self_filtered.fetchAdd(1, .monotonic);
+        return true; // consumed by policy, never queued; not a pipeline drop
+    }
     var ce = canonical.create(.minifilter);
     canonical.setProcessIdentity(&ce, rec.process_id, rec.parent_pid);
     ce.reserved[canonical.RES_OFF_PROC_TYPE] = processTypeFor(rec.event_type);
