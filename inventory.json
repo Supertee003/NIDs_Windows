@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-11-30T10:40:54.203747+00:00",
+  "generated_at": "2026-12-05T09:42:06.474099+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 3808,
+  "total_files": 3809,
   "by_class": {
-    "canonical-docs": 686,
+    "canonical-docs": 687,
     "canonical-build": 405,
     "unclassified": 30,
     "canonical-source": 2127,
@@ -258,7 +258,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 11183
+      "size": 11588
     },
     {
       "path": "AI_CONTEXT.md",
@@ -3675,6 +3675,12 @@
       "size": 8274
     },
     {
+      "path": "docs/adr/0015-registry-lane-bounding.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 10136
+    },
+    {
       "path": "docs/adr/ADR-CORE-LEGACY-CLASSIFICATION.md",
       "class": "canonical-docs",
       "role": "architecture-decision",
@@ -5508,7 +5514,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 571928
+      "size": 608937
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5808,7 +5814,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 462117
+      "size": 491513
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -5874,7 +5880,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 15066
+      "size": 15555
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -19086,7 +19092,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 179507
+      "size": 180351
     },
     {
       "path": "src/control/protocol.zig",
@@ -19590,7 +19596,7 @@
       "path": "src/pipeline/event_queue.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 63146
+      "size": 64431
     },
     {
       "path": "src/pipeline/fim_dedup.zig",
@@ -19620,7 +19626,7 @@
       "path": "src/pipeline/runtime_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 40307
+      "size": 40969
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
@@ -22863,5 +22869,5 @@
       "size": 624
     }
   ],
-  "source_commit": "87a038b"
+  "source_commit": "29ca6cd"
 }
