@@ -1114,8 +1114,15 @@ let sessionDoc=null,capsDoc=null;
 function applyRoleGates(){
   const admin=!!(sessionDoc&&sessionDoc.elevated);
   ['ruleSave','ruleNew','ruleDelete','ruleReload','sensorBind','sensorAuto'].forEach(id=>{
-    const b=$(id);if(b)b.disabled=!admin;
+    const b=$(id);
+    if(!b)return;
+    b.disabled=!admin;
+    b.title=admin?'':'Needs an elevated console session — the CLI equivalent is listed under Operations.';
   });
+  const note=$('ruleNote');
+  if(!admin&&note){
+    note.innerHTML='Read-only session: rule writes and rebinds are locked. Launch the console from an administrator shell, or run the <code>aegisctl rules …</code> command shown under Operations.';
+  }
 }
 function renderRole(){
   if(!sessionDoc)return;
