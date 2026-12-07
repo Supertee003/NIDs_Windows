@@ -5,7 +5,9 @@ The daemon serves one control client at a time, so concurrent queriers
 collide routinely — plus a full-ring verify can hold the instance for
 seconds under load. Pins:
   - transient None answers are retried with backoff and then succeed
-    (5 attempts, ~0.75s worst; attempts counted exactly).
+    (7 attempts, ~3s worst; attempts counted exactly). A full-suite run
+    measured a second-scale hold (whole-ring verify) being reported as a dead
+    daemon at the old ~0.75s envelope.
   - a dead daemon still resolves to None (bounded wait, no hang).
 No daemon, no pipe, no sleeps beyond milliseconds (backoff is real
 time: attempts are few and delays tiny by construction).
@@ -29,7 +31,7 @@ def test_retry_succeeds_after_transient_failures(monkeypatch):
     assert calls["n"] == 3
 
 
-def test_retry_gives_up_after_five_attempts(monkeypatch):
+def test_retry_gives_up_after_seven_attempts(monkeypatch):
     calls = {"n": 0}
 
     def dead(command, payload=None):
@@ -38,7 +40,7 @@ def test_retry_gives_up_after_five_attempts(monkeypatch):
 
     monkeypatch.setattr(control_api, "_query_daemon", dead)
     assert control_api._query_daemon_retry("system.health") is None
-    assert calls["n"] == 5
+    assert calls["n"] == 7
 
 
 def test_latency_probe_counts_and_orders(monkeypatch):
