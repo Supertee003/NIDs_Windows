@@ -141,6 +141,8 @@ mutation/postcondition flags.
 | `events.stats` | READ | no | Event statistics |
 | `events.tail` | READ | no | Recent events |
 | `queue.stats` | READ | no | Queue ingress per source plus pipeline latency snapshot |
+| `sensor.adapters` | READ | no | List Npcap adapters and the sensor's current binding |
+| `sensor.bind` | PRIVILEGED | yes | Rebind the packet sensor to another adapter (acquisition only; no host effect) |
 | `incidents.list` | READ | no | List incidents |
 | `incidents.show` | READ | no | Show incident details |
 | `xdr.list` | READ | no | List advisory XDR evidence incidents (read-only, never a host action) |

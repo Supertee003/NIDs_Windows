@@ -23,6 +23,7 @@ import time
 import pytest
 
 from loopback_attribution import (
+    LOOPBACK_BIND_HINT,
     NEGATIVE_PORTS,
     NEGATIVE_SRC,
     POSITIVE_PORTS,
@@ -37,6 +38,7 @@ from loopback_attribution import (
     r9006_hits,
     rows_since,
     scan,
+    sensor_bound_to_loopback,
 )
 
 pytestmark = pytest.mark.host_live
@@ -47,9 +49,11 @@ def _daemon_up() -> bool:
 
 
 needs_daemon = pytest.mark.skipif(not _daemon_up(), reason="no running AEGIS daemon answers the CLI")
+needs_loopback = pytest.mark.skipif(not sensor_bound_to_loopback(), reason=LOOPBACK_BIND_HINT)
 
 
 @needs_daemon
+@needs_loopback
 def test_a_localhost_port_scan_is_captured_and_scored() -> None:
     """The burst is captured, scored and attributed - not merely counted."""
     before = ctl_json("metrics")

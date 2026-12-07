@@ -93,6 +93,7 @@ try:
         get_defcon,
         get_active_rules,
         get_health_payload,
+        last_control_response,
         query_control,
         query_forensic_records,
         verify_authority_invariant,
@@ -470,11 +471,27 @@ def _print_control_query(command: str, as_json: bool = True, payload: dict | Non
     if not CONTROL_API_AVAILABLE:
         print("\nControl API not available")
         return 4
+    import json
     result = query_control(command, payload=payload)
     if result is None:
-        print(f"\nControl query failed: {command}")
+        # CTRL-REFUSAL-001: a refusal must name its cause. "Control query
+        # failed" was printed for AUTH_DENIED, NOT_FOUND and a dead daemon
+        # alike, which sends an operator to the wrong problem.
+        refusal = last_control_response(command)
+        if refusal is not None and refusal.get("ok") is False:
+            data = refusal.get("data")
+            reason = data.get("message") if isinstance(data, dict) else (str(data) if data else None)
+            print(json.dumps({
+                "available": False,
+                "command": command,
+                "code": refusal.get("code"),
+                "state": refusal.get("state"),
+                "reason": reason,
+                "audit_id": refusal.get("audit_id"),
+            }, sort_keys=True))
+            return 3
+        print(f"\nControl query failed: {command} (daemon unreachable or pipe contention)")
         return 3
-    import json
     print(json.dumps(result, indent=2 if as_json else None, sort_keys=True))
     return 0
 
@@ -768,6 +785,12 @@ def cmd_snapshot(args) -> int:
 def cmd_forensics(args) -> int:
     if args.forensics_command == "verify":
         return _print_control_query("forensics.verify", as_json=getattr(args, "json", True))
+    if args.forensics_command == "replay":
+        # T1-REPLAY-021: the daemon already exports the retained ring and
+        # re-verifies CRC + hash chain; nothing on the host could ask for it.
+        # `pass=false` here means "pipeline re-execution was not performed",
+        # never an integrity failure -- integrity_verified carries that answer.
+        return _print_control_query("forensics.replay", as_json=getattr(args, "json", True))
     limit = max(1, min(int(getattr(args, "limit", 100)), 1000))
     if getattr(args, "all", False):
         if not CONTROL_API_AVAILABLE:
@@ -2158,6 +2181,16 @@ def cmd_incidents(args) -> int:
     as_json = bool(getattr(args, "json", False))
     if getattr(args, "incidents_command", "list") == "top":
         return _cmd_incidents_top(args, as_json)
+    if getattr(args, "incidents_command", None) == "show":
+        # A real show-by-id (the daemon scans the full tracker table, not the
+        # top-64 snapshot), so an incident below the list cap is still
+        # reachable from a script or an alert row. A missing id and a denied
+        # call both name themselves through the refusal path.
+        return _print_control_query(
+            "incidents.show",
+            as_json=as_json,
+            payload={"id": int(getattr(args, "id", 0) or 0)},
+        )
     try:
         response = query_control("incidents.list")
     except Exception:
@@ -2746,6 +2779,12 @@ def main() -> int:
     fverify = forensic_sub.add_parser("verify", help="Verify forensic hash chain")
     fverify.add_argument("--json", action="store_true",
                          help="Emit machine-readable JSON")
+    freplay = forensic_sub.add_parser(
+        "replay",
+        help="Integrity-only replay of the retained ring (never re-executes the pipeline)",
+    )
+    freplay.add_argument("--json", action="store_true",
+                         help="Emit machine-readable JSON")
     forensic.set_defaults(forensics_command="list", func=cmd_forensics)
     rules = sub.add_parser("rules", help="Rules management")
     rules_sub = rules.add_subparsers(dest="rules_command")
@@ -2865,6 +2904,9 @@ def main() -> int:
     incidents_top_p = incidents_sub.add_parser("top", help="Top firing rules from the ring (client-side grouping)")
     incidents_top_p.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     incidents_top_p.add_argument("--limit", type=int, default=200, help="Max alerts to group")
+    incidents_show_p = incidents_sub.add_parser("show", help="Show one incident by id")
+    incidents_show_p.add_argument("--id", type=int, required=True, help="Incident id from alerts or incidents list")
+    incidents_show_p.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     incidents_p.set_defaults(func=cmd_incidents)
     dashboard_p = sub.add_parser("dashboard", help="Real-time dashboard")
     dashboard_p.add_argument("--watch", action="store_true", help="Refresh every --interval seconds")

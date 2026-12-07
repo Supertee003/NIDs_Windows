@@ -97,6 +97,28 @@ def _response_document_complete(raw: bytes) -> bool:
         return False
 
 
+# CTRL-REFUSAL-001: `_query_daemon` collapses every non-ok envelope to None, so
+# a permission refusal (AUTH_DENIED), a not-found (INCIDENT_NOT_FOUND) and a
+# dead daemon were indistinguishable to an operator. The raw envelope is kept
+# here so a caller that must explain itself can (see last_control_response);
+# the None-returning contract is unchanged for every existing caller.
+_LAST_RESPONSE: Dict[str, Any] = {}
+
+
+def _remember_response(command: str, response: Dict[str, Any]) -> None:
+    _LAST_RESPONSE.clear()
+    _LAST_RESPONSE.update({"command": command, **response})
+
+
+def last_control_response(command: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """The last raw envelope for `command` (or any command when None)."""
+    if not _LAST_RESPONSE:
+        return None
+    if command is not None and _LAST_RESPONSE.get("command") != command:
+        return None
+    return dict(_LAST_RESPONSE)
+
+
 def _query_daemon(command: str, payload: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """Query the running Zig daemon; return None when it is unavailable."""
     if os.name != "nt":
@@ -165,7 +187,10 @@ def _query_daemon(command: str, payload: Optional[Dict[str, Any]] = None) -> Opt
         finally:
             close_handle(handle)
         response = json.loads(raw.decode("utf-8"))
-        if not isinstance(response, dict) or not response.get("ok"):
+        if not isinstance(response, dict):
+            return None
+        _remember_response(command, response)
+        if not response.get("ok"):
             return None
         data = response.get("data")
         if isinstance(data, dict):

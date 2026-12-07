@@ -42,6 +42,7 @@ python tools/aegisctl.py queue
 python tools/aegisctl.py readiness
 python tools/aegisctl.py restart
 python tools/aegisctl.py rules
+python tools/aegisctl.py sensor
 python tools/aegisctl.py simulate
 python tools/aegisctl.py snapshot
 python tools/aegisctl.py start

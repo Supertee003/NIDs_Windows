@@ -33,6 +33,11 @@ POSITIVE_SRC = "127.0.0.2"
 NEGATIVE_SRC = "127.0.0.3"
 LOOPBACK_DST = "127.0.0.1"
 
+LOOPBACK_BIND_HINT = (
+    'sensor is not bound to the loopback adapter; bind it for this lab proof: '
+    'aegisctl sensor bind "\\Device\\NPF_Loopback" (administrator), then bind auto'
+)
+
 POSITIVE_PORTS = 40           # > rate_threshold 20 (distinct_dst_ports)
 NEGATIVE_PORTS = 10           # < rate_threshold 20
 RATE_WINDOW_SECONDS = 11.0    # rate_window_ms 10000 + margin between phases
@@ -56,13 +61,19 @@ def ctl_json(*args: str) -> dict:
 def event_log_path() -> Path:
     """Same resolution order as `lab_attack_window.py` / `aegisctl.py events`.
 
-    The service writes relative to its cwd (System32); an interactive run writes
-    under the repo. An explicit AEGIS_EVENT_LOG is authoritative.
+    AEGIS-SOAK-LOOP A moved the daemon's writers to the absolute data root
+    (`<AEGIS_DATA_ROOT>/logs`, default D:\\AEGIS\\logs). This helper still
+    listed only System32 and the repo, so it tailed a stale file and the E6
+    attribution tests failed with "0 new log rows" while the burst was in fact
+    captured, recorded and scored. The data root is now the first candidate; an
+    explicit AEGIS_EVENT_LOG stays authoritative.
     """
     override = os.environ.get("AEGIS_EVENT_LOG")
     if override:
         return Path(override)
+    data_root = Path(os.environ.get("AEGIS_DATA_ROOT") or r"D:\AEGIS")
     candidates = [
+        data_root / "logs" / "aegis_core.ndjson",
         Path(r"C:\Windows\System32\logs\aegis_core.ndjson"),
         ROOT / "logs" / "aegis_core.ndjson",
     ]
@@ -75,6 +86,25 @@ def event_log_path() -> Path:
         if mtime > best_m:
             best, best_m = path, mtime
     return best if best is not None else candidates[-1]
+
+
+def sensor_bound_to_loopback() -> bool:
+    """True when the live sensor is pinned to the Npcap loopback adapter.
+
+    These host_live tests prove the loopback half of the capture path, which is
+    only reachable with that exact binding. On a normally deployed host the
+    sensor is on the Wi-Fi/Ethernet NIC, so the honest outcome is a skip that
+    names the remediation -- not a failure that blames detection, and not a
+    silent pass. The proof itself was recorded 2026-12-08 with the binding in
+    place (4 passed).
+    """
+    try:
+        health = ctl_json("health", "--json")
+    except Exception:
+        return False
+    data_plane = (health.get("health") if isinstance(health, dict) else None) or health
+    data_plane = (data_plane.get("data_plane") if isinstance(data_plane, dict) else None) or {}
+    return bool(data_plane.get("nose_interface_loopback"))
 
 
 def log_offset(path: Path) -> int:

@@ -110,10 +110,17 @@ def test_mutation_never_writes_local_state():
 def test_zig_gate_suppresses_only_the_evidence_verdict():
     src = (REPO / "src" / "pipeline" / "event_processor.zig").read_text(encoding="utf-8")
     assert "if (state.effectivePolicySet(ps)) |eval_ps| {" in src
-    assert "if (eval_ps.evaluate(eval_ctx)) |pol| {" in src
-    # The rule-id / host-source condition stays OUTSIDE the gate: detection
-    # itself is never controlled by the policy flag.
-    assert "if (matched_rule_id != 0 and !isHostTelemetrySource(ev.source)) {" in src
+    # POLICY-HOST-ADVISORY-071: the call carries the source class so host
+    # telemetry can match read-only policies for evidence without ever
+    # selecting a host-mutating policy.
+    assert "if (eval_ps.evaluateForSource(eval_ctx, !host_source)) |pol| {" in src
+    # The rule-id condition stays OUTSIDE the gate: detection itself is never
+    # controlled by the policy flag.
+    assert "if (matched_rule_id != 0) {" in src
+    # The host-source split must remain: matched_policy (the only value the
+    # PEP branch can read) is assigned network-only.
+    assert "const host_source = isHostTelemetrySource(ev.source);" in src
+    assert "if (!host_source) {" in src
     gate_at = src.index("if (state.effectivePolicySet(ps))")
     pep_at = src.index("var pep_decision: pep.PepDecision", gate_at)
     for forbidden in ("g_prevention_gate_open", "pep_enf.enforce", "dispatchWithReceipt"):

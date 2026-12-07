@@ -65,6 +65,13 @@ def test_p2_event_processor_feeds_only_the_advisory_surface():
         "noteReceiptRecorded",
         "noteReceiptFailed",
         "noteReceiptSkipped",
+        # XDR-005-A join path: the host/network join is advisory bookkeeping
+        # (pending table + advisory emit). None of these touches policy, PEP
+        # or an enforcement receipt; the narrow-gate assertions below are what
+        # keep it that way.
+        "hasWaitingHost",
+        "tryJoinPendingNetwork",
+        "noteNetworkEvent",
     }
     assert uses <= allowed, f"unexpected xdr_runtime uses: {uses - allowed}"
     # the feed site carries the advisory boundary comment contract

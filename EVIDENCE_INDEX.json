@@ -1,7 +1,7 @@
 {
   "head_sha": "f6d74e84b5b9acb09aba314d2adf69023ca76e57",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-11-30",
+  "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -13053,6 +13053,57 @@
         "admin-evidence/e5-soak-20261204/soak-24h.json",
         "docs/gates/T20_100pct_audit.json"
       ]
+    },
+    {
+      "id": "CONSOLE-INTEGRITY-SIGN-001-E3-20261208",
+      "head_sha": "2a0acd6",
+      "timestamp": "2026-12-08",
+      "level": "E3",
+      "flow_id": "OPS-DEFCON-001, EVIDENCE-CUSTODY-001, POLICY-SIGN-001, HEALTH-INTEGRITY",
+      "component": "src/control/defcon.zig -> src/pipeline/event_processor.zig -> src/control/state_machine.zig -> tools/aegisctl/api/control_api.py -> tools/aegisctl/web_dashboard/app.py",
+      "title": "Severity-weighted DEFCON, truthful component probes, chain-of-custody panel and an operator-side policy signer, all proven on this host",
+      "description": "Four slices, one code path each. (1) DEFCON: every ladder weighted severity instead of event volume (control/defcon.zig, the console fallback and the desktop dashboard), with the daemon publishing its own defcon_critical/high/medium inputs; the host now reads DEFCON 5 SAFE with 0/0/0 inputs after the rebuilt runtime was installed by tools/swap_runtime.ps1. (2) Components: /api/components runs the same deep probe as `aegisctl components` behind a 30s cache, so core/brain/nose/bridge report running and mouth reports its real optional-stopped state instead of UNKNOWN from the snapshot fast path. (3) Custody: /api/evidence reports the forensic hash-chain verdict, the retained ring window and the latest records, plus policy validate/verify verdicts; /api/policy/reload is administrator-gated. (4) Signing: tools/aegisctl/policy_signing.py adds `policy keygen | sign | trust`, producing the sidecar and anchors the daemon already verified against, so policy.verify now answers valid=true with anchors=file on the installed runtime (private key kept in D:\\AEGIS\\keys, never in the tree). Also rotated the Brain anomaly log that had shed every Tier-2 finding since 2026-11-09, and made control-plane refusals name their cause instead of reading as a dead daemon.",
+      "files_verified": [
+        "src/control/defcon.zig",
+        "src/control/state_machine.zig",
+        "src/pipeline/event_processor.zig",
+        "src/pipeline/runtime_state.zig",
+        "tools/aegisctl.py",
+        "tools/aegisctl/policy_signing.py",
+        "tools/aegisctl/api/control_api.py",
+        "tools/aegisctl/web_dashboard/app.py",
+        "tools/aegisctl/web_dashboard/capabilities.py",
+        "tools/swap_runtime.ps1",
+        "src/capture/nose_supervisor.zig",
+        "brain/windows_brain.py",
+        "aegis_dashboard/src/main.rs",
+        "tests/tools/test_web_dashboard.py",
+        "tests/tools/test_policy_signing.py",
+        "tests/brain/test_brain_udp_auth.py"
+      ],
+      "actual": [
+        "zig build / zig build test exit 0; cargo build --release + 8 dashboard tests; go test ./... ok",
+        "aegisctl.policy.verify -> policies.valid=true, anchors=file, verified=true on the installed runtime",
+        "aegisctl health -> state RUNNING, degraded false, subsystem 7/7 RUNNING, defcon 5 SAFE",
+        "aegisctl components -> core/brain/nose/bridge running, mouth stopped (optional display)",
+        "Brain anomaly log rotated on the host: 128 MB file became .1, new log took ~105 KB, rotations=1, log_size_cap=0",
+        "pytest tests/tools + tests/brain + tests/security + tests/docs subsets green after the parity fixes"
+      ],
+      "not_run": [
+        "Full-window soak (deliberately left as the last owner-armed step)",
+        "Windows E5 host qualification and a release-signed installer",
+        "Desktop GUI visual verification of the dashboard layout"
+      ],
+      "limitations": [
+        "policy_ir.json stays DOC_ABSENT: the IR exporter is a TypeScript library with no host CLI, and inventing an IR document would be a production mock",
+        "XDR host/network join succeeded 127 times against 518,388 attempts (no network entity on most WFP events); measured, not fixed"
+      ],
+      "result": "PASS_E3",
+      "evidence_artifact": "admin-evidence/host-swap-20261208-011245",
+      "artifacts": [
+        "tools/aegisctl/policy_signing.py",
+        "tests/tools/test_policy_signing.py"
+      ]
     }
   ],
   "known_gaps": [
@@ -19726,7 +19777,7 @@
     "E0_count": 6,
     "E1_count": 56,
     "E2_count": 191,
-    "E3_count": 19,
+    "E3_count": 20,
     "E4_count": 5,
     "E5_count": 130,
     "E6_count": 2,
