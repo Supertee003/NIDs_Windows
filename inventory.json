@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T19:19:20.362765+00:00",
+  "generated_at": "2026-12-07T20:06:42.084835+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4688,
@@ -4206,7 +4206,7 @@
       "path": "docs/CLI_COMMANDS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2040
+      "size": 2072
     },
     {
       "path": "docs/contracts/canonical-event-v1.md",
@@ -5520,7 +5520,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1821569
+      "size": 1825660
     },
     {
       "path": "FLOW_MAP.json",
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 753019
+      "size": 753308
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5928,7 +5928,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 605786
+      "size": 606007
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -23988,7 +23988,7 @@
       "path": "shared/protocol/control_protocol.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 10520
+      "size": 10727
     },
     {
       "path": "shared/protocol/protocol.md",
@@ -26364,7 +26364,7 @@
       "path": "tests/integration/loopback_attribution.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 5205
+      "size": 6680
     },
     {
       "path": "tests/integration/test_driver_build.py",
@@ -26382,13 +26382,13 @@
       "path": "tests/integration/test_e6_attack_burst.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4974
+      "size": 5139
     },
     {
       "path": "tests/integration/test_e6_l4_scan_detection.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 5140
+      "size": 5273
     },
     {
       "path": "tests/ips/test_t18_ips_canary_xdr.py",
@@ -27030,7 +27030,7 @@
       "path": "tests/security/test_xdr_wire_advisory.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 9356
+      "size": 9704
     },
     {
       "path": "tests/security/test_zig_test_scope.py",
@@ -27216,7 +27216,7 @@
       "path": "tests/tools/test_policy_mutate.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 5408
+      "size": 5807
     },
     {
       "path": "tests/tools/test_policy_signing.py",
@@ -27498,7 +27498,7 @@
       "path": "tools/aegisctl/api/control_api.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 71505
+      "size": 72692
     },
     {
       "path": "tools/aegisctl/client.py",
@@ -27570,13 +27570,13 @@
       "path": "tools/aegisctl/web_dashboard/capabilities.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 12575
+      "size": 13202
     },
     {
       "path": "tools/aegisctl.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 132997
+      "size": 135404
     },
     {
       "path": "tools/audit_kernel_runtime.py",
@@ -28143,5 +28143,5 @@
       "size": 624
     }
   ],
-  "source_commit": "f6d74e8"
+  "source_commit": "d098b00"
 }
