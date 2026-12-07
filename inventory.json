@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T18:52:09.657998+00:00",
+  "generated_at": "2026-12-07T18:55:06.331824+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4686,
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 753017
+      "size": 753020
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -27552,7 +27552,7 @@
       "path": "tools/aegisctl/web_dashboard/app.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 100120
+      "size": 100321
     },
     {
       "path": "tools/aegisctl/web_dashboard/capabilities.py",
