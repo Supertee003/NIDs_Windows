@@ -1,8 +1,8 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T20:16:53.572644+00:00",
+  "generated_at": "2026-12-07T21:49:09.623161+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4688,
+  "total_files": 4689,
   "by_role": {
     "documentation": 706,
     "build-config": 471,
@@ -11,7 +11,7 @@
     "rust-build": 4,
     "source": 2487,
     "architecture-decision": 13,
-    "test-artifact": 538,
+    "test-artifact": 539,
     "config-data": 88,
     "step-document": 2,
     "go-source": 8,
@@ -17893,6 +17893,10 @@
       "role": "test-artifact"
     },
     "tests/host_telemetry/test_t11_single_convention_ingress.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/integration/conftest.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },
