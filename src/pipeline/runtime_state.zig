@@ -95,6 +95,10 @@ pub var g_policy_ir_verified = std.atomic.Value(bool).init(false);
 pub var g_pipeline_ready = std.atomic.Value(bool).init(false);
 pub var g_sensor_ready = std.atomic.Value(bool).init(false);
 pub var g_nose_ready = std.atomic.Value(bool).init(false);
+/// CTRL-002: OS pid of the Go Nose producer connected to the nose pipe.
+/// Captured with GetNamedPipeClientProcessId at connect; 0 means the kernel
+/// did not report a peer pid (never a guess, never the daemon's own pid).
+pub var g_nose_peer_pid = std.atomic.Value(u32).init(0);
 pub var g_etw_ready = std.atomic.Value(bool).init(false);
 pub var g_fim_ready = std.atomic.Value(bool).init(false);
 pub var g_registry_ready = std.atomic.Value(bool).init(false);
@@ -528,6 +532,19 @@ pub var g_nose_last_interface_id = std.atomic.Value(u32).init(0);
 /// has been processed yet. Exposed through the control plane so
 /// `last_event_ms` in RUNTIME_CONTRACT.md §4.1 is real data, never a placeholder.
 pub var g_last_event_ms = std.atomic.Value(i64).init(0);
+
+/// CTRL-002: per-source last-event epoch-ms stamps (source ordinal -> time).
+/// One atomic store per processed event. healthJson projects these onto the
+/// owning subsystem so a live subsystem reports a real `last_event_ms`
+/// instead of the placeholder 0 it used to emit for every subsystem.
+pub const SOURCE_STAMP_SLOTS: usize = 256;
+pub var g_last_event_ms_by_source = [_]std.atomic.Value(i64){std.atomic.Value(i64).init(0)} ** SOURCE_STAMP_SLOTS;
+
+pub fn noteSourceEvent(source_ordinal: u8, now_ms: i64) void {
+    if (source_ordinal < SOURCE_STAMP_SLOTS) {
+        g_last_event_ms_by_source[source_ordinal].store(now_ms, .monotonic);
+    }
+}
 
 /// §4.1 wire conformance (EVT-222): on the wire `last_event_ms` is the AGE
 /// (ms since the last processed event), never an absolute timestamp. The

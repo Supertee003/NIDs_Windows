@@ -80,6 +80,17 @@ def test_enrich_alert_names_the_native_registry_rules():
         assert alert["severity"] == "High"
 
 
+def test_enrich_alert_separates_declared_action_from_host_effect():
+    # ALERT-EFFECT-071: `action` is catalog intent. The ring's `verified` flag
+    # proves chain integrity, not a host effect, and the CLI must say so.
+    by_num = {999: {"rule_id": "R999", "name": "n", "severity": "High",
+                     "action": "Block"}}
+    alert = cli._enrich_alert({"rule_num": 999, "verified": True}, by_num)
+    assert alert["declared_action"] == "Block"
+    assert alert["host_effect"] == "none"
+    assert alert["verified"] is True
+
+
 def test_alert_scan_starts_near_the_ring_tip():
     # ALERT-SCAN-001: unanchored forensics.list starts at the oldest record;
     # the scan must anchor within the newest window, bounded by oldest.

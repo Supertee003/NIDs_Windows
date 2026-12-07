@@ -20,8 +20,15 @@ func (m *aegisService) Execute(args []string, r <-chan svc.ChangeRequest, s chan
 	const accepted = svc.AcceptStop | svc.AcceptShutdown
 	s <- svc.Status{State: svc.StartPending}
 
-	logPath := filepath.Join("logs", "aggregator_service.log")
-	_ = os.MkdirAll("logs", 0o755)
+	// AGGREGATOR-PATH-071: the SCM starts this service with cwd=C:\Windows\
+	// System32, so a relative "logs" directory scattered service logs into
+	// System32. Use the daemon's canonical log directory (env-overridable).
+	logDir := os.Getenv("AEGIS_LOG_DIR")
+	if logDir == "" {
+		logDir = `D:\AEGIS\logs`
+	}
+	_ = os.MkdirAll(logDir, 0o755)
+	logPath := filepath.Join(logDir, "aggregator_service.log")
 	lf, err := os.OpenFile(logPath, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {
 		return false, 1

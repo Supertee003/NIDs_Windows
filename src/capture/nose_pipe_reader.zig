@@ -179,6 +179,13 @@ extern "kernel32" fn DisconnectNamedPipe(
 
 extern "kernel32" fn GetLastError() callconv(.C) u32;
 
+// CTRL-002: report the real producer pid in health instead of echoing the
+// daemon's own pid for every subsystem.
+extern "kernel32" fn GetNamedPipeClientProcessId(
+    hNamedPipe: usize,
+    lpClientProcessId: *u32,
+) callconv(.C) i32;
+
 // ============================================================
 // Helpers
 // ============================================================
@@ -366,6 +373,12 @@ pub fn runPipeReaderLoopNamed(stopSignal: *std.atomic.Value(bool), pipe_name: [*
         var wait_mode: u32 = PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | 0x00000000;
         _ = SetNamedPipeHandleState(server, &wait_mode, null, null);
         std.log.info("[NOSE PIPE] client connected", .{});
+        var peer_pid: u32 = 0;
+        if (GetNamedPipeClientProcessId(server, &peer_pid) != 0) {
+            runtime_state.g_nose_peer_pid.store(peer_pid, .monotonic);
+        } else {
+            runtime_state.g_nose_peer_pid.store(0, .monotonic);
+        }
         runtime_state.g_nose_connected.store(true, .monotonic);
 
         // Read frames until disconnect
@@ -373,6 +386,7 @@ pub fn runPipeReaderLoopNamed(stopSignal: *std.atomic.Value(bool), pipe_name: [*
 
         _ = DisconnectNamedPipe(server);
         runtime_state.g_nose_connected.store(false, .monotonic);
+        runtime_state.g_nose_peer_pid.store(0, .monotonic);
         std.log.info("[NOSE PIPE] client disconnected, waiting for next...", .{});
     }
 

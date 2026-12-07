@@ -46,6 +46,14 @@ var g_log_file: ?std.fs.File = null;
 var g_log_mutex: std.Thread.Mutex = .{};
 var g_session_counter: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
 var g_initialized: bool = false;
+// EVIDENCE-LOG-SHARE-071: the projection used to open with FILE_SHARE_READ
+// only and initialize exactly once, so a restart/rotation overlap made init()
+// fail and every later log() call was dropped forever with no counter. These
+// counters plus a bounded retry make that failure visible and recoverable.
+var g_init_failures: u64 = 0;
+var g_write_failures: u64 = 0;
+var g_last_init_attempt_ns: i128 = 0;
+const INIT_RETRY_INTERVAL_NS: i128 = 5 * std.time.ns_per_s;
 
 // ============================================================
 // Initialization
@@ -73,7 +81,9 @@ pub fn init() void {
         const handle = win.kernel32.CreateFileW(
             path_w,
             win.GENERIC_WRITE,
-            win.FILE_SHARE_READ,
+            // Share write and delete too: readers/rotators must never be able
+            // to turn a daemon restart into a permanently dead projection.
+            win.FILE_SHARE_READ | win.FILE_SHARE_WRITE | win.FILE_SHARE_DELETE,
             null,
             win.OPEN_ALWAYS,
             win.FILE_ATTRIBUTE_NORMAL,
@@ -81,7 +91,8 @@ pub fn init() void {
         );
 
         if (handle == win.INVALID_HANDLE_VALUE) {
-            std.log.err("[FORENSIC] Failed to open log file: {s}", .{LOG_FILE_PATH});
+            g_init_failures +%= 1;
+            std.log.err("[FORENSIC] Failed to open log file: {s} (retrying in {d}s)", .{ LOG_FILE_PATH, @divTrunc(INIT_RETRY_INTERVAL_NS, std.time.ns_per_s) });
             return;
         }
 
@@ -110,6 +121,21 @@ pub fn init() void {
 }
 
 /// Shutdown the forensic logger. Call on process exit.
+/// EVIDENCE-LOG-SHARE-071: honest visibility for the projection. The forensic
+/// ring remains the detection record; these counters describe the NDJSON
+/// file mirror only.
+pub fn isInitialized() bool {
+    return g_initialized;
+}
+
+pub fn initFailures() u64 {
+    return g_init_failures;
+}
+
+pub fn writeFailures() u64 {
+    return g_write_failures;
+}
+
 pub fn shutdown() void {
     g_log_mutex.lock();
     defer g_log_mutex.unlock();
@@ -203,7 +229,10 @@ fn checkRotation(handle: win.HANDLE) void {
     var cur_buf: [512]u8 = undefined;
     var first_buf: [512]u8 = undefined;
     const cur_path = std.fmt.bufPrint(&cur_buf, "{s}", .{LOG_FILE_PATH}) catch return;
-    const first_path = std.fmt.bufPrint(&first_buf, "{s}.1.ndjson", .{LOG_FILE_PATH[0 .. LOG_FILE_PATH.len - ".ndjson".len]}) catch return;
+    // EVIDENCE-LOG-SHARE-071: the shift loop above uses aegis_core.<n>.ndjson;
+    // the first target must match (`aegis_core.1.ndjson`), not the doubled
+    // `aegis_core.ndjson.1.ndjson` name this used to produce.
+    const first_path = std.fmt.bufPrint(&first_buf, "{s}\\aegis_core.1.ndjson", .{log_paths.LOG_DIR}) catch return;
     std.fs.cwd().rename(cur_path, first_path) catch {};
 
     // Reopen new file
@@ -219,6 +248,11 @@ fn checkRotation(handle: win.HANDLE) void {
     );
     if (new_handle != win.INVALID_HANDLE_VALUE) {
         g_log_handle = new_handle;
+    } else {
+        // Reopen failed: keep the projection recoverable instead of leaving a
+        // null handle that log() treats as "nothing to do" forever.
+        g_initialized = false;
+        g_init_failures +%= 1;
     }
     std.log.info("[FORENSIC] Log rotated (was {} bytes)", .{file_size});
 }
@@ -385,7 +419,16 @@ pub fn formatLogLine(event: LogEvent, epoch_ms: i64, mono_ns: i128, writer: anyt
 /// this projection) is the detection record, so a full disk must never
 /// fail or slow detection.
 pub fn log(event: LogEvent) void {
-    if (!g_initialized) return;
+    if (!g_initialized) {
+        // EVIDENCE-LOG-SHARE-071: one failed startup open must not silence
+        // the projection for the whole process lifetime. Retry at most once
+        // per INIT_RETRY_INTERVAL_NS (drop-on-error semantics unchanged).
+        const now = std.time.nanoTimestamp();
+        if (now - g_last_init_attempt_ns < INIT_RETRY_INTERVAL_NS) return;
+        g_last_init_attempt_ns = now;
+        init();
+        if (!g_initialized) return;
+    }
 
     g_log_mutex.lock();
     defer g_log_mutex.unlock();
@@ -413,6 +456,7 @@ pub fn log(event: LogEvent) void {
     var bytes_written: u32 = 0;
     const ok = win.kernel32.WriteFile(current_handle, written.ptr, @intCast(written.len), &bytes_written, null);
     if (ok == 0) {
+        g_write_failures +%= 1;
         std.log.warn("[FORENSIC] WriteFile failed", .{});
         return;
     }

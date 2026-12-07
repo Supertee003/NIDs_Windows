@@ -907,7 +907,10 @@ pub fn runDaemon() !void {
         // STOPPED state after their workers have actually initialized.
         const runtime_pid = @as(u32, @intCast(GetCurrentProcessId()));
         if (state.g_nose_ready.load(.acquire)) {
-            runtime_sm.g_runtime.subsystemStarted(.go, runtime_pid);
+            // CTRL-002: .go is an external process. Report its real pid when
+            // the pipe handshake captured one; 0 means "not reported", never
+            // the daemon's own pid (subsystemStarted accepts 0).
+            runtime_sm.g_runtime.subsystemStarted(.go, state.g_nose_peer_pid.load(.acquire));
         } else {
             runtime_sm.g_runtime.subsystemDegraded(.go, "go_nose_not_ready");
         }

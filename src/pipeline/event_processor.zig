@@ -298,6 +298,9 @@ fn processEvent(
     var ev_copy = qe.ev;
     const ev = &ev_copy;
     _ = state.g_pipeline_events_processed.fetchAdd(1, .monotonic);
+    // CTRL-002: per-source liveness stamp. healthJson projects these onto
+    // subsystems so a live lane never reports `last_event_ms: 0`.
+    state.noteSourceEvent(@intFromEnum(ev.source), std.time.milliTimestamp());
     // GAP-015 p95: per-stage latency marks (the whole-pipeline observe in
     // pipelineLoop cannot attribute the tail). Each mark is one uncontended
     // mutex hold; readers snapshot under the same mutex.
@@ -573,6 +576,27 @@ fn processEvent(
             }
             _ = recordXdrAdvisoryReceipt(forensic_ring, &xdr_out, ev);
         }
+    } else if (xdr_runtime.hasWaitingHost() and xdr_runtime.categoryForSource(ev.source) == .network) {
+        // XDR-JOIN-071: a host socket observation is waiting for network
+        // evidence on this entity. Admit a network packet for it as the
+        // second source even without a detection identity. Try the source
+        // endpoint first, then the destination, so inbound and outbound
+        // flows both resolve to the peer the host actually connected to.
+        var xdr_entity: [64]u8 = undefined;
+        const src_entity = xdrEntityKey(qe.src_ipv6, ev.src_ip, &xdr_entity);
+        var xdr_out: xdr_runtime.ObserveOutcome = .{};
+        var joined = false;
+        if (src_entity.len > 0) {
+            joined = xdr_runtime.tryJoinPendingNetwork(&xdr_out, src_entity, @intFromEnum(ev_severity), ev);
+        }
+        if (!joined) {
+            var dst_buf: [64]u8 = undefined;
+            const dst_entity = xdrEntityKey(qe.dst_ipv6, ev.dst_ip, &dst_buf);
+            if (dst_entity.len > 0) {
+                _ = xdr_runtime.tryJoinPendingNetwork(&xdr_out, dst_entity, @intFromEnum(ev_severity), ev);
+            }
+        }
+        _ = recordXdrAdvisoryReceipt(forensic_ring, &xdr_out, ev);
     }
     t_prev = markStage(.detection_to_correlation, t_prev);
 
@@ -589,14 +613,22 @@ fn processEvent(
     // the PEP assessment branch further down are unchanged whether the verdict
     // is on or off. A live set published by policy.reload replaces the startup
     // set; it is immutable while published, so this load cannot race a swap.
-    if (matched_rule_id != 0 and !isHostTelemetrySource(ev.source)) {
+    if (matched_rule_id != 0) {
         if (state.effectivePolicySet(ps)) |eval_ps| {
-            if (eval_ps.evaluate(eval_ctx)) |pol| {
-                matched_policy = pol;
-                policy_action = pol.action;
+            const host_source = isHostTelemetrySource(ev.source);
+            // POLICY-HOST-ADVISORY-071: host telemetry may match read-only
+            // policies (pass/log/alert) so the advisory count reflects real
+            // evidence, but it can never select a host-mutating policy.
+            // `matched_policy` therefore stays network-only and the PEP /
+            // ActionDispatcher path is unreachable for host sources.
+            if (eval_ps.evaluateForSource(eval_ctx, !host_source)) |pol| {
                 _ = state.g_pipeline_policies_matched.fetchAdd(1, .monotonic);
                 // Record policy match in trace (Policy has no version field; use 1)
                 decision_trace.setPolicy(pol.id, 1);
+                if (!host_source) {
+                    matched_policy = pol;
+                    policy_action = pol.action;
+                }
             }
         }
     }

@@ -30,7 +30,12 @@ import (
 )
 
 const (
-        DEFAULT_LOG_PATH    = "logs/aegis_core.ndjson"
+	// AGGREGATOR-PATH-071: this service runs as LocalSystem with cwd
+	// C:\Windows\System32, so a relative "logs/..." path resolved to
+	// System32\logs and the collector never ingested (in_events stayed 0).
+	// The daemon's canonical evidence log is D:\AEGIS\logs\aegis_core.ndjson
+	// (src/core/log_paths.zig). AEGIS_LOG_PATH still overrides this default.
+	DEFAULT_LOG_PATH    = `D:\AEGIS\logs\aegis_core.ndjson`
         DEFAULT_API_PORT    = 9200
         DEFAULT_MAX_ALERTS  = 10000
         DEFAULT_MAX_AGE_HRS = 24

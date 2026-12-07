@@ -1908,17 +1908,27 @@ def _select_alerts(records: list) -> list[dict]:
 def _enrich_alert(alert: dict, by_num: dict[int, dict]) -> dict:
     registry_rule = _REGISTRY_ALERT_RULES.get(alert["rule_num"])
     if registry_rule is not None:
-        return {**alert, **registry_rule}
-    rule = by_num.get(alert["rule_num"])
-    if rule is None:
-        return {**alert, "rule_id": "UNKNOWN_RULE", "name": "unmapped numeric rule", "severity": "?", "action": "?"}
-    return {
-        **alert,
-        "rule_id": rule.get("rule_id"),
-        "name": rule.get("name"),
-        "severity": rule.get("severity"),
-        "action": rule.get("action"),
-    }
+        enriched = {**alert, **registry_rule}
+    else:
+        rule = by_num.get(alert["rule_num"])
+        if rule is None:
+            enriched = {**alert, "rule_id": "UNKNOWN_RULE", "name": "unmapped numeric rule", "severity": "?", "action": "?"}
+        else:
+            enriched = {
+                **alert,
+                "rule_id": rule.get("rule_id"),
+                "name": rule.get("name"),
+                "severity": rule.get("severity"),
+                "action": rule.get("action"),
+            }
+    # ALERT-EFFECT-071: `action` is the rule catalog's DECLARED intent, not a
+    # host effect. The daemon records detection evidence only (status
+    # `observed`, evidence "local detection alert; no host effect"), so expose
+    # both facts separately. Printing a bare `action=Block` next to a
+    # `verified=True` chain flag read as "block applied and verified".
+    enriched["declared_action"] = enriched.get("action")
+    enriched["host_effect"] = "none"
+    return enriched
 
 
 def _alert_scan_start(ring_records, oldest_seq, window: int = 4096):
@@ -2026,7 +2036,10 @@ def cmd_alerts(args) -> int:
     for a in alerts:
         print(f"  seq={a['record_seq']} event={a['event_id']} src={a['source']} "
               f"rule={a['rule_id']}({a['rule_num']}) severity={a['severity']} "
-              f"action={a['action']} verified={a['verified']} :: {a['name']}")
+              f"declared_action={a['declared_action']} host_effect={a['host_effect']} "
+              f"record_verified={a['verified']} :: {a['name']}")
+    print("note: declared_action is the rule catalog's intent; the daemon records "
+          "evidence only and applies no host effect (live state: enforce status).")
     return 0
 
 

@@ -136,6 +136,12 @@ var g_host_expired: u64 = 0;
 var g_host_evicted: u64 = 0;
 var g_host_deferred: u64 = 0;
 var g_recent_evicted: u64 = 0;
+// XDR-JOIN-071: network packets admitted as the second source for a waiting
+// host socket observation (no detection identity required).
+var g_network_admitted: u64 = 0;
+// Lock-free gate for the hot path: only take the XDR mutex when a host
+// observation is actually waiting to be joined.
+var g_pending_hint = std.atomic.Value(u32).init(0);
 var g_host_orphaned: u64 = 0;
 
 fn findIncidentLocked(inc_id: u64) ?usize {
@@ -157,6 +163,13 @@ fn findRecentLocked(entity: []const u8) ?usize {
         if (r.entity_len == entity.len and std.mem.eql(u8, r.entity[0..r.entity_len], entity)) return i;
     }
     return null;
+}
+
+fn findPendingLocked(entity: []const u8) bool {
+    for (g_pending[0..g_pending_count]) |p| {
+        if (p.entity_len == entity.len and std.mem.eql(u8, p.entity[0..p.entity_len], entity)) return true;
+    }
+    return false;
 }
 
 fn sweepRecentLocked(now_ms: i64) void {
@@ -202,6 +215,7 @@ fn takePendingLocked(entity: []const u8) ?PendingHost {
             const row = p.*;
             g_pending[i] = g_pending[g_pending_count - 1];
             g_pending_count -= 1;
+            g_pending_hint.store(@intCast(g_pending_count), .monotonic);
             return row;
         }
     }
@@ -219,6 +233,7 @@ fn sweepPendingLocked(now_ms: i64) void {
             i += 1;
         }
     }
+    g_pending_hint.store(@intCast(g_pending_count), .monotonic);
 }
 
 fn storePendingLocked(entity: []const u8, row: Evidence, now_ms: i64) void {
@@ -247,6 +262,7 @@ fn storePendingLocked(entity: []const u8, row: Evidence, now_ms: i64) void {
         .added_ms = now_ms,
     };
     @memcpy(g_pending[idx].entity[0..entity.len], entity);
+    g_pending_hint.store(@intCast(g_pending_count), .monotonic);
 }
 
 fn freezeLocked(out: *ObserveOutcome, idx: usize, ts_ms: i64) void {
@@ -290,6 +306,7 @@ pub fn startLive() void {
     g_fabric = .{};
     g_recent_count = 0;
     g_pending_count = 0;
+    g_pending_hint.store(0, .monotonic);
     g_clock_origin = std.time.Instant.now() catch null;
     g_clock_wall = g_clock_origin == null;
     g_started = true;
@@ -500,6 +517,80 @@ fn observeHostObservationLocked(
     return 0;
 }
 
+/// True when at least one host socket observation is waiting for network
+/// evidence. Lock-free so the pipeline can gate the lookup on its hot path.
+pub fn hasWaitingHost() bool {
+    return g_pending_hint.load(.monotonic) > 0;
+}
+
+/// XDR-JOIN-071: admit one network observation for an entity that already has
+/// a waiting host observation (or live network evidence). Unlike
+/// `observeEvent`, this path is not a detection feed: it only fires when the
+/// fabric already holds state for the entity, so it cannot open incidents for
+/// arbitrary traffic. It never counts a fabricated drop and never freezes an
+/// incident twice.
+pub fn tryJoinPendingNetwork(
+    out: *ObserveOutcome,
+    entity: []const u8,
+    severity: u8,
+    source_event: *const event.IpcEvent,
+) bool {
+    g_mutex.lock();
+    defer g_mutex.unlock();
+    return tryJoinPendingNetworkLocked(out, entity, severity, source_event, fabricNowMsLocked());
+}
+
+fn tryJoinPendingNetworkLocked(
+    out: *ObserveOutcome,
+    entity: []const u8,
+    severity: u8,
+    source_event: *const event.IpcEvent,
+    now_ms: i64,
+) bool {
+    out.* = .{};
+    if (!g_started) return false;
+    const event_id = source_event.event_id;
+    if (event_id == 0 or entity.len == 0 or entity.len > fab.MAX_KEY_LEN) return false;
+
+    sweepPendingLocked(now_ms);
+    sweepRecentLocked(now_ms);
+    if (findRecentLocked(entity) == null and !findPendingLocked(entity)) return false;
+
+    // A frozen incident already has its advisory decision; further packets
+    // for the entity are ordinary traffic, not new evidence.
+    if (findIncidentByEntityLocked(entity)) |idx| {
+        if (g_fabric.incidents[idx].decision != null) return false;
+    }
+
+    const ts_ms = std.math.cast(i64, source_event.timestamp_ns / std.time.ns_per_ms) orelse 0;
+    var ev = Evidence{
+        .source = .network,
+        .event_id = event_id,
+        .ts_ms = ts_ms,
+        .severity = severity,
+    };
+    @memcpy(ev.entity[0..entity.len], entity);
+    ev.entity_len = entity.len;
+
+    // Capacity is fail-soft: this is a best-effort join, so a full table
+    // simply leaves the host row pending instead of counting a loss.
+    if (g_fabric.ingest(ev) == 0) return false;
+    var idx = findIncidentByEntityLocked(entity) orelse return false;
+    g_evidence_total += 1;
+    updateRecentLocked(entity, now_ms);
+
+    if (takePendingLocked(entity)) |pending| {
+        if (g_fabric.ingest(pending.row) != 0) {
+            g_evidence_total += 1;
+            g_host_joined += 1;
+        }
+    }
+    idx = findIncidentByEntityLocked(entity) orelse idx;
+    freezeLocked(out, idx, ts_ms);
+    g_network_admitted += 1;
+    return true;
+}
+
 /// Current bounded-table state plus cumulative counters. Read-only.
 pub fn hostCounters() HostCounters {
     g_mutex.lock();
@@ -578,6 +669,14 @@ pub fn observationsDropped() u64 {
     g_mutex.lock();
     defer g_mutex.unlock();
     return g_observation_dropped;
+}
+
+/// XDR-JOIN-071: network observations admitted as the second source for a
+/// waiting host socket row (no detection identity required).
+pub fn networkAdmitted() u64 {
+    g_mutex.lock();
+    defer g_mutex.unlock();
+    return g_network_admitted;
 }
 
 /// Bounded JSON view for the control plane. Honest-empty when the fabric
@@ -808,6 +907,32 @@ test "xdr_runtime host-only observation stays pending and opens no incident" {
     try std.testing.expect(std.mem.indexOf(u8, json, "\"pending\":1") != null);
     // No incident opened: the entity never appears in the incident table.
     try std.testing.expect(std.mem.indexOf(u8, json, "198.51.100.30") == null);
+}
+
+test "XDR-JOIN-071: a waiting host row joins one network observation" {
+    startLive();
+    var host = event.IpcEvent.init(.host_socket_observed);
+    host.event_id = 901;
+    host.source = .capture_host_net;
+    var out = ObserveOutcome{};
+    _ = observeHostObservation(&out, "198.51.100.77", 2, &host);
+    try std.testing.expect(!out.frozen);
+    try std.testing.expect(hasWaitingHost());
+
+    var net = event.IpcEvent.init(.packet_captured);
+    net.event_id = 902;
+    net.source = .capture_npcap;
+
+    // An unrelated entity must not be admitted by the join path.
+    var other = ObserveOutcome{};
+    try std.testing.expect(!tryJoinPendingNetwork(&other, "203.0.113.5", 3, &net));
+
+    const before = networkAdmitted();
+    var joined = ObserveOutcome{};
+    try std.testing.expect(tryJoinPendingNetwork(&joined, "198.51.100.77", 3, &net));
+    try std.testing.expect(joined.frozen);
+    try std.testing.expectEqual(before + 1, networkAdmitted());
+    try std.testing.expect(!hasWaitingHost());
 }
 
 test "xdr_runtime network then host freezes with two sources" {

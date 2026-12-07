@@ -167,7 +167,59 @@ pub const PolicySet = struct {
         }
         return null;
     }
+
+    /// POLICY-HOST-ADVISORY-071: source-aware first-match evaluation. When
+    /// `allow_host_mutating` is false (host telemetry), policies whose action
+    /// can mutate host state are skipped and the search continues, so a
+    /// read-only policy behind a block policy is still reachable. Read-only
+    /// actions stay admissible: an advisory match is evidence, not authority.
+    pub fn evaluateForSource(self: *const PolicySet, ctx: EvalContext, allow_host_mutating: bool) ?Policy {
+        for (self.policies.items) |p| {
+            if (!allow_host_mutating and isHostMutating(p.action)) continue;
+            if (evalCondition(p.condition, ctx)) return p;
+        }
+        return null;
+    }
 };
+
+test "POLICY-HOST-ADVISORY-071: host evaluation skips mutating actions" {
+    // Each policy owns its condition allocations; sharing one slice would
+    // make deinit free the same memory twice under the test allocator.
+    const RuleCond = struct {
+        fn build() !Condition {
+            const preds = try std.testing.allocator.alloc(Predicate, 1);
+            preds[0] = .{ .field = .rule_id, .op = .gt, .value_int = 0 };
+            const clauses = try std.testing.allocator.alloc(Clause, 1);
+            clauses[0] = .{ .predicates = preds };
+            return .{ .clauses = clauses };
+        }
+    };
+    var ps = PolicySet.init(std.testing.allocator);
+    defer ps.deinit();
+    try ps.add(.{
+        .id = 1,
+        .name = try std.testing.allocator.dupe(u8, "block_first"),
+        .condition = try RuleCond.build(),
+        .action = .block,
+        .severity = .alert,
+        .ttl_sec = 0,
+    });
+    try ps.add(.{
+        .id = 2,
+        .name = try std.testing.allocator.dupe(u8, "alert_second"),
+        .condition = try RuleCond.build(),
+        .action = .alert,
+        .severity = .alert,
+        .ttl_sec = 0,
+    });
+    var ev = event.IpcEvent.init(.signature_match);
+    ev.rule_id = 7;
+    const ctx = EvalContext{ .ev = &ev };
+    // Network source: the first (mutating) match wins, as before.
+    try std.testing.expectEqual(@as(u32, 1), ps.evaluateForSource(ctx, true).?.id);
+    // Host source: the block policy is skipped, the read-only one matches.
+    try std.testing.expectEqual(@as(u32, 2), ps.evaluateForSource(ctx, false).?.id);
+}
 
 // ============================================================================
 // POLICY-EVAL-FULL: JSON policy-file loader

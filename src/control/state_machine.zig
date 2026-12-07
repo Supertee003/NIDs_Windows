@@ -125,6 +125,14 @@ pub const SubsystemInfo = struct {
     }
 
     pub fn toJson(self: *const SubsystemInfo, a: std.mem.Allocator) ![]u8 {
+        return self.toJsonWith(a, null, null);
+    }
+
+    /// CTRL-002: subsystem JSON with caller-supplied live overrides. The
+    /// health payload uses this to report the real producer pid (.go) and a
+    /// per-source event stamp instead of the registered placeholders (every
+    /// subsystem used to echo the daemon pid with `last_event_ms: 0`).
+    pub fn toJsonWith(self: *const SubsystemInfo, a: std.mem.Allocator, pid_override: ?u32, last_event_override: ?i64) ![]u8 {
         var out = std.ArrayList(u8).init(a);
         var writer = out.writer();
         try writer.print(
@@ -132,11 +140,11 @@ pub const SubsystemInfo = struct {
             .{
                 self.name,
                 self.state.toString(),
-                self.pid,
+                pid_override orelse self.pid,
                 self.version,
                 self.started_at_ms,
                 self.last_heartbeat_ms,
-                self.last_event_ms,
+                last_event_override orelse self.last_event_ms,
             },
         );
         if (self.error_msg) |e| {
@@ -397,6 +405,17 @@ pub const RuntimeState = struct {
         return arr.toOwnedSlice();
     }
 
+    /// CTRL-002: latest epoch-ms stamp seen for any of `ordinals`, or null
+    /// when that lane has never produced an event.
+    fn sourceStamp(ordinals: []const u8) ?i64 {
+        var best: i64 = 0;
+        for (ordinals) |o| {
+            const v = runtime_state.g_last_event_ms_by_source[o].load(.acquire);
+            if (v > best) best = v;
+        }
+        return if (best == 0) null else best;
+    }
+
     /// Get health check JSON.
     pub fn healthJson(self: *RuntimeState, a: std.mem.Allocator, pid: u32, bridge_ready: bool, wfp_ready: bool, cpp_ready: bool, udp_ready: bool, workers: WorkerReadiness) ![]u8 {
         self.mutex.lock();
@@ -554,7 +573,23 @@ pub const RuntimeState = struct {
 
         for (subs, 0..) |sub, i| {
             if (i > 0) try writer.writeByte(',');
-            try writer.writeAll(try sub.toJson(a));
+            const pid_override: ?u32 = if (sub.id == .go) blk: {
+                const peer = runtime_state.g_nose_peer_pid.load(.acquire);
+                break :blk if (peer != 0) peer else null;
+            } else null;
+            const last_override: ?i64 = if (sub.last_event_ms != 0) null else switch (sub.id) {
+                .go => sourceStamp(&[_]u8{ 1, 21 }),
+                .cpp => sourceStamp(&[_]u8{ 2, 3, 4, 6 }),
+                .zig => sourceStamp(&[_]u8{ 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 21 }),
+                .forensic => if (runtime_state.g_forensic_records_written.load(.acquire) != 0)
+                    sourceStamp(&[_]u8{ 1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 21 })
+                else
+                    null,
+                // The health request itself proves the control lane is live.
+                .control => std.time.milliTimestamp(),
+                else => null,
+            };
+            try writer.writeAll(try sub.toJsonWith(a, pid_override, last_override));
         }
         try writer.print("],\"workers\":{{\"pipeline_ready\":{},\"sensor_ready\":{},\"nose_ready\":{},\"etw_ready\":{},\"fim_ready\":{},\"registry_ready\":{},\"failed\":{},\"failure_reason\":\"{s}\",\"failure_mask\":{}", .{
             workers.pipeline,
