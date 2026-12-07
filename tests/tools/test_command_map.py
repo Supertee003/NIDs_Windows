@@ -23,7 +23,13 @@ def _subcommands() -> set:
         cwd=str(REPO), capture_output=True, text=True, timeout=60,
     )
     assert proc.returncode == 0, proc.stderr[-500:]
-    matches = re.findall(r"\{([a-z,]+)\}", proc.stdout)
+    # argparse wraps the choice list and the list contains hyphenated names
+    # (mark-fp), so collapse whitespace and allow '-' before matching. The
+    # previous single-line pattern silently matched only the last fragment
+    # ({pipe}), which made this coverage check pass vacuously.
+    flat = re.sub(r"\s+", "", proc.stdout)
+    matches = re.findall(r"\{([a-z,-]+)\}", flat)
+    assert matches, proc.stdout[:400]
     return set(max(matches, key=len).split(","))
 
 

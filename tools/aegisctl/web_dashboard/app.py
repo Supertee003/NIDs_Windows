@@ -23,14 +23,23 @@ web layer can only request it — the daemon decides.
 """
 from __future__ import annotations
 
+# CAPABILITY-MAP-001: the console's action surface is generated from
+# `capabilities.CAPABILITIES`, whose rows name the exact `aegisctl` command an
+# operator would type. A UI action that has no CLI behind it is a bug, and the
+# suite pins that (tests/tools/test_web_dashboard.py).
+
 import json
 import time
 from pathlib import Path
 from typing import Any, Iterator
 
+import subprocess
+import sys
+
 from flask import Flask, Response, jsonify, render_template_string, request
 
 from ..client import AegisClient
+from . import capabilities
 
 from ..api.control_api import get_health_payload, load_rules, query_control
 from ..components import components_status
@@ -91,6 +100,79 @@ ENFORCEMENT_CLAIM_STATUSES = (
 def _read(command: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
     result = query_control(command, payload or {})
     return result if isinstance(result, dict) else {}
+
+
+AEGISCTL = REPO_ROOT / "tools" / "aegisctl.py"
+
+#: Fields a rule may carry. The console forwards only these to the CLI, so a
+#: stray key from a browser cannot reach configs/Rules.json.
+RULE_FIELDS = (
+    "rule_id",
+    "name",
+    "category",
+    "layer",
+    "severity",
+    "action",
+    "match_pattern",
+    "regex_pattern",
+    "fast_pattern",
+    "description",
+    "target_ports",
+    "target_protocols",
+)
+
+
+def _run_cli(args: list[str], timeout: float = 45.0) -> dict[str, Any]:
+    """Run one `aegisctl` command exactly as an operator would.
+
+    The console never reimplements rule validation, file writes or reloads:
+    it shells out to the same entry point, so the dashboard and the terminal
+    cannot drift into two behaviours.
+    """
+    try:
+        proc = subprocess.run(  # noqa: S603 - fixed argv, no shell, repo paths
+            [sys.executable, str(AEGISCTL), *args],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except Exception as exc:  # noqa: BLE001 - surface, never invent success
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    return {
+        "ok": proc.returncode == 0,
+        "exit": proc.returncode,
+        "cli": "aegisctl " + " ".join(args[:3]),
+        "stdout": (proc.stdout or "")[-4000:],
+        "stderr": (proc.stderr or "")[-2000:],
+    }
+
+
+def _admin_gate(cli_hint: str) -> dict[str, Any] | None:
+    """Return a refusal document, or None when this session may act.
+
+    The daemon enforces roles on the impersonated token; the console refuses
+    early with the same reason so an operator is never shown a button that
+    would fail after a click.
+    """
+    if capabilities.is_elevated():
+        return None
+    return {
+        "ok": False,
+        "error": "elevation_required",
+        "role": "read",
+        "message": (
+            "This action changes runtime state and needs an elevated console "
+            "session. Run the same command from an administrator shell."
+        ),
+        "cli": cli_hint,
+    }
+
+
+def _clean_rule(raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        return {}
+    return {k: raw[k] for k in RULE_FIELDS if raw.get(k) not in (None, "")}
 
 
 def _bind_sensor(iface: str) -> dict[str, Any]:
@@ -344,6 +426,10 @@ def _build_snapshot() -> dict[str, Any]:
         # doc above, so the 3s snapshot/SSE path gains no control cost. The
         # kernel record pages are a separate 60s-cached endpoint.
         "kernel": {"sensors": _kernel_sensors(queue)},
+        # XDR-CORR-003: the correlation plane is a first-class operator view.
+        # xdr.list is a read-only document of advisory evidence joins over
+        # in-memory counters, so it costs the snapshot nothing extra.
+        "xdr": _read("xdr.list"),
         "incident_counters": incident_counters,
         "forensic": forensic,
         "feed": {"available": feed["available"], "path": feed["path"], "total_scanned": feed["total_scanned"]},
@@ -572,32 +658,42 @@ INDEX_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AEGIS NIDS — Operator Console</title>
 <style>
-:root{--bg:#0a0f14;--panel:#121b22;--line:#29404c;--text:#e8eef2;--muted:#9db0ba;--ok:#60d394;--warn:#ffc857;--bad:#ff6b6b;--crit:#ff5555;--high:#ffa64d;--med:#ffd93d;--low:#8fa3ad;--info:#6ea8fe}
+:root{--bg:#070b10;--bg2:#0a1017;--panel:#0f1821;--panel2:#0b131a;--line:#1c2833;--line2:#263543;--text:#e7eef5;--muted:#8ba0af;--ok:#4ade80;--warn:#f5c451;--bad:#f87171;--crit:#fb7185;--high:#fb9c4a;--med:#f7d34a;--low:#93a6b3;--info:#5ea9f7;--accent:#38bdf8;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -18px rgba(0,0,0,.9)}
 *{box-sizing:border-box}
-body{font-family:system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);margin:0;padding:0}
-header{position:sticky;top:0;z-index:10;background:rgba(10,15,20,.97);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header h1{font-size:16px;margin:0;letter-spacing:.5px}
-header .sub{color:var(--muted);font-size:12px}
-nav{margin-left:auto;display:flex;gap:4px}
-nav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:5px 10px;border-radius:6px}
-nav a:hover{background:#1b2831;color:var(--text)}
-.wrap{max-width:1400px;margin:0 auto;padding:16px 20px 60px}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,'Segoe UI',sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#0d1a24 0%,var(--bg) 60%);color:var(--text);margin:0;padding:0;font-size:13.5px;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:20;background:rgba(7,11,16,.93);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#04121a;background:linear-gradient(135deg,var(--accent),#4ade80);box-shadow:0 0 0 1px rgba(56,189,248,.25)}
+header h1{font-size:14.5px;margin:0;letter-spacing:.6px;font-weight:700}
+header .sub{color:var(--muted);font-size:11.5px;letter-spacing:.2px}
+.hdr-stats{display:flex;align-items:center;gap:8px}
+.hdr-stats .live{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+nav{margin-left:auto;display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:12.5px;padding:6px 11px;border-radius:7px;border:1px solid transparent}
+nav a:hover{background:#131f29;color:var(--text);border-color:var(--line)}
+nav a.active{background:rgba(56,189,248,.10);color:#bfe7ff;border-color:rgba(56,189,248,.35)}
+.wrap{max-width:1520px;margin:0 auto;padding:18px 24px 64px}
 .banner{display:none;border:1px solid var(--warn);background:rgba(255,200,87,.08);color:var(--warn);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13px}
 .banner.off{display:block}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.card .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.6px}
-.card .v{font-size:20px;font-weight:700;margin-top:4px}
-.card .s{color:var(--muted);font-size:11px;margin-top:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin:12px 0}
+.card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--line);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow)}
+.card .k{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.9px;font-weight:600}
+.card .v{font-size:21px;font-weight:700;margin-top:6px;letter-spacing:-.3px;line-height:1.15;font-variant-numeric:tabular-nums}
+.card .s{color:var(--muted);font-size:11.5px;margin-top:5px;line-height:1.4}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,'Cascadia Mono',monospace;font-size:12px;font-variant-numeric:tabular-nums}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.crit{color:var(--crit)}
 .muted{color:var(--muted)}.small{font-size:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
-.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin:0 0 10px}
+.panel{background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0;box-shadow:var(--shadow);scroll-margin-top:76px}
+.panel h2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:11.5px;text-transform:uppercase;letter-spacing:1.1px;color:#a9becb;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700}
 .grid2{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:14px}
 @media(max-width:980px){.grid2{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:7px 9px;border-bottom:1px solid #1d2c36;text-align:left;vertical-align:top}
-th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.tbl-wrap{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
+table{width:100%;border-collapse:collapse;font-size:12.8px}
+td,th{padding:8px 11px;border-bottom:1px solid #16222c;text-align:left;vertical-align:top}
+thead th{position:sticky;top:0;z-index:1;background:#101a24;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;font-weight:700}
+tbody tr:nth-child(even){background:rgba(255,255,255,.014)}
+tbody tr:hover{background:rgba(56,189,248,.05)}
 tr:last-child td{border-bottom:none}
 .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;letter-spacing:.3px}
 .pill.ok{background:rgba(96,211,148,.14)}.pill.warn{background:rgba(255,200,87,.14)}.pill.bad{background:rgba(255,107,107,.16)}.pill.crit{background:rgba(255,85,85,.18)}.pill.info{background:rgba(110,168,254,.14)}.pill.mut{background:#1c2a34;color:var(--muted)}
@@ -628,17 +724,46 @@ tr:last-child td{border-bottom:none}
 .kv div span:first-child{color:var(--muted)}
 .feed-empty{color:var(--muted);font-size:13px;padding:14px 4px}
 details summary{cursor:pointer;color:var(--muted);font-size:12px;margin-top:6px}
-footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
+.h3{font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin:16px 0 8px;font-weight:700}
+.editor{border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:var(--bg2);margin:0 0 12px}
+.editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 12px}
+.editor label{display:flex;flex-direction:column;gap:4px;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);font-weight:700}
+.editor label.wide{margin-top:8px}
+.editor input,.editor select{background:#0b131a;border:1px solid var(--line);border-radius:6px;color:var(--text);padding:7px 9px;font-size:12.5px;font-family:inherit}
+.editor input:focus,.editor select:focus,.controls input:focus,.controls select:focus{outline:none;border-color:rgba(56,189,248,.55);box-shadow:0 0 0 2px rgba(56,189,248,.12)}
+.controls button.danger{border-color:rgba(248,113,113,.45);color:#fca5a5}
+.controls button:disabled{opacity:.4;cursor:not-allowed}
+tr.rule-row{cursor:pointer}
+tr.rule-row.sel{background:rgba(56,189,248,.10) !important;box-shadow:inset 2px 0 0 var(--accent)}
+.sep{height:1px;background:var(--line);margin:16px 0}
+.pill{white-space:nowrap}
+.pill.lg{font-size:12px;padding:3px 11px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;background:#0c141b;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:#b9d7e6}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:#22323f;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#2f4557}
+footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 </style></head><body>
 <header>
-  <h1>AEGIS NIDS</h1><span class="sub">Operator Console — read-only</span>
-  <span id="hdrState" class="pill mut">connecting…</span>
-  <span id="hdrMode" class="pill mut">—</span>
-  <span class="sub" id="hdrUpdated"></span>
-  <nav>
-    <a href="#overview">Overview</a><a href="#detection">Detection</a><a href="#alerts">Alerts</a>
-    <a href="#kernel">Kernel</a>
-    <a href="#rules">Rules</a><a href="#enforcement">Enforcement</a><a href="#system">System</a>
+  <div class="brand">
+    <div class="mark">A</div>
+    <div>
+      <h1>AEGIS NIDS</h1>
+      <div class="sub">Windows operator console · read-only projection of the control plane</div>
+    </div>
+  </div>
+  <div class="hdr-stats">
+    <span id="hdrState" class="pill mut lg">connecting…</span>
+    <span id="hdrMode" class="pill mut lg">—</span>
+    <span id="hdrRole" class="pill mut lg">session</span>
+    <span class="live"><span class="dot on" id="liveDot"></span><span id="hdrUpdated">connecting…</span></span>
+  </div>
+  <nav id="nav">
+    <a href="#overview">Overview</a><a href="#sensor">Sensor</a><a href="#detection">Detection</a>
+    <a href="#correlation">Correlation</a><a href="#alerts">Alerts</a><a href="#kernel">Kernel</a>
+    <a href="#rules">Rules</a><a href="#enforcement">Enforcement</a>
+    <a href="#operations">Operations</a><a href="#system">System</a>
   </nav>
 </header>
 <div class="wrap">
@@ -647,7 +772,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
   <div id="overview"></div>
 
   <div id="sensor" class="panel">
-    <h2>Packet Sensor <span class="muted small" id="sensorBound">bound: —</span></h2>
+    <h2>Packet Sensor <span class="muted small" id="sensorBound">bound: —</span><span class="pill mut" style="margin-left:auto">privileged action</span></h2>
     <div class="controls">
       <select id="sensorPick"></select>
       <button id="sensorBind" class="primary">Bind</button>
@@ -673,6 +798,14 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
     <div id="feedTable"></div>
   </div>
 
+  <div id="correlation" class="panel">
+    <h2>Correlation Plane (XDR) <span class="muted small" id="xdrMeta"></span></h2>
+    <div id="xdrCards" class="cards"></div>
+    <div class="h3">Correlated incidents</div>
+    <div id="xdrTable"></div>
+    <div class="receipt-note">Advisory evidence correlation: host and network observations of the same entity are joined into one incident. Read-only, never a host action and never an enforcement claim.</div>
+  </div>
+
   <div id="alerts" class="panel">
     <h2>Local Alerts <span class="muted small" id="alertMeta"></span></h2>
     <div class="receipt-note">Local file only (<code>D:\\AEGIS\\logs\\alerts.ndjson</code>). No egress, no transport, no secrets. The count is process-lifetime successful appends from the daemon, not a bounded tail. Advisory: an alert is a detection label, never a host-effect claim.</div>
@@ -683,6 +816,8 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
     <h2>Kernel Sensors <span class="muted small" id="kernelMeta"></span></h2>
     <div id="kernelSensors"></div>
     <div id="kernelFeeds"></div>
+    <div class="h3">Event queue by source</div>
+    <div id="queueTable"></div>
     <div class="receipt-note">Observe-only: the WFP payload callout (AegisWfp) and the minifilter copy what the kernel delivered — counters come from the daemon, records are ring-attested (CRC + hash chain, verified per record). Payload text stays in the ring; this view shows lengths, never bytes.</div>
   </div>
 
@@ -690,6 +825,27 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
     <div class="panel" id="rules">
       <h2>Detection Rules <span class="muted small" id="ruleCount"></span></h2>
       <div class="controls"><input type="search" id="ruleQ" placeholder="Filter rules…"></div>
+      <div class="editor" id="ruleEditor">
+        <div class="editor-grid">
+          <label>Rule ID<input id="fRuleId" placeholder="R9001" autocomplete="off"></label>
+          <label>Name<input id="fName" autocomplete="off"></label>
+          <label>Category<input id="fCategory" placeholder="Injection" autocomplete="off"></label>
+          <label>Layer<input id="fLayer" placeholder="L7" autocomplete="off"></label>
+          <label>Severity<select id="fSeverity"></select></label>
+          <label>Action<select id="fAction"></select></label>
+        </div>
+        <label class="wide">match_pattern — Zig authoritative (fast, literal)
+          <input id="fMatch" autocomplete="off"></label>
+        <label class="wide">regex_pattern — Tier-2 advisory (never authoritative)
+          <input id="fRegex" autocomplete="off"></label>
+        <div class="controls" style="margin-top:10px">
+          <button id="ruleSave" class="primary">Save rule</button>
+          <button id="ruleNew">New</button>
+          <button id="ruleDelete" class="danger">Delete</button>
+          <button id="ruleReload">Reload daemon</button>
+          <span class="small muted" id="ruleNote">Pick a row to edit, or New. Writes go through <code>aegisctl rules add/update/delete</code> and then a reload.</span>
+        </div>
+      </div>
       <div id="ruleTable"></div>
     </div>
     <div>
@@ -710,6 +866,13 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
       </div>
     </div>
   </div>
+  <div id="operations" class="panel">
+    <h2>Operations <span class="muted small" id="opsMeta"></span></h2>
+    <div id="opsSession" class="receipt-note" style="margin:0 0 12px"></div>
+    <div id="opsGroups"></div>
+    <div class="receipt-note">Every row below is a real <code>aegisctl</code> command — the console only projects it. PRIVILEGED rows need an elevated session and stay audited by the daemon.</div>
+  </div>
+
   <footer>AEGIS operator console — thin read-only client of the AEGIS control plane. Privileged actions stay behind the Rust PEP.</footer>
 </div>
 <script>
@@ -741,7 +904,9 @@ function renderHeader(){
   $('hdrMode').className='pill '+(o.enforcement_label==='OBSERVE_ONLY'?'mut':(o.host_effect_capable?'ok':'warn'));
   $('hdrMode').textContent=o.enforcement_label||'—';
   $('hdrMode').title='prevention gate: '+gate+'; host-effect capable: '+(o.host_effect_capable?'yes':'no');
-  $('hdrUpdated').textContent=lastOk?'updated '+relTime(lastOk):(fails?'fetch failing':'');
+  $('hdrUpdated').textContent=lastOk?'live · updated '+relTime(lastOk):(fails?'fetch failing':'connecting…');
+  const dot=$('liveDot');
+  if(dot)dot.className='dot '+(mode==='online'?'on':(mode==='retrying'?'retry':'off'));
 }
 
 function renderBanner(){
@@ -823,7 +988,7 @@ function renderFeed(){
   const f=snap.feed||{};
   $('feedMeta').textContent=f.available?`· source ${f.path} · ${f.total_scanned} records scanned`:'';
   if(!rows.length){$('feedTable').innerHTML=`<div class="feed-empty">${(snap.incidents||[]).length?'No records match the current filters.':'No detection records yet — the feed fills from logs/aegis_core.ndjson as the runtime processes events.'}</div>`;return}
-  let html='<table><thead><tr><th>Time</th><th>Severity</th><th>Rule</th><th>Source → Dest</th><th>Status</th><th>Detail</th></tr></thead><tbody>';
+  let html='<div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Severity</th><th>Rule</th><th>Source → Dest</th><th>Status</th><th>Detail</th></tr></thead><tbody>';
   for(const i of rows){
     const dst=i.dst_ip?esc(i.dst_ip):(i.detail&&i.detail.src_port?'port '+(i.detail.src_port??''):'—');
     const detail=[i.evidence?esc(i.evidence):null,i.receipt_valid?null:(i.receipt_errors&&i.receipt_errors.length?'receipt: '+esc(i.receipt_errors.join(', ')):null),
@@ -836,7 +1001,7 @@ function renderFeed(){
       <td><span class="pill st-${esc(i.status)} ${i.receipt_valid?'ok':''}">${esc(i.status)}</span>${i.receipt_valid?'':(i.status==='PEP_UNVERIFIED'?' <span class="muted small">unverified</span>':'')}</td>
       <td class="small muted">${detail||'—'}</td></tr>`;
   }
-  html+='</tbody></table>';$('feedTable').innerHTML=html;
+  html+='</tbody></table></div>';$('feedTable').innerHTML=html;
 }
 
 function renderAlerts(){
@@ -848,7 +1013,7 @@ function renderAlerts(){
   $('alertMeta').textContent=a.available?`· ${esc(a.path)} · ${a.total_scanned} scanned · ${written} written this process${m.failed?` · ${num(m.failed)} failed`:''}`:'· no local alert file yet';
   const rows=a.records||[];
   if(!rows.length){$('alertTable').innerHTML='<div class="feed-empty">No local alerts yet — this file fills from detections as the runtime runs.</div>';return}
-  let html='<table><thead><tr><th>Time</th><th>Rule</th><th>Severity</th><th>Source → Dest</th><th>Status</th><th>Event</th></tr></thead><tbody>';
+  let html='<div class="tbl-wrap"><table><thead><tr><th>Time</th><th>Rule</th><th>Severity</th><th>Source → Dest</th><th>Status</th><th>Event</th></tr></thead><tbody>';
   for(const r of rows){
     const dst=r.dst_ip||(r.dst_port?('port '+r.dst_port):'—');
     html+=`<tr>
@@ -859,21 +1024,131 @@ function renderAlerts(){
       <td><span class="pill st-${esc(r.status||'observed')}">${esc(r.status||'observed')}</span></td>
       <td class="small muted">#${esc(r.event_id??'—')}${r.action?' · '+esc(r.action):''}</td></tr>`;
   }
-  html+='</tbody></table>';$('alertTable').innerHTML=html;
+  html+='</tbody></table></div>';$('alertTable').innerHTML=html;
 }
 
 function renderRules(){
   const q=$('ruleQ').value.trim().toLowerCase();
   const rows=(snap.rules||[]).filter(r=>!q||[r.rule_id,r.name,r.category,r.severity,r.action].join(' ').toLowerCase().includes(q));
-  $('ruleCount').textContent=`· ${rows.length} of ${(snap.rules||[]).length}`;
+  const rt=snap.rules_runtime||{};
+  $('ruleCount').textContent=`· ${rows.length} of ${(snap.rules||[]).length} shown · daemon active ${num(rt.active)} · policies ${num(rt.policies_active)} · catalog ${num(rt.catalog)}`;
   if(!rows.length){$('ruleTable').innerHTML='<div class="feed-empty">No rules loaded from configs/Rules.json.</div>';return}
-  let html='<table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Severity</th><th>Action</th><th>Layer</th></tr></thead><tbody>';
+  let html='<div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Severity</th><th>Action</th><th>Layer</th></tr></thead><tbody>';
   for(const r of rows){
-    html+=`<tr><td>${esc(r.rule_id||'—')}</td><td>${esc(r.name||'—')}</td><td class="small muted">${esc(r.category||'—')}</td>
+    html+=`<tr class="rule-row${String(r.rule_id)===editingRule?' sel':''}" data-rule="${esc(r.rule_id||'')}"><td class="mono">${esc(r.rule_id||'—')}</td><td>${esc(r.name||'—')}</td><td class="small muted">${esc(r.category||'—')}</td>
     <td><span class="chip ${sevClass(r.severity)}">${sevLabel(r.severity)}</span></td>
     <td class="small">${esc((r.action||'').toUpperCase())}</td><td class="small muted">${esc(r.layer||'—')}</td></tr>`;
   }
-  html+='</tbody></table>';$('ruleTable').innerHTML=html;
+  html+='</tbody></table></div>';$('ruleTable').innerHTML=html;
+  $('ruleTable').querySelectorAll('tr.rule-row').forEach(tr=>
+    tr.addEventListener('click',()=>loadRule(tr.getAttribute('data-rule'))));
+}
+
+// --- rules editor (CAPABILITY-MAP-001) ------------------------------------
+// The editor is a thin form over `aegisctl rules add|update|delete` plus a
+// reload: validation, file write and the daemon swap stay in one place.
+const SEVERITIES=['Low','Medium','High','Critical'];
+const RULE_ACTIONS=['Pass','Log','Alert','RateLimit','Block','Drop','Quarantine','Escalate'];
+let editingRule='',ruleMode='add';
+
+function fillRuleChoices(){
+  $('fSeverity').innerHTML=SEVERITIES.map(s=>`<option>${s}</option>`).join('');
+  $('fAction').innerHTML=RULE_ACTIONS.map(a=>`<option>${a}</option>`).join('');
+}
+function loadRule(id){
+  const r=((snap&&snap.rules)||[]).find(x=>String(x.rule_id)===String(id));
+  if(!r)return;
+  editingRule=String(r.rule_id);ruleMode='update';
+  $('fRuleId').value=r.rule_id||'';$('fRuleId').readOnly=true;
+  $('fName').value=r.name||'';$('fCategory').value=r.category||'';$('fLayer').value=r.layer||'';
+  $('fSeverity').value=r.severity||'Medium';$('fAction').value=r.action||'Alert';
+  $('fMatch').value=r.match_pattern||'';$('fRegex').value=r.regex_pattern||'';
+  $('ruleNote').textContent='editing '+r.rule_id+' — Save writes it, Reload pushes it live.';
+  if(snap)renderRules();
+}
+function newRule(){
+  editingRule='';ruleMode='add';
+  ['fRuleId','fName','fCategory','fLayer','fMatch','fRegex'].forEach(k=>$(k).value='');
+  $('fRuleId').readOnly=false;$('fSeverity').value='Medium';$('fAction').value='Alert';
+  $('ruleNote').textContent='new rule — a unique id, a name and at least one pattern are required.';
+  if(snap)renderRules();
+}
+function ruleForm(){
+  return {
+    rule_id:$('fRuleId').value.trim(),
+    name:$('fName').value.trim(),
+    category:$('fCategory').value.trim(),
+    layer:$('fLayer').value.trim(),
+    severity:$('fSeverity').value,
+    action:$('fAction').value,
+    match_pattern:$('fMatch').value,
+    regex_pattern:$('fRegex').value,
+  };
+}
+async function ruleMutation(op){
+  const rule=ruleForm();const id=rule.rule_id;
+  const note=$('ruleNote');
+  if(!id){note.textContent='rule id is required';return}
+  if(op!=='delete'&&!rule.name){note.textContent='name is required';return}
+  if(op!=='delete'&&!rule.match_pattern&&!rule.regex_pattern){note.textContent='a rule needs match_pattern or regex_pattern';return}
+  const ask=op==='delete'?('Delete rule '+id+' from configs/Rules.json?'):(op==='add'?('Add rule '+id+'?'):('Update rule '+id+'?'));
+  if(!window.confirm(ask)){note.textContent='cancelled';return}
+  note.textContent=op+' '+id+'…';
+  let res;
+  try{
+    const r=await fetch('/api/rules/mutate',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({op,id,rule,confirm:true})});
+    res=await r.json();
+  }catch(e){note.textContent='request failed: '+e;return}
+  if(res.ok&&res.result&&res.result.ok){
+    const rl=res.reload||{};
+    note.textContent=op+' '+id+' written · reload '+(rl.ok?'OK (exit '+rl.exit+')':'failed (exit '+(rl.exit??'?')+') — '+(rl.stderr||rl.stdout||'').slice(0,160));
+    editingRule='';ruleMode='add';refresh();
+  }else{
+    const why=(res.message||(res.result&&(res.result.stderr||res.result.stdout))||res.error||'refused');
+    note.textContent=op+' refused: '+String(why).slice(0,300)+(res.cli?(' · '+res.cli):'');
+  }
+}
+
+let sessionDoc=null,capsDoc=null;
+function applyRoleGates(){
+  const admin=!!(sessionDoc&&sessionDoc.elevated);
+  ['ruleSave','ruleNew','ruleDelete','ruleReload','sensorBind','sensorAuto'].forEach(id=>{
+    const b=$(id);if(b)b.disabled=!admin;
+  });
+}
+function renderRole(){
+  if(!sessionDoc)return;
+  const el=$('hdrRole');if(!el)return;
+  el.textContent=sessionDoc.role_label||'USER';
+  el.className='pill lg '+(sessionDoc.elevated?'ok':'warn');
+  el.title=sessionDoc.note||'';
+}
+async function refreshSession(){
+  try{const r=await fetch('/api/session',{cache:'no-store'});
+    if(r.ok){sessionDoc=await r.json();renderRole();applyRoleGates();renderOperations()}}catch(e){}
+}
+async function refreshCapabilities(){
+  try{const r=await fetch('/api/capabilities',{cache:'no-store'});
+    if(r.ok){capsDoc=await r.json();renderOperations()}}catch(e){}
+}
+function renderOperations(){
+  if(!capsDoc)return;
+  const s=capsDoc.session||{};
+  $('opsMeta').textContent='· '+(s.role_label||'unknown')+' session · '+(capsDoc.groups||[]).reduce((a,g)=>a+(g.items||[]).length,0)+' capabilities';
+  $('opsSession').innerHTML='<b>'+esc(s.role_label||'UNKNOWN')+'</b> · account <span class="mono">'+esc(s.account||'—')+'</span> · '+esc(s.note||'');
+  let html='';
+  for(const g of capsDoc.groups||[]){
+    html+=`<div class="h3">${esc(g.name)}</div><div class="tbl-wrap"><table><thead><tr><th>Action</th><th>Role</th><th>Console surface</th><th>Command</th></tr></thead><tbody>`;
+    for(const it of g.items){
+      html+=`<tr><td><b>${esc(it.label)}</b><div class="small muted">${esc(it.detail||'')}</div></td>
+        <td><span class="pill ${it.role==='privileged'?'warn':'ok'}">${it.role==='privileged'?'PRIVILEGED':'READ'}</span></td>
+        <td class="small muted">${esc(it.panel||'shell only')}</td>
+        <td class="mono">${esc(it.cli)}</td></tr>`;
+    }
+    html+='</tbody></table></div>';
+  }
+  $('opsGroups').innerHTML=html;
 }
 
 function kv(pairs){return pairs.map(([k,v,cls])=>`<div><span>${esc(k)}</span> <span class="${cls||''}">${v}</span></div>`).join('')}
@@ -961,14 +1236,14 @@ function kernelFeedTable(title,feed,byHash){
   const meta=`${num(feed.records_returned)} of ${num(feed.records_matched)} matched · ring ${num(feed.ring_records)} retained · integrity ${esc(feed.integrity)}${feed.truncated?' · truncated (older page of window)':''}`;
   if(!recs.length)return `<div class="feed-empty">${esc(title)} — ${meta}<br>No retained records for this source in the current ring window.</div>`;
   let html=`<div class="small muted" style="margin:10px 0 4px">${esc(title)} — ${meta}</div>`;
-  html+='<table><thead><tr><th>Seq</th><th>Event</th><th>Rule</th><th>Payload</th><th>Verified</th></tr></thead><tbody>';
+  html+='<div class="tbl-wrap"><table><thead><tr><th>Seq</th><th>Event</th><th>Rule</th><th>Payload</th><th>Verified</th></tr></thead><tbody>';
   for(const r of recs){
     html+=`<tr><td class="small">${num(r.record_seq)}</td><td class="small">${num(r.event_id)}</td>
       <td class="small">${ruleCell(r.rule_id,byHash)}</td>
       <td class="small">${r.payload_len?num(r.payload_len)+' B':'—'}</td>
       <td>${r.verified?'<span class="pill ok">YES</span>':'<span class="pill bad">NO</span>'}</td></tr>`;
   }
-  return html+'</tbody></table>';
+  return html+'</tbody></table></div>';
 }
 let kernelDoc=null;
 function renderKernel(){
@@ -997,6 +1272,56 @@ function renderKernel(){
     +kernelFeedTable('File/process records (file_sensor · minifilter)',feeds.file,byHash)
     +`<div class="small muted" style="margin-top:6px">Records newest-first from the retained forensic window${age}.</div>`;
 }
+function renderQueue(){
+  const q=snap.queue||{};const src=q.by_source||[];
+  if(!src.length){$('queueTable').innerHTML='<div class="feed-empty">queue.stats unavailable — no per-source counters in this snapshot.</div>';return}
+  const total=src.reduce((a,s)=>a+Number(s.pushed||0),0)||1;
+  const rows=src.slice().sort((a,b)=>Number(b.pushed||0)-Number(a.pushed||0));
+  let html='<div class="tbl-wrap"><table><thead><tr><th>Source</th><th>Ordinal</th><th>Pushed</th><th>Dropped</th><th>Active</th><th>Share</th></tr></thead><tbody>';
+  for(const s of rows){
+    const pct=(Number(s.pushed||0)/total*100).toFixed(1);
+    html+=`<tr><td>${esc(s.name||'—')}</td><td class="mono muted">${num(s.ordinal)}</td>
+      <td class="mono">${num(s.pushed)}</td><td class="mono ${Number(s.dropped)>0?'warn':''}">${num(s.dropped)}</td>
+      <td class="mono">${num(s.active)}</td><td class="small muted">${pct}%</td></tr>`;
+  }
+  html+='</tbody></table></div>';
+  html+=`<div class="small muted" style="margin-top:8px">depth ${num(q.depth)} (peak ${num(q.depth_peak)}) · queue size ${num(q.queue_size)} · pushed ${num(q.pushed_total)} · dropped ${num(q.dropped_total)}</div>`;
+  $('queueTable').innerHTML=html;
+}
+
+function renderCorrelation(){
+  const x=snap.xdr||{};const hn=x.host_net||{};const inc=x.incidents||[];
+  const attempts=Number(hn.join_attempts||0),joined=Number(hn.joined||0);
+  const rate=attempts?((joined/attempts)*100).toFixed(2)+'%':'—';
+  $('xdrMeta').textContent=[x.xdr_scope?('scope '+x.xdr_scope):'',x.started?('since '+relTime(x.started)):''].filter(Boolean).join(' · ');
+  let cards='<div class="cards">';
+  cards+=kpi('Network peers seen',num(hn.network_seen),'','host-side peers offered for joining');
+  cards+=kpi('Join attempts',num(attempts),'',(joined?num(joined)+' joined':'no joins yet')+' · rate '+rate);
+  cards+=kpi('Join misses',num(hn.join_misses),Number(hn.join_misses)>0?'warn':'ok','peers with no host-side evidence');
+  cards+=kpi('Pending / deferred',`${num(hn.pending)} / ${num(hn.deferred)}`,'','waiting for the other side of the pair');
+  cards+=kpi('Advisory records',num(x.advisories_total),'',`evidence ${num(x.evidence_total)} · dropped ${num(x.observations_dropped)}`);
+  cards+=kpi('Receipts',num(x.receipts_recorded),'',`skipped ${num(x.receipts_skipped)} · failed ${num(x.receipts_failed)}`);
+  cards+='</div>';
+  $('xdrCards').innerHTML=cards;
+  if(!inc.length){$('xdrTable').innerHTML='<div class="feed-empty">No correlated incidents yet — this fills when the same entity appears in both host and network evidence.</div>';return}
+  let html='<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Entity</th><th>Severity</th><th>Confidence</th><th>Evidence</th><th>Sources</th><th>Decided</th></tr></thead><tbody>';
+  for(const i of inc){
+    const ent=String(i.entity||'—');const fam=ent.startsWith('v6:')?'IPv6':(ent.startsWith('v4:')?'IPv4':'');
+    const name=ent.replace(/^v[46]:/,'');
+    const sev=Number(i.severity);
+    const sevCls=sev>=4?'low':(sev===3?'medium':(sev===2?'high':'critical'));
+    html+=`<tr><td class="mono muted">${num(i.id)}</td>
+      <td class="mono">${esc(name)}${fam?` <span class="small muted">${fam}</span>`:''}</td>
+      <td><span class="chip sev-${sevCls}" title="daemon severity code ${sev}">${sev}</span></td>
+      <td class="mono">${num(i.confidence)}</td>
+      <td class="mono">${num(i.evidence)}</td>
+      <td class="small muted">${esc((i.source_categories||[]).join(' + ')||'—')} (${num(i.distinct_sources)}/${num(i.source_categories_used)})</td>
+      <td class="small muted">${fmtTime(i.decision_made_ms)}<div class="muted">${relTime(i.decision_made_ms)}</div></td></tr>`;
+  }
+  html+='</tbody></table></div>';
+  $('xdrTable').innerHTML=html;
+}
+
 async function refreshKernel(){
   try{
     const r=await fetch('/api/kernel',{cache:'no-store'});
@@ -1046,13 +1371,28 @@ async function bindSensor(iface){
 }
 $('sensorBind').addEventListener('click',()=>bindSensor($('sensorPick').value));
 $('sensorAuto').addEventListener('click',()=>bindSensor('auto'));
+$('ruleSave').addEventListener('click',()=>ruleMutation(ruleMode));
+$('ruleNew').addEventListener('click',newRule);
+$('ruleDelete').addEventListener('click',()=>ruleMutation('delete'));
+$('ruleReload').addEventListener('click',async()=>{
+  const note=$('ruleNote');note.textContent='reloading rules…';
+  try{
+    const r=await fetch('/api/rules/reload',{method:'POST'});
+    const doc=await r.json();
+    const res=doc.result||{};
+    note.textContent=r.ok?('reload OK (exit '+res.exit+') · '+(res.stdout||'').slice(0,180).replace(/\\s+/g,' ')):('reload refused: '+(doc.message||res.stderr||doc.error||''));
+  }catch(e){note.textContent='reload failed: '+e}
+  refresh();
+});
+['fRuleId','fName','fCategory','fLayer','fMatch','fRegex'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='fRuleId')$('fRuleId').value=$('fRuleId').value.toUpperCase()}));
+fillRuleChoices();
 setInterval(refreshSensor,5000);
 refreshSensor();
 
 function render(){
   if(!snap)return;
   mode='online';
-  renderHeader();renderBanner();renderOverview();renderFeed();renderAlerts();renderKernel();renderRules();renderEnforcement();renderSystem();renderComponents();renderSensor();
+  renderHeader();renderBanner();renderOverview();renderFeed();renderAlerts();renderKernel();renderQueue();renderCorrelation();renderRules();renderEnforcement();renderSystem();renderComponents();renderSensor();
 }
 
 async function refresh(){
@@ -1071,7 +1411,21 @@ async function refresh(){
 
 setInterval(refresh,REFRESH_MS);
 ['q','sevFilter','stFilter','confirmedOnly','ruleQ'].forEach(id=>$(id).addEventListener('input',()=>{if(snap){renderFeed();if(id==='ruleQ')renderRules()}}));
+refreshSession();
+refreshCapabilities();
 refresh();
+
+// Scroll spy: the nav reflects which panel the operator is reading.
+const NAV_IDS=['overview','sensor','detection','correlation','alerts','kernel','rules','enforcement','operations','system'];
+function syncNav(){
+  let current=NAV_IDS[0];
+  for(const id of NAV_IDS){const el=$(id);if(!el)continue;if(el.getBoundingClientRect().top<=140)current=id}
+  document.querySelectorAll('#nav a').forEach(a=>{
+    a.classList.toggle('active',a.getAttribute('href')==='#'+current);
+  });
+}
+window.addEventListener('scroll',syncNav,{passive:true});
+syncNav();
 
 // WEB-002: kernel record pages are heavy (one ~4s forensics.list page per
 // source) and 60s-cached server-side -- fetched on their own slow cadence,
@@ -1107,6 +1461,77 @@ def api_sensor_bind():
     result = _bind_sensor(iface)
     ok = bool(result.get("ok", True)) and not result.get("error")
     return jsonify({"requested": iface, "result": result}), (200 if ok else 403)
+
+
+@app.get("/api/session")
+def api_session():
+    return jsonify({"schema": "aegis.session.v1", **capabilities.session()})
+
+
+@app.get("/api/capabilities")
+def api_capabilities():
+    # CAPABILITY-MAP-001: the console's own action map, generated from the
+    # same rows the suite pins against the CLI.
+    return jsonify(
+        {
+            "schema": "aegis.capabilities.v1",
+            "session": capabilities.session(),
+            "groups": [
+                {"name": label, "items": rows}
+                for label, rows in capabilities.by_group()
+            ],
+        }
+    )
+
+
+@app.post("/api/rules/mutate")
+def api_rules_mutate():
+    body = request.get_json(silent=True) or {}
+    op = str(body.get("op", "")).lower()
+    if op not in {"add", "update", "delete"}:
+        return jsonify({"ok": False, "error": "bad_op", "message": "op must be add, update or delete"}), 400
+    rule_in = body.get("rule") if isinstance(body.get("rule"), dict) else {}
+    rule_id = str(body.get("id") or rule_in.get("rule_id") or "").strip()
+    if not rule_id:
+        return jsonify({"ok": False, "error": "missing_id", "message": "rule_id is required"}), 400
+    # RULES-WRITE-001: a rules change is never a single click. The browser
+    # must echo confirm:true after showing the operator what will change.
+    if body.get("confirm") is not True:
+        return jsonify(
+            {
+                "ok": False,
+                "error": "confirmation_required",
+                "message": "send confirm: true once the change has been reviewed",
+            }
+        ), 400
+    refusal = _admin_gate(f"aegisctl rules {op} --id {rule_id}")
+    if refusal is not None:
+        return jsonify(refusal), 403
+    args = ["rules", op, "--id", rule_id]
+    if op != "delete":
+        rule = _clean_rule(rule_in)
+        rule["rule_id"] = rule_id
+        if not rule.get("name"):
+            return jsonify({"ok": False, "error": "missing_name", "message": "a rule needs a name"}), 400
+        args += ["--rule-json", json.dumps(rule, ensure_ascii=False)]
+    result = _run_cli(args)
+    reload_result = _run_cli(["rules", "reload"]) if result.get("ok") else None
+    payload = {
+        "schema": "aegis.rules.mutation.v1",
+        "op": op,
+        "rule_id": rule_id,
+        "result": result,
+        "reload": reload_result,
+    }
+    return jsonify(payload), (200 if result.get("ok") else 409)
+
+
+@app.post("/api/rules/reload")
+def api_rules_reload():
+    refusal = _admin_gate("aegisctl rules reload")
+    if refusal is not None:
+        return jsonify(refusal), 403
+    return jsonify({"schema": "aegis.rules.reload.v1", "result": _run_cli(["rules", "reload"])})
 
 
 @app.get("/api/kernel")

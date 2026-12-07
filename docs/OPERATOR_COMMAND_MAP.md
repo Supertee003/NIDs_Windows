@@ -70,6 +70,39 @@ rebuilds (`build_truth.json`), `scripts/run_*` kit/canary runners,
 `check_summary.py`, `check_evidence.py`, EVIDENCE_INDEX.json,
 `metrics` + `events stats` as numbers.
 
+## Web operator console (`http://127.0.0.1:5000`) and its CLI twins
+
+The console is a projection, never a second engine: every action it offers
+runs the `aegisctl` command in the right column through the same entry point.
+The row set lives in `tools/aegisctl/web_dashboard/capabilities.py` and is
+served at `/api/capabilities`; `tests/tools/test_web_dashboard.py` fails if a
+row names a subcommand that does not exist.
+
+| Console surface | Role | Command it projects |
+|---|---|---|
+| Overview cards | read | `aegisctl status --json`, `aegisctl snapshot`, `aegisctl metrics --json` |
+| Sensor bar (adapters + bind) | privileged | `aegisctl sensor list --json` / `aegisctl sensor bind <adapter>` |
+| Detection feed | read | `aegisctl events tail --json`, `aegisctl incidents list --json` |
+| Correlation (XDR) | read | `aegisctl xdr list --json` |
+| Local alerts | read | `aegisctl alerts` |
+| Kernel sensors + queue by source | read | `aegisctl queue --json`, `aegisctl forensics list` |
+| Rules table + editor | read / privileged | `aegisctl rules list`, `rules validate`, `rules add\|update\|delete`, `rules reload` |
+| Enforcement panel | read | `aegisctl enforce status`, `aegisctl policy list` |
+| Operations map | read | `/api/capabilities` (one row per command below) |
+| System panel | read | `aegisctl status --json`, `aegisctl components --json`, `aegisctl forensics verify --json` |
+
+Role model: the daemon decides from the impersonated client token
+(`src/control/authorization.zig`), so an elevated console session is
+`privileged` and anything else is `read`. The browser form gates on the same
+fact (`/api/session` reports the console's own token) and, when it refuses,
+prints the CLI command to run from an administrator shell instead.
+
+Rule editing is a two-step path by design: `rules add|update|delete` validate
+and atomically rewrite `configs/Rules.json`, then `rules reload` swaps the live
+set in the daemon and reports the new generation. The console performs both and
+shows the exit status of each, so a written-but-not-reloaded rule is visible
+rather than assumed.
+
 ## Look-alike pairs (why both exist)
 
 - `status` / `health` / `diagnose` / `readiness`: four depths of the

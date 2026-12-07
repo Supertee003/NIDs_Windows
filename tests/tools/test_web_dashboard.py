@@ -19,6 +19,7 @@ runs against the deployed daemon, not here.
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -452,3 +453,127 @@ def test_index_page_labels_fp_marks_as_advisory():
     html = app_module.app.test_client().get("/").get_data(as_text=True)
     assert "FP marks (advisory)" in html
     assert "no detection effect" in html
+
+
+# --- CAPABILITY-MAP-001 / RULES-WRITE-001 --------------------------------
+# The console's action surface must be the CLI's surface: a dashboard button
+# with no `aegisctl` command behind it would be a second, drifting engine.
+
+
+def _aegisctl_subcommands() -> set:
+    import re
+    import subprocess
+
+    proc = subprocess.run(
+        [sys.executable, "tools/aegisctl.py", "--help"],
+        cwd=str(TOOLS_DIR.parent), capture_output=True, text=True, timeout=60,
+    )
+    assert proc.returncode == 0, proc.stderr[-400:]
+    # argparse wraps the choice list across lines, so collapse whitespace
+    # before matching the {a,b,c} block (a wrapped list would otherwise
+    # match only its last fragment and pass the check vacuously).
+    flat = re.sub(r"\s+", "", proc.stdout)
+    matches = re.findall(r"\{([a-z,-]+)\}", flat)
+    assert matches, proc.stdout[:400]
+    return set(max(matches, key=len).split(","))
+
+
+def test_every_capability_names_a_real_cli_subcommand():
+    from aegisctl.web_dashboard import capabilities
+
+    known = _aegisctl_subcommands()
+    unknown = []
+    for row in capabilities.CAPABILITIES:
+        cli = row["cli"]
+        if cli.startswith("aegisctl "):
+            sub = cli.split()[1]
+            if sub not in known:
+                unknown.append((row["id"], sub))
+        elif not cli.startswith(("python tools/", "sc.exe ")):
+            unknown.append((row["id"], cli))
+    assert not unknown, unknown
+
+
+def test_capability_roles_are_the_two_real_roles():
+    from aegisctl.web_dashboard import capabilities
+
+    roles = {row["role"] for row in capabilities.CAPABILITIES}
+    assert roles == {"read", "privileged"}
+    grouped = dict(capabilities.by_group())
+    assert "Observe" in grouped and "Administer" in grouped
+
+
+def test_session_reports_the_console_own_privilege():
+    from aegisctl.web_dashboard import capabilities
+
+    client = app_module.app.test_client()
+    body = client.get("/api/session").get_json()
+    assert body["schema"] == "aegis.session.v1"
+    assert body["elevated"] is capabilities.is_elevated()
+    assert body["role"] == ("privileged" if body["elevated"] else "read")
+    assert body["role_label"] in {"ADMINISTRATOR", "USER"}
+    # The refusal path must say how to do it from a shell.
+    if not body["elevated"]:
+        refusal = app_module._admin_gate("aegisctl rules reload")
+        assert refusal["error"] == "elevation_required"
+        assert refusal["cli"] == "aegisctl rules reload"
+
+
+def test_rules_mutation_requires_confirmation():
+    client = app_module.app.test_client()
+    body = client.post("/api/rules/mutate", json={"op": "update", "id": "R0056", "rule": {"name": "x"}}).get_json()
+    assert body["error"] == "confirmation_required"
+
+
+def test_rules_mutation_requires_an_id():
+    client = app_module.app.test_client()
+    body = client.post("/api/rules/mutate", json={"op": "delete", "confirm": True}).get_json()
+    assert body["error"] == "missing_id"
+
+
+def test_rules_mutation_refuses_without_elevation(monkeypatch):
+    monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: False)
+    client = app_module.app.test_client()
+    body = client.post(
+        "/api/rules/mutate",
+        json={"op": "delete", "id": "R0056", "confirm": True},
+    ).get_json()
+    assert body["error"] == "elevation_required"
+    assert body["cli"].startswith("aegisctl rules delete")
+
+
+def test_rules_mutation_delegates_to_the_cli(monkeypatch):
+    """Privileged path: the console shells out to the same entry point."""
+    calls: list[list[str]] = []
+
+    def fake_run(args, timeout=45.0):
+        calls.append(args)
+        return {"ok": True, "exit": 0, "stdout": "ok", "stderr": ""}
+
+    monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: True)
+    monkeypatch.setattr(app_module, "_run_cli", fake_run)
+    client = app_module.app.test_client()
+    response = client.post(
+        "/api/rules/mutate",
+        json={
+            "op": "add",
+            "id": "R9001",
+            "confirm": True,
+            "rule": {
+                "name": "test rule",
+                "severity": "High",
+                "action": "Alert",
+                "match_pattern": "TEST_ONLY",
+                "bogus_field": "ignored",
+                "target_ports": [80],
+            },
+        },
+    )
+    assert response.status_code == 200
+    assert calls[0][:3] == ["rules", "add", "--id"]
+    assert calls[0][3] == "R9001"
+    payload = json.loads(calls[0][5])
+    assert payload["rule_id"] == "R9001"
+    assert payload["match_pattern"] == "TEST_ONLY"
+    assert "bogus_field" not in payload  # browser cannot widen the schema
+    assert calls[1] == ["rules", "reload"]  # file write then live swap
