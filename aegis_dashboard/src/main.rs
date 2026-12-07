@@ -306,6 +306,28 @@ const SERVICE_LOG_PATH: &str = r"C:\Windows\System32\logs\aegis_core.ndjson";
 #[cfg(not(windows))]
 const SERVICE_LOG_PATH: &str = "/var/log/aegis_core.ndjson";
 
+/// DISPLAY-LIVE-001: the installed runtime writes its canonical evidence log
+/// to an absolute directory (`core/log_paths.zig` — owner decision 2026-11-30),
+/// and the aggregator honours `AEGIS_LOG_DIR`. Before this candidate existed the
+/// dashboard resolved only the System32-relative and repo-relative paths, so on
+/// the real host it tailed a file that no component writes: the display showed
+/// old lines while the service logged 9 MB to D:\AEGIS\logs.
+#[cfg(windows)]
+const DEPLOY_LOG_DIR: &str = r"D:\AEGIS\logs";
+#[cfg(not(windows))]
+const DEPLOY_LOG_DIR: &str = "/var/lib/aegis/logs";
+
+/// Deployment log directory, `AEGIS_LOG_DIR` first (same variable the Go
+/// aggregator reads), then the compiled default.
+fn deploy_log_dir() -> PathBuf {
+    if let Ok(dir) = std::env::var("AEGIS_LOG_DIR") {
+        if !dir.trim().is_empty() {
+            return PathBuf::from(dir);
+        }
+    }
+    PathBuf::from(DEPLOY_LOG_DIR)
+}
+
 /// F3: newest existing candidate wins; the CWD-relative default is the
 /// fallback so a bare checkout behaves exactly as before.
 fn resolve_log_path(candidates: &[std::path::PathBuf]) -> std::path::PathBuf {
@@ -371,6 +393,7 @@ impl AegisDashboard {
             log_path: resolve_log_path(&[
                 std::path::PathBuf::from(SERVICE_LOG_PATH),
                 base.join("logs").join("aegis_core.ndjson"),
+                deploy_log_dir().join("aegis_core.ndjson"),
             ]),
             // The daemon and aegisctl share this canonical rules location.
             rules_path: base.join("configs").join("Rules.json"),
