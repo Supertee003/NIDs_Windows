@@ -636,9 +636,37 @@ def cmd_sensor(args) -> int:
         if not iface:
             print("sensor bind requires an adapter name or a unique description fragment")
             return 2
-        return _print_control_query(
-            "sensor.bind", as_json=getattr(args, "json", True), payload={"iface": iface}
-        )
+        from aegisctl.client import AegisCtlError, AegisClient
+
+        as_json = getattr(args, "json", True)
+        try:
+            response = AegisClient(transport=getattr(args, "transport", "pipe")).send(
+                "sensor.bind", {"iface": iface}
+            )
+        except AegisCtlError as exc:
+            print(json.dumps({"ok": False, "error": str(exc)}, sort_keys=True) if as_json else f"sensor.bind failed: {exc}")
+            return 3
+        # The daemon decides (SENSOR-BIND-002); surface its own reason rather
+        # than a generic "control query failed" that hides a privilege gate.
+        if not response.get("ok", False):
+            data = response.get("data") if isinstance(response.get("data"), dict) else {}
+            refusal = {
+                "ok": False,
+                "code": response.get("code", "SENSOR_BIND_FAILED"),
+                "state": response.get("state", ""),
+                "message": data.get("message", ""),
+                "iface": iface,
+            }
+            if as_json:
+                print(json.dumps(refusal, indent=2, sort_keys=True))
+            else:
+                print(f"{refusal['code']}: {refusal['message'] or 'sensor.bind refused'}", file=sys.stderr)
+            return 1
+        if as_json:
+            print(json.dumps(response, indent=2, sort_keys=True))
+        else:
+            print(f"[OK] sensor.bind accepted: {iface}")
+        return 0
     return _print_control_query("sensor.adapters", as_json=getattr(args, "json", True))
 
 

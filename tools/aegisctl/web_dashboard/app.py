@@ -15,6 +15,11 @@ Data sources (all read-only):
 
 This module never mutates host state. Privileged actions stay in the control
 plane behind the Rust PEP; the UI only projects what the backend attests.
+
+The single exception is acquisition binding (SENSOR-BIND-002): moving the
+packet sensor between adapters changes *what is watched*, never what the host
+does. It still goes through the control plane's privileged-role gate, so the
+web layer can only request it — the daemon decides.
 """
 from __future__ import annotations
 
@@ -23,7 +28,9 @@ import time
 from pathlib import Path
 from typing import Any, Iterator
 
-from flask import Flask, Response, jsonify, render_template_string
+from flask import Flask, Response, jsonify, render_template_string, request
+
+from ..client import AegisClient
 
 from ..api.control_api import get_health_payload, load_rules, query_control
 from ..components import components_status
@@ -84,6 +91,19 @@ ENFORCEMENT_CLAIM_STATUSES = (
 def _read(command: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
     result = query_control(command, payload or {})
     return result if isinstance(result, dict) else {}
+
+
+def _bind_sensor(iface: str) -> dict[str, Any]:
+    """Ask the control plane to rebind acquisition. The daemon decides.
+
+    A refusal (insufficient privilege, unknown adapter) is a result, never an
+exception the UI turns into a silent success.
+    """
+    try:
+        result = AegisClient().send("sensor.bind", {"iface": iface})
+    except Exception as exc:  # noqa: BLE001 - surface the daemon's own reason
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    return result if isinstance(result, dict) else {"ok": False, "error": "empty response"}
 
 
 def _record_to_incident(raw: dict[str, Any]) -> dict[str, Any]:
@@ -593,6 +613,9 @@ tr:last-child td{border-bottom:none}
 .controls input[type=search]{flex:1;min-width:180px;background:#0d151c;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:7px 10px;font-size:13px}
 .controls select{background:#0d151c;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:6px 8px;font-size:12.5px}
 .controls label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.controls button{background:#1b2831;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:6px 12px;font-size:12.5px;cursor:pointer}
+.controls button:hover{background:#23343f}
+.controls button.primary{border-color:var(--ok);color:var(--ok)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
 .dot.on{background:var(--ok)}.dot.retry{background:var(--warn);animation:blink 1s infinite}.dot.off{background:var(--bad)}
 @keyframes blink{50%{opacity:.35}}
@@ -622,6 +645,16 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:26px}
   <div id="banner" class="banner"></div>
 
   <div id="overview"></div>
+
+  <div id="sensor" class="panel">
+    <h2>Packet Sensor <span class="muted small" id="sensorBound">bound: —</span></h2>
+    <div class="controls">
+      <select id="sensorPick"></select>
+      <button id="sensorBind" class="primary">Bind</button>
+      <button id="sensorAuto">Auto</button>
+      <span class="small muted" id="sensorNote">Rebinding changes acquisition only — the service keeps running and no host effect is involved. Needs an elevated operator session.</span>
+    </div>
+  </div>
 
   <div id="detection" class="panel">
     <h2>Detection Feed <span class="muted small" id="feedMeta"></span></h2>
@@ -973,6 +1006,41 @@ async function refreshKernel(){
   if(snap)renderKernel();
 }
 
+let sensorDoc=null;
+function adapterLabel(a){
+  const s=(a.name||'').replace(String.fromCharCode(92)+'Device'+String.fromCharCode(92)+'NPF_','');
+  return (a.description||s)+' ['+s+']';
+}
+async function refreshSensor(){
+  try{
+    const r=await fetch('/api/sensor',{cache:'no-store'});
+    if(r.ok){sensorDoc=await r.json();renderSensor()}
+  }catch(e){/* boundary stays as last known */}
+}
+function renderSensor(){
+  if(!sensorDoc)return;
+  const sel=$('sensorPick');const cur=sel.value;
+  sel.innerHTML='';
+  (sensorDoc.adapters||[]).forEach(a=>{const o=document.createElement('option');o.value=a.name;o.textContent=adapterLabel(a);sel.appendChild(o)});
+  if(cur)sel.value=cur;
+  const bound=sensorDoc.bound||'auto';
+  $('sensorBound').textContent='bound: '+bound+(sensorDoc.desired&&sensorDoc.desired!==sensorDoc.bound?' → '+sensorDoc.desired:'');
+}
+async function bindSensor(iface){
+  const note=$('sensorNote');note.textContent='requesting '+iface+'…';
+  try{
+    const r=await fetch('/api/sensor/bind',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({iface})});
+    const doc=await r.json();
+    const res=doc.result||{};
+    note.textContent=r.ok?('accepted: '+(res.accepted||iface)):('refused: '+(res.error||JSON.stringify(res)));
+  }catch(e){note.textContent='bind failed: '+e}
+  refreshSensor();
+}
+$('sensorBind').addEventListener('click',()=>bindSensor($('sensorPick').value));
+$('sensorAuto').addEventListener('click',()=>bindSensor('auto'));
+setInterval(refreshSensor,5000);
+refreshSensor();
+
 function render(){
   if(!snap)return;
   mode='online';
@@ -1014,6 +1082,23 @@ def index() -> str:
 @app.get("/api/snapshot")
 def api_snapshot():
     return jsonify(snapshot())
+
+
+@app.get("/api/sensor")
+def api_sensor():
+    data = _read("sensor.adapters")
+    if not data:
+        return jsonify({"adapters": [], "bound": "", "desired": "", "error": "control plane unavailable"})
+    return jsonify(data)
+
+
+@app.post("/api/sensor/bind")
+def api_sensor_bind():
+    body = request.get_json(silent=True) or {}
+    iface = str(body.get("iface", "")).strip()
+    result = _bind_sensor(iface)
+    ok = bool(result.get("ok", True)) and not result.get("error")
+    return jsonify({"requested": iface, "result": result}), (200 if ok else 403)
 
 
 @app.get("/api/kernel")

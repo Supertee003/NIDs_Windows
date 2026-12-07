@@ -38,6 +38,17 @@ $targetHash = (Get-FileHash $target -Algorithm SHA256).Hash
 $noseSourceHash = (Get-FileHash $SourceNose -Algorithm SHA256).Hash
 $noseTargetHash = (Get-FileHash $noseTarget -Algorithm SHA256).Hash
 
+# SENSOR-BIND-003: a machine-wide AEGIS_NOSE_IFACE that names loopback is a
+# lab self-test that outlived its test; it survives reboots and every service
+# restart, so it must be removed rather than worked around.
+$envPin = [Environment]::GetEnvironmentVariable('AEGIS_NOSE_IFACE', 'Machine')
+$clearedPin = $false
+if ($envPin -and ($envPin -match '(?i)loopback')) {
+    [Environment]::SetEnvironmentVariable('AEGIS_NOSE_IFACE', $null, 'Machine')
+    $clearedPin = $true
+    Write-Output "[swap] cleared machine AEGIS_NOSE_IFACE=$envPin (loopback lab pin)"
+}
+
 Write-Output "[swap] service -> START"
 Start-Service AegisNids
 Start-Sleep -Seconds 10
@@ -82,6 +93,7 @@ $record = [ordered]@{
     backup_dir          = $ev
     retired_sensor_pids = $retired
     service_status      = $svc.Status.ToString()
+    cleared_loopback_env_pin = $clearedPin
     nose_interface_loopback = $loopback
     nose_last_interface_id  = $ifaceId
     go_subsystem_pid        = $goPid
