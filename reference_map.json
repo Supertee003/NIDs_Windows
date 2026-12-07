@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T18:55:30.340011+00:00",
+  "generated_at": "2026-12-07T19:19:20.373271+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4686,
+  "total_files": 4688,
   "by_role": {
     "documentation": 706,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
     "rust-build": 4,
-    "source": 2486,
+    "source": 2487,
     "architecture-decision": 13,
-    "test-artifact": 537,
+    "test-artifact": 538,
     "config-data": 88,
     "step-document": 2,
     "go-source": 8,
@@ -18468,6 +18468,10 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/tools/test_policy_signing.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
     "tests/tools/test_ps1_routes.py": {
       "class": "canonical-test",
       "role": "test-artifact"
@@ -18681,6 +18685,10 @@
       "role": "source"
     },
     "tools/aegisctl/graph.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tools/aegisctl/policy_signing.py": {
       "class": "canonical-source",
       "role": "source"
     },

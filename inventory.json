@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T18:55:30.332703+00:00",
+  "generated_at": "2026-12-07T19:19:20.362765+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4686,
+  "total_files": 4688,
   "by_class": {
     "canonical-docs": 721,
     "canonical-build": 482,
     "unclassified": 34,
-    "canonical-source": 2790,
-    "canonical-test": 537,
+    "canonical-source": 2791,
+    "canonical-test": 538,
     "canonical-config": 88,
     "legacy": 34
   },
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 753020
+      "size": 753019
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -27219,6 +27219,12 @@
       "size": 5408
     },
     {
+      "path": "tests/tools/test_policy_signing.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 4864
+    },
+    {
       "path": "tests/tools/test_ps1_routes.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -27543,6 +27549,12 @@
       "size": 6549
     },
     {
+      "path": "tools/aegisctl/policy_signing.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 7682
+    },
+    {
       "path": "tools/aegisctl/utils.py",
       "class": "canonical-source",
       "role": "source",
@@ -27552,19 +27564,19 @@
       "path": "tools/aegisctl/web_dashboard/app.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 100321
+      "size": 100526
     },
     {
       "path": "tools/aegisctl/web_dashboard/capabilities.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 11875
+      "size": 12575
     },
     {
       "path": "tools/aegisctl.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 129079
+      "size": 132997
     },
     {
       "path": "tools/audit_kernel_runtime.py",
