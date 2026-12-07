@@ -1,14 +1,14 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T16:45:30.156299+00:00",
+  "generated_at": "2026-12-07T17:22:16.548731+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4685,
+  "total_files": 4686,
   "by_class": {
     "canonical-docs": 721,
     "canonical-build": 482,
     "unclassified": 34,
-    "canonical-source": 2789,
+    "canonical-source": 2790,
     "canonical-test": 537,
     "canonical-config": 88,
     "legacy": 34
@@ -4620,7 +4620,7 @@
       "path": "docs/OPERATOR_COMMAND_MAP.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8687
+      "size": 10775
     },
     {
       "path": "docs/OWNER-ACTIONS.md",
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 752863
+      "size": 752862
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -27126,7 +27126,7 @@
       "path": "tests/tools/test_command_map.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 1479
+      "size": 1843
     },
     {
       "path": "tests/tools/test_components.py",
@@ -27276,7 +27276,7 @@
       "path": "tests/tools/test_web_dashboard.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 19439
+      "size": 24155
     },
     {
       "path": "tests/typescript/test_06_typescript_policy.py",
@@ -27552,7 +27552,13 @@
       "path": "tools/aegisctl/web_dashboard/app.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 61548
+      "size": 84384
+    },
+    {
+      "path": "tools/aegisctl/web_dashboard/capabilities.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11875
     },
     {
       "path": "tools/aegisctl.py",

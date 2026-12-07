@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T16:45:30.163215+00:00",
+  "generated_at": "2026-12-07T17:22:16.557968+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4685,
+  "total_files": 4686,
   "by_role": {
     "documentation": 706,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
     "rust-build": 4,
-    "source": 2485,
+    "source": 2486,
     "architecture-decision": 13,
     "test-artifact": 537,
     "config-data": 88,
@@ -18689,6 +18689,10 @@
       "role": "source"
     },
     "tools/aegisctl/web_dashboard/app.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tools/aegisctl/web_dashboard/capabilities.py": {
       "class": "canonical-source",
       "role": "source"
     },
