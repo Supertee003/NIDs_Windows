@@ -17,6 +17,7 @@ docs/runtime/LOCAL_RUNBOOK.md, observes its lifecycle, and stops it.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -40,6 +41,81 @@ from tests.runtime.conftest import (
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 IS_WINDOWS = sys.platform == "win32"
+
+# The installed core runs as a service and owns the single control-pipe
+# instance, so a second core can never reach RUNNING while it is up. The
+# lifecycle test therefore hands the pipe over: stop the service, let the test
+# start its own core against the free pipe, then put the service back. Set
+# AEGIS_LIVE_CORE_HANDOVER=0 to opt out (the test then skips with that reason).
+CORE_SERVICE = "AegisNids"
+HANDOVER_ENV = "AEGIS_LIVE_CORE_HANDOVER"
+
+
+def _handover_enabled() -> bool:
+    return os.environ.get(HANDOVER_ENV, "1").strip() != "0"
+
+
+def _service_state() -> str:
+    try:
+        proc = subprocess.run(
+            ["sc", "query", CORE_SERVICE],
+            capture_output=True, text=True, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "UNKNOWN"
+    match = re.search(r"STATE\s*:\s*\d+\s+(\w+)", proc.stdout or "")
+    return match.group(1) if match else "UNKNOWN"
+
+
+def _control_service(action: str) -> None:
+    subprocess.run(
+        ["sc", action, CORE_SERVICE],
+        capture_output=True, text=True, timeout=90,
+    )
+
+
+def _aegisctl(*args: str, timeout: int = 60) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(REPO_ROOT / "tools" / "aegisctl.py"), *args],
+        capture_output=True, text=True, timeout=timeout, cwd=str(REPO_ROOT),
+    )
+
+
+def _sensor_interface_id() -> int:
+    proc = _aegisctl("health", "--json")
+    try:
+        document = json.loads(proc.stdout)
+    except ValueError:
+        return 0
+    health = document.get("health") if isinstance(document.get("health"), dict) else document
+    plane = health.get("data_plane") or {}
+    return int(plane.get("nose_last_interface_id") or 0)
+
+
+def _restore_data_plane(timeout_s: float = 90.0) -> bool:
+    """Re-bind the sensor after a core handover and wait for it to register.
+
+    The restarted core does not adopt a sensor process that outlived the
+    previous core, so without this step the handover would leave a live host
+    reading `no frames flowing`. Binding auto asks the supervisor to replace the
+    sensor, and the interface id proves the new one registered.
+    """
+    _aegisctl("sensor", "bind", "auto", "--json")
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        if _sensor_interface_id() != 0:
+            return True
+        time.sleep(1.5)
+    return False
+
+
+def _wait_service_state(state: str, timeout_s: float) -> bool:
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        if _service_state() == state:
+            return True
+        time.sleep(1.0)
+    return False
 
 
 def _binary_path(component: dict) -> Path:
@@ -189,6 +265,7 @@ class TestCoreLifecycle(unittest.TestCase):
 
         self.component = core
         self.proc: subprocess.Popen | None = None
+        self.service_stopped = False
 
     def tearDown(self):
         if self.proc and self.proc.poll() is None:
@@ -203,6 +280,20 @@ class TestCoreLifecycle(unittest.TestCase):
                 self.bridge_proc.wait(timeout=DEFAULT_TIMEOUTS_MS["shutdown"] / 1000)
             except subprocess.TimeoutExpired:
                 self.bridge_proc.kill()
+        if self.service_stopped:
+            _control_service("start")
+            if not _wait_service_state("RUNNING", 90):
+                raise AssertionError(
+                    f"{CORE_SERVICE} did not restart after the pipe handover "
+                    f"(state={_service_state()}); the host is left without its core"
+                )
+            self.service_stopped = False
+            if not _restore_data_plane():
+                raise AssertionError(
+                    "the core came back but the sensor never registered against "
+                    "it (nose_last_interface_id stayed 0); the host would capture "
+                    "nothing"
+                )
 
     def test_core_reaches_running_within_startup_timeout(self):
         probe = RuntimeProbe.for_component(self.component["name"])
@@ -237,15 +328,59 @@ class TestCoreLifecycle(unittest.TestCase):
                 self.assertTrue(
                     _worker_failure_reasons(resp),
                     "DEGRADED owner must name its failure reasons")
-            self.skipTest(
-                f"another core instance (pid={owner}) already owns the control "
-                "pipe; the runtime contract is single-owner"
+            if not _handover_enabled():
+                self.skipTest(
+                    f"another core instance (pid={owner}) already owns the "
+                    f"control pipe; set {HANDOVER_ENV}=1 to hand the pipe over"
+                )
+            # Hand the pipe over instead of skipping: stop the installed core
+            # service (the only kind of owner that can be moved deterministically),
+            # wait for the pipe to close, and let this test start its own core.
+            # tearDown puts the service back and verifies it is RUNNING again.
+            before = _service_state()
+            self.assertIn(
+                before, ("RUNNING", "START_PENDING"),
+                f"pipe owner pid={owner} is not the {CORE_SERVICE} service "
+                f"(state={before}); refuse to kill an unknown owner",
+            )
+            _control_service("stop")
+            self.assertTrue(
+                _wait_service_state("STOPPED", 90),
+                f"{CORE_SERVICE} did not stop; the pipe is still held by pid={owner}",
+            )
+            self.service_stopped = True
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline and _foreign_owner_pid(probe) is not None:
+                time.sleep(1.0)
+            self.assertIsNone(
+                _foreign_owner_pid(probe),
+                "the control pipe still answers after the core service stopped",
             )
         foreign = _unreadable_foreign_owner(probe)
         if foreign is not None:
-            self.skipTest(
-                f"{foreign}; the runtime contract is single-owner, so this "
-                "test cannot start a second core against the same pipe"
+            # A pipe we cannot read still has a single owner. If that owner is
+            # the core service the same handover applies; otherwise the host is
+            # in a state this test must not guess about.
+            self.assertTrue(
+                _handover_enabled(),
+                f"{foreign}; set {HANDOVER_ENV}=1 to hand the pipe over",
+            )
+            self.assertIn(
+                _service_state(), ("RUNNING", "START_PENDING"),
+                f"{foreign}; the pipe owner is not the {CORE_SERVICE} service",
+            )
+            _control_service("stop")
+            self.assertTrue(
+                _wait_service_state("STOPPED", 90),
+                f"{CORE_SERVICE} did not stop; the pipe is still held ({foreign})",
+            )
+            self.service_stopped = True
+            deadline = time.monotonic() + 30
+            while time.monotonic() < deadline and _foreign_owner_pid(probe) is not None:
+                time.sleep(1.0)
+            self.assertIsNone(
+                _foreign_owner_pid(probe),
+                "the control pipe still answers after the core service stopped",
             )
 
         cmd = _start_command(self.component)

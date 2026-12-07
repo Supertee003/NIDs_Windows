@@ -31,7 +31,6 @@ import time
 import pytest
 
 from loopback_attribution import (
-    LOOPBACK_BIND_HINT,
     LOOPBACK_DST,
     NEGATIVE_PORTS,
     NEGATIVE_SRC,
@@ -47,7 +46,6 @@ from loopback_attribution import (
     r9006_hits,
     rows_since,
     scan,
-    sensor_bound_to_loopback,
 )
 
 pytestmark = pytest.mark.host_live
@@ -79,8 +77,7 @@ def test_the_ring_keeps_accepting_records_before_asking_about_detection() -> Non
 
 
 @needs_daemon
-@pytest.mark.skipif(not sensor_bound_to_loopback(), reason=LOOPBACK_BIND_HINT)
-def test_a_syn_scan_is_tagged_by_an_l4_rule() -> None:
+def test_a_syn_scan_is_tagged_by_an_l4_rule(loopback_sensor) -> None:
     """Attributable R9006 hit on loopback plus a below-threshold negative control.
 
     The old version counted any `npcap_sensor` row in a window, which could not

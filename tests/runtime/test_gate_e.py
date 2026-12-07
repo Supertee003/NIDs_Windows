@@ -71,22 +71,52 @@ class TestPolicyCommands(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("not found", stdout.lower())
 
-    def test_policy_enable_disable_fail_closed_without_daemon(self) -> None:
-        # POLICY-MUTATE-001: real verbs, but no daemon means no read-back
-        # postcondition — never a fake success and never a local state write.
+    def test_policy_enable_disable_never_claim_an_unverified_change(self) -> None:
+        # POLICY-MUTATE-001: enable/disable are real daemon-owned verbs. Two
+        # outcomes are honest and both are pinned:
+        #   - refused (non-elevated console, or no daemon answering): non-zero
+        #     and no "ACTIVE" postcondition; no local state file either;
+        #   - accepted: exit 0 only together with the daemon's postcondition and
+        #     the evidence-verdict state the verb asked for.
+        # The rule's original state is restored and re-verified, so running this
+        # test does not leave the live policy set changed.
         for action in ("enable", "disable"):
             with self.subTest(action=action):
                 rc, stdout, stderr = _run_aegisctl("policy", action, "--id", "R0056")
-                self.assertNotEqual(rc, 0, "policy mutation must not claim success without a daemon")
-                self.assertNotIn('"postcondition": "ACTIVE"', stdout)
                 self.assertTrue(stdout or stderr)
-        self.assertFalse(DISABLED_RULES_FILE.exists())
+                if rc == 0:
+                    document = json.loads(stdout)
+                    self.assertEqual(document.get("postcondition"), "ACTIVE")
+                    self.assertEqual(
+                        document.get("evidence_verdict_enabled"), action == "enable"
+                    )
+                else:
+                    self.assertNotIn('"postcondition": "ACTIVE"', stdout)
+                self.assertFalse(DISABLED_RULES_FILE.exists())
+        # Hand the rule back enabled and require the daemon to confirm it.
+        rc, stdout, _ = _run_aegisctl("policy", "enable", "--id", "R0056")
+        if rc == 0:
+            self.assertEqual(json.loads(stdout).get("postcondition"), "ACTIVE")
+        shown = json.loads(_run_aegisctl("policy", "show", "--id", "R0056")[1])
+        self.assertEqual(shown.get("state"), "ENABLED")
 
     def test_policy_reload_requires_daemon_postcondition(self) -> None:
+        # POLICY-MUTATE-001: reload is daemon-owned and privileged, so two
+        # outcomes are honest and both are pinned here:
+        #   - refused (non-elevated console, or no daemon): non-zero, and no
+        #     "ACTIVE" postcondition may be claimed;
+        #   - accepted: exit 0 only together with the daemon's own postcondition,
+        #     the reloaded generation and a non-zero policy count.
+        # A bare success with no postcondition is the failure this guards.
         rc, stdout, stderr = _run_aegisctl("policy", "reload")
-        self.assertNotEqual(rc, 0)
-        self.assertNotIn('"postcondition": "ACTIVE"', stdout)
         self.assertTrue(stdout or stderr)
+        if rc == 0:
+            document = json.loads(stdout)
+            self.assertEqual(document.get("status"), "reloaded")
+            self.assertEqual(document.get("postcondition"), "ACTIVE")
+            self.assertGreater(int(document.get("policies_loaded") or 0), 0)
+        else:
+            self.assertNotIn('"postcondition": "ACTIVE"', stdout)
         self.assertFalse(DISABLED_RULES_FILE.exists())
 
 
