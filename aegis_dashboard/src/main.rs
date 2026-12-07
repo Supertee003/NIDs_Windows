@@ -20,9 +20,52 @@ use std::thread;
 use std::time::Duration;
 use std::time::Instant;
 
+// One dark palette for the whole window. egui's defaults are grey-on-grey at
+// this density; a single set of tokens keeps every panel readable and stops
+// each section from inventing its own colour.
+const PANEL_BG: egui::Color32 = egui::Color32::from_rgb(12, 18, 25);
+const EDGE_BG: egui::Color32 = egui::Color32::from_rgb(9, 13, 18);
+const ROW_BG: egui::Color32 = egui::Color32::from_rgb(17, 25, 33);
+const MUTED_TEXT: egui::Color32 = egui::Color32::from_rgb(139, 160, 175);
+const OK_COLOR: egui::Color32 = egui::Color32::from_rgb(74, 222, 128);
+const WARN_COLOR: egui::Color32 = egui::Color32::from_rgb(245, 196, 81);
+const BAD_COLOR: egui::Color32 = egui::Color32::from_rgb(248, 113, 113);
+
 // Case-insensitive critical level detection
 fn is_critical_level(level: &str) -> bool {
     level.eq_ignore_ascii_case("critical")
+}
+
+/// Status colour for a component or subsystem state. Unknown values stay
+/// muted: the window must never invent a green it did not observe.
+fn status_color(state: &str) -> egui::Color32 {
+    match state.to_ascii_uppercase().as_str() {
+        "RUNNING" | "READY" | "OK" | "ACTIVE" | "HEALTHY" | "LIVE" => OK_COLOR,
+        "DEGRADED" | "STARTING" | "STALE" | "UNKNOWN" | "OPTIONAL" | "PARTIAL" => WARN_COLOR,
+        "FAILED" | "STOPPED" | "VIOLATED" | "BROKEN" | "UNAVAILABLE" => BAD_COLOR,
+        _ => MUTED_TEXT,
+    }
+}
+
+fn muted(ui: &mut egui::Ui, text: impl Into<String>) {
+    ui.label(egui::RichText::new(text).small().color(MUTED_TEXT));
+}
+
+fn section(ui: &mut egui::Ui, title: &str) {
+    ui.add_space(10.0);
+    ui.label(egui::RichText::new(title).small().strong().color(MUTED_TEXT));
+    ui.separator();
+}
+
+/// label / value row used by every small panel; the value keeps its colour so
+/// state reads at a glance without a second column of words.
+fn kv_row(ui: &mut egui::Ui, key: &str, value: impl Into<String>, color: egui::Color32) {
+    ui.horizontal(|ui| {
+        ui.label(egui::RichText::new(key).small().color(MUTED_TEXT));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.label(egui::RichText::new(value).small().strong().color(color));
+        });
+    });
 }
 
 #[cfg(test)]
@@ -258,6 +301,7 @@ struct RuntimeSnapshot {
 /// One-line concept row for a component entry. Unknown fields degrade to
 /// placeholders, never panic: the dashboard must survive older snapshots
 /// that predate the components block.
+#[allow(dead_code)] // the window renders components per field; tests pin this form
 fn format_component(c: &serde_json::Value) -> String {
     let name = c.get("name").and_then(|v| v.as_str()).unwrap_or("?");
     let lang = c.get("language").and_then(|v| v.as_str()).unwrap_or("?");
@@ -695,6 +739,18 @@ impl AegisDashboard {
 
 impl eframe::App for AegisDashboard {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        // One style for the whole frame: consistent spacing, a dark panel
+        // surface and a single accent set (see the colour tokens above).
+        let mut style = (*ctx.style()).clone();
+        style.spacing.item_spacing = egui::vec2(8.0, 6.0);
+        style.spacing.button_padding = egui::vec2(10.0, 5.0);
+        style.visuals = egui::Visuals::dark();
+        style.visuals.panel_fill = PANEL_BG;
+        style.visuals.window_fill = PANEL_BG;
+        style.visuals.extreme_bg_color = EDGE_BG;
+        style.visuals.faint_bg_color = ROW_BG;
+        ctx.set_style(style);
+
         // Auto-refresh
         self.last_refresh_ago = self.last_refresh.elapsed().as_secs_f32();
         if self.auto_refresh && self.last_refresh_ago >= self.refresh_interval {
@@ -704,8 +760,8 @@ impl eframe::App for AegisDashboard {
         // ====== TOP PANEL: DEFCON ======
         egui::TopBottomPanel::top("top_panel").show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.heading("AEGIS NIDS");
-                ui.label("Operator Dashboard");
+                ui.label(egui::RichText::new("AEGIS NIDS").heading().strong());
+                ui.label(egui::RichText::new("operator dashboard").color(MUTED_TEXT));
                 ui.separator();
 
                 let health_state = self
@@ -727,11 +783,15 @@ impl eframe::App for AegisDashboard {
                         egui::Color32::YELLOW
                     };
                 ui.colored_label(health_color, format!("RUNTIME: {}", health_state));
-                ui.label(if self.control_available {
-                    "Source: Control Center"
-                } else {
-                    "Control Center unavailable"
-                });
+                ui.label(
+                    egui::RichText::new(if self.control_available {
+                        "control plane: live"
+                    } else {
+                        "control plane: unavailable"
+                    })
+                    .small()
+                    .color(if self.control_available { MUTED_TEXT } else { WARN_COLOR }),
+                );
                 ui.separator();
 
                 // DEFCON indicator
@@ -872,10 +932,90 @@ impl eframe::App for AegisDashboard {
         });
 
         egui::SidePanel::left("rules_panel")
-            .min_width(180.0)
+            .resizable(true)
+            .default_width(330.0)
+            .min_width(280.0)
             .show(ctx, |ui| {
-                ui.heading("Detection Rules");
-                ui.separator();
+                // EVT-163: the five components as concepts, each with the
+                // language that owns it, its live pid/state and its role, so
+                // the panel answers "what is running this host" without a
+                // terminal. Unknown fields degrade to a muted note.
+                section(ui, "COMPONENTS");
+                if let Some(list) = self.runtime_snapshot.components.as_array() {
+                    if list.is_empty() {
+                        muted(ui, "no component data in this snapshot");
+                    }
+                    for c in list {
+                        let name = c.get("name").and_then(|v| v.as_str()).unwrap_or("?");
+                        let lang = c.get("language").and_then(|v| v.as_str()).unwrap_or("?");
+                        let ver = c.get("version").and_then(|v| v.as_str()).unwrap_or("?");
+                        let status = c.get("status").and_then(|v| v.as_str()).unwrap_or("unknown");
+                        ui.horizontal(|ui| {
+                            ui.label(egui::RichText::new(name).strong());
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    ui.label(
+                                        egui::RichText::new(status.to_uppercase())
+                                            .small()
+                                            .strong()
+                                            .color(status_color(status)),
+                                    );
+                                },
+                            );
+                        });
+                        muted(ui, format!("{} · v{}", lang, ver));
+                        if let Some(role) = c.get("role").and_then(|v| v.as_str()) {
+                            if !role.is_empty() {
+                                muted(ui, role);
+                            }
+                        }
+                        if let Some(detail) = c.get("detail").and_then(|v| v.as_str()) {
+                            if !detail.is_empty() {
+                                muted(ui, detail);
+                            }
+                        }
+                        ui.add_space(6.0);
+                    }
+                } else {
+                    muted(ui, "component data unavailable (snapshot predates the block)");
+                }
+
+                section(ui, "ENFORCEMENT POSTURE");
+                {
+                    let enforcement = &self.runtime_snapshot.enforcement;
+                    let gate = enforcement.get("prevention_gate").and_then(|v| v.as_str()).unwrap_or("closed");
+                    let mode = enforcement.get("enforcement_mode").and_then(|v| v.as_str()).unwrap_or("detection-only");
+                    let host_effect = enforcement.get("host_effect_capable").and_then(|v| v.as_bool()).unwrap_or(false);
+                    let provider = enforcement.get("provider_ready").and_then(|v| v.as_bool()).unwrap_or(false);
+                    let tier3 = enforcement.get("tier3_enforcing").and_then(|v| v.as_bool()).unwrap_or(false);
+                    kv_row(ui, "Gate", gate.to_uppercase(), if gate == "open" { OK_COLOR } else { MUTED_TEXT });
+                    kv_row(ui, "Mode", mode, MUTED_TEXT);
+                    kv_row(ui, "Host effect", if host_effect { "CAPABLE" } else { "NOT CAPABLE" }, if host_effect { WARN_COLOR } else { MUTED_TEXT });
+                    kv_row(ui, "WFP provider", if provider { "READY" } else { "UNAVAILABLE" }, if provider { OK_COLOR } else { WARN_COLOR });
+                    kv_row(ui, "Tier-3", if tier3 { "ENFORCING" } else { "DETECTION ONLY" }, if tier3 { WARN_COLOR } else { MUTED_TEXT });
+                }
+
+                section(ui, "FORENSICS & DATA PLANE");
+                {
+                    let integrity = self.runtime_snapshot.forensic.get("integrity").and_then(|v| v.as_str()).unwrap_or("unknown");
+                    let records = self.runtime_snapshot.forensic.get("records").and_then(|v| v.as_u64()).unwrap_or(0);
+                    kv_row(ui, "Hash chain", integrity.to_uppercase(), status_color(integrity));
+                    kv_row(ui, "Records", format!("{records}"), MUTED_TEXT);
+                    let dp = self.runtime_snapshot.health.get("data_plane").cloned().unwrap_or_default();
+                    let read = dp.get("nose_frames_read").and_then(|v| v.as_u64()).unwrap_or(0);
+                    let submitted = dp.get("nose_frames_submitted").and_then(|v| v.as_u64()).unwrap_or(0);
+                    let dropped = dp.get("nose_frames_dropped").and_then(|v| v.as_u64()).unwrap_or(0);
+                    let loopback = dp.get("nose_interface_loopback").and_then(|v| v.as_bool()).unwrap_or(false);
+                    kv_row(ui, "Frames read", format!("{read}"), MUTED_TEXT);
+                    kv_row(ui, "Frames submitted", format!("{submitted}"), MUTED_TEXT);
+                    kv_row(ui, "Frames dropped", format!("{dropped}"), if dropped > 0 { WARN_COLOR } else { MUTED_TEXT });
+                    kv_row(ui, "Capture iface", if loopback { "LOOPBACK" } else { "non-loopback" }, if loopback { BAD_COLOR } else { OK_COLOR });
+                }
+
+                section(ui, "DETECTION RULES");
+                muted(ui, format!("catalog {} · added rules are written by aegisctl rules add", self.rules.len()));
+                ui.add_space(4.0);
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     for rule in &self.rules {
                         let is_block = rule.action.to_uppercase() == "BLOCK"
@@ -899,27 +1039,27 @@ impl eframe::App for AegisDashboard {
 
         // ====== CENTRAL PANEL: Alert Table ======
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.heading("Operations Overview");
-            ui.small("This view is derived from the canonical event evidence log. Use the Control Center CLI for authoritative health and enforcement state.");
+            ui.label(egui::RichText::new("Operations overview").heading().strong());
+            muted(ui, "Derived from the canonical evidence log. Authoritative health and enforcement state come from the control plane (aegisctl status / health).");
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 ui.group(|ui| {
-                    ui.strong("Evidence events");
+                    ui.label(egui::RichText::new("EVIDENCE EVENTS").small().strong().color(MUTED_TEXT));
                     ui.heading(format!("{}", self.total_alerts));
                     ui.small("records parsed");
                 });
                 ui.group(|ui| {
-                    ui.strong("Critical");
+                    ui.label(egui::RichText::new("CRITICAL").small().strong().color(MUTED_TEXT));
                     ui.heading(format!("{}", self.total_critical));
                     ui.small("severity critical");
                 });
                 ui.group(|ui| {
-                    ui.strong("Confirmed blocks");
+                    ui.label(egui::RichText::new("CONFIRMED BLOCKS").small().strong().color(MUTED_TEXT));
                     ui.heading(format!("{}", self.total_blocked));
                     ui.small("valid receipts only");
                 });
                 ui.group(|ui| {
-                    ui.strong("Rules");
+                    ui.label(egui::RichText::new("RULES").small().strong().color(MUTED_TEXT));
                     let active_rules = self.runtime_snapshot.health
                         .get("rules_loaded")
                         .and_then(|v| v.as_u64())
@@ -928,7 +1068,7 @@ impl eframe::App for AegisDashboard {
                     ui.small(format!("active daemon rules | local catalog {}", self.rules.len()));
                 });
                 ui.group(|ui| {
-                    ui.strong("Forensics");
+                    ui.label(egui::RichText::new("FORENSICS").small().strong().color(MUTED_TEXT));
                     let integrity = self.runtime_snapshot.forensic.get("integrity").and_then(|v| v.as_str()).unwrap_or("unknown");
                     ui.heading(integrity);
                     ui.small("hash chain");
@@ -1020,13 +1160,25 @@ ui.label(format!(
 
 // EVT-163: the five components as concepts (from `aegisctl.py snapshot`;
 // missing on older snapshots degrades to a note, never a panic).
-ui.label("AEGIS Components (concept + status):");
+// EVT-163: the five components are spelled out in the side panel; the
+// central panel keeps one line so it stays about evidence, not identity.
 if let Some(list) = self.runtime_snapshot.components.as_array() {
-    for c in list {
-        ui.label(format_component(c));
-    }
+    let total = list.len();
+    let running = list
+        .iter()
+        .filter(|c| {
+            c.get("status")
+                .and_then(|v| v.as_str())
+                .map(|s| s.eq_ignore_ascii_case("running"))
+                .unwrap_or(false)
+        })
+        .count();
+    muted(
+        ui,
+        format!("Components: {running}/{total} running (detail in the side panel)"),
+    );
 } else {
-    ui.small("component data unavailable (snapshot predates the block)");
+    muted(ui, "Components: data unavailable (snapshot predates the block)");
 }
             let metrics = &self.runtime_snapshot.metrics;
             let metric_events = metrics.get("events_total").or_else(|| metrics.get("events"))
