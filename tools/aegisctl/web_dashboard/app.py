@@ -1024,7 +1024,15 @@ function renderSensor(){
   (sensorDoc.adapters||[]).forEach(a=>{const o=document.createElement('option');o.value=a.name;o.textContent=adapterLabel(a);sel.appendChild(o)});
   if(cur)sel.value=cur;
   const bound=sensorDoc.bound||'auto';
-  $('sensorBound').textContent='bound: '+bound+(sensorDoc.desired&&sensorDoc.desired!==sensorDoc.bound?' → '+sensorDoc.desired:'');
+  // The request is not the truth: health reports the interface the sensor
+  // actually started on, so show both and let the operator see the restart.
+  const dp=(snap&&snap.health&&snap.health.data_plane)||null;
+  let live='';
+  if(dp){
+    live=' · live iface '+(dp.nose_last_interface_id||'—')+' · frames '+(dp.nose_frames_read==null?'—':dp.nose_frames_read);
+    if(dp.nose_interface_loopback)live+=' · LOOPBACK';
+  }
+  $('sensorBound').textContent='bound: '+bound+(sensorDoc.desired&&sensorDoc.desired!==sensorDoc.bound?' → '+sensorDoc.desired:'')+live;
 }
 async function bindSensor(iface){
   const note=$('sensorNote');note.textContent='requesting '+iface+'…';
@@ -1044,7 +1052,7 @@ refreshSensor();
 function render(){
   if(!snap)return;
   mode='online';
-  renderHeader();renderBanner();renderOverview();renderFeed();renderAlerts();renderKernel();renderRules();renderEnforcement();renderSystem();renderComponents();
+  renderHeader();renderBanner();renderOverview();renderFeed();renderAlerts();renderKernel();renderRules();renderEnforcement();renderSystem();renderComponents();renderSensor();
 }
 
 async function refresh(){
