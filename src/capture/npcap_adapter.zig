@@ -152,6 +152,10 @@ pub const DeviceView = struct {
     desc: []const u8 = "",
 };
 
+/// Number of Npcap devices the daemon will consider. A host with more is
+/// truncated visibly in `sensor.adapters` rather than silently ignored.
+pub const MAX_DEVICES: usize = 64;
+
 /// Resolve an operator selector to exactly one device index.
 ///
 /// Exact canonical name wins first, so a GUID is never reinterpreted as a
@@ -367,6 +371,33 @@ pub const NpcapAdapter = struct {
 
     pub fn stop(self: *NpcapAdapter) void {
         self.running.store(false, .release);
+    }
+
+    /// SENSOR-BIND-002: name + Npcap description, so an operator (and the
+    /// dashboard) can pick "VMnet1" from a table that also carries the exact
+    /// `\Device\NPF_{GUID}` the sensor must be started with.
+    pub const DeviceInfo = struct { name: []u8, desc: []u8 };
+
+    pub fn listDeviceInfo(allocator: std.mem.Allocator) ![]DeviceInfo {
+        if (builtin.os.tag != .windows) return &[_]DeviceInfo{};
+        var errbuf: [256]u8 = undefined;
+        @memset(&errbuf, 0);
+        var alldevs: ?*pcap_if_t = null;
+        if (pcap_findalldevs(&alldevs, &errbuf) < 0) {
+            return error.PcapFindalldevsFailed;
+        }
+        defer pcap_freealldevs(alldevs);
+        var list = std.ArrayList(DeviceInfo).init(allocator);
+        var cur = alldevs;
+        while (cur) |d| : (cur = d.next) {
+            const name_ptr = d.name orelse continue;
+            const desc_slice: []const u8 = if (d.description) |p| std.mem.span(p) else "";
+            try list.append(.{
+                .name = try allocator.dupe(u8, std.mem.span(name_ptr)),
+                .desc = try allocator.dupe(u8, desc_slice),
+            });
+        }
+        return list.toOwnedSlice();
     }
 
     pub fn listDevices(allocator: std.mem.Allocator) ![][]u8 {

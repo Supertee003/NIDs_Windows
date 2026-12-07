@@ -47,6 +47,13 @@ pub const Command = enum(u16) {
     // XDR-005-B: replay-verify persisted advisory snapshots (read-only).
     xdr_verify = 511,
 
+    // --- sensor domain (acquisition binding; never a host effect) ---
+    // SENSOR-BIND-002: the packet sensor's adapter is operator-selectable at
+    // runtime. bind changes ACQUISITION only: no policy, no PEP, no WFP
+    // mutation, no host effect.
+    sensor_adapters = 520,
+    sensor_bind = 521,
+
     // --- policy domain ---
     policy_list = 600,
     policy_validate = 601,
@@ -107,6 +114,8 @@ pub const Command = enum(u16) {
             .{ .name = "incidents.show", .cmd = .incidents_show },
             .{ .name = "xdr.list", .cmd = .xdr_list },
             .{ .name = "xdr.verify", .cmd = .xdr_verify },
+            .{ .name = "sensor.adapters", .cmd = .sensor_adapters },
+            .{ .name = "sensor.bind", .cmd = .sensor_bind },
             .{ .name = "policy.list", .cmd = .policy_list },
             .{ .name = "policy.validate", .cmd = .policy_validate },
             .{ .name = "policy.verify", .cmd = .policy_verify },
@@ -241,6 +250,13 @@ pub fn contract(cmd: Command) CommandContract {
         .incidents_show => .{ .command = cmd, .name = "incidents.show", .required_role = .read, .description = "Show incident details", .is_mutation = false, .has_postcondition = false },
         .xdr_list => .{ .command = cmd, .name = "xdr.list", .required_role = .read, .description = "List advisory XDR evidence incidents (read-only, never a host action)", .is_mutation = false, .has_postcondition = false },
         .xdr_verify => .{ .command = cmd, .name = "xdr.verify", .required_role = .read, .description = "Replay-verify persisted advisory XDR snapshots (read-only, never a host action)", .is_mutation = false, .has_postcondition = false },
+
+        // --- sensor domain (acquisition binding only) ---
+        .sensor_adapters => .{ .command = cmd, .name = "sensor.adapters", .required_role = .read, .description = "List Npcap adapters and the sensor's current binding", .is_mutation = false, .has_postcondition = false },
+        // S1-04: a rebind changes what the NIDS watches, so it is a mutation and
+        // therefore privileged. It still reaches no host effect: the only thing
+        // it moves is which adapter the acquisition process opens.
+        .sensor_bind => .{ .command = cmd, .name = "sensor.bind", .required_role = .privileged, .description = "Rebind the packet sensor to another adapter (acquisition only; no host effect)", .is_mutation = true, .has_postcondition = true },
 
         // --- policy domain ---
         .policy_list => .{ .command = cmd, .name = "policy.list", .required_role = .read, .description = "List policies", .is_mutation = false, .has_postcondition = false },

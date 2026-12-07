@@ -37,6 +37,8 @@ extern "kernel32" fn OpenProcess(dwDesiredAccess: u32, bInheritHandle: i32, dwPr
 extern "kernel32" fn TerminateProcess(hProcess: usize, uExitCode: u32) callconv(.C) i32;
 extern "kernel32" fn CloseHandle(hObject: usize) callconv(.C) i32;
 extern "kernel32" fn GetProcessId(hProcess: usize) callconv(.C) u32;
+extern "kernel32" fn WaitForSingleObject(hHandle: usize, dwMilliseconds: u32) callconv(.C) u32;
+const WAIT_OBJECT_0: u32 = 0;
 
 /// Child.id is an OS handle on Windows and a pid elsewhere. Health reports a
 /// pid, so convert once at the spawn site.
@@ -118,13 +120,22 @@ fn runOnce(stop: *std.atomic.Value(bool), alloc: std.mem.Allocator) ?u64 {
     argv.append("-pipe") catch return null;
     argv.append(PIPE_NAME) catch return null;
 
-    const selector = std.process.getEnvVarOwned(alloc, IFACE_ENV) catch null;
-    defer if (selector) |value| alloc.free(value);
-    if (selector) |value| {
-        if (value.len > 0) {
-            argv.append("-iface") catch return null;
-            argv.append(value) catch return null;
-        }
+    // SENSOR-BIND-002: a control-plane selection outranks the deployment
+    // default in `AEGIS_NOSE_IFACE`; empty means auto-select, and the sensor
+    // itself refuses to auto-select loopback.
+    var op_buf: [state.MAX_SELECTOR_LEN]u8 = undefined;
+    const operator_selector = state.noseSelector(&op_buf);
+    const env_selector = std.process.getEnvVarOwned(alloc, IFACE_ENV) catch null;
+    defer if (env_selector) |value| alloc.free(value);
+    var chosen: []const u8 = "";
+    if (operator_selector.len > 0) {
+        chosen = operator_selector;
+    } else if (env_selector) |value| {
+        if (value.len > 0) chosen = value;
+    }
+    if (chosen.len > 0) {
+        argv.append("-iface") catch return null;
+        argv.append(chosen) catch return null;
     }
 
     var child = std.process.Child.init(argv.items, alloc);
@@ -139,14 +150,31 @@ fn runOnce(stop: *std.atomic.Value(bool), alloc: std.mem.Allocator) ?u64 {
         return null;
     };
 
-    var iface_label: []const u8 = "auto";
-    if (selector) |value| {
-        if (value.len > 0) iface_label = value;
-    }
+    const iface_label: []const u8 = if (chosen.len > 0) chosen else "auto";
+    const spawned_generation = state.g_nose_selector_generation.load(.acquire);
     const pid = childPid(&child);
     state.g_nose_child_pid.store(pid, .release);
+    state.noteNoseBound(iface_label);
     _ = state.g_nose_supervisor_spawns.fetchAdd(1, .monotonic);
     diag.info("[NOSE SUP] sensor started pid={d} iface={s}", .{ pid, iface_label });
+
+    // Wait in bounded slices so a selector change can rebind without a
+    // service restart. On Windows the child id is the process handle, so the
+    // same handle that was spawned is the one polled and terminated — no
+    // process-name lookup and no window where the wrong process could match.
+    if (builtin.os.tag == .windows) {
+        while (true) {
+            const signaled = WaitForSingleObject(@intFromPtr(child.id), 500);
+            if (signaled == WAIT_OBJECT_0) break;
+            if (stop.load(.acquire)) break;
+            if (state.g_nose_selector_generation.load(.acquire) != spawned_generation) {
+                diag.info("[NOSE SUP] selector change while pid={d} is live; rebinding", .{pid});
+                break;
+            }
+        }
+        // Exit the child we authored (either a rebind or a stop request).
+        _ = TerminateProcess(@intFromPtr(child.id), 0);
+    }
 
     const term = child.wait() catch |err| blk: {
         diag.warn("[NOSE SUP] wait on pid={d} failed: {s}", .{ pid, @errorName(err) });

@@ -366,6 +366,8 @@ pub fn initHandlers() void {
     registerHandler(.incidents_show, handlers.incidentsShow);
     registerHandler(.xdr_list, handlers.xdrList);
     registerHandler(.xdr_verify, handlers.xdrVerify);
+    registerHandler(.sensor_adapters, handlers.sensorAdapters);
+    registerHandler(.sensor_bind, handlers.sensorBind);
     registerHandler(.policy_list, handlers.policyList);
     registerHandler(.policy_validate, handlers.policyValidate);
     registerHandler(.policy_verify, handlers.policyVerify);
@@ -1100,6 +1102,181 @@ const handlers = struct {
             row.score,
             row.evidence_count,
         }) catch null;
+    }
+
+    const builtin = @import("builtin");
+
+    /// JSON string writer. Device selectors are Windows paths full of
+    /// backslashes, so a raw write would produce an invalid document exactly
+    /// when the operator is looking at the adapter list.
+    fn writeJsonString(w: anytype, s: []const u8) !void {
+        try w.writeByte('"');
+        for (s) |c| {
+            switch (c) {
+                '"' => try w.writeAll("\\\""),
+                '\\' => try w.writeAll("\\\\"),
+                '\n' => try w.writeAll("\\n"),
+                '\r' => try w.writeAll("\\r"),
+                '\t' => try w.writeAll("\\t"),
+                else => {
+                    if (c < 0x20) try w.print("\\u{x:0>4}", .{c}) else try w.writeByte(c);
+                },
+            }
+        }
+        try w.writeByte('"');
+    }
+
+    /// SENSOR-BIND-002: adapter table plus the binding actually in force.
+    /// `bound` is what the sensor was started with; `desired` is what the
+    /// supervisor has been asked for and has not applied yet (usually empty
+    /// for a fraction of a second after a bind).
+    fn sensorAdapters(a: std.mem.Allocator, _: std.json.Value, _: *HandlerContext) ?[]const u8 {
+        const npcap_adapter = @import("../capture/npcap_adapter.zig");
+        const DeviceInfo = npcap_adapter.NpcapAdapter.DeviceInfo;
+        const empty: []DeviceInfo = &.{};
+
+        var devices: []DeviceInfo = empty;
+        if (builtin.os.tag == .windows) {
+            devices = npcap_adapter.NpcapAdapter.listDeviceInfo(a) catch empty;
+        }
+        defer {
+            for (devices) |d| {
+                a.free(d.name);
+                a.free(d.desc);
+            }
+            if (devices.len > 0) a.free(devices);
+        }
+
+        var out = std.ArrayList(u8).init(a);
+        const w = out.writer();
+        var bound_buf: [state_mod.MAX_SELECTOR_LEN]u8 = undefined;
+        var desired_buf: [state_mod.MAX_SELECTOR_LEN]u8 = undefined;
+        w.writeAll("{\"bound\":") catch return null;
+        writeJsonString(w, state_mod.noseBoundSelector(&bound_buf)) catch return null;
+        w.writeAll(",\"desired\":") catch return null;
+        writeJsonString(w, state_mod.noseSelector(&desired_buf)) catch return null;
+        w.print(",\"generation\":{},\"truncated\":{},\"adapters\":[", .{
+            state_mod.g_nose_selector_generation.load(.acquire),
+            devices.len > npcap_adapter.MAX_DEVICES,
+        }) catch return null;
+        const shown = @min(devices.len, npcap_adapter.MAX_DEVICES);
+        for (devices[0..shown], 0..) |d, i| {
+            if (i > 0) w.writeByte(',') catch return null;
+            w.writeAll("{\"name\":") catch return null;
+            writeJsonString(w, d.name) catch return null;
+            w.writeAll(",\"description\":") catch return null;
+            writeJsonString(w, d.desc) catch return null;
+            w.writeByte('}') catch return null;
+        }
+        w.writeAll("]}") catch return null;
+        return out.toOwnedSlice() catch null;
+    }
+
+    /// SENSOR-BIND-002: rebind acquisition to another adapter. The selector is
+    /// resolved against the live Npcap device table, so a typo or an ambiguous
+    /// fragment fails loudly instead of silently watching nothing; the stored
+    /// value is the canonical `\\Device\\NPF_{...}` name, never the shorthand.
+    fn sensorBind(a: std.mem.Allocator, payload: std.json.Value, ctx: *HandlerContext) ?[]const u8 {
+        const npcap_adapter = @import("../capture/npcap_adapter.zig");
+        const DeviceInfo = npcap_adapter.NpcapAdapter.DeviceInfo;
+        const empty: []DeviceInfo = &.{};
+
+        if (payload != .object) {
+            ctx.failure_code = "INVALID_ARGUMENT";
+            ctx.failure_state = "REJECTED";
+            ctx.failure_message = "payload must be an object with an iface string";
+            return null;
+        }
+        const raw = payload.object.get("iface") orelse {
+            ctx.failure_code = "INVALID_ARGUMENT";
+            ctx.failure_state = "REJECTED";
+            ctx.failure_message = "iface is required";
+            return null;
+        };
+        if (raw != .string) {
+            ctx.failure_code = "INVALID_ARGUMENT";
+            ctx.failure_state = "REJECTED";
+            ctx.failure_message = "iface must be a string";
+            return null;
+        }
+        const selector = std.mem.trim(u8, raw.string, " \t\r\n");
+        if (selector.len > state_mod.MAX_SELECTOR_LEN) {
+            ctx.failure_code = "INVALID_ARGUMENT";
+            ctx.failure_state = "REJECTED";
+            ctx.failure_message = "iface is too long";
+            return null;
+        }
+        // "auto" clears the pin: the sensor resumes its own non-loopback
+        // selection. Empty means the same thing, so a dashboard can offer one
+        // "Auto" button without a special case.
+        if (selector.len == 0 or std.ascii.eqlIgnoreCase(selector, "auto")) {
+            if (!state_mod.setNoseSelector("")) {
+                ctx.failure_code = "INVALID_ARGUMENT";
+                ctx.failure_state = "REJECTED";
+                ctx.failure_message = "auto selector could not be stored";
+                return null;
+            }
+            var auto_out = std.ArrayList(u8).init(a);
+            const aw = auto_out.writer();
+            aw.writeAll("{\"accepted\":\"auto\",\"generation\":") catch return null;
+            aw.print("{},\"note\":\"sensor returns to its own non-loopback selection within ~1s\"}}", .{
+                state_mod.g_nose_selector_generation.load(.acquire),
+            }) catch return null;
+            return auto_out.toOwnedSlice() catch null;
+        }
+
+        var canonical_buf: [state_mod.MAX_SELECTOR_LEN]u8 = undefined;
+        var canonical: []const u8 = selector;
+        if (builtin.os.tag == .windows) {
+            const devices = npcap_adapter.NpcapAdapter.listDeviceInfo(a) catch empty;
+            defer {
+                for (devices) |d| {
+                    a.free(d.name);
+                    a.free(d.desc);
+                }
+                if (devices.len > 0) a.free(devices);
+            }
+            var views: [npcap_adapter.MAX_DEVICES]npcap_adapter.DeviceView = undefined;
+            const n = @min(devices.len, views.len);
+            for (devices[0..n], 0..) |d, i| views[i] = .{ .name = d.name, .desc = d.desc };
+            if (n == 0) {
+                ctx.failure_code = "ADAPTERS_UNAVAILABLE";
+                ctx.failure_state = "DEGRADED";
+                ctx.failure_message = "no Npcap adapters could be enumerated";
+                return null;
+            }
+            const idx = npcap_adapter.resolveSelector(views[0..n], selector) orelse {
+                ctx.failure_code = "NOT_FOUND";
+                ctx.failure_state = "REJECTED";
+                ctx.failure_message = "iface did not resolve to exactly one Npcap adapter (run sensor.adapters)";
+                return null;
+            };
+            const name = devices[idx].name;
+            if (name.len > canonical_buf.len) {
+                ctx.failure_code = "INVALID_ARGUMENT";
+                ctx.failure_state = "REJECTED";
+                ctx.failure_message = "device name too long";
+                return null;
+            }
+            @memcpy(canonical_buf[0..name.len], name);
+            canonical = canonical_buf[0..name.len];
+        }
+
+        if (!state_mod.setNoseSelector(canonical)) {
+            ctx.failure_code = "INVALID_ARGUMENT";
+            ctx.failure_state = "REJECTED";
+            ctx.failure_message = "selector did not fit the runtime buffer";
+            return null;
+        }
+
+        var out = std.ArrayList(u8).init(a);
+        const w = out.writer();
+        w.writeAll("{\"accepted\":") catch return null;
+        writeJsonString(w, canonical) catch return null;
+        w.print(",\"generation\":{},\"note\":\"sensor restarts within ~1s; watch data_plane.nose_last_interface_id and nose_interface_loopback\"}}", .{
+            state_mod.g_nose_selector_generation.load(.acquire),
+        }) catch return null;
+        return out.toOwnedSlice() catch null;
     }
 
     fn xdrList(a: std.mem.Allocator, _: std.json.Value, _: *HandlerContext) ?[]const u8 {

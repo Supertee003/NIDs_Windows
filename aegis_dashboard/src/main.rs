@@ -296,6 +296,58 @@ struct AegisDashboard {
     // every 30s on a background thread; update() drains the finished one.
     control_rx: Option<mpsc::Receiver<std::process::Output>>,
     control_next_due: Instant,
+
+    // SENSOR-BIND-002: the acquisition binding is operator-switchable at
+    // runtime, so the dashboard shows what the sensor is bound to and can
+    // move it to another adapter without touching the service. Polled faster
+    // than the full snapshot because a rebind is a deliberate operator act
+    // and its effect (new packet source) must be visible immediately.
+    sensor_bound: String,
+    sensor_desired: String,
+    sensor_generation: u64,
+    sensor_adapters: Vec<SensorAdapter>,
+    sensor_selected: usize,
+    sensor_msg: Option<String>,
+    sensor_rx: Option<mpsc::Receiver<std::process::Output>>,
+    sensor_bind_rx: Option<mpsc::Receiver<std::process::Output>>,
+    sensor_next_due: Instant,
+}
+
+#[derive(Clone, Default, serde::Deserialize)]
+struct SensorAdapter {
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    description: String,
+}
+
+#[derive(Clone, Default, serde::Deserialize)]
+struct SensorListData {
+    #[serde(default)]
+    bound: String,
+    #[serde(default)]
+    desired: String,
+    #[serde(default)]
+    generation: u64,
+    #[serde(default)]
+    adapters: Vec<SensorAdapter>,
+}
+
+/// One-line adapter label for the picker: the Npcap description an operator
+/// recognises, plus the exact selector the sensor needs.
+fn adapter_label(a: &SensorAdapter) -> String {
+    let short = a.name.trim_start_matches("\\Device\\NPF_").to_string();
+    if a.description.is_empty() {
+        short
+    } else {
+        format!("{} [{}]", a.description, short)
+    }
+}
+
+fn parse_sensor_list(bytes: &[u8]) -> Option<SensorListData> {
+    let value: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+    let body = value.get("data").cloned().unwrap_or(value);
+    serde_json::from_value(body).ok()
 }
 
 /// F3: where the live daemon log can live. The service writes relative
@@ -404,7 +456,110 @@ impl AegisDashboard {
             control_available: false,
             control_rx: None,
             control_next_due: Instant::now(),
+            sensor_bound: String::new(),
+            sensor_desired: String::new(),
+            sensor_generation: 0,
+            sensor_adapters: Vec::new(),
+            sensor_selected: 0,
+            sensor_msg: None,
+            sensor_rx: None,
+            sensor_bind_rx: None,
+            sensor_next_due: Instant::now(),
         }
+    }
+
+    /// Launch `aegisctl.py sensor <args>` on a background thread. One at a
+    /// time: the control pipe is shared and a rebind is not a spectator sport.
+    fn spawn_sensor_cmd(&self, args: Vec<String>) -> Option<mpsc::Receiver<std::process::Output>> {
+        let (tx, rx) = mpsc::channel::<std::process::Output>();
+        let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+        thread::spawn(move || {
+            let mut cmd = Command::new("python");
+            cmd.args(["tools/aegisctl.py", "sensor"])
+                .args(args)
+                .current_dir(cwd);
+            #[cfg(windows)]
+            {
+                use std::os::windows::process::CommandExt;
+                cmd.creation_flags(0x08000000);
+            }
+            if let Ok(output) = cmd.output() {
+                let _ = tx.send(output);
+            }
+        });
+        Some(rx)
+    }
+
+    fn refresh_sensor(&mut self) {
+        if let Some(rx) = self.sensor_bind_rx.take() {
+            match rx.try_recv() {
+                Ok(output) => {
+                    let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+                    let brief: String = text.chars().take(160).collect();
+                    self.sensor_msg = Some(if output.status.success() {
+                        format!("rebind accepted: {brief}")
+                    } else {
+                        format!("rebind failed: {brief}")
+                    });
+                    self.sensor_next_due = Instant::now();
+                }
+                Err(mpsc::TryRecvError::Empty) => self.sensor_bind_rx = Some(rx),
+                Err(mpsc::TryRecvError::Disconnected) => {}
+            }
+        }
+
+        if let Some(rx) = self.sensor_rx.take() {
+            match rx.try_recv() {
+                Ok(output) => {
+                    if output.status.success() {
+                        if let Some(data) = parse_sensor_list(&output.stdout) {
+                            self.sensor_bound = data.bound;
+                            self.sensor_desired = data.desired;
+                            self.sensor_generation = data.generation;
+                            if !data.adapters.is_empty() {
+                                let previous = self
+                                    .sensor_adapters
+                                    .get(self.sensor_selected)
+                                    .map(|a| a.name.clone());
+                                self.sensor_adapters = data.adapters;
+                                if let Some(previous) = previous {
+                                    if let Some(idx) =
+                                        self.sensor_adapters.iter().position(|a| a.name == previous)
+                                    {
+                                        self.sensor_selected = idx;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Err(mpsc::TryRecvError::Empty) => self.sensor_rx = Some(rx),
+                Err(mpsc::TryRecvError::Disconnected) => {}
+            }
+        }
+
+        if self.sensor_rx.is_none()
+            && self.sensor_bind_rx.is_none()
+            && Instant::now() >= self.sensor_next_due
+        {
+            self.sensor_next_due = Instant::now() + Duration::from_secs(5);
+            if let Some(rx) = self.spawn_sensor_cmd(vec!["list".to_string(), "--json".to_string()]) {
+                self.sensor_rx = Some(rx);
+            }
+        }
+    }
+
+    fn bind_sensor(&mut self, iface: String) {
+        let target = if iface.is_empty() { "auto".to_string() } else { iface };
+        self.sensor_msg = Some(format!("requesting {target}..."));
+        if let Some(rx) = self.spawn_sensor_cmd(vec![
+            "bind".to_string(),
+            target,
+            "--json".to_string(),
+        ]) {
+            self.sensor_bind_rx = Some(rx);
+        }
+        self.sensor_next_due = Instant::now();
     }
 
     fn refresh_control_snapshot(&mut self) {
@@ -463,6 +618,7 @@ impl AegisDashboard {
 
     fn refresh_data(&mut self) {
         self.refresh_control_snapshot();
+        self.refresh_sensor();
         // Read alerts
         self.alerts.clear();
         self.total_alerts = 0;
@@ -652,6 +808,69 @@ impl eframe::App for AegisDashboard {
         });
 
         // ====== SIDE PANEL: Rule Summary ======
+        // ====== SENSOR BAR: acquisition binding ======
+        // Switching the sensor between adapters (a lab VMnet during an attack
+        // demo, the physical link otherwise) is an acquisition change, never
+        // a host effect. The bar shows the binding the runtime actually
+        // started and repolls every 5s so a rebind is visible immediately.
+        egui::TopBottomPanel::top("sensor_bar").show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label("SENSOR");
+                let bound_text = if self.sensor_bound.is_empty() {
+                    "auto (sensor picks a non-loopback adapter)".to_string()
+                } else {
+                    self.sensor_bound.clone()
+                };
+                ui.monospace(bound_text);
+                if !self.sensor_desired.is_empty() && self.sensor_desired != self.sensor_bound {
+                    ui.colored_label(
+                        egui::Color32::YELLOW,
+                        format!("-> {}", self.sensor_desired),
+                    );
+                }
+                ui.separator();
+
+                let selected_label = self
+                    .sensor_adapters
+                    .get(self.sensor_selected)
+                    .map(adapter_label)
+                    .unwrap_or_else(|| "select adapter".to_string());
+                egui::ComboBox::from_id_salt("sensor_adapter_pick")
+                    .selected_text(selected_label)
+                    .show_ui(ui, |ui| {
+                        for (i, a) in self.sensor_adapters.iter().enumerate() {
+                            if ui
+                                .selectable_label(self.sensor_selected == i, adapter_label(a))
+                                .clicked()
+                            {
+                                self.sensor_selected = i;
+                            }
+                        }
+                    });
+
+                let target = self
+                    .sensor_adapters
+                    .get(self.sensor_selected)
+                    .map(|a| a.name.clone());
+                if ui
+                    .add_enabled(target.is_some(), egui::Button::new("Bind"))
+                    .clicked()
+                {
+                    if let Some(name) = target {
+                        self.bind_sensor(name);
+                    }
+                }
+                if ui.button("Auto").clicked() {
+                    self.bind_sensor(String::new());
+                }
+                ui.separator();
+                ui.small(format!("gen {}", self.sensor_generation));
+                if let Some(msg) = &self.sensor_msg {
+                    ui.label(msg);
+                }
+            });
+        });
+
         egui::SidePanel::left("rules_panel")
             .min_width(180.0)
             .show(ctx, |ui| {

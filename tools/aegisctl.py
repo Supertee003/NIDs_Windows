@@ -628,6 +628,20 @@ def cmd_xdr(args) -> int:
     return _print_control_query("xdr.list", as_json=getattr(args, "json", True))
 
 
+def cmd_sensor(args) -> int:
+    """Packet sensor adapter binding: list, or rebind (acquisition only)."""
+    sub = getattr(args, "sensor_command", None) or "list"
+    if sub == "bind":
+        iface = getattr(args, "iface", None)
+        if not iface:
+            print("sensor bind requires an adapter name or a unique description fragment")
+            return 2
+        return _print_control_query(
+            "sensor.bind", as_json=getattr(args, "json", True), payload={"iface": iface}
+        )
+    return _print_control_query("sensor.adapters", as_json=getattr(args, "json", True))
+
+
 def cmd_snapshot(args) -> int:
     """Emit one authoritative daemon snapshot for dashboards and automation."""
     if not CONTROL_API_AVAILABLE:
@@ -2617,6 +2631,18 @@ def main() -> int:
                               help="Newest XDR snapshots to verify; default 8, capped at 64")
     xdr_verify_p.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     xdr_p.set_defaults(func=cmd_xdr)
+    sensor_p = sub.add_parser(
+        "sensor", help="Packet sensor adapter binding (acquisition only; no host effect)"
+    )
+    sensor_sub = sensor_p.add_subparsers(dest="sensor_command")
+    sensor_list_p = sensor_sub.add_parser("list", help="List adapters and the current binding")
+    sensor_list_p.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+    sensor_bind_p = sensor_sub.add_parser(
+        "bind", help="Rebind the sensor to an adapter (exact name or unique description fragment)"
+    )
+    sensor_bind_p.add_argument("iface", help="Npcap device name or unique description fragment")
+    sensor_bind_p.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+    sensor_p.set_defaults(func=cmd_sensor)
     sub.add_parser("snapshot", help="Emit one JSON runtime snapshot for dashboards").set_defaults(func=cmd_snapshot)
     readiness = sub.add_parser("readiness", help="Evaluate the production readiness gate")
     readiness.add_argument("--pretty", action="store_true", help="Pretty-print JSON")

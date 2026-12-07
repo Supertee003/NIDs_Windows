@@ -168,6 +168,80 @@ pub var g_nose_peer_pid = std.atomic.Value(u32).init(0);
 // prefers it over both the pipe-owner query and the Toolhelp scan.
 pub var g_nose_child_pid = std.atomic.Value(u32).init(0);
 pub var g_nose_supervisor_spawns = std.atomic.Value(u64).init(0);
+
+// SENSOR-BIND-002: the sensor adapter is operator-selectable at runtime.
+// The control plane publishes a *desired* selector; the supervisor applies it
+// by restarting the sensor and records what it actually started ("bound").
+// Health, the CLI and the dashboard read the bound value — never the wish —
+// so a rejected or not-yet-applied selection can never look like a binding.
+pub const MAX_SELECTOR_LEN: usize = 256;
+var g_selector_mutex = std.Thread.Mutex{};
+var g_desired_selector: [MAX_SELECTOR_LEN]u8 = [_]u8{0} ** MAX_SELECTOR_LEN;
+var g_desired_len: usize = 0;
+var g_bound_selector: [MAX_SELECTOR_LEN]u8 = [_]u8{0} ** MAX_SELECTOR_LEN;
+var g_bound_len: usize = 0;
+/// Bumped on every accepted selection; the supervisor compares it with the
+/// value it spawned under and rebinds when they differ.
+pub var g_nose_selector_generation = std.atomic.Value(u64).init(0);
+
+/// Store an operator selection. False means it did not fit the buffer.
+pub fn setNoseSelector(selector: []const u8) bool {
+    if (selector.len > MAX_SELECTOR_LEN) return false;
+    g_selector_mutex.lock();
+    defer g_selector_mutex.unlock();
+    @memcpy(g_desired_selector[0..selector.len], selector);
+    if (selector.len < MAX_SELECTOR_LEN) @memset(g_desired_selector[selector.len..], 0);
+    g_desired_len = selector.len;
+    _ = g_nose_selector_generation.fetchAdd(1, .release);
+    return true;
+}
+
+/// Copy the desired selector into `out` and return the written slice.
+pub fn noseSelector(out: []u8) []const u8 {
+    g_selector_mutex.lock();
+    defer g_selector_mutex.unlock();
+    const n = @min(g_desired_len, out.len);
+    @memcpy(out[0..n], g_desired_selector[0..n]);
+    return out[0..n];
+}
+
+/// Record the selector the running sensor was actually started with.
+pub fn noteNoseBound(selector: []const u8) void {
+    g_selector_mutex.lock();
+    defer g_selector_mutex.unlock();
+    const n = @min(selector.len, MAX_SELECTOR_LEN);
+    @memcpy(g_bound_selector[0..n], selector[0..n]);
+    if (n < MAX_SELECTOR_LEN) @memset(g_bound_selector[n..], 0);
+    g_bound_len = n;
+}
+
+test "SENSOR-BIND-002: desired and bound selectors are separate facts" {
+    const g0 = g_nose_selector_generation.load(.acquire);
+    try std.testing.expect(setNoseSelector("VMnet1"));
+    var buf: [MAX_SELECTOR_LEN]u8 = undefined;
+    try std.testing.expectEqualStrings("VMnet1", noseSelector(&buf));
+    // A wish is not a binding: until the supervisor applies it, `bound` stays
+    // whatever was last started (empty on a fresh runtime).
+    var bound_buf: [MAX_SELECTOR_LEN]u8 = undefined;
+    try std.testing.expect(noseBoundSelector(&bound_buf).len == 0 or
+        !std.mem.eql(u8, noseBoundSelector(&bound_buf), "VMnet1"));
+    noteNoseBound("VMnet1");
+    try std.testing.expectEqualStrings("VMnet1", noseBoundSelector(&bound_buf));
+    try std.testing.expectEqual(g0 + 1, g_nose_selector_generation.load(.acquire));
+    // "auto" clears the pin.
+    try std.testing.expect(setNoseSelector(""));
+    try std.testing.expectEqual(@as(usize, 0), noseSelector(&buf).len);
+    try std.testing.expectEqual(g0 + 2, g_nose_selector_generation.load(.acquire));
+}
+
+/// Copy the bound selector into `out` and return the written slice.
+pub fn noseBoundSelector(out: []u8) []const u8 {
+    g_selector_mutex.lock();
+    defer g_selector_mutex.unlock();
+    const n = @min(g_bound_len, out.len);
+    @memcpy(out[0..n], g_bound_selector[0..n]);
+    return out[0..n];
+}
 pub var g_nose_supervisor_failures = std.atomic.Value(u64).init(0);
 
 pub var g_etw_ready = std.atomic.Value(bool).init(false);
