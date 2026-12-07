@@ -1830,7 +1830,10 @@ def api_evidence():
         "policy_verify": _run_cli_json(["policy", "verify"]),
         "policy_set": _read("policy.list"),
     }
-    _EVIDENCE_CACHE.update({"at": now, "doc": doc})
+    # Only cache a probe that actually reached the daemon: a transient CLI
+    # failure must not pin UNAVAILABLE on the panel for the whole TTL.
+    if (forensic or {}).get("available") is not False:
+        _EVIDENCE_CACHE.update({"at": now, "doc": doc})
     return jsonify(doc)
 
 

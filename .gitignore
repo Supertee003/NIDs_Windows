@@ -138,3 +138,5 @@ nose/aegis-nose.exe~
 
 # Local CMake helper builds (kept out of the release manifest)
 build-helper/
+configs/policies.sig.json
+configs/policy_ir.sig.json

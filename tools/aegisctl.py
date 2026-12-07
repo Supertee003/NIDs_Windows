@@ -1476,10 +1476,63 @@ def _policy_mutation(op: str) -> int:
     return 0 if verified else 1
 
 
+def _policy_signing_command(op: str, args) -> int:
+    """POLICY-SIGN-001: produce the envelope the daemon already verifies.
+
+    The daemon checks configs/policies.json against configs/policies.sig.json
+    with anchors from configs/policy_trust.json, but nothing on the host could
+    create either, so `policy verify` only ever said SIDECAR_ABSENT. Keygen,
+    sign and the anchor write live here; the private key stays outside the
+    repository. Signing changes a verdict label only -- no detection gating and
+    no host effect.
+    """
+    try:
+        from aegisctl.policy_signing import (
+            PolicySigningError,
+            generate_keypair,
+            sign_document,
+            write_anchors,
+        )
+    except Exception as exc:  # noqa: BLE001 - report, never fake success
+        return _unavailable("policy-sign", f"policy_signing_unavailable: {exc}")
+    try:
+        if op == "keygen":
+            key_id = int(getattr(args, "key_id", 1) or 1)
+            result = generate_keypair(getattr(args, "key", None), key_id, force=bool(getattr(args, "force", False)))
+            if getattr(args, "trust", None):
+                result["anchors"] = write_anchors(result["key_path"], key_id, args.trust)
+            print(json.dumps({"command": "policy", "operation": "keygen", **result}, sort_keys=True))
+            return 0
+        if op == "sign":
+            result = sign_document(
+                args.doc,
+                getattr(args, "key", None),
+                getattr(args, "key_id", None),
+                getattr(args, "out", None),
+            )
+            print(json.dumps({"command": "policy", "operation": "sign", **result}, sort_keys=True))
+            return 0
+        if op == "trust":
+            result = write_anchors(getattr(args, "key", None), getattr(args, "key_id", None), args.trust)
+            print(json.dumps({"command": "policy", "operation": "trust", **result}, sort_keys=True))
+            return 0
+    except PolicySigningError as exc:
+        print(json.dumps({
+            "available": False,
+            "command": "policy",
+            "operation": op,
+            "reason": str(exc),
+        }, sort_keys=True))
+        return 1
+    return _unavailable("policy-sign", f"unknown_operation: {op}")
+
+
 def cmd_policy(args) -> int:
     op = getattr(args, "policy_command", "list")
     if op in {"enable", "disable", "reload"}:
         return _policy_mutation(op)
+    if op in {"keygen", "sign", "trust"}:
+        return _policy_signing_command(op, args)
     rules = _rules()
     # BE-DIS-089: the daemon engine (rule_loader.zig) honors
     # configs/disabled_rules.json on startup + rules.reload. The old
@@ -2747,6 +2800,21 @@ def main() -> int:
     pen.add_argument("--id", required=False, help="Legacy label only; ignored")
     pdis = policy_sub.add_parser("disable", help="Disable policy evidence verdicts (privileged, detection unaffected)")
     pdis.add_argument("--id", required=False, help="Legacy label only; ignored")
+    # POLICY-SIGN-001: operator-side envelope signing (key never in the repo).
+    pkey = policy_sub.add_parser("keygen", help="Create this host's Ed25519 policy signing key")
+    pkey.add_argument("--key", default=None, help="Private key path (default <AEGIS_DATA_ROOT>/keys/policy_signing.key)")
+    pkey.add_argument("--key-id", type=int, default=1, help="Anchor id the sidecar will name")
+    pkey.add_argument("--trust", default=None, help="Also write public anchors here (e.g. configs/policy_trust.json)")
+    pkey.add_argument("--force", action="store_true", help="Rotate over an existing key file")
+    psign = policy_sub.add_parser("sign", help="Sign a policy document and write its sidecar")
+    psign.add_argument("--doc", required=True, help="Document to sign (e.g. configs/policies.json)")
+    psign.add_argument("--key", default=None, help="Private key path (default <AEGIS_DATA_ROOT>/keys/policy_signing.key)")
+    psign.add_argument("--key-id", type=int, default=None, help="Must match the key file's id when given")
+    psign.add_argument("--out", default=None, help="Sidecar path (default <doc>.sig.json)")
+    ptrust = policy_sub.add_parser("trust", help="Write public trust anchors from a signing key (additive)")
+    ptrust.add_argument("--key", default=None, help="Private key path (only its public half is written)")
+    ptrust.add_argument("--key-id", type=int, default=None, help="Override the anchor id (default: the key's id)")
+    ptrust.add_argument("--trust", required=True, help="Anchor file path (e.g. configs/policy_trust.json)")
     policy.set_defaults(policy_command="list", func=cmd_policy)
     simulate = sub.add_parser("simulate", help="Generate test traffic")
     sim_sub = simulate.add_subparsers(dest="simulate_command")
