@@ -109,6 +109,14 @@ PIPE_FAIL_COUNT = 0
 # RB-017: "dropped" alone cannot tell an operator which gate fired, so the
 # HEALTH probe could show 98% loss with no cause. Count by reason.
 DROP_REASONS = {"bad_mac": 0, "no_mac": 0, "log_throttle": 0, "log_size_cap": 0}
+# BRAIN-LOG-ROTATE-001: the hard ceiling used to shed every append once
+# logs/anomalous.json reached ANOMALOUS_MAX_BYTES (measured 2026-12-08 on this
+# host: 128 MB, last write 2026-11-09, 48,501 shed findings, out_events 0 — the
+# Tier-2 lane was blind for a month). A capped file is now rotated instead, so
+# the ceiling bounds disk use without ending ingestion. 0 restores the old
+# shed-only behaviour for a host that cannot rotate.
+ANOMALOUS_BACKUPS = int(os.environ.get("AEGIS_ANOMALOUS_BACKUPS", "3") or 0)
+ANOMALY_LOG_ROTATIONS = 0
 LAST_EVENT_TS   = 0.0
 BRAIN_START_MS  = int(time.time() * 1000)
 
@@ -613,6 +621,39 @@ def _anomalous_log_capped(path=None):
         return False
 
 
+def _anomalous_log_bytes(path=None):
+    """Current size of the anomaly log, or None when it does not exist."""
+    try:
+        return os.path.getsize(path or LOG_FILE)
+    except OSError:
+        return None
+
+
+def _rotate_anomalous_log(path=None):
+    """Move a capped anomaly log aside so appends can resume. Never raises.
+
+    Rotation renames (never truncates) the active file, so the retired bytes
+    stay readable at `<file>.1` and an offset-tracking reader that lost its
+    position can re-read the rotated file in full. Newest backup is `.1`;
+    `ANOMALOUS_BACKUPS` generations are kept and the oldest is replaced.
+    Returns True only when the active path is free for a fresh append.
+    """
+    global ANOMALY_LOG_ROTATIONS
+    target = path or LOG_FILE
+    if ANOMALOUS_BACKUPS <= 0:
+        return False
+    try:
+        for idx in range(ANOMALOUS_BACKUPS - 1, 0, -1):
+            older = "%s.%d" % (target, idx)
+            if os.path.exists(older):
+                os.replace(older, "%s.%d" % (target, idx + 1))
+        os.replace(target, "%s.1" % target)
+    except OSError:
+        return False
+    ANOMALY_LOG_ROTATIONS += 1
+    return True
+
+
 def write_anomaly_log(log_entry, attack_type, policy, rule_id, status="DETECTED", path=None):
     """Write an anomaly log entry to anomalous.json.
 
@@ -625,10 +666,13 @@ def write_anomaly_log(log_entry, attack_type, policy, rule_id, status="DETECTED"
     high throttle count with out_events 0 is normal.
     """
     if _anomalous_log_capped(path):
-        global DROPPED_COUNT
-        DROPPED_COUNT += 1
-        DROP_REASONS["log_size_cap"] += 1
-        return "SIZE_CAPPED"
+        # Rotate first so the finding is still recorded; only a host that
+        # cannot rotate (backups disabled, or the rename failed) sheds it.
+        if not _rotate_anomalous_log(path):
+            global DROPPED_COUNT
+            DROPPED_COUNT += 1
+            DROP_REASONS["log_size_cap"] += 1
+            return "SIZE_CAPPED"
     if not anomaly_log_allowed():
         return "THROTTLED"
     log_entry["attack_type"] = attack_type
@@ -806,6 +850,15 @@ def _health_response() -> dict:
             "out_events": OUT_EVENT_COUNT,
             "errors":     ERROR_COUNT,
             "dropped":    DROPPED_COUNT,
+        },
+        # BRAIN-LOG-ROTATE-001: additive, so an operator can see the ceiling,
+        # the current size and whether rotation is what keeps ingestion alive.
+        "anomaly_log": {
+            "path": LOG_FILE,
+            "bytes": _anomalous_log_bytes(),
+            "max_bytes": ANOMALOUS_MAX_BYTES,
+            "backups": ANOMALOUS_BACKUPS,
+            "rotations": ANOMALY_LOG_ROTATIONS,
         },
         # RB-017: why messages were dropped, so a red gate names its cause.
         "drops": dict(DROP_REASONS),

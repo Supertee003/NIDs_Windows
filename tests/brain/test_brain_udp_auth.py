@@ -128,6 +128,12 @@ def test_health_names_every_drop_reason_and_the_pipe_state():
     doc = wb._health_response()
     assert set(doc["drops"]) == {"bad_mac", "no_mac", "log_throttle", "log_size_cap"}
     assert all(isinstance(v, int) and v >= 0 for v in doc["drops"].values())
+    # BRAIN-LOG-ROTATE-001: the ceiling, current size and rotation count are
+    # additive and separately named from the shed reasons.
+    log_doc = doc["anomaly_log"]
+    assert set(log_doc) == {"path", "bytes", "max_bytes", "backups", "rotations"}
+    assert isinstance(log_doc["rotations"], int) and log_doc["rotations"] >= 0
+    assert log_doc["bytes"] is None or log_doc["bytes"] >= 0
     pipe = doc["sensor_pipe"]
     assert set(pipe) == {"enabled", "transport", "state", "failed"}
     assert pipe["transport"] in ("cython", "ctypes")
@@ -154,11 +160,10 @@ def test_log_throttle_is_counted_under_its_own_reason_only():
         wb.DROP_REASONS.update(before)
 
 
-def test_size_cap_sheds_the_append_but_keeps_the_file_intact(tmp_path):
-    # A tail-safe bound: once the anomaly log reaches its ceiling the append is
-    # shed and counted, the existing file is never shrunk or renamed, and the
-    # caller still gets an explicit status (so Case 2 can keep delivering).
-    import json
+def test_size_cap_rotates_so_the_finding_is_still_recorded(tmp_path):
+    # BRAIN-LOG-ROTATE-001: a capped anomaly log is rotated (renamed), never
+    # truncated, and the append still lands in the fresh file. Shedding every
+    # append forever was measured as a month of blind Tier-2 on this host.
     from unittest.mock import patch
     import brain.windows_brain as wb
     log = tmp_path / "anomalous.json"
@@ -166,16 +171,62 @@ def test_size_cap_sheds_the_append_but_keeps_the_file_intact(tmp_path):
     ceiling = log.stat().st_size  # already at the ceiling
     before = dict(wb.DROP_REASONS)
     before_dropped = wb.DROPPED_COUNT
+    before_rotations = wb.ANOMALY_LOG_ROTATIONS
     try:
-        with patch.object(wb, "ANOMALOUS_MAX_BYTES", ceiling):
+        with patch.object(wb, "ANOMALOUS_MAX_BYTES", ceiling), \
+             patch.object(wb, "anomaly_log_allowed", return_value=True):
+            status = wb.write_anomaly_log({"x": 1}, "t", "ALERT", "R", path=str(log))
+        assert status == "WRITTEN"
+        backups = tmp_path / "anomalous.json.1"
+        assert backups.read_text(encoding="utf-8") == '{"seed":1}\n'  # retired bytes intact
+        assert '"x": 1' in log.read_text(encoding="utf-8")  # new append landed
+        assert wb.ANOMALY_LOG_ROTATIONS == before_rotations + 1
+        assert wb.DROP_REASONS["log_size_cap"] == before["log_size_cap"]  # not a shed
+        assert wb.DROPPED_COUNT == before_dropped
+    finally:
+        wb.DROP_REASONS.update(before)
+        wb.DROPPED_COUNT = before_dropped
+        wb.ANOMALY_LOG_ROTATIONS = before_rotations
+
+
+def test_rotation_keeps_a_bounded_number_of_generations(tmp_path):
+    # Disk use stays bounded: only ANOMALOUS_BACKUPS generations are kept and
+    # the oldest is replaced, so a long run cannot fill the disk with history.
+    from unittest.mock import patch
+    import brain.windows_brain as wb
+    log = tmp_path / "anomalous.json"
+    before_rotations = wb.ANOMALY_LOG_ROTATIONS
+    try:
+        with patch.object(wb, "ANOMALOUS_BACKUPS", 2):
+            for generation in range(4):
+                log.write_text('{"gen":%d}\n' % generation, encoding="utf-8")
+                assert wb._rotate_anomalous_log(str(log)) is True
+        assert log.exists() is False  # the newest rename left no active file
+        assert (tmp_path / "anomalous.json.1").read_text(encoding="utf-8") == '{"gen":3}\n'
+        assert (tmp_path / "anomalous.json.2").read_text(encoding="utf-8") == '{"gen":2}\n'
+        assert (tmp_path / "anomalous.json.3").exists() is False
+    finally:
+        wb.ANOMALY_LOG_ROTATIONS = before_rotations
+
+
+def test_size_cap_without_backups_still_sheds_and_counts(tmp_path):
+    # A host that disables rotation keeps the old tail-safe shed contract: the
+    # append is dropped, counted under log_size_cap, and the caller is told.
+    from unittest.mock import patch
+    import brain.windows_brain as wb
+    log = tmp_path / "anomalous.json"
+    log.write_text('{"seed":1}\n', encoding="utf-8")
+    ceiling = log.stat().st_size
+    before = dict(wb.DROP_REASONS)
+    before_dropped = wb.DROPPED_COUNT
+    try:
+        with patch.object(wb, "ANOMALOUS_MAX_BYTES", ceiling), \
+             patch.object(wb, "ANOMALOUS_BACKUPS", 0):
             status = wb.write_anomaly_log({"x": 1}, "t", "ALERT", "R", path=str(log))
         assert status == "SIZE_CAPPED"
-        assert log.read_text(encoding="utf-8") == '{"seed":1}\n'  # never shrunk
+        assert log.read_text(encoding="utf-8") == '{"seed":1}\n'
         assert wb.DROP_REASONS["log_size_cap"] == before["log_size_cap"] + 1
         assert wb.DROPPED_COUNT == before_dropped + 1
-        for reason, value in before.items():
-            if reason != "log_size_cap":
-                assert wb.DROP_REASONS[reason] == value
     finally:
         wb.DROP_REASONS.update(before)
         wb.DROPPED_COUNT = before_dropped

@@ -783,7 +783,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
     <a href="#overview">Overview</a><a href="#sensor">Sensor</a><a href="#detection">Detection</a>
     <a href="#correlation">Correlation</a><a href="#alerts">Alerts</a><a href="#kernel">Kernel</a>
     <a href="#rules">Rules</a><a href="#enforcement">Enforcement</a>
-    <a href="#integrity">Integrity</a><a href="#operations">Operations</a><a href="#system">System</a>
+    <a href="#evidence">Forensics</a><a href="#integrity">Integrity</a><a href="#operations">Operations</a><a href="#system">System</a>
   </nav>
 </header>
 <div class="wrap">
@@ -886,6 +886,16 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
       </div>
     </div>
   </div>
+  <div id="evidence" class="panel">
+    <h2>Forensics &amp; Policy <span class="muted small" id="evidenceMeta"></span></h2>
+    <div id="evidenceBody" class="kv"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="policyReload" type="button" disabled>Reload policy set</button>
+      <span class="muted small" id="policyReloadNote">policy reload is an administrator action</span>
+    </div>
+    <div class="receipt-note">Verdicts come from <code>aegisctl forensics verify</code>, <code>policy validate</code> and <code>policy verify</code>. A policy set that reports <code>SIDECAR_ABSENT</code> is unsigned: the anchor is operator-owned trust material and cannot be generated here.</div>
+  </div>
+
   <div id="integrity" class="panel">
     <h2>Integrity &amp; Channels <span class="muted small" id="integrityMeta"></span></h2>
     <div id="integrityBody" class="kv"></div>
@@ -1242,6 +1252,60 @@ function renderSystem(){
   ]);
 }
 
+let evidenceDoc=null,evidenceAt=0;
+async function refreshEvidence(){
+  if(evidenceDoc&&Date.now()-evidenceAt<60000)return;
+  try{
+    const r=await fetch('/api/evidence',{cache:'no-store'});
+    if(r.ok){evidenceDoc=await r.json();evidenceAt=Date.now();renderEvidence()}
+  }catch(e){/* the panel keeps the last verdict */}
+}
+function renderEvidence(){
+  const el=$('evidenceBody');if(!el||!evidenceDoc)return;
+  const d=evidenceDoc;
+  const chain=d.forensic_chain||{};
+  const chainCell=chain.verified===true?'<span class="pill ok">VERIFIED</span>'
+    :(chain.verified===false?'<span class="pill bad">BROKEN</span>':'<span class="pill mut">UNAVAILABLE</span>');
+  const val=d.policy_validate||{};
+  const valCell=val.valid===true?'<span class="pill ok">VALID</span>'
+    :(val.valid===false?'<span class="pill bad">INVALID</span>':'<span class="pill mut">UNAVAILABLE</span>');
+  const ver=d.policy_verify||{};const pol=ver.policies||{};
+  const polCell=pol.valid===true?'<span class="pill ok">SIGNED</span>'
+    :(pol.reason?('<span class="pill warn">'+esc(String(pol.reason))+'</span>'):'<span class="pill mut">UNAVAILABLE</span>');
+  const tail=(d.forensic_tail||[]).slice(0,3).map(r=>{
+    const what=r.rule_name||r.name||r.event_name||r.rule||r.payload_prefix||(r.rule_id!==undefined?('rule '+r.rule_id):'');
+    return '#'+esc(String(r.record_seq??r.seq??'?'))+(what?(' '+esc(String(what))):'')
+  }).join('<br>');
+  const set=d.policy_set||{};
+  el.innerHTML=kv([
+    ['Hash chain',chainCell+' <span class="small muted">records '+num(chain.records)+' · retained '+num(chain.retained)+'/'+num(chain.capacity_slots)+' · oldest seq '+num(chain.oldest_record_seq)+'</span>'],
+    ['Latest records',tail||'<span class="muted small">no records</span>'],
+    ['Policy validate',valCell+' <span class="small muted">checked '+num(val.policies_checked)+' · skipped '+num(val.policies_skipped)+'</span>'],
+    ['Policy signature',polCell+' <span class="small muted">anchors '+esc(String(pol.anchors||'none'))+' · sidecar '+(pol.sidecar?'present':'absent')+'</span>'],
+    ['Policy set',`<span class="mono">${esc(String(set.policies_loaded===undefined?'—':set.policies_loaded))}</span> <span class="small muted">evidence verdicts, never detection gating</span>`],
+  ]);
+  $('evidenceMeta').textContent='· probed '+relTime(d.generated_at_ms);
+  const btn=$('policyReload');
+  if(btn){
+    const admin=!!(sessionDoc&&sessionDoc.elevated);
+    btn.disabled=!admin;
+    btn.title=admin?'Reload configs/policies.json into the live verdict set':'requires an elevated session';
+    $('policyReloadNote').textContent=admin?'reloads configs/policies.json into the live verdict set':'policy reload is an administrator action';
+  }
+}
+async function reloadPolicies(){
+  const btn=$('policyReload');if(!btn||btn.disabled)return;
+  btn.disabled=true;btn.textContent='Reloading…';
+  try{
+    const r=await fetch('/api/policy/reload',{method:'POST'});
+    const body=await r.json().catch(()=>({}));
+    evidenceDoc=null;await refreshEvidence();
+    $('policyReloadNote').textContent=r.ok?'Policy set reloaded — verdicts re-read'
+      :('Policy reload refused: '+String((body.result&&body.result.stderr)||body.reason||r.status)).slice(0,160);
+  }catch(e){$('policyReloadNote').textContent=('Policy reload failed: '+e).slice(0,160)}
+  finally{btn.textContent='Reload policy set';renderEvidence()}
+}
+
 let integrityDoc=null,integrityAt=0;
 async function refreshIntegrity(){
   if(integrityDoc&&Date.now()-integrityAt<60000)return;
@@ -1516,6 +1580,9 @@ refreshComponents();
 setInterval(refreshComponents,60000);
 refreshIntegrity();
 setInterval(refreshIntegrity,30000);
+refreshEvidence();
+setInterval(refreshEvidence,30000);
+$('policyReload')?.addEventListener('click',reloadPolicies);
 refresh();
 
 // Scroll spy: the nav reflects which panel the operator is reading.
@@ -1716,6 +1783,59 @@ def api_rules_mutate():
         "reload": reload_result,
     }
     return jsonify(payload), (200 if result.get("ok") else 409)
+
+
+# EVIDENCE-VIEW-001: the chain-of-custody surfaces existed only as CLI text
+# in the Operations list. They are the two things a reviewer asks about, so
+# they get a panel: forensic ring + hash-chain verdict, and the policy set's
+# own verdicts (validate/verify) with the one admin action that exists.
+_EVIDENCE_CACHE: dict[str, Any] = {"at": 0.0, "doc": None}
+EVIDENCE_TTL_S = 30.0
+
+
+def _reset_evidence_cache() -> None:
+    _EVIDENCE_CACHE.update({"at": 0.0, "doc": None})
+
+
+def _run_cli_json(args: list[str], timeout: float = 60.0) -> dict[str, Any] | None:
+    result = _run_cli(args, timeout=timeout)
+    if not result.get("ok"):
+        return {"available": False, "error": (result.get("stderr") or "")[:200]}
+    try:
+        doc = json.loads(result.get("stdout") or "{}")
+    except json.JSONDecodeError:
+        return {"available": False, "error": "unparseable output"}
+    return doc if isinstance(doc, dict) else {"available": False, "error": "unexpected shape"}
+
+
+@app.get("/api/evidence")
+def api_evidence():
+    now = time.monotonic()
+    cached = _EVIDENCE_CACHE.get("doc")
+    if cached and now - float(_EVIDENCE_CACHE.get("at", 0.0)) < EVIDENCE_TTL_S:
+        return jsonify(cached)
+    forensic = _run_cli_json(["forensics", "verify", "--json"])
+    records = _run_cli_json(["forensics", "list", "--limit", "5", "--json"])
+    doc = {
+        "schema": "aegis.evidence.v1",
+        "generated_at_ms": int(time.time() * 1000),
+        "forensic_chain": forensic,
+        "forensic_tail": (records or {}).get("records", [])[:5],
+        "policy_validate": _run_cli_json(["policy", "validate"]),
+        "policy_verify": _run_cli_json(["policy", "verify"]),
+        "policy_set": _read("policy.list"),
+    }
+    _EVIDENCE_CACHE.update({"at": now, "doc": doc})
+    return jsonify(doc)
+
+
+@app.post("/api/policy/reload")
+def api_policy_reload():
+    refusal = _admin_gate("aegisctl policy reload")
+    if refusal is not None:
+        return jsonify(refusal), 403
+    _reset_evidence_cache()
+    return jsonify({"schema": "aegis.policy.reload.v1", "result": _run_cli(["policy", "reload"])})
 
 
 @app.post("/api/rules/reload")

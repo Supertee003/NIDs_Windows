@@ -651,3 +651,60 @@ def test_components_endpoint_is_deep_and_cached(monkeypatch):
     assert first["components"][0]["status"] == "running"
     assert second["generated_at_ms"] == first["generated_at_ms"]
     assert calls == [True]  # deep once, cache afterwards
+
+
+def test_evidence_endpoint_reports_chain_and_policy_verdicts(monkeypatch):
+    """EVIDENCE-VIEW-001: the custody panel is backed by the CLI verdicts."""
+    app_module = _load_app()
+    app_module._reset_evidence_cache()
+    calls = []
+    payload = {
+        "verified": True,
+        "records": 10,
+        "retained": 4,
+        "capacity_slots": 16,
+        "oldest_record_seq": 7,
+        "valid": True,
+        "policies_checked": 6,
+        "policies": {"valid": False, "reason": "SIDECAR_ABSENT", "anchors": "none", "sidecar": False},
+        "records": [{"record_seq": 7}, {"record_seq": 8}],
+    }
+
+    def fake_run(args, timeout=60.0):
+        calls.append(args)
+        return {"ok": True, "exit": 0, "stdout": json.dumps(payload), "stderr": ""}
+
+    monkeypatch.setattr(app_module, "_run_cli", fake_run)
+    monkeypatch.setattr(app_module, "_read", lambda command: {"policies_loaded": 6})
+    client = app_module.app.test_client()
+    first = client.get("/api/evidence").get_json()
+    assert first["forensic_chain"]["verified"] is True
+    assert first["forensic_chain"]["retained"] == 4
+    assert first["policy_validate"]["valid"] is True
+    assert first["policy_verify"]["policies"]["reason"] == "SIDECAR_ABSENT"
+    assert first["policy_set"]["policies_loaded"] == 6
+    before = len(calls)
+    second = client.get("/api/evidence").get_json()
+    assert len(calls) == before  # cached for the TTL
+    assert second["generated_at_ms"] == first["generated_at_ms"]
+
+
+def test_policy_reload_is_admin_gated(monkeypatch):
+    """The only policy mutation the console offers needs an elevated session."""
+    app_module = _load_app()
+    calls = []
+
+    def fake_run(args, timeout=60.0):
+        calls.append(args)
+        return {"ok": True, "exit": 0, "stdout": "reloaded", "stderr": ""}
+
+    monkeypatch.setattr(app_module, "_run_cli", fake_run)
+    client = app_module.app.test_client()
+    monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: False)
+    denied = client.post("/api/policy/reload")
+    assert denied.status_code == 403
+    assert calls == []
+    monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: True)
+    allowed = client.post("/api/policy/reload")
+    assert allowed.status_code == 200
+    assert calls == [["policy", "reload"]]
