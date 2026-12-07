@@ -584,6 +584,7 @@ fn processEvent(
         // flows both resolve to the peer the host actually connected to.
         var xdr_entity: [64]u8 = undefined;
         const src_entity = xdrEntityKey(qe.src_ipv6, ev.src_ip, &xdr_entity);
+        xdr_runtime.noteNetworkEvent(src_entity.len);
         var xdr_out: xdr_runtime.ObserveOutcome = .{};
         var joined = false;
         if (src_entity.len > 0) {

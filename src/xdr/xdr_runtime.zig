@@ -118,6 +118,14 @@ pub const HostCounters = struct {
     /// network incident (fabric eviction). They are dropped, never promoted
     /// into a host-only incident.
     orphaned: u64 = 0,
+    /// XDR-JOIN-071 diagnostics: network-source events that reached the
+    /// admission branch, how many of them carried no entity at all (no IP
+    /// identity, so no join is possible), and how the join attempts resolved.
+    /// These make "offered but never joined" explainable from health alone.
+    network_seen: u64 = 0,
+    network_entity_empty: u64 = 0,
+    join_attempts: u64 = 0,
+    join_misses: u64 = 0,
 };
 
 var g_recent: [RECENT_CAP]RecentNetwork = undefined;
@@ -133,6 +141,21 @@ var g_clock_wall: bool = false;
 var g_host_offered: u64 = 0;
 var g_host_joined: u64 = 0;
 var g_host_expired: u64 = 0;
+var g_network_seen: u64 = 0;
+var g_network_entity_empty: u64 = 0;
+var g_join_attempts: u64 = 0;
+var g_join_misses: u64 = 0;
+
+/// XDR-JOIN-071 diagnostics: called for every network-source event that
+/// reaches the admission branch, whether or not an entity could be built.
+/// A large `network_entity_empty` count means the producer is sending no IP
+/// identity, which no join heuristic can repair.
+pub fn noteNetworkEvent(entity_len: usize) void {
+    g_mutex.lock();
+    defer g_mutex.unlock();
+    g_network_seen += 1;
+    if (entity_len == 0) g_network_entity_empty += 1;
+}
 var g_host_evicted: u64 = 0;
 var g_host_deferred: u64 = 0;
 var g_recent_evicted: u64 = 0;
@@ -552,6 +575,14 @@ fn tryJoinPendingNetworkLocked(
     const event_id = source_event.event_id;
     if (event_id == 0 or entity.len == 0 or entity.len > fab.MAX_KEY_LEN) return false;
 
+    g_join_attempts += 1;
+    var joined = false;
+    // Every attempt that does not return true is a miss with a specific
+    // reason; the counter makes "pending rows but joined 0" diagnosable.
+    defer {
+        if (!joined) g_join_misses += 1;
+    }
+
     sweepPendingLocked(now_ms);
     sweepRecentLocked(now_ms);
     if (findRecentLocked(entity) == null and !findPendingLocked(entity)) return false;
@@ -588,6 +619,7 @@ fn tryJoinPendingNetworkLocked(
     idx = findIncidentByEntityLocked(entity) orelse idx;
     freezeLocked(out, idx, ts_ms);
     g_network_admitted += 1;
+    joined = true;
     return true;
 }
 
@@ -700,13 +732,17 @@ pub fn listJson(a: std.mem.Allocator) ?[]const u8 {
         .deferred = g_host_deferred,
         .recent_evicted = g_recent_evicted,
         .orphaned = g_host_orphaned,
+        .network_seen = g_network_seen,
+        .network_entity_empty = g_network_entity_empty,
+        .join_attempts = g_join_attempts,
+        .join_misses = g_join_misses,
     };
     const clock_name: []const u8 = if (g_clock_wall or g_clock_origin == null) "wall" else "monotonic";
 
     var out = std.ArrayList(u8).init(a);
     defer out.deinit();
     const writer = out.writer();
-    writer.print("{{\"xdr_scope\":\"{s}\",\"started\":{},\"evidence_total\":{d},\"observations_dropped\":{d},\"advisories_total\":{d},\"receipts_recorded\":{d},\"receipts_failed\":{d},\"receipts_skipped\":{d},\"host_net\":{{\"clock\":\"{s}\",\"offered\":{d},\"pending\":{d},\"joined\":{d},\"expired\":{d},\"evicted\":{d},\"deferred\":{d},\"recent_evicted\":{d},\"orphaned\":{d}}},\"incidents\":[", .{
+    writer.print("{{\"xdr_scope\":\"{s}\",\"started\":{},\"evidence_total\":{d},\"observations_dropped\":{d},\"advisories_total\":{d},\"receipts_recorded\":{d},\"receipts_failed\":{d},\"receipts_skipped\":{d},\"host_net\":{{\"clock\":\"{s}\",\"offered\":{d},\"pending\":{d},\"joined\":{d},\"expired\":{d},\"evicted\":{d},\"deferred\":{d},\"recent_evicted\":{d},\"orphaned\":{d},\"network_seen\":{d},\"network_entity_empty\":{d},\"join_attempts\":{d},\"join_misses\":{d}}},\"incidents\":[", .{
         SNAPSHOT_TAG,
         live,
         evidence_total,
@@ -724,6 +760,10 @@ pub fn listJson(a: std.mem.Allocator) ?[]const u8 {
         host.deferred,
         host.recent_evicted,
         host.orphaned,
+        host.network_seen,
+        host.network_entity_empty,
+        host.join_attempts,
+        host.join_misses,
     }) catch {
         g_mutex.unlock();
         return null;

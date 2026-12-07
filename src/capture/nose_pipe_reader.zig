@@ -378,6 +378,10 @@ pub fn runPipeReaderLoopNamed(stopSignal: *std.atomic.Value(bool), pipe_name: [*
             runtime_state.g_nose_peer_pid.store(peer_pid, .monotonic);
         } else {
             runtime_state.g_nose_peer_pid.store(0, .monotonic);
+            // CTRL-002: a silent failure here left health reporting pid 0 with
+            // no trace of why. Name the Win32 error so the next diagnosis is
+            // a log read, not a guess.
+            std.log.warn("[NOSE PIPE] GetNamedPipeClientProcessId failed: {d}", .{GetLastError()});
         }
         runtime_state.g_nose_connected.store(true, .monotonic);
 

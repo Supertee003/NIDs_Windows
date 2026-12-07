@@ -575,7 +575,9 @@ pub const RuntimeState = struct {
             if (i > 0) try writer.writeByte(',');
             const pid_override: ?u32 = if (sub.id == .go) blk: {
                 const peer = runtime_state.g_nose_peer_pid.load(.acquire);
-                break :blk if (peer != 0) peer else null;
+                // The pipe API can fail even while frames flow; fall back to
+                // the single running sensor image instead of reporting 0.
+                break :blk if (peer != 0) peer else runtime_state.nosePidFallback();
             } else null;
             const last_override: ?i64 = if (sub.last_event_ms != 0) null else switch (sub.id) {
                 .go => sourceStamp(&[_]u8{ 1, 21 }),

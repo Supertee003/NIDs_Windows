@@ -17,6 +17,69 @@ const policy_ir = @import("../policy/policy_ir.zig");
 /// Set by SCM stop / `daemon.shutdown`. Polled by every worker thread.
 pub var g_stop_requested = std.atomic.Value(bool).init(false);
 
+// CTRL-002-FALLBACK: the pipe owner query returned failure on the 2026-12-07
+// host, so health reported pid 0 for the Go sensor with nothing to explain it.
+// When that API fails, resolve the single running aegis-nose.exe by image name.
+// A count other than exactly one is refused: health must never name a guess.
+const PROCESSENTRY32W = extern struct {
+    dwSize: u32 = 0,
+    cntUsage: u32 = 0,
+    th32ProcessID: u32 = 0,
+    th32DefaultHeapID: usize = 0,
+    th32ModuleID: u32 = 0,
+    cntThreads: u32 = 0,
+    th32ParentProcessID: u32 = 0,
+    pcPriClassBase: i32 = 0,
+    dwFlags: u32 = 0,
+    szExeFile: [260]u16 = [_]u16{0} ** 260,
+};
+
+extern "kernel32" fn CreateToolhelp32Snapshot(dwFlags: u32, th32ProcessID: u32) callconv(.C) usize;
+extern "kernel32" fn Process32FirstW(hSnapshot: usize, lppe: *PROCESSENTRY32W) callconv(.C) i32;
+extern "kernel32" fn Process32NextW(hSnapshot: usize, lppe: *PROCESSENTRY32W) callconv(.C) i32;
+extern "kernel32" fn CloseHandle(hObject: usize) callconv(.C) i32;
+
+/// Exact, case-sensitive comparison of a NUL-terminated UTF-16 image name
+/// against an ASCII name. No globbing and no prefix match: `aegis-nose.exe.bak`
+/// must not be mistaken for the sensor.
+pub fn exeNameEquals(wide: []const u16, ascii: []const u8) bool {
+    var n: usize = 0;
+    while (n < wide.len and wide[n] != 0) : (n += 1) {}
+    if (n != ascii.len) return false;
+    for (ascii, 0..) |c, i| {
+        if (wide[i] != c) return false;
+    }
+    return true;
+}
+
+/// Pid of the only running `aegis-nose.exe`, or null when absent/ambiguous.
+pub fn nosePidFallback() ?u32 {
+    const snap = CreateToolhelp32Snapshot(0x00000002, 0); // TH32CS_SNAPPROCESS
+    if (snap == 0 or snap == ~@as(usize, 0)) return null;
+    defer _ = CloseHandle(snap);
+    var entry = PROCESSENTRY32W{};
+    entry.dwSize = @sizeOf(PROCESSENTRY32W);
+    if (Process32FirstW(snap, &entry) == 0) return null;
+    var found: ?u32 = null;
+    while (true) {
+        if (exeNameEquals(&entry.szExeFile, "aegis-nose.exe")) {
+            if (found != null) return null;
+            found = entry.th32ProcessID;
+        }
+        if (Process32NextW(snap, &entry) == 0) break;
+    }
+    return found;
+}
+
+test "CTRL-002 fallback matches the exact image name only" {
+    var buf = [_]u16{0} ** 260;
+    const name = "aegis-nose.exe";
+    for (name, 0..) |c, i| buf[i] = c;
+    try std.testing.expect(exeNameEquals(&buf, "aegis-nose.exe"));
+    try std.testing.expect(!exeNameEquals(&buf, "aegis-nose.exe.bak"));
+    try std.testing.expect(!exeNameEquals(&buf, "aegis_nose.exe"));
+}
+
 /// RC-CLOSEOUT / loss envelope: the owner-approved number of lost rows
 /// allowed per counter before the runtime calls itself DEGRADED. Default 0
 /// preserves the strict pre-budget behaviour. Read once at startup from
