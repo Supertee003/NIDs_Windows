@@ -213,16 +213,19 @@ def _daemon_subsystems(payload: Dict[str, Any]) -> List[Tuple[str, bool, Optiona
     return result
 
 
-def _query_daemon_retry(command: str, payload: Optional[Dict[str, Any]] = None, attempts: int = 5) -> Optional[Dict[str, Any]]:
+def _query_daemon_retry(command: str, payload: Optional[Dict[str, Any]] = None, attempts: int = 7) -> Optional[Dict[str, Any]]:
     """Retry read-only queries because the daemon accepts one pipe client at a time.
 
     Contention is routine, not exceptional: the 1s dashboard refresh, web
     snapshots, pytest live-daemon tests, and operator scans all share the
     single control instance, and a full-ring verify holds it for seconds
-    under load. Backoff (0.05→0.4s, ~0.75s worst) rides out millisecond
-    contention without masking a truly dead daemon for long. It cannot
-    fix a verify-hogged pipe — that needs daemon-side multi-instance,
-    deliberately deferred (see EVIDENCE_INDEX GAP-015 notes).
+    under load. Backoff (0.05→0.8s, ~3s worst over 7 attempts) rides out
+    second-scale contention: a full-suite run measured `incidents top`
+    reporting the daemon unavailable while another test held the pipe for a
+    whole-ring verify. It still cannot make a verify-hogged pipe
+    instantaneous — that needs daemon-side multi-instance, deliberately
+    deferred (see EVIDENCE_INDEX GAP-015 notes) — but a transient hold no
+    longer reads as a dead daemon.
     """
     delay = 0.05
     for attempt in range(attempts):
@@ -231,7 +234,7 @@ def _query_daemon_retry(command: str, payload: Optional[Dict[str, Any]] = None, 
             return result
         if attempt + 1 < attempts:
             time.sleep(delay)
-            delay = min(delay * 2, 0.4)
+            delay = min(delay * 2, 0.8)
     return None
 
 
