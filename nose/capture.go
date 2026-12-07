@@ -114,13 +114,24 @@ func firstUpDevice() (string, error) {
 		}
 	}
 	for _, d := range devs {
-		if len(d.Addresses) > 0 {
-			fmt.Fprintf(os.Stderr, "[NOSE CAPTURE] auto-selected fallback adapter: %s (%s)\n", d.Name, d.Description)
-			return d.Name, nil
+		if len(d.Addresses) == 0 {
+			continue
 		}
+		// SENSOR-BIND-001: never fall back to loopback. A loopback binding
+		// still produces frames and still reports RUNNING, but it sees no
+		// off-host traffic: network detection and XDR joins cannot fire from
+		// it, and the operator has no signal that the adapter is wrong. An
+		// explicit `-iface \\Device\\NPF_Loopback` remains available for
+		// loopback self-tests; auto-selection refuses it.
+		if strings.EqualFold(strings.TrimSpace(d.Name), loopbackInterface) ||
+			strings.Contains(strings.ToLower(d.Description), "loopback") {
+			continue
+		}
+		fmt.Fprintf(os.Stderr, "[NOSE CAPTURE] auto-selected fallback adapter: %s (%s)\n", d.Name, d.Description)
+		return d.Name, nil
 	}
 	if len(devs) > 0 {
-		return devs[0].Name, nil
+		return "", fmt.Errorf("nose capture: no non-loopback capture device with an address; pass -iface explicitly (loopback is never auto-selected)")
 	}
 	return "", fmt.Errorf("nose capture: no capture devices found")
 }

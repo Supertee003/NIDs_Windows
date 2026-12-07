@@ -58,6 +58,7 @@ const processor = @import("pipeline/event_processor.zig");
 const corr_mod = @import("detection/correlator.zig");
 const telemetry = @import("pipeline/telemetry_threads.zig");
 const nose_reader = @import("capture/nose_pipe_reader.zig");
+const nose_supervisor = @import("capture/nose_supervisor.zig");
 const wfp_telemetry = @import("capture/wfp_telemetry.zig");
 const source_arbiter = @import("capture/source_arbiter.zig");
 const minifilter_reader = @import("capture/minifilter_reader.zig");
@@ -90,6 +91,8 @@ const RuntimeSupervisor = struct {
     pipeline: ?std.Thread = null,
     sensor: ?std.Thread = null,
     nose_reader: ?std.Thread = null,
+    /// SENSOR-SUPERVISE-001: owns the Go sensor's lifetime (spawn/restart).
+    nose_supervisor: ?std.Thread = null,
     wfp_telemetry: ?std.Thread = null,
     minifilter: ?std.Thread = null,
     /// READY-PROMOTION-001 lifecycle sampler.
@@ -119,6 +122,11 @@ const RuntimeSupervisor = struct {
         self.fim = null;
         if (self.etw) |thread| thread.join();
         self.etw = null;
+        // The sensor we launched is a child of this runtime; end it before
+        // joining the supervisor that is blocked in wait().
+        nose_supervisor.terminateChild();
+        if (self.nose_supervisor) |thread| thread.join();
+        self.nose_supervisor = null;
         if (self.nose_reader) |thread| thread.join();
         self.nose_reader = null;
         if (self.wfp_telemetry) |thread| thread.join();
@@ -805,6 +813,18 @@ pub fn runDaemon() !void {
         // Canonical Go Nose -> named pipe -> detector pipeline queue path.
         supervisor.nose_reader = std.Thread.spawn(.{}, nose_reader.runPipeReaderLoop, .{&state.g_stop_requested}) catch |err| blk: {
             diag.warn("failed to spawn Go Nose pipe reader: {} — external capture disabled", .{err});
+            state.markWorkerFailure(.nose);
+            break :blk null;
+        };
+
+        // SENSOR-SUPERVISE-001: the product must bring up its own sensor.
+        // Before this, nothing in the installer or the boot task started
+        // `aegis-nose.exe`; a reboot left the network plane dark while every
+        // service still reported RUNNING. The supervisor spawns the sensor as
+        // a child of this runtime, republishes its pid for health, and keeps
+        // exactly one writer on the pipe.
+        supervisor.nose_supervisor = std.Thread.spawn(.{}, nose_supervisor.runLoop, .{&state.g_stop_requested}) catch |err| blk: {
+            diag.warn("failed to spawn Go Nose supervisor: {} — sensor must be started externally", .{err});
             state.markWorkerFailure(.nose);
             break :blk null;
         };

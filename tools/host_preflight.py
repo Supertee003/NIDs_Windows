@@ -312,6 +312,31 @@ def evaluate(
             f"minifilter_ring_dropped is {ring if ring is not None else 'unreadable'}",
         )
 
+        # SENSOR-BIND-001: a sensor bound to the Npcap loopback adapter still
+        # reports RUNNING and still produces frames, but it sees no off-host
+        # traffic — network detection, policy evaluation and XDR joins cannot
+        # fire from it. This was the live state on 2026-12-07 while every
+        # other check passed, so the gate has to name the binding.
+        plane = health.get("data_plane") or {}
+        loopback = plane.get("nose_interface_loopback")
+        add(
+            "nose_sensor_not_loopback",
+            loopback is False,
+            f"nose_interface_loopback is {loopback if loopback is not None else 'unreadable'}"
+            + ("" if loopback is False else " — the sensor sees no off-host traffic"),
+        )
+        add(
+            "nose_sensor_connected",
+            plane.get("nose_connected") is True,
+            f"nose_connected is {plane.get('nose_connected')}",
+        )
+        go_pid = ((health.get("subsystems") or {}).get("go") or {}).get("pid")
+        add(
+            "nose_sensor_pid",
+            isinstance(go_pid, int) and go_pid > 0,
+            f"go subsystem pid is {go_pid if go_pid is not None else 'unreadable'}",
+        )
+
     # PREFLIGHT-BINDING-001: service state alone cannot distinguish the correct
     # signed payload from an old installer's unsigned images. Bind the verdict
     # to the exact bytes; an unreadable/missing value fails closed.

@@ -11,6 +11,7 @@
 
 const std = @import("std");
 const runtime_state = @import("../pipeline/runtime_state.zig");
+const nose_supervisor = @import("../capture/nose_supervisor.zig");
 const telemetry = @import("../pipeline/telemetry_threads.zig");
 // RESOURCE-TELEMETRY-001: sampled CPU/memory gauges. Pulled only from
 // healthJson (a control query) — never from the event pipeline (ADR-0013).
@@ -496,7 +497,7 @@ pub const RuntimeState = struct {
             \\{{"component":"core","version":"{s}","state":"{s}","runtime_state":"{s}","last_transition_ms":{},"reason":"{s}","impact":"{s}","recovery_state":"{s}","pid":{} ,"uptime_ms":{},"last_event_ms":{},"degraded":{},"rules_loaded":{},"policies_loaded":{},"defcon_level":{},"defcon_label":"{s}","capabilities":{{"wfp":{},"cpp_bridge":{},"udp_brain":{} }},
         , .{ ver, operational_state, ss.toString(), last_transition, health_reason, health_impact, recovery_state, pid, uptime, runtime_state.lastEventAgeMs(runtime_state.g_last_event_ms.load(.acquire), std.time.milliTimestamp()), health_degraded, runtime_state.g_rules_loaded.load(.acquire), runtime_state.g_policies_loaded.load(.acquire), defcon_level, defcon.labelFor(defcon_level), wfp_ready, cpp_ready, udp_ready });
         try writer.print(
-            \\"data_plane":{{"nose_connected":{},"nose_frames_read":{},"nose_frames_rejected":{},"nose_frames_submitted":{},"nose_frames_dropped":{},"nose_pipe_errors":{},"nose_last_event_id":{},"nose_duplicate_event_ids":{},"nose_non_monotonic_event_ids":{},"nose_producer_invalid":{},"nose_producer_duplicate":{},"nose_producer_regression":{},"nose_producer_gap":{},"nose_producer_evictions":{},"nose_last_capture_sequence":{},"nose_last_producer_epoch":{},"nose_last_producer_generation":{},"nose_last_interface_id":{}}},"packets_captured":{},"flows_active":{},"counters":{{"in_events":{},"out_events":{},"errors":{},"dropped":{}}},
+            \\"data_plane":{{"nose_connected":{},"nose_frames_read":{},"nose_frames_rejected":{},"nose_frames_submitted":{},"nose_frames_dropped":{},"nose_pipe_errors":{},"nose_last_event_id":{},"nose_duplicate_event_ids":{},"nose_non_monotonic_event_ids":{},"nose_producer_invalid":{},"nose_producer_duplicate":{},"nose_producer_regression":{},"nose_producer_gap":{},"nose_producer_evictions":{},"nose_last_capture_sequence":{},"nose_last_producer_epoch":{},"nose_last_producer_generation":{},"nose_last_interface_id":{},"nose_interface_loopback":{},"nose_supervisor_pid":{}}},"packets_captured":{},"flows_active":{},"counters":{{"in_events":{},"out_events":{},"errors":{},"dropped":{}}},
         , .{
             runtime_state.g_nose_connected.load(.acquire),
             runtime_state.g_nose_frames_read.load(.acquire),
@@ -516,6 +517,8 @@ pub const RuntimeState = struct {
             runtime_state.g_nose_last_producer_epoch.load(.acquire),
             runtime_state.g_nose_last_producer_generation.load(.acquire),
             runtime_state.g_nose_last_interface_id.load(.acquire),
+            nose_supervisor.isLoopbackInterface(runtime_state.g_nose_last_interface_id.load(.acquire)),
+            runtime_state.g_nose_child_pid.load(.acquire),
             runtime_state.g_nose_frames_submitted.load(.acquire),
             diag.metrics.flows_active.get(),
             runtime_state.g_nose_frames_read.load(.acquire),
@@ -575,9 +578,14 @@ pub const RuntimeState = struct {
             if (i > 0) try writer.writeByte(',');
             const pid_override: ?u32 = if (sub.id == .go) blk: {
                 const peer = runtime_state.g_nose_peer_pid.load(.acquire);
+                if (peer != 0) break :blk peer;
+                // SENSOR-SUPERVISE-001: the pid this runtime spawned is an
+                // authorship fact and outranks any process-table scan.
+                const child = runtime_state.g_nose_child_pid.load(.acquire);
+                if (child != 0) break :blk child;
                 // The pipe API can fail even while frames flow; fall back to
                 // the single running sensor image instead of reporting 0.
-                break :blk if (peer != 0) peer else runtime_state.nosePidFallback();
+                break :blk runtime_state.nosePidFallback();
             } else null;
             const last_override: ?i64 = if (sub.last_event_ms != 0) null else switch (sub.id) {
                 .go => sourceStamp(&[_]u8{ 1, 21 }),

@@ -55,6 +55,8 @@ def installed_facts(**over) -> dict:
             "state": "RUNNING",
             "degraded": False,
             "data_integrity": {"loss_budget": 3500, "minifilter_ring_dropped": 0},
+            "data_plane": {"nose_connected": True, "nose_interface_loopback": False},
+            "subsystems": {"go": {"pid": 4321, "state": "RUNNING"}},
         },
         "status": {"state": "RUNNING", "uptime_ms": 5 * 60_000},
         "images": {
@@ -93,6 +95,9 @@ def test_a_correct_install_passes_every_check() -> None:
         "daemon_health",
         "daemon_loss_budget",
         "minifilter_ring_clean",
+        "nose_sensor_not_loopback",
+        "nose_sensor_connected",
+        "nose_sensor_pid",
         "image_hash_runtime",
         "image_hash_wfp",
         "image_hash_minifilter",
@@ -141,6 +146,27 @@ def test_lab_loader_outside_the_install_dir_fails() -> None:
     )
     checks = load_tool().evaluate(facts, loss_budget=3500)
     assert failed_ids(checks) == {"boot_task_loader_installed"}
+
+
+def test_loopback_bound_sensor_fails_the_gate() -> None:
+    """SENSOR-BIND-001: the 2026-12-07 live state — every service RUNNING, the
+    sensor connected and producing frames, but bound to \\Device\\NPF_Loopback,
+    so no off-host traffic (and therefore no network detection or XDR join)
+    could ever appear. A gate that passes here is not a gate."""
+    facts = installed_facts()
+    facts["health"] = dict(
+        facts["health"],
+        data_plane={"nose_connected": True, "nose_interface_loopback": True},
+    )
+    checks = load_tool().evaluate(facts, loss_budget=3500)
+    assert failed_ids(checks) == {"nose_sensor_not_loopback"}
+
+
+def test_sensor_without_a_pid_fails_the_gate() -> None:
+    facts = installed_facts()
+    facts["health"] = dict(facts["health"], subsystems={"go": {"pid": None}})
+    checks = load_tool().evaluate(facts, loss_budget=3500)
+    assert failed_ids(checks) == {"nose_sensor_pid"}
 
 
 def test_task_that_failed_its_last_run_fails() -> None:

@@ -162,6 +162,14 @@ pub var g_nose_ready = std.atomic.Value(bool).init(false);
 /// Captured with GetNamedPipeClientProcessId at connect; 0 means the kernel
 /// did not report a peer pid (never a guess, never the daemon's own pid).
 pub var g_nose_peer_pid = std.atomic.Value(u32).init(0);
+// SENSOR-SUPERVISE-001: pid of the Go sensor the daemon itself launched.
+// This is an authorship fact, not a process-table guess: it is written by
+// the same supervisor that called spawn() and cleared after wait(). Health
+// prefers it over both the pipe-owner query and the Toolhelp scan.
+pub var g_nose_child_pid = std.atomic.Value(u32).init(0);
+pub var g_nose_supervisor_spawns = std.atomic.Value(u64).init(0);
+pub var g_nose_supervisor_failures = std.atomic.Value(u64).init(0);
+
 pub var g_etw_ready = std.atomic.Value(bool).init(false);
 pub var g_fim_ready = std.atomic.Value(bool).init(false);
 pub var g_registry_ready = std.atomic.Value(bool).init(false);
