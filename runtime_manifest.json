@@ -1,10 +1,10 @@
 {
   "runtime_version": "5.0.0",
-  "head_sha": "59369effac31281e3fbbb36c35e9c6cee9f9c8fd",
+  "head_sha": "c17d7e8bdfa419a2a65e9347be1f3bb15e0e2bd2",
   "entrypoint": "src/main.zig",
   "production_binary": "zig-out/bin/aegis_nids.exe",
-  "source_commit": "59369ef",
-  "date": "2026-12-07T10:15:19.804079+00:00",
+  "source_commit": "c17d7e8",
+  "date": "2026-12-07T15:27:51.127905+00:00",
   "production_modules": 3,
   "modules": {
     "nose/capture.go": {

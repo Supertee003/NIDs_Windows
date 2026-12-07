@@ -1,14 +1,14 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T10:15:19.586781+00:00",
+  "generated_at": "2026-12-07T15:27:50.980522+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4683,
+  "total_files": 4685,
   "by_class": {
     "canonical-docs": 721,
     "canonical-build": 482,
     "unclassified": 34,
-    "canonical-source": 2787,
+    "canonical-source": 2789,
     "canonical-test": 537,
     "canonical-config": 88,
     "legacy": 34
@@ -222,7 +222,7 @@
       "path": "aegis_dashboard/src/main.rs",
       "class": "canonical-source",
       "role": "source",
-      "size": 37903
+      "size": 38905
     },
     {
       "path": "AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md",
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 752579
+      "size": 752580
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5724,7 +5724,7 @@
       "path": "nose/capture.go",
       "class": "canonical-source",
       "role": "source",
-      "size": 19201
+      "size": 19887
     },
     {
       "path": "nose/capture_hermetic_test.go",
@@ -24141,6 +24141,12 @@
       "size": 30878
     },
     {
+      "path": "src/capture/nose_supervisor.zig",
+      "class": "canonical-source",
+      "role": "production-source",
+      "size": 9103
+    },
+    {
       "path": "src/capture/npcap_adapter.zig",
       "class": "canonical-source",
       "role": "production-source",
@@ -24306,7 +24312,7 @@
       "path": "src/control/state_machine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 58948
+      "size": 59530
     },
     {
       "path": "src/control.zig",
@@ -24456,7 +24462,7 @@
       "path": "src/daemon.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 54658
+      "size": 55868
     },
     {
       "path": "src/detection/anomaly_detector.zig",
@@ -24822,7 +24828,7 @@
       "path": "src/pipeline/runtime_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 47127
+      "size": 47613
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
@@ -26490,7 +26496,7 @@
       "path": "tests/release/test_host_preflight.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 7249
+      "size": 8427
     },
     {
       "path": "tests/release/test_installer_service_guards.py",
@@ -27471,6 +27477,12 @@
       "size": 4754
     },
     {
+      "path": "tools/_swap_runtime.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 2594
+    },
+    {
       "path": "tools/aegisctl/__init__.py",
       "class": "canonical-source",
       "role": "source",
@@ -27648,7 +27660,7 @@
       "path": "tools/host_preflight.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 15237
+      "size": 16438
     },
     {
       "path": "tools/host_soak_check.py",
@@ -28113,5 +28125,5 @@
       "size": 624
     }
   ],
-  "source_commit": "59369ef"
+  "source_commit": "c17d7e8"
 }

@@ -1,22 +1,22 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T10:15:19.595774+00:00",
+  "generated_at": "2026-12-07T15:27:50.986688+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4683,
+  "total_files": 4685,
   "by_role": {
     "documentation": 706,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
     "rust-build": 4,
-    "source": 2484,
+    "source": 2485,
     "architecture-decision": 13,
     "test-artifact": 537,
     "config-data": 88,
     "step-document": 2,
     "go-source": 8,
     "makefile": 1,
-    "production-source": 295,
+    "production-source": 296,
     "legacy-source": 33,
     "quarantined": 1
   },
@@ -41,6 +41,7 @@
     "src/capture/minifilter_reader.zig",
     "src/capture/nose_contract.zig",
     "src/capture/nose_pipe_reader.zig",
+    "src/capture/nose_supervisor.zig",
     "src/capture/npcap_adapter.zig",
     "src/capture/npcap_capture.zig",
     "src/capture/packet_decoder.zig",
@@ -16415,6 +16416,10 @@
       "class": "canonical-source",
       "role": "production-source"
     },
+    "src/capture/nose_supervisor.zig": {
+      "class": "canonical-source",
+      "role": "production-source"
+    },
     "src/capture/npcap_adapter.zig": {
       "class": "canonical-source",
       "role": "production-source"
@@ -18635,6 +18640,10 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tools/_swap_runtime.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tools/aegisctl/__init__.py": {
       "class": "canonical-source",
       "role": "source"
@@ -19064,5 +19073,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "59369ef"
+  "source_commit": "c17d7e8"
 }
