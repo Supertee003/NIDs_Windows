@@ -400,10 +400,26 @@ pub const RuntimeState = struct {
 
         for (subs, 0..) |sub, i| {
             if (i > 0) try writer.writeByte(',');
-            try writer.writeAll(try sub.toJson(a));
+            // SENSOR-SUPERVISE-001: `system.status` carried the same stale 0
+            // the health payload did, because only healthJson applied the
+            // sensor pid override. Both views must name the same process.
+            const pid_override: ?u32 = if (sub.id == .go) goPidOverride() else null;
+            try writer.writeAll(try sub.toJsonWith(a, pid_override, null));
         }
         try writer.writeAll("]}");
         return arr.toOwnedSlice();
+    }
+
+    /// CTRL-002 / SENSOR-SUPERVISE-001: the Go sensor's pid, in the order the
+    /// runtime can actually prove it — the pipe owner, then the child this
+    /// runtime spawned, then the single running sensor image. Null beats a
+    /// guess: health must never name a process it cannot identify.
+    fn goPidOverride() ?u32 {
+        const peer = runtime_state.g_nose_peer_pid.load(.acquire);
+        if (peer != 0) return peer;
+        const child = runtime_state.g_nose_child_pid.load(.acquire);
+        if (child != 0) return child;
+        return runtime_state.nosePidFallback();
     }
 
     /// CTRL-002: latest epoch-ms stamp seen for any of `ordinals`, or null
@@ -576,17 +592,7 @@ pub const RuntimeState = struct {
 
         for (subs, 0..) |sub, i| {
             if (i > 0) try writer.writeByte(',');
-            const pid_override: ?u32 = if (sub.id == .go) blk: {
-                const peer = runtime_state.g_nose_peer_pid.load(.acquire);
-                if (peer != 0) break :blk peer;
-                // SENSOR-SUPERVISE-001: the pid this runtime spawned is an
-                // authorship fact and outranks any process-table scan.
-                const child = runtime_state.g_nose_child_pid.load(.acquire);
-                if (child != 0) break :blk child;
-                // The pipe API can fail even while frames flow; fall back to
-                // the single running sensor image instead of reporting 0.
-                break :blk runtime_state.nosePidFallback();
-            } else null;
+            const pid_override: ?u32 = if (sub.id == .go) goPidOverride() else null;
             const last_override: ?i64 = if (sub.last_event_ms != 0) null else switch (sub.id) {
                 .go => sourceStamp(&[_]u8{ 1, 21 }),
                 .cpp => sourceStamp(&[_]u8{ 2, 3, 4, 6 }),

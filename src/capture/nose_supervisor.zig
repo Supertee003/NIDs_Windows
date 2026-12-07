@@ -76,6 +76,18 @@ pub fn isLoopbackInterface(interface_id: u32) bool {
     return interface_id == LOOPBACK_INTERFACE_ID;
 }
 
+/// True when a *selector string* names the loopback adapter, in either the
+/// exact `\Device\NPF_Loopback` form or any spelling Npcap accepts for it.
+pub fn isLoopbackSelector(selector: []const u8) bool {
+    const trimmed = std.mem.trim(u8, selector, " \t\r\n");
+    if (std.ascii.eqlIgnoreCase(trimmed, LOOPBACK_SELECTOR)) return true;
+    var lower_buf: [64]u8 = undefined;
+    if (trimmed.len > lower_buf.len) return false;
+    const lower = std.ascii.lowerString(lower_buf[0..trimmed.len], trimmed);
+    return std.mem.indexOf(u8, lower, "npf_loopback") != null or
+        std.mem.startsWith(u8, lower, "loopback");
+}
+
 const MIN_BACKOFF_MS: u64 = 2_000;
 const MAX_BACKOFF_MS: u64 = 30_000;
 const STABLE_RUN_MS: u64 = 60_000;
@@ -131,7 +143,20 @@ fn runOnce(stop: *std.atomic.Value(bool), alloc: std.mem.Allocator) ?u64 {
     if (operator_selector.len > 0) {
         chosen = operator_selector;
     } else if (env_selector) |value| {
-        if (value.len > 0) chosen = value;
+        if (value.len > 0) {
+            // SENSOR-BIND-003: `AEGIS_NOSE_IFACE` is a deployment default, and
+            // a deployment default that names Npcap's loopback is never valid
+            // — it is a lab self-test that outlived the test (the 2026-12-07
+            // host carried it machine-wide, so every service restart and every
+            // supervisor restart rebound to loopback while all counters looked
+            // healthy). A loopback capture stays available through an explicit
+            // `sensor.bind`, which is operator-initiated and audited.
+            if (isLoopbackSelector(value)) {
+                diag.warn("[NOSE SUP] ignoring {s}={s}: loopback is not a deployment default; use sensor.bind for a loopback self-test", .{ IFACE_ENV, value });
+            } else {
+                chosen = value;
+            }
+        }
     }
     if (chosen.len > 0) {
         argv.append("-iface") catch return null;
@@ -236,6 +261,15 @@ pub fn runLoop(stop: *std.atomic.Value(bool)) void {
         backoff_ms = @min(backoff_ms * 2, MAX_BACKOFF_MS);
     }
     diag.info("[NOSE SUP] sensor supervision stopped", .{});
+}
+
+test "SENSOR-BIND-003: a loopback env pin is recognised, a real pin is not" {
+    try std.testing.expect(isLoopbackSelector(LOOPBACK_SELECTOR));
+    try std.testing.expect(isLoopbackSelector("  \\device\\npf_loopback "));
+    try std.testing.expect(isLoopbackSelector("loopback"));
+    try std.testing.expect(!isLoopbackSelector(""));
+    try std.testing.expect(!isLoopbackSelector("\\Device\\NPF_{5FD31C6E-DE48-44CB-838E-14667A04DA4B}"));
+    try std.testing.expect(!isLoopbackSelector("Killer(R) Wi-Fi 6 AX1650i"));
 }
 
 test "SENSOR-SUPERVISE-001: loopback interface id is pinned to the sensor's hash" {

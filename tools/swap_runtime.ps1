@@ -60,7 +60,10 @@ $loopback = $null; $ifaceId = $null; $goPid = $null
 if ($health) {
     $loopback = $health.health.data_plane.nose_interface_loopback
     $ifaceId  = $health.health.data_plane.nose_last_interface_id
-    $goPid    = $health.health.subsystems.go.pid
+    # system.status carries subsystems as [name, ready, pid] rows.
+    foreach ($row in $health.subsystems) {
+        if ($row[0] -eq 'go') { $goPid = $row[2] }
+    }
     Write-Output "[swap] nose_interface_loopback=$loopback iface_id=$ifaceId go_pid=$goPid"
 }
 
