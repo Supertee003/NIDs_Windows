@@ -23,11 +23,20 @@
 //! total >= 1. The `confirmed >= 5` / `confirmed >= 3` rungs are retained
 //! for the lab gate and are NOT production-reachable; no host effect is claimed.
 //!
-//! Thresholds are the pre-existing three-surface consensus (desktop, web,
-//! mouth agreed on these numbers); only the ownership changes. Labels use
-//! the MAXIMUM/SEVERE/HIGH/ELEVATED/SAFE vocabulary those three share.
-//! The CLI bridge fallback's COCKED PISTOL labels are diagnostic-only and
-//! are NOT part of this contract.
+//! DEFCON-SEVERITY-001: the ladder is severity-weighted, never
+//! volume-weighted. The original consensus escalated at five matched
+//! detections of ANY severity, so a quiet host whose routine registry/file
+//! rules fire now and then sat at HIGH indefinitely — an operator reading
+//! "DEFCON 3" on a host with no attack at all. Volume is not threat: only
+//! the final matched severity counts, and informational/low detections are
+//! not an input to the ladder at all. Inputs are the daemon-owned counters
+//! `g_critical_detections`, `g_high_detections`, `g_medium_detections`
+//! (alert/error map to high, warning/notice to medium — the same vocabulary
+//! as brainSeverity) plus receipt-verified host effects.
+//!
+//! Labels keep the MAXIMUM/SEVERE/HIGH/ELEVATED/SAFE vocabulary the three
+//! surfaces share. The CLI bridge fallback's COCKED PISTOL labels are
+//! diagnostic-only and are NOT part of this contract.
 
 const std = @import("std");
 
@@ -51,12 +60,12 @@ pub const Label = enum(u8) {
 
 /// Single DEFCON ladder. Pure: same inputs always give the same level.
 /// F10: confirmed-based rungs are lab-only (see module header); production
-/// escalation uses only `total`/`critical`.
-pub fn level(total: u64, critical: u64, confirmed: u64) u8 {
+/// escalation uses the severity counters only.
+pub fn level(critical: u64, high: u64, medium: u64, confirmed: u64) u8 {
     if (critical >= 10 or confirmed >= 5) return 1;
-    if (critical >= 5 or confirmed >= 3) return 2;
-    if (total >= 5 or critical >= 1) return 3;
-    if (total >= 1) return 4;
+    if (critical >= 5 or high >= 25 or confirmed >= 3) return 2;
+    if (critical >= 1 or high >= 5 or medium >= 25) return 3;
+    if (high >= 1 or medium >= 1) return 4;
     return 5;
 }
 
@@ -70,33 +79,49 @@ pub fn labelFor(lvl: u8) []const u8 {
     };
 }
 
-test "FE-DEF-095a: ladder matches the three-surface consensus thresholds" {
-    // L1: mass critical or mass confirmed blocks.
-    try std.testing.expectEqual(@as(u8, 1), level(0, 10, 0));
-    try std.testing.expectEqual(@as(u8, 1), level(0, 0, 5));
+test "DEFCON-SEVERITY-001: severities escalate, volume alone cannot" {
+    // L1: mass critical detections or mass confirmed host effects.
+    try std.testing.expectEqual(@as(u8, 1), level(10, 0, 0, 0));
+    try std.testing.expectEqual(@as(u8, 1), level(0, 0, 0, 5));
     // L2: severe band.
-    try std.testing.expectEqual(@as(u8, 2), level(0, 5, 0));
-    try std.testing.expectEqual(@as(u8, 2), level(0, 0, 3));
-    // L3: volume or a single critical.
-    try std.testing.expectEqual(@as(u8, 3), level(5, 0, 0));
-    try std.testing.expectEqual(@as(u8, 3), level(0, 1, 0));
-    // L4: any detection at all.
-    try std.testing.expectEqual(@as(u8, 4), level(1, 0, 0));
-    // Quiet daemon.
-    try std.testing.expectEqual(@as(u8, 5), level(0, 0, 0));
+    try std.testing.expectEqual(@as(u8, 2), level(5, 0, 0, 0));
+    try std.testing.expectEqual(@as(u8, 2), level(0, 25, 0, 0));
+    try std.testing.expectEqual(@as(u8, 2), level(0, 0, 0, 3));
+    // L3: one critical, a high cluster, or a medium flood.
+    try std.testing.expectEqual(@as(u8, 3), level(1, 0, 0, 0));
+    try std.testing.expectEqual(@as(u8, 3), level(0, 5, 0, 0));
+    try std.testing.expectEqual(@as(u8, 3), level(0, 0, 25, 0));
+    // L4: high or medium evidence only.
+    try std.testing.expectEqual(@as(u8, 4), level(0, 1, 0, 0));
+    try std.testing.expectEqual(@as(u8, 4), level(0, 0, 5, 0));
+    // Quiet host.
+    try std.testing.expectEqual(@as(u8, 5), level(0, 0, 0, 0));
 }
 
-test "FE-DEF-095a: negative controls — near-threshold inputs stay down" {
-    try std.testing.expectEqual(@as(u8, 2), level(0, 9, 0));
-    try std.testing.expectEqual(@as(u8, 2), level(0, 0, 4));
-    try std.testing.expectEqual(@as(u8, 3), level(0, 4, 0));
+test "DEFCON-SEVERITY-001: near-threshold inputs stay down" {
+    // 24 high detections is still below the SEVERE rung (25) but above the
+    // HIGH rung (5).
+    try std.testing.expectEqual(@as(u8, 3), level(0, 24, 0, 0));
+    // Two confirmed effects are still under the SEVERE rung (3).
+    try std.testing.expectEqual(@as(u8, 3), level(0, 24, 0, 2));
+    try std.testing.expectEqual(@as(u8, 2), level(0, 24, 0, 3));
+    // 4 high + 24 medium is under every rung above ELEVATED.
+    try std.testing.expectEqual(@as(u8, 4), level(0, 4, 24, 0));
+    try std.testing.expectEqual(@as(u8, 4), level(0, 0, 4, 0));
     // 2 confirmed blocks with zero detections is incoherent input (blocks
     // come from detections); the ladder refuses to escalate on a
-    // below-threshold confirmed count alone — matches the web/desktop
-    // consensus, which also falls through to SAFE here.
-    try std.testing.expectEqual(@as(u8, 5), level(0, 0, 2));
-    try std.testing.expectEqual(@as(u8, 4), level(4, 0, 0));
-    try std.testing.expectEqual(@as(u8, 5), level(0, 0, 0));
+    // below-threshold confirmed count alone.
+    try std.testing.expectEqual(@as(u8, 5), level(0, 0, 0, 2));
+}
+
+test "DEFCON-SEVERITY-001: informational volume never reaches the ladder" {
+    // The regression this pins: a quiet host accumulated hundreds of INFO
+    // rule matches (routine registry/file changes) and the old volume rung
+    // (total >= 5) displayed DEFCON 3 with zero attacks. Informational and
+    // low detections are not inputs, so any combination of them is SAFE.
+    try std.testing.expectEqual(@as(u8, 5), level(0, 0, 0, 0));
+    // One medium detection is ELEVATED, never SAFE and never HIGH.
+    try std.testing.expectEqual(@as(u8, 4), level(0, 0, 1, 0));
 }
 
 test "FE-DEF-095a: labels use the shared MAXIMUM vocabulary" {

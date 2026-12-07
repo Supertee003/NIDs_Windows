@@ -41,7 +41,13 @@ from flask import Flask, Response, jsonify, render_template_string, request
 from ..client import AegisClient
 from . import capabilities
 
-from ..api.control_api import get_health_payload, load_rules, query_control
+from ..api.control_api import (
+    bridge_diagnostic,
+    get_health_payload,
+    load_rules,
+    query_control,
+    verify_authority_invariant,
+)
 from ..components import components_status
 # FP-FEEDBACK-001: advisory local-only count, never a detection input.
 from .. import fp_feedback
@@ -357,11 +363,21 @@ def _threat_posture(records: list[dict[str, Any]], health: dict[str, Any] | None
         label = health.get("defcon_label")
         if isinstance(level, int) and 1 <= level <= 5 and isinstance(label, str) and label:
             confirmed_blocks, confirmed_quarantines = _confirmed_counts(records)
+            # DEFCON-SEVERITY-001: the ladder's own inputs, straight from the
+            # daemon, so the card can say WHY it reads what it reads instead
+            # of implying that event volume is a threat level.
+            inputs = {
+                "critical": int(health.get("defcon_critical", 0) or 0),
+                "high": int(health.get("defcon_high", 0) or 0),
+                "medium": int(health.get("defcon_medium", 0) or 0),
+            }
             return {
                 "defcon": level,
                 "label": label,
+                "ladder_inputs": inputs,
                 "critical": sum(1 for r in records if _severity_order(r.get("severity")) == 0),
                 "high": sum(1 for r in records if _severity_order(r.get("severity")) == 1),
+                "medium": sum(1 for r in records if _severity_order(r.get("severity")) == 2),
                 "confirmed_blocks": confirmed_blocks,
                 "confirmed_quarantines": confirmed_quarantines,
                 "confirmed_effects": confirmed_blocks + confirmed_quarantines,
@@ -370,16 +386,19 @@ def _threat_posture(records: list[dict[str, Any]], health: dict[str, Any] | None
             }
     critical = sum(1 for r in records if _severity_order(r.get("severity")) == 0)
     high = sum(1 for r in records if _severity_order(r.get("severity")) == 1)
+    medium = sum(1 for r in records if _severity_order(r.get("severity")) == 2)
     confirmed_blocks, confirmed_quarantines = _confirmed_counts(records)
     confirmed = confirmed_blocks + confirmed_quarantines
-    total = len(records)
+    # DEFCON-SEVERITY-001: same ladder as control/defcon.zig. Raw record
+    # volume is NOT an input — a quiet host whose informational rules fire
+    # now and then used to read DEFCON 3 forever.
     if critical >= 10 or confirmed >= 5:
         defcon = 1
-    elif critical >= 5 or confirmed >= 3:
+    elif critical >= 5 or high >= 25 or confirmed >= 3:
         defcon = 2
-    elif total >= 5 or critical >= 1:
+    elif critical >= 1 or high >= 5 or medium >= 25:
         defcon = 3
-    elif total >= 1:
+    elif high >= 1 or medium >= 1:
         defcon = 4
     else:
         defcon = 5
@@ -389,10 +408,11 @@ def _threat_posture(records: list[dict[str, Any]], health: dict[str, Any] | None
         "label": labels[defcon],
         "critical": critical,
         "high": high,
+        "medium": medium,
         "confirmed_blocks": confirmed_blocks,
         "confirmed_quarantines": confirmed_quarantines,
         "confirmed_effects": confirmed,
-        "records": total,
+        "records": len(records),
         "basis": "derived from evidence log, not an enforcement claim",
     }
 
@@ -763,7 +783,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
     <a href="#overview">Overview</a><a href="#sensor">Sensor</a><a href="#detection">Detection</a>
     <a href="#correlation">Correlation</a><a href="#alerts">Alerts</a><a href="#kernel">Kernel</a>
     <a href="#rules">Rules</a><a href="#enforcement">Enforcement</a>
-    <a href="#operations">Operations</a><a href="#system">System</a>
+    <a href="#integrity">Integrity</a><a href="#operations">Operations</a><a href="#system">System</a>
   </nav>
 </header>
 <div class="wrap">
@@ -866,6 +886,12 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
       </div>
     </div>
   </div>
+  <div id="integrity" class="panel">
+    <h2>Integrity &amp; Channels <span class="muted small" id="integrityMeta"></span></h2>
+    <div id="integrityBody" class="kv"></div>
+    <div class="receipt-note">Readiness is the production gate verdict taken from <code>aegisctl readiness</code>; the authority invariant is the one-authority check; the bridge row is the brain channel's own diagnostic. Probed on a 30s cache so the page stays responsive.</div>
+  </div>
+
   <div id="operations" class="panel">
     <h2>Operations <span class="muted small" id="opsMeta"></span></h2>
     <div id="opsSession" class="receipt-note" style="margin:0 0 12px"></div>
@@ -937,8 +963,11 @@ function renderOverview(){
   const fText=f.integrity?f.integrity.toUpperCase():(f.verified===false?'UNAVAILABLE':'NO DATA');
   let out='<div class="cards">';
   out+=kpi('Runtime',statePill(h.state,h.degraded),'','uptime '+uptime(h.uptime_ms)+', v'+esc(h.version||'?'));
+  const li=t.ladder_inputs||{};
+  const sev=(li.critical!==undefined)?`${num(li.critical)}/${num(li.high)}/${num(li.medium)} crit/high/med detections`
+    :`${num(t.critical)}/${num(t.high)}/${num(t.medium)} crit/high/med in feed`;
   out+=kpi('Threat Posture',`DEFCON ${t.defcon||5} · ${esc(t.label||'—')}`,t.defcon<=2?'crit':(t.defcon===3?'warn':'ok'),
-    `${num(t.records)} records · ${num(t.critical)} critical · ${num(t.confirmed_blocks)} blocks · ${num(t.confirmed_quarantines)} quarantines`);
+    `${sev} · ${num(t.confirmed_effects)} confirmed effects · severity-weighted, not event volume`);
   out+=kpi('Enforcement Mode',esc(o.enforcement_label||'—'),o.enforcement_label==='ENFORCEMENT_READY'?'ok':(o.enforcement_label==='OBSERVE_ONLY'?'warn':'bad'),
     'gate '+(o.prevention_gate||'closed')+(o.host_effect_capable?' · host-effect capable':' · no host effect'));
   out+=kpi('Events',num(events),'ok',errors?`${num(errors)} errors`:'no errors');
@@ -1213,11 +1242,74 @@ function renderSystem(){
   ]);
 }
 
+let integrityDoc=null,integrityAt=0;
+async function refreshIntegrity(){
+  if(integrityDoc&&Date.now()-integrityAt<60000)return;
+  try{
+    const r=await fetch('/api/integrity',{cache:'no-store'});
+    if(r.ok){integrityDoc=await r.json();integrityAt=Date.now();renderIntegrity()}
+  }catch(e){/* the panel keeps the last verdict */}
+}
+function renderIntegrity(){
+  const el=$('integrityBody');if(!el||!integrityDoc)return;
+  const d=integrityDoc;
+  const rd=d.readiness||{};
+  const gate=rd.overall_gate===true?'<span class="pill ok">READY</span>'
+    :(rd.overall_gate===false?'<span class="pill bad">NOT READY</span>':'<span class="pill mut">UNAVAILABLE</span>');
+  const reasons=(rd.failure_reasons||[]).concat(rd.missing||[]);
+  const degraded=(rd.degraded_components||[]).map(c=>c.name+' '+String(c.state||'')).join(', ');
+  const auth=d.authority_invariant;
+  const authCell=auth===true?'<span class="pill ok">HELD</span>'
+    :(auth===false?'<span class="pill bad">VIOLATED</span>':'<span class="pill mut">PROBE FAILED</span>');
+  const b=d.bridge||{};const l=b.listener||{};
+  const brain=b.owner_is_brain===true?'<span class="pill ok">OWNED BY BRAIN</span>'
+    :(l.host?('<span class="pill warn">LISTENER, OWNER UNVERIFIED</span>'):'<span class="pill mut">NO LISTENER</span>');
+  const addr=(l.process?esc(l.process)+(l.pid?(' pid '+num(l.pid)):''):(l.host?esc(l.host):'no listener'))+(b.port?(' · port '+num(b.port)):'');
+  const fed=d.federation||{};const pol=d.policy||{};
+  const polRows=(pol.policies_loaded!==undefined)?pol.policies_loaded
+    :(Array.isArray(pol.policies)?pol.policies.length:(Array.isArray(pol.rules)?pol.rules.length:'—'));
+  el.innerHTML=kv([
+    ['Readiness gate',gate+' <span class="small muted">state '+esc(rd.state||'—')+' · rules '+num(rd.rules_loaded)+' · policies '+num(rd.policies_loaded)+'</span>'],
+    ['Readiness causes',reasons.length?esc(reasons.slice(0,4).join(', ')):(degraded?esc(degraded):'none'),reasons.length?'warn':'ok'],
+    ['Authority invariant',authCell],
+    ['Brain channel',brain+' <span class="small muted">'+(b.secret_posture?('auth '+esc(b.secret_posture)):'')+'</span>'],
+    ['Brain listener',`<span class="mono">${addr}</span>`],
+    ['Federation',esc(String(fed.mode||fed.state||'standalone'))+' <span class="small muted">'+(fed.cluster_enabled?'cluster · nodes '+num(fed.nodes):'single node · clustering off')+'</span>'],
+    ['Policy set',`<span class="mono">${esc(String(polRows))}</span> <span class="small muted">evidence verdicts, never detection gating</span>`],
+  ]);
+  $('integrityMeta').textContent='· probed '+relTime(d.generated_at_ms);
+}
+
+let componentsDoc=null,componentsAt=0;
+async function refreshComponents(){
+  if(componentsDoc&&Date.now()-componentsAt<60000)return;
+  try{
+    const r=await fetch('/api/components',{cache:'no-store'});
+    if(r.ok){componentsDoc=await r.json();componentsAt=Date.now();if(snap)renderComponents()}
+  }catch(e){/* keep the snapshot rows */}
+}
 function renderComponents(){
-  const rows=snap.components||[];
+  const deep=componentsDoc&&componentsDoc.available;
+  const rows=(deep?componentsDoc.components:snap.components)||[];
   if(!rows.length){$('compBody').innerHTML='<div class="feed-empty">No component data.</div>';return;}
-  const pill=s=>s==='running'?'ok':(s==='stopped'?'bad':(s==='degraded'?'warn':'mut'));
-  $('compBody').innerHTML='<div>'+rows.map(c=>`<div class="subrow"><span><b>${esc(c.name)}</b> <span class="muted small">${esc(c.language)} · v${esc(c.version)}${c.required?'':' · optional'}</span><br><span class="muted small">${esc(c.role)}</span></span><span><span class="pill ${pill(c.status)}">${esc((c.status||'unknown').toUpperCase())}</span> <span class="muted small">${esc(c.detail||'')}</span></span></div>`).join('')+'</div>';
+  const pill=(status,required)=>{const s=String(status).toLowerCase();
+    if(s==='running')return 'ok';
+    if(s==='stopped'||s==='failed')return required?'bad':'mut';
+    if(s==='degraded')return 'warn';
+    return 'mut'};
+  let html='<div>';
+  for(const c of rows){
+    const optional=!c.required;
+    html+=`<div class="subrow">
+      <span><b>${esc(c.name)}</b> <span class="muted small">${esc(c.language)} · v${esc(c.version)}${optional?' · optional':''}</span><br><span class="muted small">${esc(c.role||'')}</span></span>
+      <span style="text-align:right"><span class="pill ${pill(c.status,c.required)}">${esc(String(c.status||'unknown').toUpperCase())}</span>
+      <div class="muted small">${esc(c.detail||'')}</div></span></div>`;
+  }
+  html+='</div>';
+  html+=deep
+    ? `<div class="small muted" style="margin-top:6px">deep probe at ${esc(fmtTime(componentsDoc.generated_at_ms))} — process, listener and service checks (cached 30s)</div>`
+    : '<div class="small muted" style="margin-top:6px">fast snapshot view; the deep probe answers within a second (aegisctl components)</div>';
+  $('compBody').innerHTML=html;
 }
 
 // --- WEB-002 kernel sensor view -------------------------------------------
@@ -1420,6 +1512,10 @@ setInterval(refresh,REFRESH_MS);
 ['q','sevFilter','stFilter','confirmedOnly','ruleQ'].forEach(id=>$(id).addEventListener('input',()=>{if(snap){renderFeed();if(id==='ruleQ')renderRules()}}));
 refreshSession();
 refreshCapabilities();
+refreshComponents();
+setInterval(refreshComponents,60000);
+refreshIntegrity();
+setInterval(refreshIntegrity,30000);
 refresh();
 
 // Scroll spy: the nav reflects which panel the operator is reading.
@@ -1468,6 +1564,95 @@ def api_sensor_bind():
     result = _bind_sensor(iface)
     ok = bool(result.get("ok", True)) and not result.get("error")
     return jsonify({"requested": iface, "result": result}), (200 if ok else 403)
+
+
+# INTEGRITY-VIEW-001: the console showed enforcement and components but not
+# the gates an operator is asked about in a review — readiness, the authority
+# invariant, the brain channel and federation. They are expensive (a control
+# round-trip each, readiness ~1s), so they live here behind a 30s cache and
+# the readiness verdict is taken from `aegisctl readiness` itself rather than
+# reimplemented.
+_INTEGRITY_CACHE: dict[str, Any] = {"at": 0.0, "doc": None}
+INTEGRITY_TTL_S = 30.0
+
+
+def _reset_integrity_cache() -> None:
+    _INTEGRITY_CACHE.update({"at": 0.0, "doc": None})
+
+
+def _readiness_via_cli() -> dict[str, Any] | None:
+    result = _run_cli(["readiness"], timeout=60.0)
+    if not result.get("ok"):
+        return {"available": False, "error": (result.get("stderr") or result.get("error") or "")[:200]}
+    try:
+        doc = json.loads(result.get("stdout") or "{}")
+    except json.JSONDecodeError:
+        return {"available": False, "error": "unparseable readiness output"}
+    return doc if isinstance(doc, dict) else {"available": False, "error": "unexpected readiness shape"}
+
+
+@app.get("/api/integrity")
+def api_integrity():
+    now = time.monotonic()
+    cached = _INTEGRITY_CACHE.get("doc")
+    if cached and now - float(_INTEGRITY_CACHE.get("at", 0.0)) < INTEGRITY_TTL_S:
+        return jsonify(cached)
+    try:
+        authority = bool(verify_authority_invariant())
+    except Exception:  # noqa: BLE001 - unknown is honest, never "held"
+        authority = None
+    try:
+        bridge = bridge_diagnostic()
+    except Exception:  # noqa: BLE001
+        bridge = {}
+    doc = {
+        "schema": "aegis.integrity.v1",
+        "generated_at_ms": int(time.time() * 1000),
+        "readiness": _readiness_via_cli(),
+        "authority_invariant": authority,
+        "bridge": bridge,
+        "federation": _read("federation.status"),
+        "policy": _read("policy.list"),
+    }
+    _INTEGRITY_CACHE.update({"at": now, "doc": doc})
+    return jsonify(doc)
+
+
+# COMPONENTS-PROBE-001: the snapshot path is deliberately cheap (health +
+# path checks), which leaves brain/mouth/bridge at "unknown" whenever the
+# health doc carries no opinion about them. The console deserves the truth,
+# so the deep probe (process/listener/service) lives here, cached: it costs
+# ~4s and is polled every 60s instead of every snapshot tick.
+_COMPONENTS_CACHE: dict[str, Any] = {"at": 0.0, "doc": None}
+COMPONENTS_TTL_S = 30.0
+
+
+def _reset_components_cache() -> None:
+    _COMPONENTS_CACHE.update({"at": 0.0, "doc": None})
+
+
+@app.get("/api/components")
+def api_components():
+    now = time.monotonic()
+    cached = _COMPONENTS_CACHE.get("doc")
+    if cached and now - float(_COMPONENTS_CACHE.get("at", 0.0)) < COMPONENTS_TTL_S:
+        return jsonify(cached)
+    try:
+        # Same normalized document `aegisctl components` probes with: the raw
+        # daemon doc lacks the merged state/subsystem view the probe needs.
+        health = get_health_payload()
+        rows = components_status(health if isinstance(health, dict) else {}, deep=True)
+    except Exception as exc:  # noqa: BLE001 - the panel degrades, never invents
+        return jsonify({"schema": "aegis.components.v1", "available": False, "error": str(exc)[:200], "components": []})
+    doc = {
+        "schema": "aegis.components.v1",
+        "available": True,
+        "probe": "deep",
+        "generated_at_ms": int(time.time() * 1000),
+        "components": rows,
+    }
+    _COMPONENTS_CACHE.update({"at": now, "doc": doc})
+    return jsonify(doc)
 
 
 @app.get("/api/session")

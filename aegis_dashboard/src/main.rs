@@ -321,6 +321,8 @@ struct AegisDashboard {
     total_alerts: usize,
     total_blocked: usize,
     total_critical: usize,
+    total_high: usize,
+    total_medium: usize,
     defcon_level: u8,
     defcon_source: &'static str,
     last_refresh: Instant,
@@ -480,6 +482,8 @@ impl AegisDashboard {
             total_alerts: 0,
             total_blocked: 0,
             total_critical: 0,
+            total_high: 0,
+            total_medium: 0,
             defcon_level: 5,
             defcon_source: "evidence-log",
             last_refresh: Instant::now(),
@@ -668,6 +672,8 @@ impl AegisDashboard {
         self.total_alerts = 0;
         self.total_blocked = 0;
         self.total_critical = 0;
+        self.total_high = 0;
+        self.total_medium = 0;
 
         // F3: tail window (256KB) instead of the whole multi-MB file.
         // Display keeps the last 50 alerts anyway; the window covers
@@ -684,6 +690,10 @@ impl AegisDashboard {
                     }
                     if is_critical_level(&entry.level) {
                         self.total_critical += 1;
+                    } else if entry.level.eq_ignore_ascii_case("high") {
+                        self.total_high += 1;
+                    } else if entry.level.eq_ignore_ascii_case("medium") {
+                        self.total_medium += 1;
                     }
                     self.alerts.push(entry);
                 }
@@ -700,13 +710,17 @@ impl AegisDashboard {
         // FE-DEF-095b: daemon health wins below; this value survives
         // explicitly labeled as derived when the daemon predates 095a
         // or the control plane is unreachable.
+        // DEFCON-SEVERITY-001: same severity-weighted ladder as
+        // control/defcon.zig. Detection VOLUME is not threat — the previous
+        // `total_alerts >= 5` rung held a quiet host at HIGH forever because
+        // routine informational rules fire constantly.
         let file_defcon_level = if self.total_critical >= 10 || self.total_blocked >= 5 {
             1
-        } else if self.total_critical >= 5 || self.total_blocked >= 3 {
+        } else if self.total_critical >= 5 || self.total_high >= 25 || self.total_blocked >= 3 {
             2
-        } else if self.total_alerts >= 5 || self.total_critical >= 1 {
+        } else if self.total_critical >= 1 || self.total_high >= 5 || self.total_medium >= 25 {
             3
-        } else if self.total_alerts >= 1 {
+        } else if self.total_high >= 1 || self.total_medium >= 1 {
             4
         } else {
             5

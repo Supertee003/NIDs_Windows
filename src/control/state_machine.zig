@@ -495,14 +495,19 @@ pub const RuntimeState = struct {
         // FE-DEF-095a: daemon-owned DEFCON rides the health payload so every
         // UI reads one authority instead of computing its own ladder from
         // files. Additive fields; older readers ignore unknown keys.
-        const defcon_total = runtime_state.g_pipeline_detections.load(.acquire);
+        // DEFCON-SEVERITY-001: severity counters, not detection volume. The
+        // old `total` input made five informational rule matches look like an
+        // attack; it is gone from the ladder (the pipeline counter still
+        // feeds metrics.snapshot, where volume belongs).
         const defcon_critical = runtime_state.g_critical_detections.load(.acquire);
+        const defcon_high = runtime_state.g_high_detections.load(.acquire);
+        const defcon_medium = runtime_state.g_medium_detections.load(.acquire);
         // QUAR-RCPT-112: confirmed counts every receipt-verified host effect
         // (blocks plus quarantines, saturating). Thresholds in defcon.level
         // are unchanged; only the input widens from blocks-only.
         const defcon_confirmed = runtime_state.g_confirmed_blocks.load(.acquire) +|
             runtime_state.g_confirmed_quarantines.load(.acquire);
-        const defcon_level = defcon.level(defcon_total, defcon_critical, defcon_confirmed);
+        const defcon_level = defcon.level(defcon_critical, defcon_high, defcon_medium, defcon_confirmed);
         // STEP-43 + P0-8 remainder, additive keys (older readers ignore
         // unknown fields): packets_captured is canonical data-plane ingress
         // (nose submissions, same source as metrics.snapshot and the Python
@@ -510,8 +515,8 @@ pub const RuntimeState = struct {
         // counters mirrors the control_api mapping so the daemon itself
         // satisfies RUNTIME_CONTRACT §4.1.
         try writer.print(
-            \\{{"component":"core","version":"{s}","state":"{s}","runtime_state":"{s}","last_transition_ms":{},"reason":"{s}","impact":"{s}","recovery_state":"{s}","pid":{} ,"uptime_ms":{},"last_event_ms":{},"degraded":{},"rules_loaded":{},"policies_loaded":{},"defcon_level":{},"defcon_label":"{s}","capabilities":{{"wfp":{},"cpp_bridge":{},"udp_brain":{} }},
-        , .{ ver, operational_state, ss.toString(), last_transition, health_reason, health_impact, recovery_state, pid, uptime, runtime_state.lastEventAgeMs(runtime_state.g_last_event_ms.load(.acquire), std.time.milliTimestamp()), health_degraded, runtime_state.g_rules_loaded.load(.acquire), runtime_state.g_policies_loaded.load(.acquire), defcon_level, defcon.labelFor(defcon_level), wfp_ready, cpp_ready, udp_ready });
+            \\{{"component":"core","version":"{s}","state":"{s}","runtime_state":"{s}","last_transition_ms":{},"reason":"{s}","impact":"{s}","recovery_state":"{s}","pid":{} ,"uptime_ms":{},"last_event_ms":{},"degraded":{},"rules_loaded":{},"policies_loaded":{},"defcon_level":{},"defcon_label":"{s}","defcon_critical":{},"defcon_high":{},"defcon_medium":{},"capabilities":{{"wfp":{},"cpp_bridge":{},"udp_brain":{} }},
+        , .{ ver, operational_state, ss.toString(), last_transition, health_reason, health_impact, recovery_state, pid, uptime, runtime_state.lastEventAgeMs(runtime_state.g_last_event_ms.load(.acquire), std.time.milliTimestamp()), health_degraded, runtime_state.g_rules_loaded.load(.acquire), runtime_state.g_policies_loaded.load(.acquire), defcon_level, defcon.labelFor(defcon_level), defcon_critical, defcon_high, defcon_medium, wfp_ready, cpp_ready, udp_ready });
         try writer.print(
             \\"data_plane":{{"nose_connected":{},"nose_frames_read":{},"nose_frames_rejected":{},"nose_frames_submitted":{},"nose_frames_dropped":{},"nose_pipe_errors":{},"nose_last_event_id":{},"nose_duplicate_event_ids":{},"nose_non_monotonic_event_ids":{},"nose_producer_invalid":{},"nose_producer_duplicate":{},"nose_producer_regression":{},"nose_producer_gap":{},"nose_producer_evictions":{},"nose_last_capture_sequence":{},"nose_last_producer_epoch":{},"nose_last_producer_generation":{},"nose_last_interface_id":{},"nose_interface_loopback":{},"nose_supervisor_pid":{}}},"packets_captured":{},"flows_active":{},"counters":{{"in_events":{},"out_events":{},"errors":{},"dropped":{}}},
         , .{

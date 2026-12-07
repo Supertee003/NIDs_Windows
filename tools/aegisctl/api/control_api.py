@@ -1375,6 +1375,12 @@ def get_health_payload() -> Dict[str, Any]:
             # to their local evidence ladder instead of rendering garbage.
             "defcon_level": daemon_health.get("defcon_level") if isinstance(daemon_health.get("defcon_level"), int) else None,
             "defcon_label": daemon_health.get("defcon_label") if isinstance(daemon_health.get("defcon_label"), str) else None,
+            # DEFCON-SEVERITY-001: the ladder's own inputs, so a UI can explain
+            # the level instead of implying event volume is threat. Absent on
+            # older daemons (None, never a fabricated zero).
+            "defcon_critical": daemon_health.get("defcon_critical") if isinstance(daemon_health.get("defcon_critical"), int) else None,
+            "defcon_high": daemon_health.get("defcon_high") if isinstance(daemon_health.get("defcon_high"), int) else None,
+            "defcon_medium": daemon_health.get("defcon_medium") if isinstance(daemon_health.get("defcon_medium"), int) else None,
             "pid": daemon_health.get("pid"),
             "version": daemon_health.get("version", "5.0.0"),
             "uptime_ms": daemon_health.get("uptime_ms", 0),

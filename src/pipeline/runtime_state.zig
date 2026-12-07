@@ -370,6 +370,16 @@ pub var g_pipeline_detections = std.atomic.Value(u64).init(0);
 // EnforcementReceipt + host effect). Both counted at emission, read by
 // control/defcon.zig via healthJson. Never file-derived.
 pub var g_critical_detections = std.atomic.Value(u64).init(0);
+// DEFCON-SEVERITY-001: the DEFCON ladder is severity-weighted, so the two
+// bands below critical need their own counters. Same discipline as
+// g_critical_detections: matched detections only (never host telemetry,
+// never file contents), counted at emission with the final severity.
+//   high   = alert | error      (brainSeverity "High")
+//   medium = warning | notice   (brainSeverity "Medium")
+// Informational/low detections are deliberately not counted: a busy but
+// clean host must not raise the threat posture.
+pub var g_high_detections = std.atomic.Value(u64).init(0);
+pub var g_medium_detections = std.atomic.Value(u64).init(0);
 pub var g_confirmed_blocks = std.atomic.Value(u64).init(0);
 // QUAR-RCPT-094: confirmed-quarantine counter, incremented ONLY on the
 // receipt-verified quarantine path in dispatchWithReceipt (same

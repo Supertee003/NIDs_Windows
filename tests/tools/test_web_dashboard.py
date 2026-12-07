@@ -577,3 +577,77 @@ def test_rules_mutation_delegates_to_the_cli(monkeypatch):
     assert payload["match_pattern"] == "TEST_ONLY"
     assert "bogus_field" not in payload  # browser cannot widen the schema
     assert calls[1] == ["rules", "reload"]  # file write then live swap
+
+
+def test_threat_posture_is_severity_weighted_not_volume():
+    """DEFCON-SEVERITY-001: raw record volume must never move the level.
+
+    The old ladder fired DEFCON 3 at `total >= 5` detections, so a quiet host
+    whose informational rules logged five rows read HIGH indefinitely. Twenty
+    low/info records and zero severity signals is DEFCON 5.
+    """
+    app_module = _load_app()
+    records = [
+        {"severity": "low", "action": "Alert", "rule_id": f"R{i}"} for i in range(20)
+    ]
+    posture = app_module._threat_posture(records)
+    assert posture["defcon"] == 5
+    assert posture["label"] == "SAFE"
+    assert posture["records"] == 20
+    assert posture["basis"].startswith("derived from evidence log")
+
+
+def test_threat_posture_ladder_rungs_match_control_defcon():
+    """The Python fallback ladder is the Zig ladder (critical/high/medium)."""
+    app_module = _load_app()
+
+    def level(sev, n):
+        return app_module._threat_posture([{"severity": sev, "rule_id": "R1"}] * n)["defcon"]
+
+    assert level("critical", 1) == 3
+    assert level("critical", 5) == 2
+    assert level("critical", 10) == 1
+    assert level("high", 1) == 4
+    assert level("high", 5) == 3
+    assert level("high", 25) == 2
+    assert level("medium", 1) == 4
+    assert level("medium", 25) == 3
+
+
+def test_threat_posture_daemon_authority_carries_ladder_inputs():
+    """Daemon DEFCON wins, and its own inputs are surfaced for the UI."""
+    app_module = _load_app()
+    health = {
+        "defcon_level": 5,
+        "defcon_label": "SAFE",
+        "defcon_critical": 0,
+        "defcon_high": 0,
+        "defcon_medium": 0,
+    }
+    posture = app_module._threat_posture([], health)
+    assert posture["defcon"] == 5
+    assert posture["label"] == "SAFE"
+    assert posture["ladder_inputs"] == {"critical": 0, "high": 0, "medium": 0}
+    assert posture["basis"].startswith("daemon authority")
+
+
+def test_components_endpoint_is_deep_and_cached(monkeypatch):
+    """COMPONENTS-PROBE-001: /api/components probes deeply, then serves cache."""
+    app_module = _load_app()
+    app_module._reset_components_cache()
+    calls = []
+
+    def fake_probe(health, deep=False):
+        calls.append(deep)
+        return [{"id": "core", "name": "AEGIS Core", "status": "running",
+                 "required": True, "detail": "service + daemon RUNNING"}]
+
+    monkeypatch.setattr(app_module, "get_health_payload", lambda: {"state": "RUNNING"})
+    monkeypatch.setattr(app_module, "components_status", fake_probe)
+    client = app_module.app.test_client()
+    first = client.get("/api/components").get_json()
+    second = client.get("/api/components").get_json()
+    assert first["available"] is True and first["probe"] == "deep"
+    assert first["components"][0]["status"] == "running"
+    assert second["generated_at_ms"] == first["generated_at_ms"]
+    assert calls == [True]  # deep once, cache afterwards

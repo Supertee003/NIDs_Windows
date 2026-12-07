@@ -530,11 +530,19 @@ fn processEvent(
         }
     }
 
-    // FE-DEF-095a: daemon-owned critical input. Counted once per matched
-    // event at final (possibly incident-escalated) severity — never from
-    // file contents. Feeds control/defcon.zig via healthJson.
-    if (matched_rule_id != 0 and !isHostTelemetrySource(ev.source) and (ev_severity == .critical or ev_severity == .emergency)) {
-        _ = state.g_critical_detections.fetchAdd(1, .monotonic);
+    // FE-DEF-095a / DEFCON-SEVERITY-001: daemon-owned DEFCON inputs. Counted
+    // once per matched event at final (possibly incident-escalated) severity
+    // — never from file contents. Feeds control/defcon.zig via healthJson.
+    // The bands follow brainSeverity (alert/error -> High, warning/notice ->
+    // Medium); informational matches are not a threat input at all, which is
+    // what keeps a busy-but-clean host at SAFE.
+    if (matched_rule_id != 0 and !isHostTelemetrySource(ev.source)) {
+        switch (ev_severity) {
+            .critical, .emergency => _ = state.g_critical_detections.fetchAdd(1, .monotonic),
+            .alert, .@"error" => _ = state.g_high_detections.fetchAdd(1, .monotonic),
+            .warning, .notice => _ = state.g_medium_detections.fetchAdd(1, .monotonic),
+            else => {},
+        }
     }
 
     const detection_rule_id = if (matched_rule_id != 0)
