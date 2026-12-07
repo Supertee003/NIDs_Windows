@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-05T19:18:26.104038+00:00",
+  "generated_at": "2026-12-07T09:43:23.206090+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4683,
@@ -4314,13 +4314,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57538
+      "size": 57609
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1830
+      "size": 1899
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5580,7 +5580,7 @@
       "path": "go/aggregator/main.go",
       "class": "canonical-source",
       "role": "go-source",
-      "size": 9103
+      "size": 9462
     },
     {
       "path": "go/aggregator/main_test.go",
@@ -5604,7 +5604,7 @@
       "path": "go/aggregator/service_main.go",
       "class": "canonical-source",
       "role": "go-source",
-      "size": 2323
+      "size": 2631
     },
     {
       "path": "go/aggregator/uuid_util.go",
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 752418
+      "size": 752579
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5928,7 +5928,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 605287
+      "size": 605414
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -24138,7 +24138,7 @@
       "path": "src/capture/nose_pipe_reader.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 30021
+      "size": 30580
     },
     {
       "path": "src/capture/npcap_adapter.zig",
@@ -24306,7 +24306,7 @@
       "path": "src/control/state_machine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 56879
+      "size": 58768
     },
     {
       "path": "src/control.zig",
@@ -24456,7 +24456,7 @@
       "path": "src/daemon.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 54411
+      "size": 54658
     },
     {
       "path": "src/detection/anomaly_detector.zig",
@@ -24636,7 +24636,7 @@
       "path": "src/forensic/forensic_log.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 26978
+      "size": 29001
     },
     {
       "path": "src/forensic/forensic_pipeline.zig",
@@ -24786,7 +24786,7 @@
       "path": "src/pipeline/event_processor.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 70833
+      "size": 72753
     },
     {
       "path": "src/pipeline/event_queue.zig",
@@ -24822,7 +24822,7 @@
       "path": "src/pipeline/runtime_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 43627
+      "size": 44561
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
@@ -24900,7 +24900,7 @@
       "path": "src/policy/policy_ir.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 52840
+      "size": 55123
     },
     {
       "path": "src/policy/policy_plane.zig",
@@ -25932,7 +25932,7 @@
       "path": "src/xdr/xdr_runtime.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 35718
+      "size": 40456
     },
     {
       "path": "SYSTEM_MAP.json",
@@ -27054,7 +27054,7 @@
       "path": "tests/tools/test_aegisctl_alerts.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 3585
+      "size": 4122
     },
     {
       "path": "tests/tools/test_aegisctl_diagnose.py",
@@ -27552,7 +27552,7 @@
       "path": "tools/aegisctl.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 125600
+      "size": 126428
     },
     {
       "path": "tools/audit_kernel_runtime.py",
@@ -28113,5 +28113,5 @@
       "size": 624
     }
   ],
-  "source_commit": "a175c5c"
+  "source_commit": "5e9de40"
 }
