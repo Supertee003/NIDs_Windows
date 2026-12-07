@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T17:25:04.682626+00:00",
+  "generated_at": "2026-12-07T17:43:48.978550+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4686,
@@ -222,7 +222,7 @@
       "path": "aegis_dashboard/src/main.rs",
       "class": "canonical-source",
       "role": "source",
-      "size": 47740
+      "size": 56912
     },
     {
       "path": "AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md",
