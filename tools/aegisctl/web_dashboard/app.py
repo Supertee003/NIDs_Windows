@@ -1273,8 +1273,13 @@ function renderEvidence(){
   const polCell=pol.valid===true?'<span class="pill ok">SIGNED</span>'
     :(pol.reason?('<span class="pill warn">'+esc(String(pol.reason))+'</span>'):'<span class="pill mut">UNAVAILABLE</span>');
   const tail=(d.forensic_tail||[]).slice(0,3).map(r=>{
-    const what=r.rule_name||r.name||r.event_name||r.rule||r.payload_prefix||(r.rule_id!==undefined?('rule '+r.rule_id):'');
-    return '#'+esc(String(r.record_seq??r.seq??'?'))+(what?(' '+esc(String(what))):'')
+    const parts=['#'+esc(String(r.record_seq??r.seq??'?'))];
+    const what=r.rule_name||r.name||r.event_name||r.source_name;
+    if(what)parts.push(esc(String(what)));
+    if(Number(r.rule_id))parts.push('rule '+esc(String(r.rule_id)));
+    if(Number(r.payload_len))parts.push(num(r.payload_len)+' B');
+    if(r.verified===true)parts.push('<span class="pill ok">hash ok</span>');
+    return parts.join(' · ');
   }).join('<br>');
   const set=d.policy_set||{};
   el.innerHTML=kv([
