@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T16:40:30.848420+00:00",
+  "generated_at": "2026-12-07T16:45:30.156299+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4685,
@@ -5910,7 +5910,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10093
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -27552,7 +27552,7 @@
       "path": "tools/aegisctl/web_dashboard/app.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 61098
+      "size": 61548
     },
     {
       "path": "tools/aegisctl.py",
