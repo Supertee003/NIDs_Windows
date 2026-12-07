@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T18:25:23.952074+00:00",
+  "generated_at": "2026-12-07T18:52:09.657998+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4686,
@@ -3300,7 +3300,7 @@
       "path": "brain/windows_brain.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 52776
+      "size": 55097
     },
     {
       "path": "bridge/__init__.py",
@@ -5910,7 +5910,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 10093
     },
     {
       "path": "pytest.ini",
@@ -25974,7 +25974,7 @@
       "path": "tests/brain/test_brain_udp_auth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 8161
+      "size": 10834
     },
     {
       "path": "tests/brain/test_bridge_edge.py",
@@ -27276,7 +27276,7 @@
       "path": "tests/tools/test_web_dashboard.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 27049
+      "size": 29346
     },
     {
       "path": "tests/typescript/test_06_typescript_policy.py",
@@ -27552,7 +27552,7 @@
       "path": "tools/aegisctl/web_dashboard/app.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 93751
+      "size": 100120
     },
     {
       "path": "tools/aegisctl/web_dashboard/capabilities.py",
@@ -28131,5 +28131,5 @@
       "size": 624
     }
   ],
-  "source_commit": "638c0eb"
+  "source_commit": "f6d74e8"
 }
