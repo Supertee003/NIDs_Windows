@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T09:43:23.206090+00:00",
+  "generated_at": "2026-12-07T10:15:19.586781+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4683,
@@ -5910,7 +5910,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 10093
     },
     {
       "path": "pytest.ini",
@@ -24138,7 +24138,7 @@
       "path": "src/capture/nose_pipe_reader.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 30580
+      "size": 30878
     },
     {
       "path": "src/capture/npcap_adapter.zig",
@@ -24306,7 +24306,7 @@
       "path": "src/control/state_machine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 58768
+      "size": 58948
     },
     {
       "path": "src/control.zig",
@@ -24786,7 +24786,7 @@
       "path": "src/pipeline/event_processor.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 72753
+      "size": 72807
     },
     {
       "path": "src/pipeline/event_queue.zig",
@@ -24822,7 +24822,7 @@
       "path": "src/pipeline/runtime_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 44561
+      "size": 47127
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
@@ -25932,7 +25932,7 @@
       "path": "src/xdr/xdr_runtime.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 40456
+      "size": 42115
     },
     {
       "path": "SYSTEM_MAP.json",
@@ -28113,5 +28113,5 @@
       "size": 624
     }
   ],
-  "source_commit": "5e9de40"
+  "source_commit": "59369ef"
 }
