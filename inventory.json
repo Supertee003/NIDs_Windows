@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T20:06:42.084835+00:00",
+  "generated_at": "2026-12-07T20:16:53.562626+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4688,
@@ -5910,7 +5910,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 10093
     },
     {
       "path": "pytest.ini",
@@ -27150,7 +27150,7 @@
       "path": "tests/tools/test_control_retry.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4635
+      "size": 4767
     },
     {
       "path": "tests/tools/test_foreign_toolchains.py",
