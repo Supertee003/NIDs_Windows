@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T15:27:50.986688+00:00",
+  "generated_at": "2026-12-07T15:41:29.211193+00:00",
   "generator": "generate_truth_artifacts.py",
   "total_files": 4685,
   "by_role": {
@@ -18640,10 +18640,6 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
-    "tools/_swap_runtime.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
     "tools/aegisctl/__init__.py": {
       "class": "canonical-source",
       "role": "source"
@@ -18964,6 +18960,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "tools/swap_runtime.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tools/system_census.py": {
       "class": "canonical-source",
       "role": "source"
@@ -19073,5 +19073,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "c17d7e8"
+  "source_commit": "3e7972e"
 }

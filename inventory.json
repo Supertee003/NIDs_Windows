@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T15:27:50.980522+00:00",
+  "generated_at": "2026-12-07T15:41:29.205017+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4685,
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 752580
+      "size": 752863
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5928,7 +5928,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 605414
+      "size": 605668
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -24096,7 +24096,7 @@
       "path": "src/all_tests.zig",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 12501
+      "size": 12549
     },
     {
       "path": "src/capture/flow_engine.zig",
@@ -27477,12 +27477,6 @@
       "size": 4754
     },
     {
-      "path": "tools/_swap_runtime.ps1",
-      "class": "canonical-source",
-      "role": "source",
-      "size": 2594
-    },
-    {
       "path": "tools/aegisctl/__init__.py",
       "class": "canonical-source",
       "role": "source",
@@ -27963,6 +27957,12 @@
       "size": 12438
     },
     {
+      "path": "tools/swap_runtime.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 2594
+    },
+    {
       "path": "tools/system_census.py",
       "class": "canonical-source",
       "role": "source",
@@ -28125,5 +28125,5 @@
       "size": 624
     }
   ],
-  "source_commit": "c17d7e8"
+  "source_commit": "3e7972e"
 }
