@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T15:43:15.537079+00:00",
+  "generated_at": "2026-12-08T16:05:38.200988+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4705,
+  "total_files": 4708,
   "by_class": {
-    "canonical-docs": 733,
+    "canonical-docs": 735,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
-    "canonical-test": 539,
+    "canonical-test": 540,
     "canonical-config": 88,
     "legacy": 34
   },
@@ -1359,6 +1359,12 @@
       "size": 9491
     },
     {
+      "path": "analysis/current-head/PATCH-BRIDGE-ABI-001-20261208.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 4325
+    },
+    {
       "path": "analysis/current-head/PATCH-BRIDGE-TRUTH-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1392,7 +1398,7 @@
       "path": "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3345
+      "size": 3332
     },
     {
       "path": "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md",
@@ -3180,7 +3186,7 @@
       "path": "brain/cython/bridge_ipc.pyx",
       "class": "canonical-source",
       "role": "source",
-      "size": 13512
+      "size": 13932
     },
     {
       "path": "brain/cython/cython_regex_scan.pyx",
@@ -3390,7 +3396,7 @@
       "path": "bridge/aegis_bridge_ctypes.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 15502
+      "size": 16032
     },
     {
       "path": "bridge/aegis_bridge_main.cpp",
@@ -3402,19 +3408,19 @@
       "path": "bridge/aegis_bridge_test.cpp",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 8382
+      "size": 8849
     },
     {
       "path": "bridge/aegis_ipc.cpp",
       "class": "canonical-source",
       "role": "source",
-      "size": 13112
+      "size": 13339
     },
     {
       "path": "bridge/aegis_ipc.hpp",
       "class": "canonical-source",
       "role": "source",
-      "size": 15297
+      "size": 15370
     },
     {
       "path": "bridge/aegis_packet_parser.cpp",
@@ -3660,7 +3666,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16386
+      "size": 17283
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -5592,13 +5598,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1856238
+      "size": 1858083
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 34390
+      "size": 36431
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5982,7 +5988,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9794
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -24063,6 +24069,12 @@
       "size": 4807
     },
     {
+      "path": "shared/protocol/bridge_event_v2.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1086
+    },
+    {
       "path": "shared/protocol/control_protocol.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -24414,7 +24426,7 @@
       "path": "src/core/bridge_init.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 28134
+      "size": 30295
     },
     {
       "path": "src/core/canary_progression.zig",
@@ -24486,7 +24498,7 @@
       "path": "src/core/nids_analyze.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 104176
+      "size": 104337
     },
     {
       "path": "src/core/nids_capture.zig",
@@ -26028,7 +26040,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 25877
+      "size": 25959
     },
     {
       "path": "tests/__init__.py",
@@ -26070,7 +26082,7 @@
       "path": "tests/brain/test_bridge_ipc.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 5641
+      "size": 6268
     },
     {
       "path": "tests/brain/test_canonical_event_v3.py",
@@ -26125,6 +26137,12 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 3958
+    },
+    {
+      "path": "tests/contracts/bridge_event_v2.bin",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 76
     },
     {
       "path": "tests/contracts/event_vectors/event_vectors/event_v1_001.bin",
@@ -27006,7 +27024,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 8662
+      "size": 9820
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -28245,5 +28263,5 @@
       "size": 624
     }
   ],
-  "source_commit": "f42a536"
+  "source_commit": "4b93106"
 }

@@ -3,6 +3,7 @@
 **PATCH-ID:** BRIDGE-ABI-001
 **FLOW-ID:** BRIDGE-OPTIONAL-001
 **TARGET HEAD:** records `35f0fd56fa9168c1df1386c396a27826a61a9b78`; build source `f42a5365c83bf2540fb0e1f661a67619585e5a45`
+**FINAL SOURCE HEAD:** `4b93106fe6426c0c7cf8c210682d2539a9de8284` (source commit; records rebaseline follows)
 **TARGET FILES:** `src/core/bridge_init.zig`, `src/core/nids_analyze.zig`, `bridge/aegis_ipc.hpp/.cpp`, `bridge/aegis_bridge_test.cpp`, `bridge/aegis_bridge_ctypes.py`, `brain/cython/bridge_ipc.pyx`, `shared/protocol/bridge_event_v2.md`, `tests/contracts/bridge_event_v2.bin`, `tests/brain/test_bridge_ipc.py`, `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, truth/evidence records
 **TARGET SYMBOLS:** `AegisIpcEvent`, `IpcEvent`, `aegis_bridge_push_event`, `pushTier1Match`, `pushForwardedEvent`, Cython `_fill_event`, ctypes `push_event`
 **IN-SCOPE:** Make the reachable Zig/C++/Python Bridge event ABI byte-identical, version-checked and pinned to one shared vector; register its authority and flow contract.
@@ -51,4 +52,4 @@ The optional DLL has not been loaded/qualified on a Windows host at current sour
 
 ## Completion gate
 
-Pending: commit and truth/map rebaseline. Windows DLL loading remains unproven.
+PASS at E2. Source patch committed as `4b93106`; `python tools/rebuild_truth.py` and `python tools/truth.py verify` report valid at current build source. Post-commit focused MAP-006 + evidence-index tests pass 14/14. The historical/missing evidence pointers elsewhere in the index remain pre-existing; no current-host E5 or soak claim is made.

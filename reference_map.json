@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T15:43:15.549755+00:00",
+  "generated_at": "2026-12-08T16:05:38.207808+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4705,
+  "total_files": 4708,
   "by_role": {
-    "documentation": 718,
+    "documentation": 720,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
     "rust-build": 4,
     "source": 2490,
     "architecture-decision": 13,
-    "test-artifact": 539,
+    "test-artifact": 540,
     "config-data": 88,
     "step-document": 2,
     "go-source": 8,
@@ -1226,6 +1226,10 @@
       "role": "documentation"
     },
     "analysis/current-head/OWNER-RUN-HOST-PROOF-RUNBOOK-20261126.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-BRIDGE-ABI-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -16365,6 +16369,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "shared/protocol/bridge_event_v2.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "shared/protocol/control_protocol.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -17738,6 +17746,10 @@
       "role": "test-artifact"
     },
     "tests/brain/test_sensor_pipe.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/contracts/bridge_event_v2.bin": {
       "class": "canonical-test",
       "role": "test-artifact"
     },
@@ -19154,5 +19166,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "f42a536"
+  "source_commit": "4b93106"
 }
