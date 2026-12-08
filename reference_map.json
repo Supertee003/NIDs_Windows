@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:22:08.983280+00:00",
+  "generated_at": "2026-12-08T20:26:37.455280+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4739,
+  "total_files": 4741,
   "by_role": {
-    "documentation": 750,
+    "documentation": 752,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -742,6 +742,10 @@
       "role": "documentation"
     },
     "analysis/current-head/CODEC-VALIDATION-E1-AUDIT-AA3B7B0-20261128.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/COMPONENT-LIFECYCLE-CENSUS-001-E1-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -3778,6 +3782,10 @@
       "role": "documentation"
     },
     "docs/runbooks/README.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/runtime/COMPONENT-LIFECYCLE-CENSUS.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

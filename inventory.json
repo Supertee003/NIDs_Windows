@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:22:08.976894+00:00",
+  "generated_at": "2026-12-08T20:26:37.448885+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4739,
+  "total_files": 4741,
   "by_class": {
-    "canonical-docs": 765,
+    "canonical-docs": 767,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -631,6 +631,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 6861
+    },
+    {
+      "path": "analysis/current-head/COMPONENT-LIFECYCLE-CENSUS-001-E1-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2523
     },
     {
       "path": "analysis/current-head/CONFIG-VALIDATE-001-20261114.md",
@@ -4872,7 +4878,7 @@
       "path": "docs/PHASE-1-CLOSEOUT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7136
+      "size": 7433
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -5185,6 +5191,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5124
+    },
+    {
+      "path": "docs/runtime/COMPONENT-LIFECYCLE-CENSUS.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 9277
     },
     {
       "path": "docs/runtime/COMPONENT_MATRIX.md",
@@ -5754,7 +5766,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1887934
+      "size": 1889873
     },
     {
       "path": "FLOW_MAP.json",

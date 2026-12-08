@@ -17,6 +17,7 @@ Phase 1 is the census/contract-ownership gate. It must classify every component 
 | AI workspaces | [`AI-CONTRIBUTION-RECONCILIATION-20261209.md`](../analysis/current-head/AI-CONTRIBUTION-RECONCILIATION-20261209.md) records branches, worktrees, stash and scratch dispositions | Repository-visible inventory only; external AI sessions/opaque blobs cannot be proven complete |
 | Phase numbering | [`AI-START-HERE.md`](AI-START-HERE.md) establishes the project-plan numbering and maps FOR/FFI/VER/REL IDs | Records-only documentation reconciliation; no phase gate is thereby closed |
 | Runtime lifecycle vocabulary | `RUNTIME_CONTRACT.md` §2–2.1 matches the eight source enum values and structural transitions; supervisor requirements in §3–8 are explicitly historical unless evidenced | State vocabulary reconciliation is not runtime/Windows lifecycle proof; STOP-THE-LINE issue #64 |
+| Per-component lifecycle census | [`COMPONENT-LIFECYCLE-CENSUS.md`](../docs/runtime/COMPONENT-LIFECYCLE-CENSUS.md) statically maps startup/failure/stop ownership across all 15 components and records three detached/background-thread join gaps | E1 only; does not prove Windows/runtime execution |
 
 ## Open census items
 
