@@ -13530,6 +13530,34 @@
       ],
       "result": "PASS_E2",
       "notes": "Static disposition and unit/component tests only. Windows DLL loading and production payload verdict consumption are NOT_PROVEN/NOT_WIRED; no E5 claim. This closes the Shield consistency issue only, not the Phase 1 census."
+    },
+    {
+      "id": "AGENTS-TRUTH-001-E2-20261209",
+      "head_sha": "6950fbe07a27979c4cfb9fd1345e5cafacf72dd6",
+      "timestamp": "2026-12-09",
+      "title": "Reconcile the AGENTS build-source header with machine truth",
+      "level": "E2",
+      "component": "AGENTS.md current source status; truth verifier and machine maps",
+      "flow_id": "TRUTH-CONTEXT-003",
+      "description": "Corrected a stale AGENTS.md BUILD SOURCE HEAD from f42a536 to the verifier-confirmed source/build commit 6950fbe. The header distinguishes repository source from the armed deployed soak candidate, keeps Phase 1 open and release NOT SHIPPABLE, and is pinned by a regression comparing the header with all current map heads. MAP-006 plus runtime authority-label tests passed 20/20. Records-only; no runtime or host action.",
+      "evidence_artifact": "analysis/current-head/PATCH-AGENTS-TRUTH-001-20261209.md",
+      "files_verified": [
+        "AGENTS.md",
+        "tools/truth.py",
+        "SYSTEM_MAP.json",
+        "FLOW_MAP.json",
+        "AUTHORITY_MAP.json",
+        "CONTRACT_MAP.json",
+        "EVIDENCE_INDEX.json",
+        "tests/security/test_map006_runtime_truth.py",
+        "tests/release/test_runtime_authority_labels.py"
+      ],
+      "tests": [
+        "pytest MAP-006 + runtime authority labels: 19 passed",
+        "python tools/truth.py verify: PASS after records rebaseline"
+      ],
+      "result": "PASS_E2",
+      "notes": "Records governance check only; no runtime behavior, E5 host qualification, release signature, or soak claim."
     }
   ],
   "known_gaps": [

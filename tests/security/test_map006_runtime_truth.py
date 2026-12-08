@@ -6,6 +6,7 @@ production host-effect capability, or live XDR receipt/replay integration.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -253,3 +254,16 @@ def test_shield_provider_load_is_not_reported_as_active_screening() -> None:
 
     manifest = _json("runtime_manifest.json")
     assert "does not consume shield_screen.screen() verdicts" in " ".join(manifest["authority_invariants"]).lower()
+
+
+def test_agents_build_source_header_matches_current_maps() -> None:
+    sha = _json("SYSTEM_MAP.json")["head_sha"]
+    agents = (REPO / "AGENTS.md").read_text(encoding="utf-8")
+    match = re.search(r"^\*\*BUILD SOURCE HEAD:\*\* `([0-9a-f]{40})`", agents, re.MULTILINE)
+    assert match is not None
+    assert match.group(1) == sha
+    assert _json("FLOW_MAP.json")["head_sha"] == sha
+    assert _json("AUTHORITY_MAP.json")["head_sha"] == sha
+    assert _json("CONTRACT_MAP.json")["head_sha"] == sha
+    assert _json("EVIDENCE_INDEX.json")["head_sha"] == sha
+    assert "release is NOT SHIPPABLE" in agents
