@@ -6,7 +6,7 @@ WFP, NEVER makes privileged OS calls. Final enforcement authority is
 solely the Rust PEP (rust-src/lib.rs).
 
 Wire layout (little-endian, offsets from shared/event/canonical_event.md):
-  magic(4) ver(2) struct_size(2) event_id(8) ts_ms(8) mono_ns(8)
+  magic(4) ver(2) struct_size(2) producer_event_id(8) ts_ms(8) mono_ns(8)
   source(1) src_ip(4) src_port(2) dst_ip(4) dst_port(2) session(8)
   proto(1) dir(1) layer(1) is_pipe(1) evtype(4) sev(1) rule(4) rsv_ver(8)
   pay_len(4) pay_hash(8) pol_act(1) enf(1) defcon(1) ctx_flags(4) reserved(16)
@@ -87,6 +87,7 @@ _VALID_POLICY_ACTIONS = frozenset(POLICY_ACTION.values())
 
 @dataclass(frozen=True)
 class CanonicalEvent:
+    # Producer/source number on the wire; Zig assigns the runtime event ID.
     event_id: int
     timestamp_ms: int
     monotonic_ns: int

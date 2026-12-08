@@ -210,6 +210,8 @@ func (p PolicyAction) String() string {
 
 // ── CanonicalEvent struct ─────────────────────────────────────
 type CanonicalEvent struct {
+	// EventID is Nose's producer/source number. Zig replaces it with the
+	// runtime event ID at queue admission and retains this value as provenance.
 	EventID, TimestampMS, MonotonicNS             uint64
 	Source                                        byte
 	SourceIP                                      uint32

@@ -30,6 +30,7 @@ const clock = @import("../reliability/monotonic_clock.zig");
 const state = @import("runtime_state.zig");
 const queue = @import("event_queue.zig");
 const producer_identity = @import("../capture/producer_identity.zig");
+const runtime_identity = @import("../core/runtime_identity.zig");
 const siem_mod = @import("../forensic/siem_forwarder.zig");
 const alert_log = @import("../forensic/alert_log.zig");
 const brain_mod = @import("../core/bridge_init.zig");
@@ -782,20 +783,20 @@ fn processEvent(
     // Drop-on-error by construction (forensic_log.log never raises); the
     // forensic ring above stays the detection record.
     if (detection_rule_id != 0 and state.g_evidence_log_enabled) {
-        evidenceLog(ev, detection_rule_id, ev_severity, policy_action, matched_policy, confirmed_effect, pep_decision, receipt_filter_id, pep_req_id, decision_trace.trace_id, audit_id, qe.payload[0..qe.payload_len], qe.src_ipv6, qe.dst_ipv6, ids_evidence_receipt);
+        evidenceLog(ev, detection_rule_id, ev_severity, policy_action, matched_policy, confirmed_effect, pep_decision, receipt_filter_id, pep_req_id, decision_trace.trace_id, audit_id, qe.payload[0..qe.payload_len], qe.src_ipv6, qe.dst_ipv6, qe.source_event_id, ids_evidence_receipt);
     }
 
     // 11. ALERT-FILE-001: one LOCAL NDJSON alert line per detection.
     // Independent of evidence-log and SIEM (both may be off); fixed file path
     // only, no egress. Advisory: never a host-effect or enforcement claim.
     if (detection_rule_id != 0) {
-        alertAppend(ev, detection_rule_id, ev_severity, policy_action, decision_trace.trace_id, audit_id, qe.src_ipv6, qe.dst_ipv6, qe.producer);
+        alertAppend(ev, detection_rule_id, ev_severity, policy_action, decision_trace.trace_id, audit_id, qe.src_ipv6, qe.dst_ipv6, qe.producer, qe.source_event_id);
     }
 }
 
 /// Project one detection onto the local alert file. Bounded fields only;
 /// no payload bytes are emitted. ALERT-FILE-001.
-fn alertAppend(ev: *const event.IpcEvent, rule_id: u32, severity: event.EventSeverity, action: policy.Action, trace_id: u64, audit_id: u64, src6: ?[16]u8, dst6: ?[16]u8, producer: ?producer_identity.ProducerIdentity) void {
+fn alertAppend(ev: *const event.IpcEvent, rule_id: u32, severity: event.EventSeverity, action: policy.Action, trace_id: u64, audit_id: u64, src6: ?[16]u8, dst6: ?[16]u8, producer: ?producer_identity.ProducerIdentity, source_event_id: ?u64) void {
     if (rule_id == 0) return;
     var src_buf: [48]u8 = undefined;
     var dst_buf: [48]u8 = undefined;
@@ -809,9 +810,13 @@ fn alertAppend(ev: *const event.IpcEvent, rule_id: u32, severity: event.EventSev
     const producer_epoch: ?u32 = if (producer) |p| p.producer_epoch else null;
     const producer_generation: ?u32 = if (producer) |p| p.producer_generation else null;
     const producer_interface: ?u32 = if (producer) |p| p.interface_id else null;
+    var runtime_id_buf: [32]u8 = undefined;
+    const runtime_id = runtime_identity.formatHex(runtime_identity.current(), &runtime_id_buf);
     _ = alert_log.append(.{
         .ts_ms = @intCast(@min(ev.timestamp_ns / 1_000_000, @as(u64, @intCast(std.math.maxInt(i64))))),
         .event_id = ev.event_id,
+        .runtime_id = runtime_id,
+        .source_event_id = source_event_id,
         .rule_id = rule_id,
         .severity = @intFromEnum(severity),
         .action = @tagName(action),
@@ -850,6 +855,7 @@ fn evidenceLog(
     payload: []const u8,
     src6: ?[16]u8,
     dst6: ?[16]u8,
+    source_event_id: ?u64,
     ids_evidence_receipt: ?ids_receipt.Receipt,
 ) void {
     const log_level: forensic_log.LogLevel = switch (severity) {
@@ -866,6 +872,8 @@ fn evidenceLog(
     const src_ip6: ?[]const u8 = if (src6) |s6| formatIp6(s6, &src6_buf) else null;
     const dst_ip6: ?[]const u8 = if (dst6) |d6| formatIp6(d6, &dst6_buf) else null;
     const ids_hash: ?[]const u8 = if (ids_evidence_receipt) |r| formatReceiptHash(r.forensic_hash, &ids_hash_buf) else null;
+    var runtime_id_buf: [32]u8 = undefined;
+    const runtime_id = runtime_identity.formatHex(runtime_identity.current(), &runtime_id_buf);
     forensic_log.log(.{
         .level = log_level,
         .event = evidenceEventName(ev.kind, confirmed, decision_kind),
@@ -878,7 +886,9 @@ fn evidenceLog(
         .payload_preview = payload,
         .policy = @tagName(action),
         .policy_id = if (matched_policy) |pol| pol.id else null,
+        .runtime_id = runtime_id,
         .event_id = ev.event_id,
+        .source_event_id = source_event_id,
         .trace_id = trace_id,
         .audit_id = audit_id,
         .enforcement_status = if (confirmed) "enforced" else "observed",

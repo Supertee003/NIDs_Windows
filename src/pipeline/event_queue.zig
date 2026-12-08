@@ -129,6 +129,9 @@ pub const QueuedEvent = struct {
     /// V3-PRODUCER-IDENTITY-001: in-memory producer tuple admitted at Zig
     /// ingress. Null for v1/v2/legacy frames. Never serialized on a wire.
     producer: ?producer_identity.ProducerIdentity = null,
+    /// Number supplied by an upstream producer before Zig assigns the
+    /// runtime event identity. Zero means that the producer had no number.
+    source_event_id: ?u64 = null,
 };
 
 var g_event_queue: [PIPELINE_QUEUE_SIZE]QueuedEvent = undefined;
@@ -229,6 +232,11 @@ fn pushEventFull(ev: event.IpcEvent, payload: []const u8, src_ipv6: ?[16]u8, dst
     const src_ord: usize = @intFromEnum(ev.source);
     const kind_ord: usize = @intFromEnum(ev.kind);
     const source_kind_idx = src_ord * 256 + kind_ord;
+    // Runtime identity is assigned once at the Zig admission boundary. Keep
+    // the producer's value as separate diagnostic provenance; it may be zero
+    // or collide with another producer's local sequence.
+    var admitted_ev = ev;
+    admitted_ev.event_id = event.nextEventId();
     if ((src_ipv6 == null) != (dst_ipv6 == null)) {
         // A v6 endpoint pair is atomic metadata: accepting only one endpoint
         // would create a forensic record that looks complete but is not.
@@ -297,7 +305,7 @@ fn pushEventFull(ev: event.IpcEvent, payload: []const u8, src_ipv6: ?[16]u8, dst
         _ = g_ingress_kind_dropped[source_kind_idx].fetchAdd(1, .monotonic);
         return false;
     }
-    var qe = QueuedEvent{ .ev = ev };
+    var qe = QueuedEvent{ .ev = admitted_ev, .source_event_id = if (ev.event_id == 0) null else ev.event_id };
     const copy_len = @min(payload.len, MAX_PAYLOAD_BYTES);
     @memcpy(qe.payload[0..copy_len], payload[0..copy_len]);
     qe.payload_len = @intCast(copy_len);
@@ -352,7 +360,8 @@ pub fn legacySourceFor(source: canonical.EventSource) event.EventSource {
 
 /// Adapt the frozen 109-byte CanonicalEvent into the queue consumed by the
 /// detector pipeline. This is the only acquisition-to-detector boundary.
-/// The event_id is copied unchanged; adapters must never mint a new identity.
+/// The producer's event_id is retained as source_event_id; the queue assigns
+/// the runtime event_id used by detection, receipts and forensic joins.
 ///
 /// The frozen 109-byte wire contract contains only payload length and hash,
 /// not the payload bytes. Callers that possess the original bytes must use
@@ -506,7 +515,7 @@ pub fn pushDecodedFrameDetailed(frame: *const canonical.DecodedFrame, payload: [
     var ev = event.IpcEvent.init(kind);
     ev.source = legacySourceFor(ce.source);
     ev.severity = severity;
-    ev.event_id = ce.event_id;
+    ev.event_id = ce.event_id; // source number; pushEventFull assigns runtime identity
     ev.timestamp_ns = ce.monotonic_ns;
     ev.src_ip = ce.source_ip;
     ev.dst_ip = ce.dest_ip;
@@ -795,7 +804,8 @@ test "classifyCustom names host provenance, never the traffic lane (KIND-ATTR-00
 
     // A packet producer that legitimately sends `.custom` keeps the exact
     // previous mapping: this change is provenance-scoped, not a global relabel.
-    const pkt = canonical.create(.npcap_sensor);    frame = canonical.DecodedFrame{ .event = pkt, .src_ipv6 = null, .dst_ipv6 = null };
+    const pkt = canonical.create(.npcap_sensor);
+    frame = canonical.DecodedFrame{ .event = pkt, .src_ipv6 = null, .dst_ipv6 = null };
     try std.testing.expect(pushDecodedFrame(&frame, &[_]u8{}));
     try std.testing.expectEqual(event.EventKind.packet_captured, popEvent().?.ev.kind);
 }
@@ -896,6 +906,25 @@ test "pushCanonicalEventWithPayload preserves bounded payload" {
     try std.testing.expectEqualSlices(u8, payload, queued.payload[0..payload.len]);
 }
 
+test "queue assigns runtime identity and preserves a nonzero source number" {
+    var ev = event.IpcEvent.init(.reg_change);
+    ev.source = .capture_registry;
+    ev.event_id = 701;
+    try std.testing.expect(pushEvent(ev, "registry-path"));
+    const queued = popEvent().?;
+    try std.testing.expect(queued.ev.event_id > 0);
+    try std.testing.expect(queued.ev.event_id != ev.event_id);
+    try std.testing.expectEqual(@as(?u64, 701), queued.source_event_id);
+
+    var unstamped = event.IpcEvent.init(.reg_change);
+    unstamped.source = .capture_registry;
+    try std.testing.expect(pushEvent(unstamped, "registry-path"));
+    const queued_unstamped = popEvent().?;
+    try std.testing.expect(queued_unstamped.ev.event_id > 0);
+    try std.testing.expect(queued_unstamped.source_event_id == null);
+    try std.testing.expect(queued.ev.event_id != queued_unstamped.ev.event_id);
+}
+
 test "tcp flag sidecar rides with the direct-capture event" {
     var ev = event.IpcEvent.init(.packet_captured);
     ev.source = .capture_npcap;
@@ -977,7 +1006,7 @@ fn producerStressWorker(ctx: *ProducerStressContext) void {
     var i: u32 = 0;
     while (i < 400) : (i += 1) {
         var ev = event.IpcEvent.init(.packet_captured);
-        ev.event_id = (@as(u64, ctx.producer_id) << 32) | i;
+        ev.event_id = (@as(u64, ctx.producer_id + 1) << 32) | i;
         if (pushEvent(ev, &[_]u8{})) {
             _ = ctx.accepted.fetchAdd(1, .monotonic);
         }
@@ -1128,8 +1157,15 @@ test "multi producer reservation conserves accepted events" {
     }
     for (threads) |thread| thread.join();
 
+    var seen_ids: [PIPELINE_QUEUE_SIZE]u64 = undefined;
     var popped: u32 = 0;
-    while (popEvent()) |_| popped += 1;
+    while (popEvent()) |queued| {
+        try std.testing.expect(queued.ev.event_id > 0);
+        try std.testing.expect(queued.source_event_id != null);
+        for (seen_ids[0..popped]) |prior| try std.testing.expect(prior != queued.ev.event_id);
+        seen_ids[popped] = queued.ev.event_id;
+        popped += 1;
+    }
     try std.testing.expectEqual(accepted.load(.acquire), popped);
 }
 

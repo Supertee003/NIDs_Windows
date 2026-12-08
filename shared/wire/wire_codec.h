@@ -114,7 +114,7 @@ struct CanonicalEvent {
     uint32_t magic;
     uint16_t version;
     uint16_t struct_size;
-    uint64_t event_id;
+    uint64_t event_id; /* producer/source number on wire; Zig assigns runtime identity */
 
     uint64_t timestamp_ms;
     uint64_t monotonic_ns;

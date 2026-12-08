@@ -379,8 +379,9 @@ def test_alert_feed_reads_local_file_readonly(tmp_path, monkeypatch):
     # stay in tmp_path; no daemon call and no tree state touched.
     path = tmp_path / "alerts.ndjson"
     path.write_text(
-        '{"schema":"aegis.alert.v1","ts_ms":100,"event_id":1,"rule_id":9006,'
+        '{"schema":"aegis.alert.v2","ts_ms":100,"runtime_id":"00112233445566778899aabbccddeeff","event_id":1,"rule_id":9006,'
         '"severity":3,"status":"observed","src_ip":"10.0.0.1"}\n'
+        + '{"schema":"aegis.alert.v1","ts_ms":99,"event_id":2,"rule_id":9007,"severity":2}\n'
         + "not-json\n"
         + '{"schema":"other","event_id":2}\n',
         encoding="utf-8",
@@ -388,8 +389,9 @@ def test_alert_feed_reads_local_file_readonly(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, "ALERT_LOG", path)
     result = app_module._read_alert_feed()
     assert result["available"] is True
-    assert result["total_scanned"] == 1  # malformed + unknown schema skipped
+    assert result["total_scanned"] == 2  # legacy v1 + v2 accepted; malformed + unknown skipped
     assert result["records"][0]["event_id"] == 1
+    assert result["records"][0]["runtime_id"] == "00112233445566778899aabbccddeeff"
     assert result["records"][0]["rule_id"] == 9006
 
 

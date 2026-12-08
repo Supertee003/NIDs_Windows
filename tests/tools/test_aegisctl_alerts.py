@@ -49,7 +49,7 @@ def test_select_alerts_keeps_only_matches():
     records = [
         {"record_seq": 1, "rule_id": 0},
         {"record_seq": 2, "rule_id": 3730098280, "source_name": "host_telemetry",
-         "event_id": 9, "payload_len": 100, "verified": True},
+         "event_id": 9, "runtime_id": "00112233445566778899aabbccddeeff", "payload_len": 100, "verified": True},
         {"record_seq": 3},  # no rule_id at all
         {"record_seq": 4, "rule_id": "not-a-number"},  # malformed, skipped
         "garbage",  # non-dict, skipped
@@ -58,6 +58,7 @@ def test_select_alerts_keeps_only_matches():
     alerts = cli._select_alerts(records)
     assert [a["record_seq"] for a in alerts] == [2]
     assert alerts[0]["rule_num"] == 3730098280
+    assert alerts[0]["runtime_id"] == "00112233445566778899aabbccddeeff"
 
 
 def test_enrich_alert_labels_known_and_unknown():

@@ -298,7 +298,9 @@ pub const LogEvent = struct {
     // "enforced" with host_effect_confirmed AND all receipt IDs nonzero.
     policy: ?[]const u8 = null,
     policy_id: ?u32 = null,
+    runtime_id: ?[]const u8 = null,
     event_id: ?u64 = null,
+    source_event_id: ?u64 = null,
     trace_id: ?u64 = null,
     audit_id: ?u64 = null,
     enforcement_status: ?[]const u8 = null,
@@ -384,6 +386,12 @@ pub fn formatLogLine(event: LogEvent, epoch_ms: i64, mono_ns: i128, writer: anyt
     }
     if (event.event_id) |eid| {
         writer.print(",\"event_id\":{d}", .{eid}) catch return;
+    }
+    if (event.runtime_id) |rid| {
+        writer.print(",\"runtime_id\":\"{s}\"", .{rid}) catch return;
+    }
+    if (event.source_event_id) |sid| {
+        writer.print(",\"source_event_id\":{d}", .{sid}) catch return;
     }
     if (event.trace_id) |tid| {
         writer.print(",\"trace_id\":{d}", .{tid}) catch return;
@@ -625,7 +633,9 @@ test "BE-EVI-097: formatLogLine emits the v1 contract readers pin" {
         .session_id = 7,
         .policy = "alert",
         .policy_id = 9,
+        .runtime_id = "00112233445566778899aabbccddeeff",
         .event_id = 101,
+        .source_event_id = 77,
         .trace_id = 102,
         .audit_id = 103,
         .enforcement_status = "observed",
@@ -644,7 +654,9 @@ test "BE-EVI-097: formatLogLine emits the v1 contract readers pin" {
         "\"payload_len\":3",
         "\"policy\":\"alert\"",
         "\"policy_id\":9",
+        "\"runtime_id\":\"00112233445566778899aabbccddeeff\"",
         "\"event_id\":101",
+        "\"source_event_id\":77",
         "\"trace_id\":102",
         "\"audit_id\":103",
         "\"enforcement_status\":\"observed\"",

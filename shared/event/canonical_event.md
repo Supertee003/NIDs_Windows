@@ -19,7 +19,14 @@ Every sensor, detector, correlator, and policy engine MUST use this model.
 | 0 | 4 | u32 | magic | 0x41454731 ("AEG1") |
 | 4 | 2 | u16 | version | 1 |
 | 6 | 2 | u16 | struct_size | sizeof(CanonicalEvent) |
-| 8 | 8 | u64 | event_id | Unique ID (atomic counter) |
+| 8 | 8 | u64 | event_id | Producer/source number on the wire; Zig assigns a separate runtime event ID at queue admission |
+
+The queue's runtime event ID is unique within a daemon runtime and is the key
+used by detection, receipts and the forensic ring. Persistent log/CLI/dashboard
+lookups qualify it with `runtime_id`. A nonzero wire `event_id` is retained as
+`source_event_id` for diagnostics; zero means the producer supplied no source
+number. Nose's v3 producer tuple is separate provenance and remains the replay
+identity for acquisition frames.
 | 16 | 8 | u64 | timestamp_ms | Wall-clock epoch ms |
 | 24 | 8 | u64 | monotonic_ns | Monotonic ns (in-process ordering) |
 | 32 | 1 | u8 | source | EventSource enum |

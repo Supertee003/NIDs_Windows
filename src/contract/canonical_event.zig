@@ -15,6 +15,7 @@
 //! magic across the two modules.
 
 const std = @import("std");
+const runtime_event = @import("event.zig");
 
 // ============================================================
 // Event Schema Version (AEGIS-002)
@@ -40,7 +41,7 @@ pub const CanonicalEvent = extern struct {
     magic: u32,             // 0x41454731 ("AEG1")
     version: u16,           // 1
     struct_size: u16,       // sizeof(CanonicalEvent) for forward compat
-    event_id: u64,          // Unique ID (atomic counter)
+    event_id: u64,          // Producer/source number; Zig admission assigns the runtime ID
 
     // --- Timestamps (IR-04 dual-clock, STEP 1: ABI-safe u64) ---
     timestamp_ms: u64,      // Wall-clock epoch milliseconds (was i64)
@@ -358,11 +359,9 @@ pub fn validate(event: *const CanonicalEvent) bool {
 // Event ID Generator (atomic counter)
 // ============================================================
 
-var g_event_id_counter: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
-
 /// Generate next unique event ID.
 pub fn nextEventId() u64 {
-    return g_event_id_counter.fetchAdd(1, .acq_rel) + 1;
+    return runtime_event.nextEventId();
 }
 
 // ============================================================

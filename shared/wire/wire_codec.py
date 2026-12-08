@@ -232,6 +232,7 @@ class CanonicalEvent:
     magic: int = EVENT_MAGIC
     version: int = EVENT_VERSION
     struct_size: int = EVENT_STRUCT_SIZE
+    # Producer/source number on wire; Zig assigns runtime identity at ingress.
     event_id: int = 0
 
     timestamp_ms: int = 0

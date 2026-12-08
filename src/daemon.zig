@@ -52,6 +52,7 @@ const host_net = @import("windows/host_net.zig");
 
 // Refactored modules (this extraction)
 const state = @import("pipeline/runtime_state.zig");
+const runtime_identity = @import("core/runtime_identity.zig");
 const rule_loader = @import("pipeline/rule_loader.zig");
 const runtime_paths = @import("core/runtime_paths.zig");
 const processor = @import("pipeline/event_processor.zig");
@@ -255,6 +256,7 @@ fn lifecycleLoop(stop: *const std.atomic.Value(bool)) void {
 }
 
 pub fn runDaemon() !void {
+    runtime_identity.initialize();
     // POLICY-MUTATE-001: release any live/retired evidence-verdict set only
     // after this function's worker-join defers have run (LIFO: this defer is
     // registered first, so it executes last). Nothing is published at startup

@@ -35,6 +35,8 @@ pub const ALERT_MAX_FILES: usize = 7;
 pub const Alert = struct {
     ts_ms: i64,
     event_id: u64,
+    runtime_id: []const u8,
+    source_event_id: ?u64 = null,
     rule_id: u32,
     severity: u8,
     /// Advisory label from policy evidence. Never a host-effect claim.
@@ -89,9 +91,10 @@ fn writeStringField(writer: anytype, key: []const u8, value: []const u8) void {
 /// Pure NDJSON line formatter (no filesystem). Shared by append() and tests so
 /// the contract pinned by E2 is exactly what the daemon writes.
 pub fn formatAlertLine(alert: Alert, writer: anytype) void {
-    writer.print("{{\"schema\":\"aegis.alert.v1\",\"ts_ms\":{d},\"event_id\":{d},\"rule_id\":{d},\"severity\":{d}", .{
-        alert.ts_ms, alert.event_id, alert.rule_id, alert.severity,
+    writer.print("{{\"schema\":\"aegis.alert.v2\",\"ts_ms\":{d},\"runtime_id\":\"{s}\",\"event_id\":{d},\"rule_id\":{d},\"severity\":{d}", .{
+        alert.ts_ms, alert.runtime_id, alert.event_id, alert.rule_id, alert.severity,
     }) catch return;
+    if (alert.source_event_id) |id| writer.print(",\"source_event_id\":{d}", .{id}) catch return;
     if (alert.action.len > 0) writeStringField(writer, "action", alert.action);
     if (alert.status.len > 0) writeStringField(writer, "status", alert.status);
     if (alert.src_ip) |ip| writeStringField(writer, "src_ip", ip);
@@ -194,11 +197,13 @@ pub fn appendToWithLimit(path: []const u8, alert: Alert, max_size: u64) bool {
 // ── E2 tests: pure formatter + tmp-dir append, no host effect ──────────────
 const testing = std.testing;
 
-test "formatAlertLine: schema and bounded fields, no payload key" {
+test "formatAlertLine: runtime-key schema and bounded fields, no payload key" {
     var buf: [1024]u8 = undefined;
     var stream = std.io.fixedBufferStream(&buf);
     formatAlertLine(.{
         .ts_ms = 1763550000123,
+        .runtime_id = "00112233445566778899aabbccddeeff",
+        .source_event_id = 41,
         .event_id = 42,
         .rule_id = 9006,
         .severity = 3,
@@ -209,7 +214,9 @@ test "formatAlertLine: schema and bounded fields, no payload key" {
         .protocol = 6,
     }, stream.writer());
     const line = stream.getWritten();
-    try testing.expect(std.mem.startsWith(u8, line, "{\"schema\":\"aegis.alert.v1\""));
+    try testing.expect(std.mem.startsWith(u8, line, "{\"schema\":\"aegis.alert.v2\""));
+    try testing.expect(std.mem.indexOf(u8, line, "\"runtime_id\":\"00112233445566778899aabbccddeeff\"") != null);
+    try testing.expect(std.mem.indexOf(u8, line, "\"source_event_id\":41") != null);
     try testing.expect(std.mem.indexOf(u8, line, "\"event_id\":42") != null);
     try testing.expect(std.mem.indexOf(u8, line, "\"rule_id\":9006") != null);
     try testing.expect(std.mem.indexOf(u8, line, "payload") == null);
@@ -222,6 +229,7 @@ test "formatAlertLine: v3 producer identity is additive evidence, not a verdict"
     formatAlertLine(.{
         .ts_ms = 1763550000123,
         .event_id = 43,
+        .runtime_id = "00112233445566778899aabbccddeeff",
         .rule_id = 9006,
         .severity = 3,
         .producer_capture_sequence = 17,
@@ -243,6 +251,7 @@ test "formatAlertLine: escapes quotes and control chars (no log injection)" {
     formatAlertLine(.{
         .ts_ms = 1,
         .event_id = 1,
+        .runtime_id = "00112233445566778899aabbccddeeff",
         .rule_id = 1,
         .severity = 1,
         .evidence = "a\"b\\c\nd",
@@ -271,7 +280,7 @@ test "appendTo: two appends produce two valid NDJSON lines" {
         state.g_alerts_write_failed.store(before_failed, .release);
     }
 
-    const a = Alert{ .ts_ms = 1, .event_id = 1, .rule_id = 100, .severity = 2 };
+    const a = Alert{ .ts_ms = 1, .event_id = 1, .runtime_id = "00112233445566778899aabbccddeeff", .rule_id = 100, .severity = 2 };
     try testing.expect(appendTo(path, a));
     try testing.expect(appendTo(path, a));
     const data = try tmp.dir.readFileAlloc(testing.allocator, "alerts.ndjson", 4096);
@@ -281,7 +290,7 @@ test "appendTo: two appends produce two valid NDJSON lines" {
     while (it.next()) |line| {
         if (line.len == 0) continue;
         lines += 1;
-        try testing.expect(std.mem.indexOf(u8, line, "\"schema\":\"aegis.alert.v1\"") != null);
+        try testing.expect(std.mem.indexOf(u8, line, "\"schema\":\"aegis.alert.v2\"") != null);
     }
     try testing.expectEqual(@as(usize, 2), lines);
     try testing.expectEqual(before_written + 2, state.g_alerts_written.load(.acquire));
@@ -296,7 +305,7 @@ test "appendToWithLimit: rotates at the cap and keeps bounded generations" {
     const path = try std.fmt.allocPrint(testing.allocator, "{s}/alerts.ndjson", .{root});
     defer testing.allocator.free(path);
 
-    const a = Alert{ .ts_ms = 1, .event_id = 1, .rule_id = 100, .severity = 2 };
+    const a = Alert{ .ts_ms = 1, .event_id = 1, .runtime_id = "00112233445566778899aabbccddeeff", .rule_id = 100, .severity = 2 };
     // A 1-byte cap rotates on every append, so three appends leave the current
     // file plus .1 and .2 — the disk bound the 66.7 GB loop proved necessary.
     try testing.expect(appendToWithLimit(path, a, 1));

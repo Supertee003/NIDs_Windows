@@ -695,6 +695,8 @@ struct AlertEntry {
     severity: String,
     source: String,
     action: String,
+    runtime_id: String,
+    event_id: String,
 }
 
 struct AlertFeed {
@@ -728,6 +730,8 @@ impl AlertFeed {
             .or_else(|| extract_json_field(line, "src_ip"))
             .or_else(|| extract_json_field(line, "attack_type"))
             .unwrap_or_else(|| "unknown".to_string());
+        let runtime_id = extract_json_field(line, "runtime_id").unwrap_or_else(|| "legacy".to_string());
+        let event_id = extract_json_field(line, "event_id").unwrap_or_else(|| "?".to_string());
 
         // A policy decision is not a host effect.  Only an explicit
         // EnforcementReceipt with ENFORCED + host_effect_confirmed=true may
@@ -757,7 +761,7 @@ impl AlertFeed {
             _ => format!("{}", policy),
         };
 
-        self.push(AlertEntry { time, severity, source, action });
+        self.push(AlertEntry { time, severity, source, action, runtime_id, event_id });
     }
 }
 
@@ -1210,8 +1214,9 @@ fn render_dashboard(
                 &entry.time
             };
             render_border_side(bc, &format!(
-                "  {C_DIM}{time_short:<8}{C_RESET} {sev_color}{sev:<8}{C_RESET} {C_WHITE}{src_display:<20}{C_RESET} {act_color}→ {act}{C_RESET}",
-                time_short=time_short, sev=entry.severity, src_display=src_display, act=entry.action
+                "  {C_DIM}{time_short:<8}{C_RESET} {sev_color}{sev:<8}{C_RESET} {C_WHITE}{src_display:<20}{C_RESET} {act_color}→ {act}{C_RESET} {C_DIM}id={runtime}:{event}{C_RESET}",
+                time_short=time_short, sev=entry.severity, src_display=src_display, act=entry.action,
+                runtime=&entry.runtime_id[..entry.runtime_id.len().min(8)], event=entry.event_id
             ));
         }
     }

@@ -72,7 +72,8 @@ closed (no inferred acceptance, no silent truncation).
 - `flags` bit1 clear ⇒ all four provenance fields MUST be zero; these
   frames are legacy/metadata-only and carry no producer identity claim.
 - `capture_sequence` is a dedicated producer counter, distinct from the
-  base `CanonicalEvent.event_id`. It MUST increase for each admitted frame
+  producer/source number in base `CanonicalEvent.event_id` and from the
+  runtime event ID Zig assigns at queue admission. It MUST increase for each admitted frame
   from one producer and MUST NOT be reused within the same
   `(producer_epoch, producer_generation, interface_id)` key.
 - `producer_epoch` is start-time metadata (seconds). `producer_generation`

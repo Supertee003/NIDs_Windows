@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "aegis.fp_feedback.v1"
+SCHEMA = "aegis.fp_feedback.v2"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 _DEFAULT_LOGS_DIR = REPO_ROOT / "logs"
 MAX_REASON = 256
@@ -45,6 +45,14 @@ def _valid_event_id(event_id: Any) -> bool:
     return isinstance(event_id, int) and not isinstance(event_id, bool) and event_id > 0
 
 
+def _valid_runtime_id(runtime_id: Any) -> bool:
+    return (
+        isinstance(runtime_id, str)
+        and len(runtime_id) == 32
+        and all(ch in "0123456789abcdefABCDEF" for ch in runtime_id)
+    )
+
+
 def read_all(path: Path | None = None) -> list[dict[str, Any]]:
     """Return all well-formed feedback records (malformed lines are skipped)."""
     target = path or feedback_path()
@@ -64,7 +72,7 @@ def read_all(path: Path | None = None) -> list[dict[str, Any]]:
             record = json.loads(line.decode("utf-8", errors="replace"))
         except (ValueError, UnicodeDecodeError):
             continue
-        if isinstance(record, dict) and record.get("schema") == SCHEMA:
+        if isinstance(record, dict) and record.get("schema") in {"aegis.fp_feedback.v1", SCHEMA}:
             records.append(record)
     return records
 
@@ -74,7 +82,7 @@ def count(path: Path | None = None) -> int:
     return len(read_all(path))
 
 
-def append_event(event_id: int, reason: str = "", source: str = "aegisctl mark-fp") -> dict[str, Any]:
+def append_event(event_id: int, runtime_id: str, reason: str = "", source: str = "aegisctl mark-fp") -> dict[str, Any]:
     """Append one validated feedback record and verify persistence.
 
     Raises ValueError on invalid input, OSError on write failure, and
@@ -83,10 +91,13 @@ def append_event(event_id: int, reason: str = "", source: str = "aegisctl mark-f
     """
     if not _valid_event_id(event_id):
         raise ValueError("event_id must be a positive integer")
+    if not _valid_runtime_id(runtime_id):
+        raise ValueError("runtime_id must be 32 hexadecimal characters")
     target = feedback_path()
     record: dict[str, Any] = {
         "schema": SCHEMA,
         "ts_ms": int(time.time() * 1000),
+        "runtime_id": runtime_id.lower(),
         "event_id": int(event_id),
         "reason": _sanitize_reason(reason),
         "source": _sanitize_reason(source, 64),
@@ -102,6 +113,7 @@ def append_event(event_id: int, reason: str = "", source: str = "aegisctl mark-f
     matches = [
         item for item in read_all(target)
         if item.get("event_id") == record["event_id"]
+        and item.get("runtime_id") == record["runtime_id"]
         and item.get("ts_ms") == record["ts_ms"]
         and item.get("reason") == record["reason"]
     ]
@@ -111,6 +123,7 @@ def append_event(event_id: int, reason: str = "", source: str = "aegisctl mark-f
         "ok": True,
         "persisted": True,
         "event_id": record["event_id"],
+        "runtime_id": record["runtime_id"],
         "ts_ms": record["ts_ms"],
         "count": count(target),
         "path": str(target),

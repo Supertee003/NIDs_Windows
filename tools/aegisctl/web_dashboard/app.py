@@ -217,6 +217,9 @@ def _record_to_incident(raw: dict[str, Any]) -> dict[str, Any]:
     record: dict[str, Any] = {
         "incident_id": raw.get("session_id") or raw.get("event_id", 0),
         "event_id": raw.get("event_id", 0),
+        "runtime_id": raw.get("runtime_id"),
+        "event_key": f"{raw.get('runtime_id') or 'legacy'}:{raw.get('event_id', 0)}",
+        "source_event_id": raw.get("source_event_id"),
         "rule_id": raw.get("rule") or raw.get("rule_id", ""),
         "severity": raw.get("level") or raw.get("severity", "UNKNOWN"),
         "source": raw.get("source", "evidence_log"),
@@ -305,11 +308,13 @@ def _read_alert_feed() -> dict[str, Any]:
             raw = json.loads(line.decode("utf-8", errors="replace"))
         except (ValueError, UnicodeDecodeError):
             continue
-        if not isinstance(raw, dict) or raw.get("schema") != "aegis.alert.v1":
+        if not isinstance(raw, dict) or raw.get("schema") not in {"aegis.alert.v1", "aegis.alert.v2"}:
             continue
         total_scanned += 1
         records.append({
             "event_id": raw.get("event_id"),
+            "runtime_id": raw.get("runtime_id"),
+            "source_event_id": raw.get("source_event_id"),
             "rule_id": raw.get("rule_id"),
             "severity": raw.get("severity"),
             "action": raw.get("action"),
@@ -1061,7 +1066,7 @@ function renderAlerts(){
       <td><span class="chip ${sevClass(r.severity)}">${sevLabel(r.severity)}</span></td>
       <td class="small">${esc(r.src_ip||'—')} → ${esc(dst)}</td>
       <td><span class="pill st-${esc(r.status||'observed')}">${esc(r.status||'observed')}</span></td>
-      <td class="small muted">#${esc(r.event_id??'—')}${r.action?' · '+esc(r.action):''}</td></tr>`;
+      <td class="small muted" title="Runtime ${esc(r.runtime_id||'legacy / unknown')}">#${esc(r.event_id??'—')}${r.action?' · '+esc(r.action):''}<div class="muted">${esc(r.runtime_id?r.runtime_id.slice(0,8):'legacy')}</div></td></tr>`;
   }
   html+='</tbody></table></div>';$('alertTable').innerHTML=html;
 }

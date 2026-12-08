@@ -39,6 +39,10 @@ v2 payload: 133 bytes = v1 109 bytes ++ v6 tail 24 bytes
 
 ## Encoder rules
 
+The base `event_id` remains the producer/source number on the wire. The Zig
+queue assigns the runtime event ID used by detections and forensic joins; the
+source number is retained separately when present.
+
 - Emit v1 for IPv4 (bit2 clear) — byte-identical to frozen v1.
 - Emit v2 for IPv6 (bit2 set, first-4-bytes in v1 IP fields, full
   addresses in tail). Encoders MUST verify tail[0..4] == IP field.

@@ -13,7 +13,7 @@
 | magic | u32 | 4 | 0x41454731 ("AEG1") |
 | version | u16 | 2 | 1 (current) |
 | struct_size | u16 | 2 | sizeof(CanonicalEvent) for forward compat |
-| event_id | u64 | 8 | Unique ID (atomic counter) |
+| event_id | u64 | 8 | Producer/source number on wire; Zig queue assigns runtime event ID |
 
 ### Timestamps (dual-clock)
 
@@ -136,7 +136,7 @@ allow = 0, alert = 1, block = 2, quarantine = 3, rate_limit = 4
 1. magic MUST be 0x41454731
 2. version MUST be 1 (reject if > 1)
 3. struct_size MUST match sizeof(CanonicalEvent)
-4. event_id MUST be unique (monotonic counter)
+4. Zig admission assigns a unique monotonic runtime event ID; its persisted key is `(runtime_id,event_id)`. The wire event_id is retained only as optional `source_event_id`.
 5. timestamp_ms MUST be > 0
 6. monotonic_ns MUST be > 0
 7. severity MUST be in [0, 3]

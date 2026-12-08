@@ -70,7 +70,7 @@ Offset  Size  Field
 0       4     magic (0x41454731, "AEG1")
 4       2     version (1)
 6       2     struct_size
-8       8     event_id
+8       8     event_id (producer/source number; Zig assigns runtime ID at admission)
 16      8     timestamp_ms (u64, was i64 in STEP 0)
 24      8     monotonic_ns (u64, was i128 in STEP 0)
 32      1     source

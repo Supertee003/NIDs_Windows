@@ -282,7 +282,7 @@ CAPABILITIES: tuple[dict[str, Any], ...] = (
         "group": "administer",
         "label": "Mark a false positive",
         "detail": "Appends an advisory local mark; policy, rules and PEP untouched.",
-        "cli": "aegisctl mark-fp <event_id> --reason '<text>'",
+        "cli": "aegisctl mark-fp <event_id> --runtime-id <32-hex> --reason '<text>'",
         "role": "read",
         "panel": "",
     },

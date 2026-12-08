@@ -1298,7 +1298,7 @@ def cmd_mark_fp(args) -> int:
     contacted. A re-read postcondition proves persistence before success.
     """
     try:
-        result = fp_feedback.append_event(args.event_id, getattr(args, "reason", "") or "")
+        result = fp_feedback.append_event(args.event_id, args.runtime_id, getattr(args, "reason", "") or "")
     except ValueError as exc:
         print(json.dumps({"ok": False, "error": str(exc), "advisory": True}, sort_keys=True), file=sys.stderr)
         return 2
@@ -2015,6 +2015,7 @@ def _select_alerts(records: list) -> list[dict]:
         alerts.append({
             "record_seq": rec.get("record_seq"),
             "event_id": rec.get("event_id"),
+            "runtime_id": rec.get("runtime_id"),
             "source": rec.get("source_name") or rec.get("source"),
             "rule_num": rule_num,
             "payload_len": rec.get("payload_len"),
@@ -2079,6 +2080,8 @@ def _scan_ring_alerts(want: int):
     cursor_exhausted = False
     failed = False
     after = None
+    scan_runtime_id = None
+    probe_runtime_id = None
 
     # Probe the ring tip so the scan starts near the newest records instead
     # of replaying the oldest page (ALERT-SCAN-001).
@@ -2087,6 +2090,7 @@ def _scan_ring_alerts(want: int):
     except Exception:
         probe = None
     if isinstance(probe, dict):
+        probe_runtime_id = probe.get("runtime_id")
         start = _alert_scan_start(probe.get("ring_records"), probe.get("oldest_record_seq"))
         if start is not None and start > 0:
             after = start - 1
@@ -2103,6 +2107,15 @@ def _scan_ring_alerts(want: int):
             if pages == 0:
                 failed = True
             break
+        page_runtime_id = response.get("runtime_id")
+        if page_runtime_id:
+            if probe_runtime_id is not None and page_runtime_id != probe_runtime_id:
+                failed = True  # restart after the probe; this scan cannot represent one ring
+                break
+            if scan_runtime_id is not None and page_runtime_id != scan_runtime_id:
+                failed = True  # daemon restarted between pages; never mix runtime keys
+                break
+            scan_runtime_id = page_runtime_id
         records = response["records"]
         scanned += len(records)
         pages += 1
@@ -2152,7 +2165,7 @@ def cmd_alerts(args) -> int:
         return 0
     print(f"ALERTS ({scanned} scanned records, {pages} page(s)):")
     for a in alerts:
-        print(f"  seq={a['record_seq']} event={a['event_id']} src={a['source']} "
+        print(f"  seq={a['record_seq']} event={a.get('runtime_id', 'legacy')}:{a['event_id']} src={a['source']} "
               f"rule={a['rule_id']}({a['rule_num']}) severity={a['severity']} "
               f"declared_action={a['declared_action']} host_effect={a['host_effect']} "
               f"record_verified={a['verified']} :: {a['name']}")
@@ -2947,7 +2960,8 @@ def main() -> int:
         "mark-fp",
         help="Mark an event as false positive (advisory local feedback; no suppression)",
     )
-    mark_fp.add_argument("event_id", type=int, help="Positive event_id from events/alerts")
+    mark_fp.add_argument("event_id", type=int, help="Positive runtime event_id from events/alerts")
+    mark_fp.add_argument("--runtime-id", required=True, help="32-character runtime_id paired with event_id")
     mark_fp.add_argument("--reason", default="", help="Bounded operator note (sanitized, <=256 chars)")
     mark_fp.set_defaults(func=cmd_mark_fp)
     fp = sub.add_parser("fp", help="Show advisory local false-positive feedback")

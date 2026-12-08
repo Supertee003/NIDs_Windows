@@ -94,7 +94,7 @@ struct IpcEvent {
     uint32_t  defcon_impact;    // DEFCON level impact (1-5)
 
     // ===== G2 canonical extension (bytes 52-75 — NEW, appended for canonical contract) =====
-    uint64_t  event_id;         // Unique event identifier (monotonic counter or hash)
+    uint64_t  event_id;         // Producer/source number; Zig assigns the runtime event ID
     uint16_t  schema_version;   // Schema version of this event (currently 2)
     uint8_t   confidence;       // Detection confidence 0-100 (0 = no detection, 100 = certain)
     uint8_t   provenance;       // SubsystemId that produced this event

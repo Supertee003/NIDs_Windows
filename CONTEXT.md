@@ -102,3 +102,22 @@ _Avoid_: AI, model, engine
 **Trust Store**:
 The custodian of keys and certificates that verification depends on.
 _Avoid_: keychain, vault, keystore
+
+### Event identity
+
+**Runtime identity**:
+One unique identifier for a single AEGIS daemon process lifetime. It distinguishes event sequences from separate starts of the daemon.
+
+**Event ID**:
+A monotonically assigned number for one event accepted into the Zig runtime pipeline. It is unique within a runtime identity and joins that event's detection, audit, receipt, and forensic projections.
+_Avoid_: producer event ID, capture sequence
+
+**Producer identity**:
+The acquisition source's identity and sequence, such as Nose's `(epoch, generation, interface, capture sequence)` tuple. It supports provenance and replay detection; it is distinct from the runtime event ID.
+_Avoid_: event ID
+
+**Source event ID**:
+An upstream event number supplied by a producer before Zig admission. It is diagnostic provenance only and is not used as the runtime event key.
+
+**Event key**:
+The pair `(runtime identity, event ID)`. Persisted operator lookups use both values so events remain distinguishable across daemon restarts.

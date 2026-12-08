@@ -19,9 +19,9 @@ pub const EVENT_MAGIC: u32 = 0xAE615011;
 pub const EVENT_VERSION: u16 = 5;
 pub const EVENT_SIZE: usize = 96;
 
-// Sensor adapters use one process-wide monotonic sequence when an upstream
-// source does not provide an event identity. Zero remains reserved for
-// uninitialized/test fixtures.
+// Shared Zig source-side sequence. Queue admission allocates the final
+// runtime event ID; values already present before the queue are retained only
+// as diagnostic source_event_id.
 var g_next_event_id: std.atomic.Value(u64) = std.atomic.Value(u64).init(1);
 
 pub fn nextEventId() u64 {

@@ -77,7 +77,7 @@ class AegisIpcEvent(ctypes.Structure):
         ("source_pid",      ctypes.c_uint32),   # PID of source process (0 if unknown)
         ("defcon_impact",   ctypes.c_uint32),   # DEFCON impact level (1-5)
         # ===== G2 canonical extension (bytes 52-75 — NEW) =====
-        ("event_id",        ctypes.c_uint64),   # Unique event ID
+        ("event_id",        ctypes.c_uint64),   # Producer/source number; Zig assigns runtime ID
         ("schema_version",  ctypes.c_uint16),   # Schema version (currently 2)
         ("confidence",      ctypes.c_uint8),    # Detection confidence 0-100
         ("provenance",      ctypes.c_uint8),    # SubsystemId that produced this

@@ -27,6 +27,7 @@ const tracker_mod = @import("../detection/threat_tracker.zig");
 const xdr_runtime = @import("../xdr/xdr_runtime.zig");
 const xdr_evidence_flow = @import("../xdr/xdr_evidence_flow.zig");
 const log_paths = @import("../core/log_paths.zig");
+const runtime_identity = @import("../core/runtime_identity.zig");
 
 // ============================================================
 // Handler Function Signature
@@ -1692,7 +1693,7 @@ const handlers = struct {
     /// Upper bound for one serialized record entry plus its separator comma.
     /// Fixed-width integers and bounded source names keep every entry below
     /// this, so the writer can stop before the response crosses the budget.
-    const FORENSIC_ENTRY_MAX_BYTES: usize = 240;
+    const FORENSIC_ENTRY_MAX_BYTES: usize = 300;
     /// Reserve for the closing fields (counts, integrity, continuation).
     const FORENSIC_FOOTER_BYTES: usize = 256;
 
@@ -1748,8 +1749,10 @@ const handlers = struct {
         var out = std.ArrayList(u8).init(a);
         errdefer out.deinit();
         var writer = out.writer();
+        var runtime_id_buf: [32]u8 = undefined;
+        const runtime_id = runtime_identity.formatHex(runtime_identity.current(), &runtime_id_buf);
 
-        writer.writeAll("{\"available\":true,\"records\":[") catch return null;
+        writer.print("{{\"available\":true,\"runtime_id\":\"{s}\",\"records\":[", .{runtime_id}) catch return null;
         var returned: u64 = 0;
         var matched: u64 = 0;
         var index = oldest;
@@ -1828,9 +1831,10 @@ const handlers = struct {
             if (!first) writer.writeByte(',') catch return null;
             first = false;
             writer.print(
-                "{{\"record_seq\":{},\"event_id\":{},\"rule_id\":{},\"source\":{},\"source_name\":\"{s}\",\"source_space\":\"{s}\",\"payload_len\":{},\"direction\":{s},\"verified\":true}}",
+                "{{\"record_seq\":{},\"runtime_id\":\"{s}\",\"event_id\":{},\"rule_id\":{},\"source\":{},\"source_name\":\"{s}\",\"source_space\":\"{s}\",\"payload_len\":{},\"direction\":{s},\"verified\":true}}",
                 .{
                     header.record_seq,
+                    runtime_id,
                     header.ev_id,
                     header.rule_id,
                     origin.ordinal,
@@ -1941,11 +1945,14 @@ const handlers = struct {
         }
 
         const origin = forensicRecordOrigin(header.reserved[6], header.reserved[5]);
+        var runtime_id_buf: [32]u8 = undefined;
+        const runtime_id = runtime_identity.formatHex(runtime_identity.current(), &runtime_id_buf);
         return std.fmt.allocPrint(
             a,
-            "{{\"record_seq\":{},\"event_id\":{},\"rule_id\":{},\"source\":{},\"source_name\":\"{s}\",\"source_space\":\"{s}\",\"payload_len\":{},\"direction\":{s},\"verified\":true}}",
+            "{{\"record_seq\":{},\"runtime_id\":\"{s}\",\"event_id\":{},\"rule_id\":{},\"source\":{},\"source_name\":\"{s}\",\"source_space\":\"{s}\",\"payload_len\":{},\"direction\":{s},\"verified\":true}}",
             .{
                 header.record_seq,
+                runtime_id,
                 header.ev_id,
                 header.rule_id,
                 origin.ordinal,
@@ -2048,10 +2055,12 @@ const handlers = struct {
             hex[2 * i] = digits[b >> 4];
             hex[2 * i + 1] = digits[b & 0xF];
         }
+        var runtime_id_buf: [32]u8 = undefined;
+        const runtime_id = runtime_identity.formatHex(runtime_identity.current(), &runtime_id_buf);
         return std.fmt.allocPrint(
             a,
-            "{{\"exported\":true,\"path\":\"{s}\",\"records\":{},\"truncated\":{},\"integrity\":\"ok\",\"sha256\":\"{s}\",\"oldest_record_seq\":{},\"postcondition\":\"WRITTEN_VERIFIED\"}}",
-            .{ abs_path, res.records, res.truncated, hex, res.oldest },
+            "{{\"exported\":true,\"runtime_id\":\"{s}\",\"path\":\"{s}\",\"records\":{},\"truncated\":{},\"integrity\":\"ok\",\"sha256\":\"{s}\",\"oldest_record_seq\":{},\"postcondition\":\"WRITTEN_VERIFIED\"}}",
+            .{ runtime_id, abs_path, res.records, res.truncated, hex, res.oldest },
         ) catch null;
     }
 
@@ -2090,6 +2099,8 @@ const handlers = struct {
         var hasher = std.crypto.hash.sha2.Sha256.init(.{});
         var written: u64 = 0;
         var byte_budget: usize = 256 * 1024;
+        var runtime_id_buf: [32]u8 = undefined;
+        const runtime_id = runtime_identity.formatHex(runtime_identity.current(), &runtime_id_buf);
         var index = oldest;
         // Truncated only when the ring holds more than we wrote.
         var truncated = false;
@@ -2103,12 +2114,13 @@ const handlers = struct {
                 record[0..forensic_pipeline.HEADER_BYTES],
             );
             const origin = forensicRecordOrigin(header.reserved[6], header.reserved[5]);
-            var line_buf: [512]u8 = undefined;
+            var line_buf: [640]u8 = undefined;
             var fbs = std.io.fixedBufferStream(&line_buf);
             fbs.writer().print(
-                "{{\"record_seq\":{},\"event_id\":{},\"rule_id\":{},\"source\":{},\"source_name\":\"{s}\",\"source_space\":\"{s}\",\"payload_len\":{},\"direction\":{s},\"verified\":true}}\n",
+                "{{\"record_seq\":{},\"runtime_id\":\"{s}\",\"event_id\":{},\"rule_id\":{},\"source\":{},\"source_name\":\"{s}\",\"source_space\":\"{s}\",\"payload_len\":{},\"direction\":{s},\"verified\":true}}\n",
                 .{
                     header.record_seq,
+                    runtime_id,
                     header.ev_id,
                     header.rule_id,
                     origin.ordinal,

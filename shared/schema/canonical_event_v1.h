@@ -75,7 +75,7 @@ typedef struct {
     uint32_t magic;            // 0x41454731 ("AEG1")
     uint16_t version;          // 1
     uint16_t struct_size;      // sizeof this struct
-    uint64_t event_id;         // Unique ID
+    uint64_t event_id;         // Producer/source number; Zig assigns runtime ID at ingress
 
     // --- Timestamps (16 bytes, STEP 1: u64 not i128) ---
     uint64_t timestamp_ms;     // Wall-clock epoch ms

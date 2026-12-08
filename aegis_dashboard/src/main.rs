@@ -250,6 +250,10 @@ struct AlertEntry {
     #[serde(default)]
     event_id: u64,
     #[serde(default)]
+    runtime_id: String,
+    #[serde(default)]
+    source_event_id: u64,
+    #[serde(default)]
     trace_id: u64,
     #[serde(default)]
     audit_id: u64,
@@ -1254,7 +1258,7 @@ if let Some(list) = self.runtime_snapshot.components.as_array() {
                                     } else {
                                         entry.event.clone()
                                     };
-                                    ui.label(ev).on_hover_text(format!("payload_len={} mono_ns={}", entry.payload_len, entry.mono_ns));
+                                    ui.label(ev).on_hover_text(format!("event_key={}:{} source_event_id={} payload_len={} mono_ns={}", if entry.runtime_id.is_empty() { "legacy" } else { &entry.runtime_id }, entry.event_id, entry.source_event_id, entry.payload_len, entry.mono_ns));
                                 });
                                 // Level (was severity)
                                 row.col(|ui| {

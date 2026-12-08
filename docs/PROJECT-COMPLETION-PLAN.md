@@ -47,7 +47,7 @@ The current [`FLOW_MAP.json`](../FLOW_MAP.json), [`SYSTEM_MAP.json`](../SYSTEM_M
 | Soak | One current-source 24 h window IN_PROGRESS at budgets 0/0. | No service/driver restart, binary swap or source deploy during the window. Record PASS/FAIL/VOID from real artifacts. |
 | Scope/authority | Detection-only; host effect disabled. | Keep all interfaces and status labels truthful; prevention is a separate scope and architecture decision. |
 | Historical evidence | Prior source records remain useful background but do not transfer automatically. | Every proof must identify the build source and artifact digest it covers. |
-| Event identity | STOP-THE-LINE issue [#58](https://github.com/Supertee003/NIDs_Windows/issues/58): live samples contain zero IDs; FIM/Registry queue producers leave IDs unset; several independent producer counters make a blind fallback unsafe. | Resolve the identity contract, producer reachability, and collision semantics before source changes continue. No unrelated source slice starts while this blocker is open. |
+| Event identity | Issue [#58](https://github.com/Supertee003/NIDs_Windows/issues/58): FIM/Registry leave IDs unset, independent producers use overlapping counters, and persisted projections join on a bare ID. ADR-0016 defines the runtime-scoped identity contract. | Implement and verify the end-to-end event-key flow; close #58 only after queue, persistence, CLI, Mouth and dashboards agree. |
 | Existing plans | [`PATH-TO-COMPLETE.md`](PATH-TO-COMPLETE.md), [`OWNER-ACTIONS.md`](OWNER-ACTIONS.md), and disposition records contain current operational constraints. | This roadmap adds the whole-system dependency sequence; those records remain authoritative for live host actions and exact release gates. |
 
 ## 4. Ordered completion phases
@@ -86,7 +86,7 @@ For each component record: canonical entrypoint, build artifact, runtime owner, 
 
 **Goal:** prove event-to-evidence integrity through the actual persistence and operator retrieval paths.
 
-Trace one canonical event through identity admission, detection/incident linkage, receipt creation, sequence/hash/CRC, persistence, restart/read, verification, replay/audit and CLI/dashboard retrieval. Verify bounded storage/rotation, corruption handling, retention, export/import and privacy/redaction behavior. Close every boundary where an API reports success without doing the named operation.
+Follow [ADR-0016](adr/0016-runtime-event-identity.md) for runtime-scoped identity. Trace one canonical event through identity admission, detection/incident linkage, receipt creation, sequence/hash/CRC, persistence, restart/read, verification, replay/audit and CLI/dashboard retrieval. Verify bounded storage/rotation, corruption handling, retention, export/import and privacy/redaction behavior. Close every boundary where an API reports success without doing the named operation.
 
 **Exit gate:** deterministic end-to-end forensic slice passes at its claimed E-level; malformed/tampered/truncated inputs fail closed; records link event, source identity, policy digest/version, runtime generation and evidence trace; CLI and dashboard show matching source data and honest truncation/retention state.
 
