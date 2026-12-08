@@ -43,6 +43,39 @@ def test_retry_gives_up_after_seven_attempts(monkeypatch):
     assert calls["n"] == 7
 
 
+def test_absent_pipe_fails_fast_but_busy_pipe_still_backs_off(monkeypatch):
+    """Absence is not contention: a missing pipe must not pay the backoff.
+
+    `aegisctl status` makes several calls, so ~2.35 s of backoff per call on a
+    host without the daemon summed past the 10 s the contract tests allow and
+    status read as hung instead of unavailable (CI, 2026-12-08).
+    """
+    calls = {"n": 0}
+
+    def absent(command, payload=None):
+        calls["n"] += 1
+        control_api._PIPE_PROBE_SEQ += 1
+        control_api._LAST_PIPE_ERROR = control_api._ERROR_FILE_NOT_FOUND
+        return None
+
+    monkeypatch.setattr(control_api, "_query_daemon", absent)
+    assert control_api._query_daemon_retry("system.health") is None
+    assert calls["n"] == 1
+
+    busy_calls = {"n": 0}
+
+    def busy(command, payload=None):
+        busy_calls["n"] += 1
+        control_api._PIPE_PROBE_SEQ += 1
+        control_api._LAST_PIPE_ERROR = 231  # ERROR_PIPE_BUSY
+        return None
+
+    monkeypatch.setattr(control_api.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(control_api, "_query_daemon", busy)
+    assert control_api._query_daemon_retry("system.health") is None
+    assert busy_calls["n"] == 1 + 6, "a busy pipe must still get every retry"
+
+
 def test_latency_probe_counts_and_orders(monkeypatch):
     # Deterministic: mocked replies, real clock only for ordering math
     # (p50 <= p99 <= max must hold on any data).

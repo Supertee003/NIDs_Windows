@@ -112,6 +112,7 @@ _LAST_RESPONSE: Dict[str, Any] = {}
 # 10 s the contract tests allow and `status` looked hung instead of unavailable.
 # The CreateFileW error is recorded so the loop can tell the two apart.
 _LAST_PIPE_ERROR = 0
+_PIPE_PROBE_SEQ = 0
 _ERROR_FILE_NOT_FOUND = 2
 _ERROR_PATH_NOT_FOUND = 3
 
@@ -132,8 +133,12 @@ def last_control_response(command: Optional[str] = None) -> Optional[Dict[str, A
 
 def _query_daemon(command: str, payload: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """Query the running Zig daemon; return None when it is unavailable."""
-    global _LAST_PIPE_ERROR
+    global _LAST_PIPE_ERROR, _PIPE_PROBE_SEQ
+    _PIPE_PROBE_SEQ += 1
     if os.name != "nt":
+        # The transport does not exist here, so the daemon is absent rather
+        # than busy; the retry loop reads this to skip its backoff.
+        _LAST_PIPE_ERROR = _ERROR_FILE_NOT_FOUND
         return None
     from ..envelope import build_v2_request
 
@@ -243,14 +248,16 @@ def _query_daemon_retry(command: str, payload: Optional[Dict[str, Any]] = None, 
     """
     delay = 0.05
     for attempt in range(attempts):
+        seq = _PIPE_PROBE_SEQ
         result = _query_daemon(command, payload)
         if result is not None:
             return result
-        if os.name != "nt":
-            # No pipe transport on this platform: retrying cannot succeed.
-            return None
-        if _LAST_PIPE_ERROR in (_ERROR_FILE_NOT_FOUND, _ERROR_PATH_NOT_FOUND):
-            # The pipe does not exist, so the daemon is absent, not busy.
+        if (_PIPE_PROBE_SEQ != seq
+                and _LAST_PIPE_ERROR in (_ERROR_FILE_NOT_FOUND, _ERROR_PATH_NOT_FOUND)):
+            # This attempt actually reached the transport and found no pipe, so
+            # the daemon is absent, not busy: do not pay the backoff. A
+            # monkeypatched or otherwise transport-free call never advances the
+            # sequence, so it keeps the full retry contract.
             return None
         if attempt + 1 < attempts:
             time.sleep(delay)
