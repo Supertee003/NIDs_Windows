@@ -2,7 +2,7 @@
 ## Version 2.0 — Current-HEAD Vertical Slice Workflow
 
 **RECORDS HEAD:** `git rev-parse HEAD` at read time (records-only commits do not move the build source; see ADR-0008)
-**BUILD SOURCE HEAD:** `6950fbe07a27979c4cfb9fd1345e5cafacf72dd6` (last commit touching the source/build tree under ADR-0008; records HEAD is read with `git rev-parse HEAD`). The runtime status correction is source commit `057d199`; its shared Shield contract is included in source/build commit `6950fbe`. Current disposition: Phase 1 census remains OPEN; release is NOT SHIPPABLE; `release_signature` and `soak_24h` are OPEN; current-head Windows E5 remains NOT_PROVEN. The armed soak candidate is `a03cc3f8f059537f259283471452b2fa59eecd34` and qualifies only that deployed bundle. See `docs/PROJECT-COMPLETION-PLAN.md` and `analysis/current-head/SOAK-WINDOW-20261208.md`; do not treat older-source proofs as current.
+**BUILD SOURCE HEAD:** `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83` (last commit touching the source/build tree under ADR-0008; records HEAD is read with `git rev-parse HEAD`). Runtime status correction is source commit `057d199`; Shield contract was added at `6950fbe`; Mouth health projection contract at `81b7a3e`. Current disposition: Phase 1 census remains OPEN; release is NOT SHIPPABLE; `release_signature` and `soak_24h` are OPEN; current-head Windows E5 remains NOT_PROVEN. The armed soak candidate is `a03cc3f8f059537f259283471452b2fa59eecd34` and qualifies only that deployed bundle. See `docs/PROJECT-COMPLETION-PLAN.md` and `analysis/current-head/SOAK-WINDOW-20261208.md`; do not treat older-source proofs as current.
 **Applies to:** All human + AI agents contributing to AEGIS NIDS Windows
 
 ---

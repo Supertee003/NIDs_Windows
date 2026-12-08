@@ -1,6 +1,6 @@
 # Operator Surface Matrix
 
-**Scope:** current source/build truth `6950fbe07a27979c4cfb9fd1345e5cafacf72dd6`. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
+**Scope:** current source/build truth `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83`. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
 
 | Surface / view | User-visible data or action | API / command path | Runtime edge and authority | Freshness / failure behavior |
 |---|---|---|---|---|

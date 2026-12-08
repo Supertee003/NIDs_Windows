@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:23:51.168721+00:00",
+  "generated_at": "2026-12-08T17:43:11.942152+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4711,
+  "total_files": 4715,
   "by_class": {
-    "canonical-docs": 738,
+    "canonical-docs": 742,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -264,7 +264,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 12277
+      "size": 10039
     },
     {
       "path": "AI_CONTEXT.md",
@@ -1359,6 +1359,12 @@
       "size": 9491
     },
     {
+      "path": "analysis/current-head/PATCH-AGENTS-TRUTH-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2287
+    },
+    {
       "path": "analysis/current-head/PATCH-AGGREGATOR-PURGE-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1401,6 +1407,12 @@
       "size": 5570
     },
     {
+      "path": "analysis/current-head/PATCH-MOUTH-TRUTH-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3480
+    },
+    {
       "path": "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1410,7 +1422,7 @@
       "path": "analysis/current-head/PATCH-SHIELD-TRUTH-001-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4537
+      "size": 4704
     },
     {
       "path": "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md",
@@ -3102,7 +3114,7 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 19340
+      "size": 20078
     },
     {
       "path": "brain/__init__.py",
@@ -3678,7 +3690,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 18257
+      "size": 19023
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -4701,6 +4713,12 @@
       "size": 4573
     },
     {
+      "path": "docs/OPERATOR-SURFACE-MATRIX.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3790
+    },
+    {
       "path": "docs/OPERATOR_COMMAND_MAP.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -4866,7 +4884,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 22220
+      "size": 22658
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5610,13 +5628,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1861456
+      "size": 1864636
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 40211
+      "size": 42584
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5718,7 +5736,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 756829
+      "size": 757631
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6000,7 +6018,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10231
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -6018,7 +6036,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 608815
+      "size": 609447
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6132,7 +6150,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16621
+      "size": 16957
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -24093,6 +24111,12 @@
       "size": 10727
     },
     {
+      "path": "shared/protocol/mouth_health_v1.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1464
+    },
+    {
       "path": "shared/protocol/protocol.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -26058,7 +26082,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26105
+      "size": 27404
     },
     {
       "path": "tests/__init__.py",
@@ -27042,7 +27066,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 12530
+      "size": 14861
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -28281,5 +28305,5 @@
       "size": 624
     }
   ],
-  "source_commit": "6950fbe"
+  "source_commit": "81b7a3e"
 }

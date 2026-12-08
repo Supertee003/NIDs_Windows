@@ -1,5 +1,5 @@
 {
-  "head_sha": "6950fbe07a27979c4cfb9fd1345e5cafacf72dd6",
+  "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
@@ -13561,7 +13561,7 @@
     },
     {
       "id": "MOUTH-TRUTH-001-E2-20261209",
-      "head_sha": "6950fbe07a27979c4cfb9fd1345e5cafacf72dd6",
+      "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
       "timestamp": "2026-12-09",
       "title": "Align Mouth and operator surface inventory with current source wiring",
       "level": "E2",
@@ -20259,7 +20259,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 204,
+    "E2_count": 205,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

@@ -3,6 +3,7 @@
 **PATCH-ID:** `MOUTH-TRUTH-001` + `OPERATOR-CENSUS-001`
 **FLOW-ID:** `MOUTH-HEALTH-001`, `CONTROL-001`
 **TARGET HEAD:** `ca5d38ea3ab845c2170593f35ba2ad1aa7d3f791`
+**FINAL HEAD:** `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83`
 **TARGET FILES:** `SYSTEM_MAP.json`, `FLOW_MAP.json`, `AUTHORITY_MAP.json`, `CONTRACT_MAP.json`, `EVIDENCE_INDEX.json`, `shared/protocol/mouth_health_v1.md`, `docs/OPERATOR-SURFACE-MATRIX.md`, `tests/security/test_map006_runtime_truth.py`, this report, project completion plan
 **TARGET SYMBOLS:** Mouth component, `aegisctl` component, Plane E ownership, `CONTRACT-08`, `MOUTH-HEALTH-001`, `CONTROL-001` layer references
 **IN SCOPE:** Reconcile machine maps and operator documentation against current Mouth, CLI, web and native dashboard source.

@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:23:51.174933+00:00",
+  "generated_at": "2026-12-08T17:43:11.948337+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4711,
+  "total_files": 4715,
   "by_role": {
-    "documentation": 723,
+    "documentation": 727,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1229,6 +1229,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-AGENTS-TRUTH-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-AGGREGATOR-PURGE-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1254,6 +1258,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-MOUTH-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -3454,6 +3462,10 @@
       "role": "documentation"
     },
     "docs/operations/QUICK_START.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/OPERATOR-SURFACE-MATRIX.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -16385,6 +16397,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "shared/protocol/mouth_health_v1.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "shared/protocol/protocol.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -19178,5 +19194,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "6950fbe"
+  "source_commit": "81b7a3e"
 }
