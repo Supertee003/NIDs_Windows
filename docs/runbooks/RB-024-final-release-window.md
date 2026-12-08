@@ -2,26 +2,35 @@
 
 > **⚠ HISTORICAL PINS — DO NOT EXECUTE THIS RUNBOOK LITERALLY FOR THE ACTIVE
 > RELEASE.** The candidate/installer/digest values below still name the retired
-> `b597e71` / `f4cde3c` window (installer `360B9C06...`). The active signed
-> candidate is **`466a226`** (build source `a53eda8`) and the only current
-> authority is
-> `analysis/current-head/SOAK-WINDOW-466A226-20261120.md` with its
-> `apply-466a226-and-preflight.ps1`, `reset-soak-baseline-466a226.ps1` and
-> `soak-466a226.ps1` helpers. This document is retained only as the **procedure
-> template** (order, 24 h hours, 3500/20000 budgets, baseline semantics).
-> `clean_host_e5` was re-opened by the hash-binding change and is re-closed by
-> the mandatory `reset-soak-baseline-466a226.ps1`; after that only `soak_24h`
-> remains. Do not infer the current gate count from anything below this banner.
+> `b597e71` / `f4cde3c` window (installer `360B9C06...`). The procedure order is
+> still correct, but every pinned value below it is historical.
+>
+> **Active window (2026-12-08):** deployed at records `f9a6c2d` from build source
+> **`a03cc3f`**; the window was armed at `2026-12-08T16:41:48` with the gate
+> budgets `--loss-budget 0 --shed-budget 0` (not 3500/20000 — those are the older
+> ADR-0014 numbers and no longer satisfy the release gate). Record:
+> `analysis/current-head/SOAK-WINDOW-20261208.md`.
+>
+> **Board state is not what older text in this file says.** The current board is
+> `docs/gates/T20_100pct_audit.md`, and at 2026-12-08 it records **three open
+> gates** (`truth_artifacts`, `release_signature`, `soak_24h`) — not 6/6 and not
+> SHIPPABLE. Do not infer the current gate count from anything below this banner;
+> regenerate the board with `python tools\final_audit.py --check`.
+>
+> Do not reuse any helper that pins `loss_budget=3500` (`analysis/current-head/soak-466a226.ps1`,
+> `D:\aegis-tmp\owner_soak_start.ps1`): that is STOP-THE-LINE #55.
 
 **Type:** Deployment / Release proof
 **Module:** `release_closeout`
 **Status:** OPERATOR ACTION (needs an elevated session; the soak needs 24 h of wall clock)
-**State (2026-12-04):** HISTORICAL procedure — run for build source `f4cde3c` / candidate `b597e71`. The gate has since closed on the `a3acb97` / `b64a8de` candidate with a 6/6 board and no open gates (`analysis/current-head/SOAK-CLOSE-001-20261204.md`). Read the steps below as the recorded procedure, not as current host state.
+**State (2026-12-04):** HISTORICAL procedure — run for build source `f4cde3c` / candidate `b597e71`. It was also used for the `a3acb97` / `b64a8de` candidate; see `analysis/current-head/SOAK-CLOSE-001-20261204.md` and read those results as that candidate's, not this build's.
 
-**Historical procedure value (do not read as current):** this was the one window that turned the
-retired candidate's `release: 5/6 gates` into a shippable release. The current board is
-`docs/gates/T20_100pct_audit.md` (SHIPPABLE, 6/6 PASS, 0 open).
-Everything in it changes the host, so it is done once, in order, and nothing
+**Historical procedure value (do not read as current):** this procedure turned the
+retired candidate's `release: 5/6 gates` into a shippable release. That verdict
+belongs to that build source only. The current board is
+`docs/gates/T20_100pct_audit.md`, which at 2026-12-08 records three open gates;
+regenerate it instead of trusting any number written in this file.
+Everything in the procedure changes the host, so it is done once, in order, and nothing
 else touches the machine until the soak closes.
 
 Commands are PowerShell, from `D:\NIDs_Windows`, in an **elevated** session.
@@ -160,7 +169,7 @@ RB-004.)
 
 ```powershell
 python tools\host_soak_check.py --start auto --hours 24 `
-  --loss-budget 3500 --shed-budget 20000 `
+  --loss-budget 0 --shed-budget 0 `
   --baseline auto --baseline-out "$W\soak-24h.baseline.json" `
   --json "$W\soak-24h-delta-$(Get-Date -Format yyyyMMdd-HHmm).json"
 ```
@@ -169,15 +178,24 @@ python tools\host_soak_check.py --start auto --hours 24 `
 `soak-24h.baseline.json`; `--baseline-out` alone only names where to write it.
 The same baseline file is passed back on every later check.
 
+The gate budgets are `0` / `0` (ADR-0015). Anything that passes `3500`/`20000`
+is an older ADR-0014 window and must not close this gate.
+
 Re-check about once an hour with the same baseline (it is what makes counters
 deltas rather than lifetime totals), and a final time after 24 h:
 
 ```powershell
 python tools\host_soak_check.py --start auto --hours 24 `
-  --loss-budget 3500 --shed-budget 20000 `
+  --loss-budget 0 --shed-budget 0 `
   --baseline "$W\soak-24h.baseline.json" `
   --json "$W\soak-24h-delta-latest.json"
 ```
+
+Or let `tools\soak_window_monitor.ps1` do the same loop unattended: it runs
+`tools\ops_soak_monitor.ps1` (checker + fail-closed guard + exclusive latch)
+every interval, writes `soak-24h-final.json` on PASS, and a `failure-*.json` on
+FAIL. It takes `-Start`, `-Baseline`, `-OutDir`, `-Hours`, `-LossBudget`,
+`-ShedBudget` as arguments and never picks a budget itself.
 
 During the window: no installs, no service restarts, no adversarial load. An
 adversarial run inside the window is how the 2026-11-14 window failed at
@@ -186,7 +204,7 @@ adversarial run inside the window is how the 2026-11-14 window failed at
 ### 8. Close the board
 
 ```powershell
-$env:AEGIS_RELEASE_TRUSTED_PUBLIC_KEY = 'txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5keJ6o='
+$env:AEGIS_RELEASE_TRUSTED_PUBLIC_KEY = 'DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU='
 python tools\final_audit.py --release-check
 ```
 
