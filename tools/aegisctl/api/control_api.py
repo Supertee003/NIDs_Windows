@@ -104,6 +104,17 @@ def _response_document_complete(raw: bytes) -> bool:
 # the None-returning contract is unchanged for every existing caller.
 _LAST_RESPONSE: Dict[str, Any] = {}
 
+# Absence is not contention. The retry loop below exists to ride out another
+# client holding the single pipe instance; retrying a pipe that does not exist
+# just adds 2.35 s of sleep per call, and `aegisctl status` makes several calls
+# (system.status, system.health, health). On a host without the daemon -- CI on
+# Linux, or a Windows host where the service is stopped -- that summed past the
+# 10 s the contract tests allow and `status` looked hung instead of unavailable.
+# The CreateFileW error is recorded so the loop can tell the two apart.
+_LAST_PIPE_ERROR = 0
+_ERROR_FILE_NOT_FOUND = 2
+_ERROR_PATH_NOT_FOUND = 3
+
 
 def _remember_response(command: str, response: Dict[str, Any]) -> None:
     _LAST_RESPONSE.clear()
@@ -121,6 +132,7 @@ def last_control_response(command: Optional[str] = None) -> Optional[Dict[str, A
 
 def _query_daemon(command: str, payload: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """Query the running Zig daemon; return None when it is unavailable."""
+    global _LAST_PIPE_ERROR
     if os.name != "nt":
         return None
     from ..envelope import build_v2_request
@@ -152,7 +164,9 @@ def _query_daemon(command: str, payload: Optional[Dict[str, Any]] = None) -> Opt
         invalid_handle = ctypes.c_void_p(-1).value
         handle = create_file(CONTROL_PIPE, 0xC0000000, 0, None, 3, 0, None)
         if handle == invalid_handle:
+            _LAST_PIPE_ERROR = ctypes.get_last_error()
             return None
+        _LAST_PIPE_ERROR = 0
         try:
             sent = wintypes.DWORD(0)
             request_buf = ctypes.create_string_buffer(request_bytes)
@@ -232,6 +246,12 @@ def _query_daemon_retry(command: str, payload: Optional[Dict[str, Any]] = None, 
         result = _query_daemon(command, payload)
         if result is not None:
             return result
+        if os.name != "nt":
+            # No pipe transport on this platform: retrying cannot succeed.
+            return None
+        if _LAST_PIPE_ERROR in (_ERROR_FILE_NOT_FOUND, _ERROR_PATH_NOT_FOUND):
+            # The pipe does not exist, so the daemon is absent, not busy.
+            return None
         if attempt + 1 < attempts:
             time.sleep(delay)
             delay = min(delay * 2, 0.8)
