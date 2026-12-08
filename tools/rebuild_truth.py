@@ -69,6 +69,17 @@ def git_head() -> str:
     ).stdout.strip()
 
 
+def git_branch() -> str:
+    branch = subprocess.run(
+        ["git", "branch", "--show-current"],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=True,
+    ).stdout.strip()
+    return branch or "(detached HEAD)"
+
+
 def validate_json_files(names: list[str]) -> list[dict]:
     results = []
     for name in names:
@@ -112,7 +123,7 @@ def stamp_generated_maps(source_short: str) -> list[str]:
     return changed
 
 
-def stamp_source(source: str, source_short: str) -> list[str]:
+def stamp_source(source: str, source_short: str, branch: str, generated_on: str) -> list[str]:
     """Rewrite head_sha/source_commit/HEAD fields to the source commit."""
     changed: list[str] = []
 
@@ -153,23 +164,50 @@ def stamp_source(source: str, source_short: str) -> list[str]:
         if count == 0:
             raise RuntimeError(f"{name}: no **HEAD:** line found")
         if new_text != text:
+            text = new_text
+
+        new_text, branch_count = re.subn(
+            r"(\*\*BRANCH:\*\*\s*`)[^`]+(`)",
+            lambda m: m.group(1) + branch + m.group(2),
+            text,
+            count=1,
+        )
+        if branch_count == 0:
+            raise RuntimeError(f"{name}: no **BRANCH:** line found")
+        text = new_text
+
+        new_text, date_count = re.subn(
+            r"\*\*GENERATED:\*\*[^\r\n]*",
+            f"**GENERATED:** {generated_on} (UTC; tools/rebuild_truth.py)",
+            text,
+            count=1,
+        )
+        if date_count == 0:
+            raise RuntimeError(f"{name}: no **GENERATED:** line found")
+        if new_text != path.read_text(encoding="utf-8"):
             path.write_text(new_text, encoding="utf-8")
-            changed.append(name)
+            if name not in changed:
+                changed.append(name)
 
     return changed
 
 
 def main() -> int:
     head = git_head()
+    branch = git_branch()
     source = git_source()
     source_short = source[:7]
+    generated_on = datetime.now(timezone.utc).date().isoformat()
 
     steps = [
         run("inventory/reference", [sys.executable, "tools/generate_truth_artifacts.py"]),
         run("runtime manifest", [sys.executable, "tools/create_manifest.py"]),
     ]
     changed = stamp_generated_maps(source_short)
-    changed += [c for c in stamp_source(source, source_short) if c not in changed]
+    changed += [
+        c for c in stamp_source(source, source_short, branch, generated_on)
+        if c not in changed
+    ]
     steps.append({
         "label": "source stamp",
         "command": [],

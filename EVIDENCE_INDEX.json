@@ -13304,6 +13304,25 @@
       ],
       "artifact_status": "present",
       "notes": "Focused E2 and consumer compile checks only; issue #58 and release qualification remain open."
+    },
+    {
+      "id": "TRUTH-CONTEXT-001-E1-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Current branch metadata is generated and prior path-to-complete content is explicitly historical",
+      "level": "E1",
+      "component": "truth rebuild tooling -> AI_CONTEXT -> project completion documentation",
+      "flow_id": "TRUTH-CONTEXT-001",
+      "description": "The truth rebaseliner now writes actual branch and UTC generation date to AI_CONTEXT.md; PATH-TO-COMPLETE is marked as an a03cc3f historical snapshot and links to the current completion plan. Rebuild idempotence pass and truth verifier pass. This resolves stale claims only; Phase 1 census is still open.",
+      "evidence_artifact": "analysis/current-head/PATCH-TRUTH-CONTEXT-001-20261208.md",
+      "files_verified": [
+        "tools/rebuild_truth.py",
+        "AI_CONTEXT.md",
+        "docs/PATH-TO-COMPLETE.md",
+        "docs/PROJECT-COMPLETION-PLAN.md"
+      ],
+      "artifact_status": "present",
+      "notes": "Records-only; build source remains f42a536. No product, host, or soak claim."
     }
   ],
   "known_gaps": [

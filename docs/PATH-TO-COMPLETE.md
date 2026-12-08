@@ -1,8 +1,10 @@
-# Path to complete — remaining work and who can close it
+# Path to complete — historical closeout snapshot for source a03cc3f
 
-**BUILD SOURCE:** `a03cc3f8f059537f259283471452b2fa59eecd34` (ADR-0008; unchanged by
+**HISTORICAL BUILD SOURCE:** `a03cc3f8f059537f259283471452b2fa59eecd34` (ADR-0008; unchanged by
 records commits; the last commit touching a runtime/build path is the
 `ORPHAN-SENSOR-125` nose change)
+> **HISTORICAL SNAPSHOT — NOT CURRENT PROJECT STATUS.** This closeout describes the `a03cc3f` deployment and its release/soak state. Its claim that repository-side work is complete and its owner-input table apply only to that snapshot; they do not describe the current delegated development scope. The current build source at this reconciliation is `f42a5365c83bf2540fb0e1f661a67619585e5a45`. Use [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md) for current work and phase status, and `python tools/truth.py verify` for the live source stamp. The active soak constraints remain defined by [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md). Issue [#49](https://github.com/Supertee003/NIDs_Windows/issues/49) tracks stale current-facing truth labels.
+
 **RECORDS TIP:** read `git rev-parse HEAD` for the live value (a commit cannot contain its own SHA)
 **BOARD:** **2/6 open — NOT SHIPPABLE** (`release_signature`, `soak_24h`);
 regenerate with `python tools\final_audit.py --check` instead of trusting this line
@@ -21,7 +23,7 @@ over the runtime of `225843` at `21:47:03`, so that window is VOID regardless of
 
 For the short decision card — what is blocked versus what can proceed now — see `docs/OWNER-ACTIONS.md`. This page is a **plan and an owner-input checklist, not evidence**. It does not close a gate, create a signature, add E7, or change a verdict. It exists so that "make everything complete" has one unambiguous meaning: every item the repository side can do is already done; the remaining items require inputs that only the owner or the external SYSTEM finalizer can supply.
 
-## 1. Already complete on the repository side
+## 1. Repository closures recorded for historical source a03cc3f
 
 | Area | State |
 |---|---|
@@ -36,7 +38,7 @@ For the short decision card — what is blocked versus what can proceed now — 
 
 The full non-host pytest at `c01e809` is `1519 passed, 1 skipped, 18 deselected, 27 subtests passed in 181.42s (0:03:01)`. It is **E2** only: it excludes `host_live` tests and `tests/test_e2e.py`; it is not a host, soak, signature or E7 proof.
 
-## 2. Remaining inputs that are not in the agent's authority
+## 2. External inputs listed for that historical closeout
 
 | Owner input | Closes / enables | Why the agent cannot supply it |
 |---|---|---|

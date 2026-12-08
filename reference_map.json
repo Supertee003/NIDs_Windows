@@ -1,12 +1,12 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T13:02:20.253428+00:00",
+  "generated_at": "2026-12-08T14:50:31.355329+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4707,
+  "total_files": 4699,
   "by_role": {
-    "documentation": 711,
+    "documentation": 712,
     "build-config": 471,
-    "other": 43,
+    "other": 34,
     "lockfile": 6,
     "rust-build": 4,
     "source": 2490,
@@ -448,42 +448,6 @@
     ".gitleaks.toml": {
       "class": "canonical-build",
       "role": "build-config"
-    },
-    ".pytest-tmp-event-identity/test_alert_feed_reads_local_fi0/alerts.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_fp_count_prints_advisory_0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_mark_fp_appends_one_valid0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_mark_fp_never_contacts_th0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_mark_fp_postcondition_pro0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_reason_is_bounded_and_con0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_select_evidence_log_prefe0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_select_evidence_log_prefe0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    ".pytest-tmp-event-identity/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
     },
     "AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md": {
       "class": "canonical-docs",
@@ -1270,6 +1234,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-TRUTH-CONTEXT-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

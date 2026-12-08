@@ -1,13 +1,13 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T13:02:20.247420+00:00",
+  "generated_at": "2026-12-08T14:50:31.349266+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4707,
+  "total_files": 4699,
   "by_class": {
-    "canonical-docs": 726,
+    "canonical-docs": 727,
     "canonical-build": 482,
-    "unclassified": 43,
+    "unclassified": 34,
     "canonical-source": 2795,
     "canonical-test": 539,
     "canonical-config": 88,
@@ -189,60 +189,6 @@
       "size": 1079
     },
     {
-      "path": ".pytest-tmp-event-identity/test_alert_feed_reads_local_fi0/alerts.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 294
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_fp_count_prints_advisory_0/fp_feedback.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 314
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_mark_fp_appends_one_valid0/fp_feedback.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 187
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_mark_fp_never_contacts_th0/fp_feedback.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 165
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_mark_fp_postcondition_pro0/fp_feedback.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 157
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_reason_is_bounded_and_con0/fp_feedback.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 413
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_select_evidence_log_prefe0/new.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 4
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_select_evidence_log_prefe0/old.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 4
-    },
-    {
-      "path": ".pytest-tmp-event-identity/test_snapshot_carries_advisory0/fp_feedback.ndjson",
-      "class": "unclassified",
-      "role": "other",
-      "size": 70
-    },
-    {
       "path": "AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -324,7 +270,7 @@
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 67266
+      "size": 67223
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1416,13 +1362,19 @@
       "path": "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5567
+      "size": 5570
     },
     {
       "path": "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2821
+    },
+    {
+      "path": "analysis/current-head/PATCH-TRUTH-CONTEXT-001-20261208.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3098
     },
     {
       "path": "analysis/current-head/PAYLOAD-ENVELOPE-V3-001-20261109.md",
@@ -4716,7 +4668,7 @@
       "path": "docs/PATH-TO-COMPLETE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 14962
+      "size": 15791
     },
     {
       "path": "docs/PAYLOAD_REASSEMBLY_LIMITATION.md",
@@ -4860,7 +4812,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 20116
+      "size": 20951
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5604,13 +5556,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1845014
+      "size": 1847875
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 34208
+      "size": 34390
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5712,7 +5664,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 754034
+      "size": 754996
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6012,7 +5964,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 606562
+      "size": 607356
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -28020,7 +27972,7 @@
       "path": "tools/rebuild_truth.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 8040
+      "size": 9205
     },
     {
       "path": "tools/refresh_install_manifest.ps1",
