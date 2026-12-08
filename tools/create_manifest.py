@@ -61,6 +61,11 @@ def main() -> int:
         'core/windows_adapters.zig',
         # Policy and enforcement boundary.
         'src/policy/wfp_production.zig', 'rust-src/lib.rs',
+        # Optional Windows kernel telemetry paths are part of the runtime
+        # inventory even though they are not in the default Nose golden path.
+        'src/capture/wfp_telemetry.zig', 'src/capture/minifilter_reader.zig',
+        'drivers/wfp_callout/aegis_wfp.c',
+        'drivers/minifilter/aegis_minifilter.c',
         'src/policy/control_ipc.zig', 'core/policy_engine.zig',
         'src/policy/policy_engine.zig', 'src/policy/policy_signing.zig',
         # Forensics, replay, and review.
@@ -112,6 +117,10 @@ def main() -> int:
                 'tools/ci_coverage.py', 'ci_coverage.json',
                 'tools/upgrade_rollback.py', 'build_manifest.json',
                 'src/capture/npcap_capture.zig',
+                'src/capture/wfp_telemetry.zig',
+                'src/capture/minifilter_reader.zig',
+                'drivers/wfp_callout/aegis_wfp.c',
+                'drivers/minifilter/aegis_minifilter.c',
                 'src/capture/proto/l7_payload.zig',
                 'src/detection/proto_anomaly.zig',
                 'src/policy/wfp_production.zig',
@@ -136,6 +145,22 @@ def main() -> int:
         }:
             entry['status'] = 'LAB'
             entry['golden_path'] = False
+        if display_path in {
+            'src/capture/wfp_telemetry.zig',
+            'src/capture/minifilter_reader.zig',
+            'drivers/wfp_callout/aegis_wfp.c',
+            'drivers/minifilter/aegis_minifilter.c',
+        }:
+            entry['status'] = 'REAL'
+            entry['golden_path'] = False
+        if display_path == 'src/capture/wfp_telemetry.zig':
+            entry['role'] = 'Optional kernel WFP telemetry transport and source arbitration; no enforcement authority'
+        if display_path == 'src/capture/minifilter_reader.zig':
+            entry['role'] = 'Optional host telemetry reader; driver unload safety remains NOT_PROVEN'
+        if display_path == 'drivers/wfp_callout/aegis_wfp.c':
+            entry['role'] = 'Optional WDK network sensor; startup deletes persisted provider-owned block filters (E2 source proof); Windows load/signing NOT_PROVEN'
+        if display_path == 'drivers/minifilter/aegis_minifilter.c':
+            entry['role'] = 'Optional WDK file/process sensor; unload rundown and client-port API STOP-THE-LINE findings remain open under #50'
         if display_path in {
             'src/capture/npcap_capture.zig',
             'src/capture/proto/l7_payload.zig',

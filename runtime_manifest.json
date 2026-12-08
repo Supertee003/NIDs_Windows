@@ -1,10 +1,10 @@
 {
   "runtime_version": "5.0.0",
-  "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
   "entrypoint": "src/main.zig",
   "production_binary": "zig-out/bin/aegis_nids.exe",
-  "source_commit": "81b7a3e",
-  "date": "2026-12-08T18:06:29.479444+00:00",
+  "source_commit": "5801f55",
+  "date": "2026-12-08T18:19:38.704608+00:00",
   "production_modules": 3,
   "modules": {
     "nose/capture.go": {
@@ -108,6 +108,30 @@
       "status": "REAL",
       "golden_path": true,
       "canonical_path": "rust-src/lib.rs"
+    },
+    "src/capture/wfp_telemetry.zig": {
+      "status": "REAL",
+      "golden_path": false,
+      "canonical_path": "src/capture/wfp_telemetry.zig",
+      "role": "Optional kernel WFP telemetry transport and source arbitration; no enforcement authority"
+    },
+    "src/capture/minifilter_reader.zig": {
+      "status": "REAL",
+      "golden_path": false,
+      "canonical_path": "src/capture/minifilter_reader.zig",
+      "role": "Optional host telemetry reader; driver unload safety remains NOT_PROVEN"
+    },
+    "drivers/wfp_callout/aegis_wfp.c": {
+      "status": "REAL",
+      "golden_path": false,
+      "canonical_path": "drivers/wfp_callout/aegis_wfp.c",
+      "role": "Optional WDK network sensor; startup deletes persisted provider-owned block filters (E2 source proof); Windows load/signing NOT_PROVEN"
+    },
+    "drivers/minifilter/aegis_minifilter.c": {
+      "status": "REAL",
+      "golden_path": false,
+      "canonical_path": "drivers/minifilter/aegis_minifilter.c",
+      "role": "Optional WDK file/process sensor; unload rundown and client-port API STOP-THE-LINE findings remain open under #50"
     },
     "src/policy/control_ipc.zig": {
       "status": "REAL",
