@@ -21,6 +21,33 @@
   },
   "evidence": [
     {
+      "id": "POLICY-IR-TRUTH-001-E2-20261209",
+      "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+      "timestamp": "2026-12-09",
+      "title": "Reconcile TypeScript Policy IR optional mirror and dashboard flow edges",
+      "level": "E2",
+      "component": "TypeScript policy authoring, Zig mirror simulation, and operator dashboards",
+      "flow_id": "POLICY-IR-OPTIONAL-001",
+      "description": "Corrected CONTRACT-05 and system/authority/flow edges to current source behavior. MAP-006 pins the optional mirror, read-only simulation, separate Rust PEP ABI, and that every mapped component has a resolvable flow reference. Focused checks pass 19/19; records-only, with no Windows E5 claim.",
+      "evidence_artifact": "analysis/current-head/PATCH-POLICY-IR-TRUTH-001-20261209.md",
+      "files_verified": [
+        "SYSTEM_MAP.json",
+        "AUTHORITY_MAP.json",
+        "CONTRACT_MAP.json",
+        "FLOW_MAP.json",
+        "src/daemon.zig",
+        "src/control/handler_registry.zig",
+        "ts_policy/src/exporter.ts",
+        "src/policy/pep_bindings.zig",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_map006_runtime_truth.py -q: 19 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Source/build commit remains 81b7a3e. Phase 1 remains open; issue #62 awaits final records verification and commit."
+    },
+    {
       "id": "OBSERVABILITY-001-E2-20261119",
       "head_sha": "f0baadf",
       "timestamp": "2026-11-19",
@@ -20333,7 +20360,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 208,
+    "E2_count": 209,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

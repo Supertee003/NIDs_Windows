@@ -350,3 +350,48 @@ def test_agents_build_source_header_matches_current_maps() -> None:
     assert _json("CONTRACT_MAP.json")["head_sha"] == sha
     assert _json("EVIDENCE_INDEX.json")["head_sha"] == sha
     assert "release is NOT SHIPPABLE" in agents
+
+
+def test_typescript_policy_ir_is_an_optional_mirror_not_runtime_policy_input() -> None:
+    contracts = _json("CONTRACT_MAP.json")["contracts"]
+    policy_ir = next(item for item in contracts if item["id"] == "CONTRACT-05")
+    assert "optional policy_ir.json mirror" in policy_ir["consumer"].lower()
+    assert "no direct typescript ir artifact input" in policy_ir["consumer"].lower()
+    assert policy_ir["production_consumption"] == (
+        "OPTIONAL_MIRROR_AND_READ_ONLY_SIMULATION; does not replace or feed production runtime PolicySet"
+    )
+
+    flow_map = _json("FLOW_MAP.json")
+    policy_flow = next(item for item in flow_map["flows"] if item["id"] == "POLICY-IR-OPTIONAL-001")
+    assert policy_flow["contract"] == "CONTRACT-05"
+    assert len(policy_flow["layers"]) == 4
+    assert [layer["component"] for layer in policy_flow["layers"]] == [
+        "ts_policy", "zig_core", "zig_core", "zig_core"
+    ]
+    assert all("Rust PEP" in layer.get("note", "") or "Rust PEP" in policy_flow["description"]
+               for layer in policy_flow["layers"][-1:])
+
+    daemon = (REPO / "src/daemon.zig").read_text(encoding="utf-8")
+    handlers = (REPO / "src/control/handler_registry.zig").read_text(encoding="utf-8")
+    exporter = (REPO / "ts_policy/src/exporter.ts").read_text(encoding="utf-8")
+    pep_abi = (REPO / "src/policy/pep_bindings.zig").read_text(encoding="utf-8")
+    assert "verify-only mirror" in daemon
+    assert "NEVER replaces the" in daemon and "runtime PolicySet" in daemon
+    assert '"policy_ir.json"' in daemon and "verifyEnvelope" in daemon
+    assert "policySimulate" in handlers and "no TS policy IR loaded" in handlers
+    assert "export function exportIRJson" in exporter
+    assert "writeFile" not in exporter and "node:fs" not in exporter
+    assert "Policy IR" not in pep_abi
+
+
+def test_every_mapped_component_has_a_flow_reference_and_flow_refs_resolve() -> None:
+    component_ids = {item["id"] for item in _json("SYSTEM_MAP.json")["components"]}
+    flow_map = _json("FLOW_MAP.json")
+    referenced = set()
+    for flow in flow_map["flows"]:
+        for layer in flow["layers"]:
+            component = layer.get("component")
+            if component is not None:
+                assert component in component_ids, f"{flow['id']} references unknown component {component}"
+                referenced.add(component)
+    assert referenced == component_ids

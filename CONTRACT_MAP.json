@@ -197,7 +197,7 @@
       "implementation": "src/policy/policy_ir.zig",
       "compiler": "ts_policy/src/",
       "producer": "TypeScript Policy Compiler",
-      "consumer": "Zig Policy Evaluator + Rust PEP",
+      "consumer": "Zig optional policy_ir.json mirror loader and read-only policy.simulate; the runtime PolicySet is separate. Rust PEP receives a Zig FFI request under CONTRACT-02 and has no direct TypeScript IR artifact input.",
       "schema": "Policy AST structs (Action, FieldKind, Op, Predicate, Clause, Condition, Policy)",
       "version": "5.0",
       "magic": "0x50495231",
@@ -217,7 +217,9 @@
         "Condition": "struct: clauses (OR)",
         "Policy": "struct: id, name, condition, action, severity, ttl_sec"
       },
-      "signing": "Ed25519 signature over policy_id + condition + action + severity"
+      "signing": "Ed25519 signature over policy_id + condition + action + severity",
+      "production_consumption": "OPTIONAL_MIRROR_AND_READ_ONLY_SIMULATION; does not replace or feed production runtime PolicySet",
+      "authority": "TypeScript authors/compiles deterministic Policy IR and may sign an Ed25519 sidecar. Zig may load it as a verification mirror and expose read-only simulation. It is not the canonical production PolicySet and cannot authorize host effects."
     },
     {
       "id": "CONTRACT-06",

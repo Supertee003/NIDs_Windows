@@ -231,8 +231,9 @@
       "name": "Control",
       "description": "TypeScript policy authoring, CLI, TUI, Web UI",
       "languages": [
-        "TypeScript",
-        "Python"
+        "Python",
+        "Rust",
+        "TypeScript"
       ],
       "boundary": "Control Protocol â†’ Zig Runtime Spine",
       "components": [
@@ -295,6 +296,45 @@
             "mouth/windows_sec_monitor.rs"
           ],
           "boundary": "Read-only system.health query over CONTRACT-04; own health response follows CONTRACT-08; unavailable daemon is reported as UNREACHABLE"
+        },
+        {
+          "id": "RUST_NATIVE_DASHBOARD",
+          "language": "Rust",
+          "role": "Optional native operator presentation only",
+          "scope": [
+            "health snapshot presentation",
+            "local evidence-log viewing",
+            "authorized sensor-bind requests via CLI"
+          ],
+          "does_not_own": [
+            "policy decisions",
+            "runtime orchestration",
+            "enforcement",
+            "host effects"
+          ],
+          "files": [
+            "aegis_dashboard/src/main.rs"
+          ],
+          "boundary": "Background aegisctl snapshot and separate log tail; any sensor mutation is delegated to the canonical CLI and control authorization"
+        },
+        {
+          "id": "PYTHON_WEB_DASHBOARD",
+          "language": "Python",
+          "role": "Optional loopback operator presentation only",
+          "scope": [
+            "runtime/evidence read views",
+            "capability-gated operator commands"
+          ],
+          "does_not_own": [
+            "policy decisions",
+            "enforcement",
+            "host effects"
+          ],
+          "files": [
+            "tools/aegisctl/web_dashboard/app.py",
+            "tools/aegisctl/web_dashboard/capabilities.py"
+          ],
+          "boundary": "Loopback HTTP -> capability registry -> canonical aegisctl client -> active Zig control protocol"
         }
       ]
     }

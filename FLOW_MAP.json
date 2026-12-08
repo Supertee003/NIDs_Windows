@@ -199,7 +199,7 @@
       "name": "Operator â†’ Control API â†’ Authorization â†’ State Mutation â†’ Audit",
       "type": "control_plane",
       "plane": "PLANE-E â†’ PLANE-B",
-      "description": "Operator command execution path",
+      "description": "Canonical operator client path. Per-command role gates distinguish read-only queries from authorized mutations; successful mutation commands carry postconditions and audit. Production host effects remain out of scope.",
       "boundary": "Control Protocol (JSON over named pipe)",
       "contract": "CONTRACT-04",
       "layers": [
@@ -283,7 +283,8 @@
           "owner": "Zig test harness",
           "input": "CanonicalEvent in the Universe-B harness",
           "output": "Reference multi-stage analysis context",
-          "file": "src/policy/dispatcher_phase_b.zig"
+          "file": "src/policy/dispatcher_phase_b.zig",
+          "component": "zig_core"
         },
         {
           "step": 2,
@@ -292,7 +293,8 @@
           "owner": "Zig reference module",
           "input": "CanonicalEvent",
           "output": "Advisory RagContext",
-          "file": "src/detection/rag_engine.zig"
+          "file": "src/detection/rag_engine.zig",
+          "component": "zig_core"
         },
         {
           "step": 3,
@@ -302,7 +304,8 @@
           "input": "Detection, correlation, flow, threat-intel, and RAG context",
           "output": "BrainAdvice (recommendation only)",
           "file": "src/core/brain_engine.zig",
-          "note": "This is not brain/windows_brain.py and is not a production daemon integration."
+          "note": "This is not brain/windows_brain.py and is not a production daemon integration.",
+          "component": "zig_core"
         },
         {
           "step": 4,
@@ -311,7 +314,8 @@
           "owner": "Integration test facades",
           "input": "BrainAdvice + event context",
           "output": "Reference policy decision",
-          "file": "src/policy/dispatcher_phase_b.zig"
+          "file": "src/policy/dispatcher_phase_b.zig",
+          "component": "zig_core"
         },
         {
           "step": 5,
@@ -321,7 +325,8 @@
           "input": "Daemon startup and production imports",
           "output": "Not wired; dispatcher is test-harness-only",
           "file": "src/daemon.zig",
-          "note": "Pinned by tests/security/test_forbidden_edges.py; do not promote this reference flow to production without a separate vertical slice."
+          "note": "Pinned by tests/security/test_forbidden_edges.py; do not promote this reference flow to production without a separate vertical slice.",
+          "component": "zig_core"
         }
       ]
     },
@@ -342,7 +347,8 @@
           "input": "Matched detection identity and event metadata",
           "output": "JSON inspection offer (AEGIS_BRAIN=1 only)",
           "file": "src/pipeline/event_processor.zig",
-          "bridge_file": "src/core/bridge_init.zig"
+          "bridge_file": "src/core/bridge_init.zig",
+          "component": "zig_core"
         },
         {
           "step": 2,
@@ -352,7 +358,8 @@
           "input": "UDP inspection offer",
           "output": "Optional Tier-2 finding",
           "file": "brain/windows_brain.py",
-          "note": "The offer is fire-and-forget; the live pipeline does not wait for a response."
+          "note": "The offer is fire-and-forget; the live pipeline does not wait for a response.",
+          "component": "brain"
         },
         {
           "step": 3,
@@ -362,7 +369,8 @@
           "input": "Tier-2 finding with rule, severity, and network metadata",
           "output": "JSON payload sent only when AEGIS_SENSOR_PIPE=1",
           "file": "brain/windows_brain.py",
-          "note": "A failed or disabled sensor-pipe send is not a detection or enforcement claim."
+          "note": "A failed or disabled sensor-pipe send is not a detection or enforcement claim.",
+          "component": "brain"
         },
         {
           "step": 4,
@@ -372,7 +380,8 @@
           "input": "JSON finding from the named pipe",
           "output": "IpcEvent(source=detection_brain, kind=anomaly_detected) in daemon event queue",
           "file": "src/core/nids_capture.zig",
-          "note": "The adapter assigns brain provenance and submits an event; it does not issue a policy action."
+          "note": "The adapter assigns brain provenance and submits an event; it does not issue a policy action.",
+          "component": "zig_core"
         },
         {
           "step": 5,
@@ -382,7 +391,8 @@
           "input": "Queued advisory Brain event",
           "output": "Standard detection/recording path; any policy decision remains subject to the production PEP guard",
           "file": "src/pipeline/event_processor.zig",
-          "note": "No direct score feedback, policy bypass, or host-effect claim is made by the Brain event itself."
+          "note": "No direct score feedback, policy bypass, or host-effect claim is made by the Brain event itself.",
+          "component": "zig_core"
         }
       ]
     },
@@ -400,7 +410,8 @@
           "owner": "Zig",
           "input": "ForensicRing",
           "output": "ExportedRecord[]",
-          "file": "src/forensic/replay_verifier.zig"
+          "file": "src/forensic/replay_verifier.zig",
+          "component": "zig_core"
         },
         {
           "step": 2,
@@ -409,7 +420,8 @@
           "owner": "Zig",
           "input": "ExportedRecord[]",
           "output": "IntegrityResult",
-          "file": "src/forensic/forensic_pipeline.zig"
+          "file": "src/forensic/forensic_pipeline.zig",
+          "component": "zig_core"
         },
         {
           "step": 3,
@@ -418,7 +430,8 @@
           "owner": "Zig",
           "input": "IntegrityResult",
           "output": "OriginalHash (SHA-256)",
-          "file": "src/forensic/replay_verifier.zig"
+          "file": "src/forensic/replay_verifier.zig",
+          "component": "zig_core"
         },
         {
           "step": 4,
@@ -427,7 +440,8 @@
           "owner": "Zig",
           "input": "ExportedRecord[] + ReplayMode",
           "output": "ReplayResult[]",
-          "file": "src/forensic/replay_verifier.zig"
+          "file": "src/forensic/replay_verifier.zig",
+          "component": "zig_core"
         },
         {
           "step": 5,
@@ -436,7 +450,8 @@
           "owner": "Zig",
           "input": "OriginalDecision[] + ReplayDecision[]",
           "output": "ReplayComparison",
-          "file": "src/forensic/replay_integrity.zig"
+          "file": "src/forensic/replay_integrity.zig",
+          "component": "zig_core"
         },
         {
           "step": 6,
@@ -445,7 +460,8 @@
           "owner": "Zig",
           "input": "ReplayComparison",
           "output": "ReplayDecision (128 bytes)",
-          "file": "src/forensic/replay_verifier.zig"
+          "file": "src/forensic/replay_verifier.zig",
+          "component": "zig_core"
         }
       ]
     },
@@ -465,7 +481,8 @@
           "owner": "Zig",
           "input": "PepRequest struct (64 bytes)",
           "output": "FFI call to aegis_pep.dll",
-          "file": "src/policy/pep_bindings.zig"
+          "file": "src/policy/pep_bindings.zig",
+          "component": "zig_core"
         },
         {
           "step": 2,
@@ -474,7 +491,8 @@
           "owner": "Rust",
           "input": "PepRequest (C ABI)",
           "output": "PepDecision",
-          "file": "rust-src/lib.rs"
+          "file": "rust-src/lib.rs",
+          "component": "rust_pep"
         },
         {
           "step": 3,
@@ -483,7 +501,8 @@
           "owner": "Rust â†’ Zig",
           "input": "PepResponse (24 bytes; not the 16-byte evidence-only PepAssessmentResponse)",
           "output": "PepDecision to Zig",
-          "file": "src/policy/pep_bindings.zig"
+          "file": "src/policy/pep_bindings.zig",
+          "component": "zig_core"
         }
       ]
     },
@@ -503,7 +522,8 @@
           "owner": "Zig",
           "input": "adapter request",
           "output": "FFI call to C DLL",
-          "file": "src/windows/etw_realtime.zig"
+          "file": "src/windows/etw_realtime.zig",
+          "component": "zig_core"
         },
         {
           "step": 2,
@@ -512,7 +532,8 @@
           "owner": "C++",
           "input": "adapter request (C ABI)",
           "output": "adapter response",
-          "file": "src/windows/etw_native.c"
+          "file": "src/windows/etw_native.c",
+          "component": "cpp_native"
         },
         {
           "step": 3,
@@ -521,7 +542,8 @@
           "owner": "C++ â†’ Zig",
           "input": "adapter response",
           "output": "CanonicalEvent to Zig",
-          "file": "src/windows/etw_realtime.zig"
+          "file": "src/windows/etw_realtime.zig",
+          "component": "zig_core"
         }
       ]
     },
@@ -542,7 +564,8 @@
           "input": "CanonicalEvent (109-byte v1 or 133-byte v2)",
           "output": "Length-prefixed binary frame",
           "file": "nose/pipe_writer.go",
-          "boundary": "\\\\.\\pipe\\aegis_nose"
+          "boundary": "\\\\.\\pipe\\aegis_nose",
+          "component": "go_nose"
         },
         {
           "step": 2,
@@ -551,7 +574,8 @@
           "owner": "Zig Nose reader",
           "input": "Length-prefixed binary frame",
           "output": "Validated CanonicalEvent in EventQueue",
-          "file": "src/capture/nose_pipe_reader.zig"
+          "file": "src/capture/nose_pipe_reader.zig",
+          "component": "zig_core"
         }
       ]
     },
@@ -572,7 +596,8 @@
           "input": "Caller-created Evidence with source category, entity key, event id, timestamp, and severity",
           "output": "Evidence",
           "file": "src/xdr/xdr_incident_fabric.zig",
-          "note": "The lab/test bridge also requires a source IpcEvent whose identity is present in the evidence batch."
+          "note": "The lab/test bridge also requires a source IpcEvent whose identity is present in the evidence batch.",
+          "component": "zig_core"
         },
         {
           "step": 2,
@@ -581,7 +606,8 @@
           "owner": "Zig XDR fabric",
           "input": "Evidence[]",
           "output": "Incident with source-category bitmask and maximum observed severity",
-          "file": "src/xdr/xdr_incident_fabric.zig"
+          "file": "src/xdr/xdr_incident_fabric.zig",
+          "component": "zig_core"
         },
         {
           "step": 3,
@@ -591,7 +617,8 @@
           "input": "Incident",
           "output": "Decision{made_ms, severity, confidence, source_categories_used}",
           "file": "src/xdr/xdr_incident_fabric.zig",
-          "note": "A multi-source advisory only; no action, policy decision, PEP dispatch, or host-effect claim exists."
+          "note": "A multi-source advisory only; no action, policy decision, PEP dispatch, or host-effect claim exists.",
+          "component": "zig_core"
         },
         {
           "step": 4,
@@ -601,7 +628,8 @@
           "input": "Incident evidence + advisory decision",
           "output": "Versioned snapshot appended to hash-chained forensic ring",
           "file": "src/xdr/xdr_evidence_flow.zig",
-          "note": "The bridge rejects invalid/multi-entity batches and does not invoke PEP."
+          "note": "The bridge rejects invalid/multi-entity batches and does not invoke PEP.",
+          "component": "zig_core"
         },
         {
           "step": 5,
@@ -611,7 +639,8 @@
           "input": "Accepted forensic sequence + read-back SHA-256",
           "output": "Non-enforcement receipt bound to the correlation record",
           "file": "src/forensic/ids_evidence_receipt.zig",
-          "note": "Receipt is issued only after append and hash read-back; it proves recording, never a host effect."
+          "note": "Receipt is issued only after append and hash read-back; it proves recording, never a host effect.",
+          "component": "zig_core"
         },
         {
           "step": 6,
@@ -621,7 +650,8 @@
           "input": "Receipt + persisted XDR snapshot",
           "output": "CRC/hash/identity verification and deterministic assessment comparison",
           "file": "src/xdr/xdr_evidence_flow.zig",
-          "note": "The integration test also passes the retained record through ReplayVerifier."
+          "note": "The integration test also passes the retained record through ReplayVerifier.",
+          "component": "zig_core"
         },
         {
           "step": 7,
@@ -631,7 +661,8 @@
           "input": "Production daemon",
           "output": "Production recording-only route XDR-PROD-001",
           "file": "src/daemon.zig",
-          "note": "This caller-driven proof remains lab-only. Production imports the bridge only through pipeline/event_processor.recordXdrAdvisoryReceipt; no policy/PEP/DEFCON/ActionDispatcher/host-effect consumer exists."
+          "note": "This caller-driven proof remains lab-only. Production imports the bridge only through pipeline/event_processor.recordXdrAdvisoryReceipt; no policy/PEP/DEFCON/ActionDispatcher/host-effect consumer exists.",
+          "component": "zig_core"
         }
       ]
     },
@@ -652,7 +683,8 @@
           "input": "Detection event with rule identity",
           "output": "Classified advisory observation candidate",
           "file": "src/pipeline/event_processor.zig",
-          "note": "The feed runs only when detection_rule_id != 0 and the event source maps to an XDR category; plain packets never enter."
+          "note": "The feed runs only when detection_rule_id != 0 and the event source maps to an XDR category; plain packets never enter.",
+          "component": "zig_core"
         },
         {
           "step": 2,
@@ -662,7 +694,8 @@
           "input": "Source category, entity key, severity, source event",
           "output": "ObserveOutcome with incident id and optional frozen batch",
           "file": "src/xdr/xdr_runtime.zig",
-          "note": "ObserveOutcome is reset before every observation so stale rows cannot be mistaken for a new freeze. Refusals are fail-soft and counted; this adapter computes no score and requests no action."
+          "note": "ObserveOutcome is reset before every observation so stale rows cannot be mistaken for a new freeze. Refusals are fail-soft and counted; this adapter computes no score and requests no action.",
+          "component": "zig_core"
         },
         {
           "step": 3,
@@ -672,7 +705,8 @@
           "input": "Evidence rows for one entity",
           "output": "Advisory Decision (severity, confidence, source count)",
           "file": "src/xdr/xdr_incident_fabric.zig",
-          "note": "An assessment freezes only when at least two distinct source categories are present; the Decision has no action field."
+          "note": "An assessment freezes only when at least two distinct source categories are present; the Decision has no action field.",
+          "component": "zig_core"
         },
         {
           "step": 4,
@@ -682,7 +716,8 @@
           "input": "Frozen assessment batch + source event",
           "output": "Accepted forensic sequence and versioned XDR snapshot",
           "file": "src/xdr/xdr_evidence_flow.zig",
-          "note": "The bridge rejects zero source ids, non-multi-source batches, multi-entity evidence, and source events absent from the batch."
+          "note": "The bridge rejects zero source ids, non-multi-source batches, multi-entity evidence, and source events absent from the batch.",
+          "component": "zig_core"
         },
         {
           "step": 5,
@@ -693,7 +728,8 @@
           "output": "Recording-only IDS Evidence Receipt bound to the record",
           "file": "src/xdr/xdr_evidence_flow.zig",
           "receipt_contract": "src/forensic/ids_evidence_receipt.zig",
-          "note": "A receipt is issued only after append and recordHash read-back. It is a non-enforcement IDS receipt and contains no provider, filter, or host-action field."
+          "note": "A receipt is issued only after append and recordHash read-back. It is a non-enforcement IDS receipt and contains no provider, filter, or host-action field.",
+          "component": "zig_core"
         },
         {
           "step": 6,
@@ -703,7 +739,8 @@
           "input": "Receipt + persisted snapshot",
           "output": "Reconstructed assessment after hash/identity/replay checks",
           "file": "src/xdr/xdr_evidence_flow.zig",
-          "note": "Replay compares the frozen advisory assessment deterministically; it does not re-run policy, PEP, or any host effect."
+          "note": "Replay compares the frozen advisory assessment deterministically; it does not re-run policy, PEP, or any host effect.",
+          "component": "zig_core"
         },
         {
           "step": 7,
@@ -714,7 +751,8 @@
           "output": "xdr.list read-only JSON",
           "file": "src/control/handler_registry.zig",
           "consumer_file": "src/xdr/xdr_runtime.zig",
-          "note": "xdr.list is the sole consumer and is read-role/non-mutating. It exposes receipts_recorded, receipts_failed, and receipts_skipped; no consumer may branch policy or host effects on this view."
+          "note": "xdr.list is the sole consumer and is read-role/non-mutating. It exposes receipts_recorded, receipts_failed, and receipts_skipped; no consumer may branch policy or host effects on this view.",
+          "component": "zig_core"
         },
         {
           "step": 8,
@@ -724,7 +762,8 @@
           "input": "Recorded assessment result",
           "output": "Discarded value; no decision input",
           "file": "src/pipeline/event_processor.zig",
-          "note": "The receipt value is discarded by the caller. No policy, PEP, DEFCON, ActionDispatcher, or host-effect path consumes XDR output; Windows E5 host proof of this route remains OPEN."
+          "note": "The receipt value is discarded by the caller. No policy, PEP, DEFCON, ActionDispatcher, or host-effect path consumes XDR output; Windows E5 host proof of this route remains OPEN.",
+          "component": "zig_core"
         }
       ]
     },
@@ -745,7 +784,8 @@
           "input": "File/process callbacks",
           "output": "Records in the kernel ring; ring overflow counter",
           "file": "drivers/minifilter/aegis_minifilter.c",
-          "driver_dir": "drivers/minifilter/"
+          "driver_dir": "drivers/minifilter/",
+          "component": "cpp_native"
         },
         {
           "step": 2,
@@ -754,7 +794,8 @@
           "owner": "Zig minifilter reader",
           "input": "Pulled kernel records",
           "output": "Canonical host events submitted to EventQueue",
-          "file": "src/capture/minifilter_reader.zig"
+          "file": "src/capture/minifilter_reader.zig",
+          "component": "zig_core"
         },
         {
           "step": 3,
@@ -764,7 +805,8 @@
           "input": "Canonical host events",
           "output": "Queued events or separately counted pipeline rejections",
           "file": "src/pipeline/event_queue.zig",
-          "counter_file": "src/pipeline/runtime_state.zig"
+          "counter_file": "src/pipeline/runtime_state.zig",
+          "component": "zig_core"
         },
         {
           "step": 4,
@@ -775,7 +817,8 @@
           "output": "DEGRADED health and labeled integrity counters",
           "file": "src/control/state_machine.zig",
           "api_file": "src/control/handler_registry.zig",
-          "note": "Cumulative loss counters remain visible for the daemon lifetime; no automatic enforcement or service stop."
+          "note": "Cumulative loss counters remain visible for the daemon lifetime; no automatic enforcement or service stop.",
+          "component": "zig_core"
         }
       ]
     },
@@ -946,6 +989,208 @@
           "file": "mouth/windows_sec_monitor.rs",
           "contract": "CONTRACT-08",
           "note": "Health availability says nothing about policy verdicts or host effects."
+        }
+      ]
+    },
+    {
+      "id": "DASHBOARD-NATIVE-001",
+      "name": "Native dashboard snapshot and evidence presentation",
+      "type": "operator_observability",
+      "plane": "PLANE-E -> PLANE-B",
+      "status": "OPTIONAL_READ_ONLY_PRESENTATION",
+      "description": "The egui dashboard starts a background aegisctl snapshot at most every 30 seconds and tails the canonical local evidence log separately. It is a presentation client, not runtime authority.",
+      "boundary": "Native UI -> aegisctl snapshot -> CONTRACT-04 reads; independent local NDJSON tail",
+      "contract": "CONTRACT-04",
+      "layers": [
+        {
+          "step": 1,
+          "name": "Native dashboard requests snapshot",
+          "plane": "PLANE-E",
+          "owner": "Rust egui dashboard",
+          "component": "dashboard",
+          "input": "UI refresh interval",
+          "output": "background snapshot subprocess request",
+          "file": "aegis_dashboard/src/main.rs"
+        },
+        {
+          "step": 2,
+          "name": "Canonical CLI composes read-only snapshot",
+          "plane": "PLANE-E -> PLANE-B",
+          "owner": "aegisctl",
+          "component": "aegisctl",
+          "input": "snapshot command",
+          "output": "runtime health/components/metrics/evidence JSON",
+          "file": "tools/aegisctl.py",
+          "contract": "CONTRACT-04"
+        },
+        {
+          "step": 3,
+          "name": "Zig control read responses",
+          "plane": "PLANE-B",
+          "owner": "Zig runtime",
+          "component": "zig_core",
+          "input": "authorized read commands",
+          "output": "point-in-time status fields or explicit unavailable state",
+          "file": "src/control/handler_registry.zig",
+          "contract": "CONTRACT-04"
+        },
+        {
+          "step": 4,
+          "name": "Independent evidence-log tail",
+          "plane": "PLANE-E",
+          "owner": "Native dashboard",
+          "component": "dashboard",
+          "input": "local canonical NDJSON log",
+          "output": "bounded tail for event presentation",
+          "file": "aegis_dashboard/src/main.rs",
+          "note": "The log tail does not override health/control truth."
+        }
+      ]
+    },
+    {
+      "id": "DASHBOARD-NATIVE-SENSOR-001",
+      "name": "Native dashboard sensor binding request",
+      "type": "operator_mutation",
+      "plane": "PLANE-E -> PLANE-B",
+      "status": "AUTHORIZED_OPERATOR_MUTATION_NO_HOST_EFFECT",
+      "description": "The native dashboard delegates adapter listing/binding to aegisctl. A bind request is an acquisition configuration mutation, authorized by active control protocol roles; it does not imply host blocking.",
+      "boundary": "Native UI -> aegisctl sensor command -> CONTRACT-04 authorization/postcondition",
+      "contract": "CONTRACT-04",
+      "layers": [
+        {
+          "step": 1,
+          "name": "Operator selects adapter",
+          "plane": "PLANE-E",
+          "owner": "Native dashboard",
+          "component": "dashboard",
+          "input": "sensor adapter selection",
+          "output": "aegisctl sensor bind request",
+          "file": "aegis_dashboard/src/main.rs"
+        },
+        {
+          "step": 2,
+          "name": "Canonical CLI delegates bind",
+          "plane": "PLANE-E",
+          "owner": "aegisctl",
+          "component": "aegisctl",
+          "input": "sensor bind arguments",
+          "output": "authorized control request",
+          "file": "tools/aegisctl.py",
+          "contract": "CONTRACT-04"
+        },
+        {
+          "step": 3,
+          "name": "Runtime authorization and bind postcondition",
+          "plane": "PLANE-B",
+          "owner": "Zig control handler",
+          "component": "zig_core",
+          "input": "sensor.bind request",
+          "output": "success/failure with verified adapter state",
+          "file": "src/control/handler_registry.zig",
+          "contract": "CONTRACT-04",
+          "note": "Authorization failure or a failed postcondition is reported as failure; no host-effect authority is added."
+        }
+      ]
+    },
+    {
+      "id": "DASHBOARD-WEB-001",
+      "name": "Loopback web dashboard read and capability-gated command path",
+      "type": "operator_control_surface",
+      "plane": "PLANE-E -> PLANE-B",
+      "status": "OPTIONAL_LOCAL_OPERATOR_CONSOLE",
+      "description": "Flask serves loopback routes, delegates operations through a capability registry and canonical aegisctl command path, and leaves runtime authorization with Zig. Read endpoints and mutating POST routes have distinct capability/role labels.",
+      "boundary": "127.0.0.1 HTTP -> capabilities -> aegisctl -> CONTRACT-04",
+      "contract": "CONTRACT-04",
+      "layers": [
+        {
+          "step": 1,
+          "name": "Loopback UI/API request",
+          "plane": "PLANE-E",
+          "owner": "Flask dashboard",
+          "component": "web_dashboard",
+          "input": "GET read route or POST capability action",
+          "output": "validated route/capability request",
+          "file": "tools/aegisctl/web_dashboard/app.py"
+        },
+        {
+          "step": 2,
+          "name": "Capability policy and command dispatch",
+          "plane": "PLANE-E",
+          "owner": "Capability registry and canonical CLI",
+          "component": "aegisctl",
+          "input": "registered capability ID",
+          "output": "read-only or explicitly mutating aegisctl command",
+          "file": "tools/aegisctl/web_dashboard/capabilities.py",
+          "note": "Registry labels the command/role; it does not create authority beyond the CLI/runtime."
+        },
+        {
+          "step": 3,
+          "name": "Runtime authorization and result",
+          "plane": "PLANE-B",
+          "owner": "Zig runtime",
+          "component": "zig_core",
+          "input": "active v2 control command",
+          "output": "read response or authorized mutation result/postcondition",
+          "file": "src/control/handler_registry.zig",
+          "contract": "CONTRACT-04"
+        }
+      ]
+    },
+    {
+      "id": "POLICY-IR-OPTIONAL-001",
+      "name": "TypeScript policy artifact to optional Zig mirror and simulation",
+      "type": "optional_policy_authoring",
+      "plane": "PLANE-E -> PLANE-B",
+      "status": "OPTIONAL_MIRROR_AND_READ_ONLY_SIMULATION_NOT_PRODUCTION_POLICY_SOURCE",
+      "description": "TypeScript compiles and exports Policy IR JSON (and may produce an Ed25519 sidecar). The operator places the artifact in the runtime config directory; Zig optionally loads and verifies it as a mirror. The runtime PolicySet remains separate; policy.simulate is read-only and the IR does not directly feed Rust PEP or the production event decision path.",
+      "boundary": "Pure TypeScript export -> owner-controlled config artifact -> optional Zig mirror loader/simulator",
+      "contract": "CONTRACT-05",
+      "layers": [
+        {
+          "step": 1,
+          "name": "Compile and export Policy IR",
+          "plane": "PLANE-E",
+          "owner": "TypeScript policy authoring",
+          "component": "ts_policy",
+          "input": "author-defined rules",
+          "output": "deterministic policy_ir.json text and optional Ed25519 sidecar",
+          "file": "ts_policy/src/exporter.ts",
+          "contract": "CONTRACT-05",
+          "note": "The exporter is pure and does not write files or call the control pipe."
+        },
+        {
+          "step": 2,
+          "name": "Operator places optional config artifact",
+          "plane": "PLANE-E -> PLANE-B",
+          "owner": "Operator-controlled deployment/config boundary",
+          "component": "zig_core",
+          "input": "configs/policy_ir.json and optional policy_ir.sig.json",
+          "output": "runtime-visible optional mirror input",
+          "file": "src/daemon.zig",
+          "note": "There is no direct TS-to-daemon transport or automatic file write in the authoring library."
+        },
+        {
+          "step": 3,
+          "name": "Optional mirror load and signature observation",
+          "plane": "PLANE-B",
+          "owner": "Zig daemon",
+          "component": "zig_core",
+          "input": "optional policy IR JSON and signature sidecar",
+          "output": "verified mirror state or explicit fallback to the separate runtime PolicySet",
+          "file": "src/daemon.zig",
+          "note": "Invalid/absent IR does not replace or disable the canonical runtime PolicySet; signature verification is observe-only."
+        },
+        {
+          "step": 4,
+          "name": "Read-only simulation",
+          "plane": "PLANE-B",
+          "owner": "Zig control handler",
+          "component": "zig_core",
+          "input": "policy.simulate request and loaded mirror",
+          "output": "simulation result only",
+          "file": "src/control/handler_registry.zig",
+          "contract": "CONTRACT-04",
+          "note": "Simulation output does not become an event-time decision and is not passed directly to Rust PEP."
         }
       ]
     }

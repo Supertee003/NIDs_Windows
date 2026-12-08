@@ -443,7 +443,7 @@
       "entrypoint": "ts_policy/src/index.ts",
       "build_command": "cd ts_policy && npm run typecheck && npm run test:all",
       "test_command": "cd ts_policy && npm run test:all",
-      "boundary": "Control Protocol â†’ Zig",
+      "boundary": "Offline Policy IR JSON/Ed25519 sidecar authoring; owner-controlled artifact placement in configs; Zig optionally loads a verify-only mirror for read-only simulation; not a control-protocol client and not direct PEP input",
       "note": "Advisory only - no build output. Typecheck + test only.",
       "boundary_ring": "ring2_support",
       "standing": {
@@ -488,7 +488,7 @@
       "role": "Optional native egui operator GUI; separate from the Flask web console and the aegisctl terminal dashboard",
       "entrypoint": "aegis_dashboard/src/main.rs",
       "build_command": "cd aegis_dashboard && cargo build --release",
-      "boundary": "Control Protocol â†’ Zig",
+      "boundary": "Native egui presentation; background aegisctl snapshot subprocess and independent bounded local log tail; sensor binding delegates to authorized aegisctl command",
       "boundary_ring": "ring2_support",
       "standing": {
         "verified_at": "2026-11-09",
@@ -505,7 +505,7 @@
       "role": "Optional loopback Flask operator console; projects runtime and CLI truth and has no independent policy or host-effect authority",
       "entrypoint": "tools/aegisctl/web_dashboard/app.py",
       "build_command": "python -m tools.aegisctl.web_dashboard.app",
-      "boundary": "127.0.0.1 HTTP -> local aegisctl client -> authenticated Zig control pipe",
+      "boundary": "127.0.0.1 HTTP routes -> capability registry -> aegisctl command -> authenticated Zig control pipe; no independent policy or host-effect authority",
       "classification": "OPTIONAL",
       "note": "Bound to loopback by default. Read views use runtime/control projections and local evidence files; privileged sensor/rule/policy operations are capability-gated and delegated to aegisctl. This component is distinct from the native egui dashboard and terminal `aegisctl dashboard` view.",
       "boundary_ring": "ring2_support"
