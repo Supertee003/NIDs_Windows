@@ -1,14 +1,14 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-07T21:49:09.615498+00:00",
+  "generated_at": "2026-12-08T09:35:31.156324+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4689,
+  "total_files": 4691,
   "by_class": {
     "canonical-docs": 721,
     "canonical-build": 482,
     "unclassified": 34,
-    "canonical-source": 2791,
+    "canonical-source": 2793,
     "canonical-test": 539,
     "canonical-config": 88,
     "legacy": 34
@@ -4314,13 +4314,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 57609
+      "size": 57621
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1899
+      "size": 1823
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5520,7 +5520,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1825660
+      "size": 1830033
     },
     {
       "path": "FLOW_MAP.json",
@@ -5628,7 +5628,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 753309
+      "size": 753451
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5724,7 +5724,7 @@
       "path": "nose/capture.go",
       "class": "canonical-source",
       "role": "source",
-      "size": 19887
+      "size": 20652
     },
     {
       "path": "nose/capture_hermetic_test.go",
@@ -5826,13 +5826,13 @@
       "path": "nose/pipe_writer.go",
       "class": "canonical-source",
       "role": "source",
-      "size": 6747
+      "size": 8204
     },
     {
       "path": "nose/pipe_writer_test.go",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 5358
+      "size": 7459
     },
     {
       "path": "nose/producer_identity.go",
@@ -5928,7 +5928,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 606007
+      "size": 606116
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -23355,6 +23355,12 @@
       "size": 11425
     },
     {
+      "path": "scripts/deploy_runtime_bundle.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 10083
+    },
+    {
       "path": "scripts/deploy_wfp_driver_20261024.ps1",
       "class": "canonical-source",
       "role": "source",
@@ -26688,7 +26694,7 @@
       "path": "tests/runtime/test_harness_integration.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 23742
+      "size": 24421
     },
     {
       "path": "tests/runtime/test_harness_scaffold.py",
@@ -27927,6 +27933,12 @@
       "size": 8040
     },
     {
+      "path": "tools/refresh_install_manifest.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4158
+    },
+    {
       "path": "tools/release_candidate.py",
       "class": "canonical-source",
       "role": "source",
@@ -28149,5 +28161,5 @@
       "size": 624
     }
   ],
-  "source_commit": "d098b00"
+  "source_commit": "a03cc3f"
 }
