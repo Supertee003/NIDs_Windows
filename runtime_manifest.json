@@ -4,7 +4,7 @@
   "entrypoint": "src/main.zig",
   "production_binary": "zig-out/bin/aegis_nids.exe",
   "source_commit": "5801f55",
-  "date": "2026-12-08T18:21:19.982287+00:00",
+  "date": "2026-12-08T18:25:43.224383+00:00",
   "production_modules": 3,
   "modules": {
     "nose/capture.go": {
@@ -131,7 +131,7 @@
       "status": "REAL",
       "golden_path": false,
       "canonical_path": "drivers/minifilter/aegis_minifilter.c",
-      "role": "Optional WDK file/process sensor; unload rundown and client-port API STOP-THE-LINE findings remain open under #50"
+      "role": "Optional WDK file/process sensor; process callback removal drains in-flight callbacks and Filter Manager unregister tears down instances; Windows lifecycle NOT_PROVEN"
     },
     "src/policy/control_ipc.zig": {
       "status": "REAL",

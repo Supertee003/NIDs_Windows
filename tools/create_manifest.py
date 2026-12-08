@@ -160,7 +160,7 @@ def main() -> int:
         if display_path == 'drivers/wfp_callout/aegis_wfp.c':
             entry['role'] = 'Optional WDK network sensor; startup deletes persisted provider-owned block filters (E2 source proof); Windows load/signing NOT_PROVEN'
         if display_path == 'drivers/minifilter/aegis_minifilter.c':
-            entry['role'] = 'Optional WDK file/process sensor; unload rundown and client-port API STOP-THE-LINE findings remain open under #50'
+            entry['role'] = 'Optional WDK file/process sensor; process callback removal drains in-flight callbacks and Filter Manager unregister tears down instances; Windows lifecycle NOT_PROVEN'
         if display_path in {
             'src/capture/npcap_capture.zig',
             'src/capture/proto/l7_payload.zig',

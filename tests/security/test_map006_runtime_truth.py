@@ -422,7 +422,8 @@ def test_kernel_driver_census_matches_current_build_flow_and_authority_maps() ->
     teardown = next(item for item in flows if item["id"] == "MINIFILTER-TEARDOWN-001")
     assert wfp_flow["contract"] == "CONTRACT-09"
     assert cleanup["status"] == "SOURCE_E2_PASS; WINDOWS_NOT_PROVEN"
-    assert teardown["status"] == "STOP_THE_LINE_OPEN_ISSUE_50"
+    assert teardown["status"] == "PORT_API_FIXED_E2; WINDOWS_NOT_PROVEN"
+    assert "remove=true, which waits for in-flight process callbacks" in teardown["description"].lower()
     contracts = {item["id"] for item in _json("CONTRACT_MAP.json")["contracts"]}
     assert {"CONTRACT-09", "CONTRACT-10"} <= contracts
 
@@ -430,3 +431,24 @@ def test_kernel_driver_census_matches_current_build_flow_and_authority_maps() ->
     plane_a = next(item for item in authority["planes"] if item["id"] == "PLANE-A")
     authority_ids = {item["id"] for item in plane_a["components"]}
     assert {"WFP_KERNEL_DRIVER", "MINIFILTER_DRIVER"} <= authority_ids
+
+
+def test_minifilter_disconnect_closes_client_port_with_filter_manager_api() -> None:
+    comm = (REPO / "drivers/minifilter/aegis_minifilter_comm.c").read_text(
+        encoding="utf-8", errors="ignore"
+    )
+    disconnect_start = comm.index("VOID AegisFilterDisconnectNotify(")
+    setup_start = comm.index("NTSTATUS AegisFilterConnect(", disconnect_start)
+    callback = comm[disconnect_start:setup_start]
+    cleanup_start = comm.index("VOID AegisFilterDisconnect(void)")
+    cleanup = comm[cleanup_start:]
+    driver = (REPO / "drivers/minifilter/aegis_minifilter.c").read_text(
+        encoding="utf-8", errors="ignore"
+    )
+    unload_start = driver.rindex("NTSTATUS AegisFilterUnload(")
+    unload = driver[unload_start:]
+
+    assert "FltCloseClientPort(g_FilterHandle, &g_ClientPort)" in callback
+    assert "FltCloseCommunicationPort(g_ClientPort)" not in comm
+    assert "FltCloseCommunicationPort(g_ServerPort)" in cleanup
+    assert unload.index("PsSetCreateProcessNotifyRoutineEx(AegisProcessCallback, TRUE)") < unload.index("FltUnregisterFilter(g_FilterHandle)") < unload.index("AegisRingDestroy()")

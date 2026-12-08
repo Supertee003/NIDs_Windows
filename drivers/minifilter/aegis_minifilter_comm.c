@@ -218,7 +218,11 @@ VOID AegisFilterDisconnectNotify(PVOID connectionCookie)
 {
     UNREFERENCED_PARAMETER(connectionCookie);
     DbgPrint("[AEGIS MF] Client disconnected\n");
-    g_ClientPort = NULL;
+    /* Filter Manager calls this on user disconnect and before filter unload.
+     * Close the connection endpoint here; the server port has a different
+     * handle and is closed by AegisFilterDisconnect below. */
+    if (g_ClientPort && g_FilterHandle)
+        FltCloseClientPort(g_FilterHandle, &g_ClientPort);
 }
 
 /* ================================================================
@@ -264,10 +268,6 @@ NTSTATUS AegisFilterConnect(PFLT_PORT* serverPort, PFLT_PORT* clientPort)
 
 VOID AegisFilterDisconnect(void)
 {
-    if (g_ClientPort) {
-        FltCloseCommunicationPort(g_ClientPort);
-        g_ClientPort = NULL;
-    }
     if (g_ServerPort) {
         FltCloseCommunicationPort(g_ServerPort);
         g_ServerPort = NULL;
