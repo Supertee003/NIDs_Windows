@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:27:34.611360+00:00",
+  "generated_at": "2026-12-08T20:28:16.434463+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4741,
@@ -4878,7 +4878,7 @@
       "path": "docs/PHASE-1-CLOSEOUT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7433
+      "size": 7763
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -6156,7 +6156,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9626
+      "size": 9745
     },
     {
       "path": "pytest.ini",
