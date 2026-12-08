@@ -109,7 +109,7 @@ UINT8 g_BlockedProtocol = 0;
 /* Receipt-owned proof filters this driver currently has installed. The key
  * is derived from (direction, tuple), so a repeated block finds its entry
  * without a provider lookup and returns the same filter id. The table is
- * rebuilt from the provider on driver start (persistent filters survive). */
+ * cleared on driver start (persistent filters survive service/driver crashes). */
 typedef struct _AEGIS_PROOF_ENTRY {
     GUID   key;
     UINT64 filterId;
@@ -423,8 +423,8 @@ static NTSTATUS AegisWfpEnumProofFilters(AEGIS_PROOF_ENUM_CB callback,
     return result;
 }
 
-static NTSTATUS AegisWfpRecoverProofFilter(const FWPM_FILTER0 *filter,
-                                           PVOID context)
+static NTSTATUS AegisWfpDiscardStaleProofFilter(const FWPM_FILTER0 *filter,
+                                                PVOID context)
 {
     NTSTATUS status;
 
@@ -432,29 +432,21 @@ static NTSTATUS AegisWfpRecoverProofFilter(const FWPM_FILTER0 *filter,
     if (filter->filterId == 0) {
         return STATUS_SUCCESS;
     }
-    /* A persistent provider without an auto-start service can have all of its
-     * filters disabled by BFE at boot. A disabled filter must never be
-     * recovered as an active block: delete it while the provider is ours, so
-     * the next block request mints a fresh enabled filter. */
-    if ((filter->flags & FWPM_FILTER_FLAG_DISABLED) != 0) {
+    /* Product scope is detection-only: a persistent block must never survive
+     * a driver/process restart or be adopted as active state. Delete provider-
+     * owned block filters whether BFE left them enabled or disabled. */
+    if (filter->action.type == FWP_ACTION_BLOCK) {
         status = FwpmFilterDeleteById0(g_WfpEngineHandle, filter->filterId);
         if (NT_SUCCESS(status) || AegisWfpFilterNotFound(status)) {
-            DbgPrint("[AEGIS WFP] removed disabled proof filter id=%llu\n",
+            DbgPrint("[AEGIS WFP] removed stale block proof filter id=%llu\n",
                      filter->filterId);
             return STATUS_SUCCESS;
         }
-        DbgPrint("[AEGIS WFP] disabled proof filter id=%llu delete failed: 0x%08X\n",
+        DbgPrint("[AEGIS WFP] stale block proof filter id=%llu delete failed: 0x%08X\n",
                  filter->filterId, status);
         return status;
     }
-    if (filter->action.type != FWP_ACTION_BLOCK) {
-        return STATUS_SUCCESS;
-    }
-    if (!AegisWfpRecordProof(&filter->filterKey, filter->filterId)) {
-        DbgPrint("[AEGIS WFP] proof recovery table full; id=%llu untracked\n",
-                 filter->filterId);
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
+    /* No other persisted provider filter is consumed by this driver. */
     return STATUS_SUCCESS;
 }
 
@@ -549,13 +541,12 @@ NTSTATUS AegisWfpPrepareProofProvider(void)
         DbgPrint("[AEGIS WFP] legacy proof cleanup failed: 0x%08X\n", status);
         goto done;
     }
-    status = AegisWfpEnumProofFilters(AegisWfpRecoverProofFilter, NULL);
+    status = AegisWfpEnumProofFilters(AegisWfpDiscardStaleProofFilter, NULL);
     if (!NT_SUCCESS(status)) {
-        DbgPrint("[AEGIS WFP] proof recovery failed: 0x%08X\n", status);
+        DbgPrint("[AEGIS WFP] stale proof filter cleanup failed: 0x%08X\n", status);
         goto done;
     }
-    DbgPrint("[AEGIS WFP] proof provider ready; %lu persistent filter(s) recovered\n",
-             g_ProofEntryCount);
+    DbgPrint("[AEGIS WFP] proof provider ready; stale block filters cleared\n");
 
 done:
     AegisWfpReleaseProofLock();

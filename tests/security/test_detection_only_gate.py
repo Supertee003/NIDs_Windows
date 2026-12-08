@@ -81,3 +81,19 @@ def test_baseline_entries_state_why_they_are_allowed() -> None:
     thin = [e["path"] for e in data["allowed"] if not e.get("reason")]
     assert not thin, f"allowlist entries without a reason: {thin}"
     assert len(data["tokens"]) >= 3, "the scan must cover block action, IOCTL and symbol"
+
+
+def test_wfp_startup_discards_persistent_block_filters_instead_of_adopting_them() -> None:
+    source = (ROOT / "drivers" / "wfp_callout" / "aegis_wfp.c").read_text(
+        encoding="utf-8", errors="ignore"
+    )
+    startup = source[source.index("NTSTATUS AegisWfpPrepareProofProvider(void)"):]
+    callback_start = source.index("static NTSTATUS AegisWfpDiscardStaleProofFilter(")
+    callback_end = source.index("typedef struct _AEGIS_PROOF_SNAPSHOT", callback_start)
+    callback = source[callback_start:callback_end]
+
+    assert "AegisWfpEnumProofFilters(AegisWfpDiscardStaleProofFilter, NULL)" in startup
+    assert "filter->action.type == FWP_ACTION_BLOCK" in callback
+    assert "FwpmFilterDeleteById0(g_WfpEngineHandle, filter->filterId)" in callback
+    assert "AegisWfpRecordProof(" not in callback
+    assert "whether BFE left them enabled or disabled" in callback
