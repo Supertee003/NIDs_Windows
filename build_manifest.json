@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 23280,
-      "sha256": "d03ec648c350a7913b5d33da3d42a6daa8dcc05164c48e94707f8f01631f75cd",
+      "sha256": "4048b3b85a80a68ed84afc1e9eae8bdf8b8321385f4764b7e766d2d0dbf8132c",
       "language": "json"
     },
     {
@@ -3794,8 +3794,8 @@
     },
     {
       "path": "tools/aegisctl/api/control_api.py",
-      "size": 72692,
-      "sha256": "935c43e8229f8fa878d746df4a0d9113a6b9b413f69a15d2b2d500e22277ee55",
+      "size": 73731,
+      "sha256": "9f795522137ba541ebcec1e187f79b94c893f618c4bacdf6ddf162af977bd81d",
       "language": "python/cython"
     },
     {
