@@ -13184,30 +13184,32 @@
     },
     {
       "id": "CTRL-PIPE-ABSENT-FASTFAIL-001-E2-20261208",
-      "head_sha": "8dae222",
+      "head_sha": "3bcd709",
       "timestamp": "2026-12-08",
       "level": "E2",
       "flow_id": "CTRL-API-001, CI-GREEN",
       "component": "tools/aegisctl/api/control_api.py (_query_daemon, _query_daemon_retry)",
       "title": "aegisctl stops retrying a control pipe that does not exist, so status is unavailable instead of hung",
-      "description": "Host Regression on the 5d6323f push failed 8 test_aegisctl status/dashboard tests with 'status --json should exit 0, got -1; TIMEOUT after 10s'. _query_daemon_retry backs off 0.05..0.8 s over 7 attempts (~2.35 s) per call to ride out another client holding the single pipe instance, and cmd_status makes several calls (system.status, system.health, health). On the Linux runner _query_daemon returns None immediately, so every call paid the full backoff for a daemon that cannot exist on that platform. The CreateFileW error is now recorded, and the loop returns immediately on ERROR_FILE_NOT_FOUND/ERROR_PATH_NOT_FOUND (pipe absent, not busy) and on non-Windows. Contention backoff is unchanged, so a pipe held by a full-ring verify still gets its retries.",
+      "description": "Host Regression on the 5d6323f push failed 8 test_aegisctl status/dashboard tests with 'status --json should exit 0, got -1; TIMEOUT after 10s'. _query_daemon_retry backs off 0.05..0.8 s over 7 attempts (~2.35 s) per call to ride out another client holding the single pipe instance, and cmd_status makes several calls (system.status, system.health, health). On the Linux runner _query_daemon returns None immediately, so every call paid the full backoff for a daemon that cannot exist on that platform. Absence is now distinguished from contention by the transport result of the same attempt: _query_daemon records the CreateFileW error and advances a probe sequence, and the retry loop returns immediately only when this attempt actually reached the transport and found ERROR_FILE_NOT_FOUND/ERROR_PATH_NOT_FOUND (or ran on a platform with no transport). The first attempt at this fix keyed the shortcut on os.name inside the loop, which also disarmed the monkeypatched retry-contract tests (1 attempt instead of 7) and failed Python Control Plane Tests on d0d7f7c; that was corrected in 3bcd709 and the distinction is now pinned by a test.",
       "files_verified": [
         "tools/aegisctl/api/control_api.py",
         "tests/runtime/test_aegisctl.py"
       ],
       "tests": [
-        "nonexistent pipe: _query_daemon_retry('system.status') -> None in 0.021 s (was ~2.35 s), pipe_error=2",
-        "python -m pytest tests\\runtime\\test_aegisctl.py -> 50 passed (was 8 failed under CI conditions)",
-        "aegisctl status against the live daemon -> 0.764 s, State RUNNING",
+        "nonexistent pipe: _query_daemon_retry('system.status') -> None in 0.022 s (was ~2.35 s), pipe_error=2",
+        "live daemon: _query_daemon_retry('system.status') -> data in 0.021 s",
+        "python -m pytest tests\\tools\\test_control_retry.py tests\\runtime\\test_aegisctl.py -> 58 passed",
+        "new test: absent pipe -> 1 transport call; ERROR_PIPE_BUSY -> 7 calls (sleep patched out)",
         "GitHub Host Regression on 8dae222 -> success"
       ],
       "actual": [
-        "control_api.py records ctypes.get_last_error() when CreateFileW fails and skips the backoff for ERROR_FILE_NOT_FOUND (2) / ERROR_PATH_NOT_FOUND (3)",
-        "tests/runtime/test_aegisctl.py 50/50 locally, including test_incidents_top_groups_rules which had failed earlier under pipe contention",
+        "control_api.py records ctypes.get_last_error() when CreateFileW fails, advances _PIPE_PROBE_SEQ per real attempt, and skips the backoff only for an absent pipe",
+        "tests/tools/test_control_retry.py pins both halves: absence fails after 1 call, ERROR_PIPE_BUSY keeps all 7 calls",
+        "tests/runtime/test_aegisctl.py 50/50 locally (it had failed test_incidents_top_groups_rules under pipe contention)",
         "Host Regression (Phase T+K) run 48033954364 on 8dae222 completed success"
       ],
       "result": "PASS_E2",
-      "limitations": "The CI proof is one green run of the runtime contract job; aegisctl's other callers were not re-timed. The change makes absence fast only; it does not add daemon-side multi-instance, so a pipe held by a long verify still waits (documented GAP-015).",
+      "limitations": "The Windows-side fast path is proven against a nonexistent pipe on this host and by unit tests; the Linux runner proof is the green Host Regression runtime-contract job plus the corrected retry tests. The change makes absence fast only; it does not add daemon-side multi-instance, so a pipe held by a long verify still waits (documented GAP-015). The first version of this fix broke two retry-contract tests in CI and that failure is recorded here rather than rewritten.",
       "evidence_artifact": "tools/aegisctl/api/control_api.py"
     }
   ],

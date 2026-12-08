@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T10:06:45.161779+00:00",
+  "generated_at": "2026-12-08T10:09:01.907697+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4693,
@@ -5526,7 +5526,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1837334
+      "size": 1838163
     },
     {
       "path": "FLOW_MAP.json",
@@ -27168,7 +27168,7 @@
       "path": "tests/tools/test_control_retry.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4767
+      "size": 6020
     },
     {
       "path": "tests/tools/test_foreign_toolchains.py",
@@ -27516,7 +27516,7 @@
       "path": "tools/aegisctl/api/control_api.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 73731
+      "size": 74153
     },
     {
       "path": "tools/aegisctl/client.py",
