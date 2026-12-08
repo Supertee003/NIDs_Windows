@@ -1,5 +1,5 @@
 {
-  "head_sha": "a03cc3f8f059537f259283471452b2fa59eecd34",
+  "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
@@ -13276,6 +13276,34 @@
       "result": "PASS_E2",
       "limitations": "The .pyd files are gitignored local build state, not tracked artifacts: a clean checkout still skips until it runs the same build_ext command. The measured speedup is one host, one payload and one rule set; it is not a performance gate. This records a local skip-to-result conversion, not an E3+ claim.",
       "evidence_artifact": "brain/cython/setup.py"
+    },
+    {
+      "id": "EVENT-IDENTITY-001-E2-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Runtime-scoped event identity from Zig queue admission through forensic and operator projections",
+      "level": "E2",
+      "component": "zig event queue -> event processor -> alert/evidence/forensic export -> aegisctl and dashboards",
+      "flow_id": "EVENT-IDENTITY-001",
+      "description": "Zig queue admission assigns a single runtime-local event ID and preserves the producer number separately; a random per-process runtime namespace qualifies persistent identifiers. Focused verification: zig build test PASS; Python CLI/alert/dashboard tests 56/56 PASS; cargo check passes for Mouth and native dashboard. Wire ABI unchanged. No host installation or soak qualification claimed.",
+      "evidence_artifact": "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md",
+      "files_verified": [
+        "src/core/runtime_identity.zig",
+        "src/pipeline/event_queue.zig",
+        "src/pipeline/event_processor.zig",
+        "src/forensic/alert_log.zig",
+        "src/forensic/forensic_log.zig",
+        "src/control/handler_registry.zig",
+        "tools/aegisctl.py",
+        "tools/aegisctl/web_dashboard/app.py",
+        "aegis_dashboard/src/main.rs",
+        "mouth/windows_sec_monitor.rs",
+        "tests/tools/test_aegisctl_mark_fp.py",
+        "tests/tools/test_aegisctl_alerts.py",
+        "tests/tools/test_web_dashboard.py"
+      ],
+      "artifact_status": "present",
+      "notes": "Focused E2 and consumer compile checks only; issue #58 and release qualification remain open."
     }
   ],
   "known_gaps": [

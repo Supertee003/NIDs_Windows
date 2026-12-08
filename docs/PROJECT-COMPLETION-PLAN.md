@@ -6,6 +6,10 @@
 
 **Current disposition:** release is **NOT SHIPPABLE**. `release_signature` is OPEN for the current runtime; `soak_24h` is OPEN while the 2026-12-08 zero-loss/zero-shed window is IN_PROGRESS. The owner has directed that the final soak run only after source work, Windows qualification, packaging, signing and all other checks are complete. Preserve the currently armed run as evidence for its own artifact if its conditions remain valid; it does not replace the final soak for the eventual candidate. Follow [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) and [`PATH-TO-COMPLETE.md`](PATH-TO-COMPLETE.md) for the currently armed run’s exact conditions. This document is a plan, not evidence or permission to change the running host.
 
+## Current-head progress (2026-12-08)
+
+**Records/build source HEAD:** `f42a5365c83bf2540fb0e1f661a67619585e5a45`. `python tools/truth.py verify` = `TRUTH_VALID` after the runtime identity patch and map rebuild. `EVENT-IDENTITY-001` is implemented at focused E2: Zig queue assigns runtime event IDs; alert/evidence/forensic export and CLI/dashboard readers use the process-qualified key. `issue #58` remains open until wider source-to-operator integration evidence is gathered. The release remains **NOT SHIPPABLE**: `release_signature` and `soak_24h` are still open, and final soak remains the last stage. Five pre-existing user edits remain outside this patch.
+
 ## 1. What “complete” means
 
 Completion means the declared product scope works as one coherent, observable Windows detection system; every production and support component has an explicit role and dependency; the main event and operator flows cross their real boundaries; each claim has evidence at the right level; and no unresolved stop-the-line issue, stale map, undocumented authority or release gate is hidden.

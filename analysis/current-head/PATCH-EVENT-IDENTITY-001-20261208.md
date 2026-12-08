@@ -24,7 +24,7 @@
 
 ## Completion record
 
-**FINAL HEAD:** pending source commit (build-source candidate after commit)
+**FINAL HEAD:** `f42a5365c83bf2540fb0e1f661a67619585e5a45` (also build source)
 **FILES CHANGED:** 35 files across Zig runtime, shared contracts, Rust operator views, Python CLI/dashboard/feedback, tests, ADR/context, and patch evidence.
 **OLD FLOW → NEW FLOW:** producer-owned number copied unchanged → Zig assigns runtime-local ID at queue admission and preserves producer number as `source_event_id`; persistent alert/evidence/forensic export carries the process `runtime_id` and readers key on the composite.
 **INVARIANT:** every accepted queue event receives a nonzero monotonic runtime ID; process namespace distinguishes restarts; wire layout remains unchanged.

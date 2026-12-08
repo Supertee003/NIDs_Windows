@@ -1,12 +1,12 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T10:32:54.483047+00:00",
+  "generated_at": "2026-12-08T13:02:20.253428+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4693,
+  "total_files": 4707,
   "by_role": {
-    "documentation": 707,
+    "documentation": 711,
     "build-config": 471,
-    "other": 34,
+    "other": 43,
     "lockfile": 6,
     "rust-build": 4,
     "source": 2490,
@@ -16,7 +16,7 @@
     "step-document": 2,
     "go-source": 8,
     "makefile": 1,
-    "production-source": 296,
+    "production-source": 297,
     "legacy-source": 33,
     "quarantined": 1
   },
@@ -90,6 +90,7 @@
     "src/core/performance_harness.zig",
     "src/core/priority_queue.zig",
     "src/core/real_ips_path.zig",
+    "src/core/runtime_identity.zig",
     "src/core/runtime_paths.zig",
     "src/core/rust_pep.zig",
     "src/daemon.zig",
@@ -447,6 +448,42 @@
     ".gitleaks.toml": {
       "class": "canonical-build",
       "role": "build-config"
+    },
+    ".pytest-tmp-event-identity/test_alert_feed_reads_local_fi0/alerts.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_fp_count_prints_advisory_0/fp_feedback.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_mark_fp_appends_one_valid0/fp_feedback.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_mark_fp_never_contacts_th0/fp_feedback.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_mark_fp_postcondition_pro0/fp_feedback.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_reason_is_bounded_and_con0/fp_feedback.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_select_evidence_log_prefe0/new.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_select_evidence_log_prefe0/old.ndjson": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    ".pytest-tmp-event-identity/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
+      "class": "unclassified",
+      "role": "other"
     },
     "AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md": {
       "class": "canonical-docs",
@@ -1225,6 +1262,14 @@
       "role": "documentation"
     },
     "analysis/current-head/OWNER-RUN-HOST-PROOF-RUNBOOK-20261126.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -2848,6 +2893,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/adr/0016-runtime-event-identity.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/adr/ADR-CORE-LEGACY-CLASSIFICATION.md": {
       "class": "canonical-docs",
       "role": "architecture-decision"
@@ -3509,6 +3558,10 @@
       "role": "documentation"
     },
     "docs/portfolio/VERIFICATION_SUMMARY.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/PROJECT-COMPLETION-PLAN.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -16628,6 +16681,10 @@
       "class": "canonical-source",
       "role": "production-source"
     },
+    "src/core/runtime_identity.zig": {
+      "class": "canonical-source",
+      "role": "production-source"
+    },
     "src/core/runtime_paths.zig": {
       "class": "canonical-source",
       "role": "production-source"
@@ -19105,5 +19162,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "a03cc3f"
+  "source_commit": "f42a536"
 }
