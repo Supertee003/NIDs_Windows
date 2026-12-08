@@ -13854,6 +13854,31 @@
         "No C ABI, wire format, detector authority, or external schema changed.",
         "No host, service, driver, signing, release, or soak operation was performed."
       ]
+    },
+    {
+      "id": "OPERATOR-ROUTES-CENSUS-001-E1-20261209",
+      "head_sha": "d59ee22ef2c4cc387f0e631652e1e193395da54c",
+      "timestamp": "2026-12-09",
+      "title": "Enumerate every current Flask dashboard route and authority class",
+      "level": "E1",
+      "component": "Web dashboard routes and operator authorization surface",
+      "flow_id": "DASHBOARD-WEB-001",
+      "description": "AST inspection of the Flask app found 21 registered routes, including sensor binding, receipt, liveness/readiness and streaming routes that were not all represented in the human matrix. The matrix now inventories all routes and classifies GET projections versus role-gated POST mutations, with limits on what health and receipt views prove.",
+      "files_verified": [
+        "tools/aegisctl/web_dashboard/app.py",
+        "tools/aegisctl/web_dashboard/capabilities.py",
+        "docs/OPERATOR-SURFACE-MATRIX.md",
+        "FLOW_MAP.json"
+      ],
+      "tests": [
+        "Python AST source inspection enumerated all 21 Flask route decorators; no application import or host effect was performed."
+      ],
+      "result": "PASS_E1",
+      "evidence_artifact": "analysis/current-head/PATCH-OPERATOR-ROUTES-CENSUS-001-20261209.md",
+      "limitations": [
+        "Static route/source inspection only; no Windows browser or runtime qualification.",
+        "Authentication, permission, browser security and UI workflow behavior are not proven by route inventory."
+      ]
     }
   ],
   "known_gaps": [
@@ -20525,7 +20550,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 58,
+    "E1_count": 59,
     "E2_count": 215,
     "E3_count": 21,
     "E4_count": 6,

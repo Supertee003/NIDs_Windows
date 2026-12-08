@@ -1,6 +1,6 @@
 # Operator Surface Matrix
 
-**Scope:** current source/build truth `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83`. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
+**Scope:** current source/build truth `d59ee22ef2c4cc387f0e631652e1e193395da54c`. The route inventory below was checked against `tools/aegisctl/web_dashboard/app.py` at this source. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
 
 | Surface / view | User-visible data or action | API / command path | Runtime edge and authority | Freshness / failure behavior |
 |---|---|---|---|---|
@@ -11,6 +11,34 @@
 | Flask console: rules/policy/sensor controls | Reload, rule mutation, policy reload, sensor bind | POST `/api/rules/mutate`, `/api/rules/reload`, `/api/policy/reload`, `/api/sensor/bind` | Explicit mutating operator actions; delegated to `aegisctl` and subject to active control protocol authorization. No prevention/host-effect action is authorized | Success depends on the returned command result; rejected/unauthorized requests must remain failures |
 | Mouth DEFCON TUI | Core DEFCON, labeled log-derived fallback, own health status | `system.health` query on `\\.\pipe\aegis_control`; Mouth serves `\\.\pipe\aegis-mouth-health` | Optional Rust operator presenter; core query is read-only; no policy or enforcement authority | Bounded query (1,000 ms / 256 KiB); fallback only when labeled as log-derived; health dependency reports `UNREACHABLE` on failed probe |
 | Policy authoring UI/CLI (TypeScript) | Draft, compile, simulate and export policy bytes | `ts_policy` pure authoring/compiler flow | Offline artifact authoring; no direct runtime mutation or host effect | Exported artifact must be separately validated/loaded by Zig path; authoring success does not mean active runtime policy |
+
+
+## Flask endpoint census
+
+Every registered route in `tools/aegisctl/web_dashboard/app.py` is listed here. GET routes are projections or liveness/readiness checks. POST routes change local operator or runtime state and must remain capability/role gated. The web app binds to loopback; endpoint presence does not prove Windows authentication, browser security, or runtime integration.
+
+| Method | Route | Purpose | Authority / outcome |
+|---|---|---|---|
+| GET | `/` | Dashboard shell | Read-only presentation |
+| GET | `/api/snapshot` | Combined operator snapshot | Read-only; unavailable data must remain unknown/degraded |
+| GET | `/api/status` | Runtime status | Read-only control-plane projection |
+| GET | `/api/components` | Component state | Read-only; probe failures returned as unavailable |
+| GET | `/api/sensor` | Sensor binding and source state | Read-only |
+| POST | `/api/sensor/bind` | Bind selected sensor | Mutating operator action; role/capability gated |
+| GET | `/api/capabilities` | Advertised actions and roles | Read-only capability projection |
+| GET | `/api/session` | Session/role projection | Read-only; not an authentication proof |
+| GET | `/api/kernel` | Kernel sensor and record view | Read-only evidence projection |
+| GET | `/api/incidents` | Incident view | Read-only |
+| GET | `/api/receipt` | Enforcement/evidence receipt view | Read-only; only verified receipt states may be presented as confirmed |
+| GET | `/api/evidence` | Event/evidence records | Read-only; bounded projection |
+| GET | `/api/integrity` | Forensic integrity view | Read-only; reports verification outcome |
+| POST | `/api/rules/mutate` | Add/update/delete rule operation | Mutating; role/capability gated and subject to detection-only scope |
+| POST | `/api/rules/reload` | Reload active rules | Mutating runtime operation; role/capability gated |
+| POST | `/api/policy/reload` | Reload policy evidence configuration | Mutating runtime operation; role/capability gated; no host effects |
+| GET | `/rules` | Rule configuration view | Read-only |
+| GET | `/stream` | Event stream | Read-only stream; client disconnect/stream failure is not evidence of health |
+| GET | `/health` | Web process liveness | Liveness only; does not imply daemon readiness |
+| GET | `/health/check` | Dependency health | Reports dependency availability; failure is not healthy |
 
 ## Census limits and open proof
 

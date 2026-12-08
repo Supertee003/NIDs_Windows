@@ -1,6 +1,6 @@
 # AEGIS Command Control Center
 
-**Current source:** `tools/aegisctl/console.py`, build source `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83`. This page describes the implemented `aegisctl console` menu. Product authority is detection-only: no console screen or component can authorize a production host effect. Mouth is an optional DEFCON/health presenter, not the Rust PEP or a WFP enforcement panel.
+**Current source:** `tools/aegisctl/console.py`, build source `d59ee22ef2c4cc387f0e631652e1e193395da54c`. This page describes the implemented `aegisctl console` menu. Product authority is detection-only: no console screen or component can authorize a production host effect. Mouth is an optional DEFCON/health presenter, not the Rust PEP or a WFP enforcement panel.
 
 ## Open the menu
 
