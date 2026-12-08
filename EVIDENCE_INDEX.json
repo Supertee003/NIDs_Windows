@@ -13954,6 +13954,37 @@
         "No runtime code changed; implementation is gated on Phase 1 completion.",
         "Does not establish or imply E2, E5, or release readiness."
       ]
+    },
+    {
+      "id": "OPERATOR-FLOW-EDGE-CONTRACT-001-E1-20261209",
+      "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
+      "timestamp": "2026-12-09",
+      "title": "Correct dashboard flow paths and attach boundary contracts",
+      "level": "E1",
+      "component": "Flask dashboard -> aegisctl/AegisClient -> Zig control plane",
+      "flow_id": "CONTROL-001; DASHBOARD-WEB-001",
+      "description": "Static comparison of FLOW_MAP with app.py, capabilities.py, AegisClient, and CLI dispatch found direct control-pipe reads, selected fixed-argv CLI subprocesses, and local-file projections. The map now records those paths separately, adds unfrozen CONTRACT-13 for the observed dashboard HTTP/CLI boundary, and pins CONTRACT-04 on CONTROL-001's pipe transport step. This also corrects the claim that capability metadata is itself authorization.",
+      "files_verified": [
+        "FLOW_MAP.json",
+        "CONTRACT_MAP.json",
+        "docs/runtime/DASHBOARD_HTTP_CONTRACT.md",
+        "tools/aegisctl/web_dashboard/app.py",
+        "tools/aegisctl/web_dashboard/capabilities.py",
+        "tools/aegisctl/client.py",
+        "tools/aegisctl/api/control_api.py",
+        "src/platform/win32_pipe.zig"
+      ],
+      "tests": [
+        "Static JSON parse and adjacent-edge contract resolution audit; no runtime/browser request performed."
+      ],
+      "result": "PASS_E1",
+      "finding": "Source/map mismatch recorded and corrected; STOP-THE-LINE issue #66 tracks this reconciliation. CSRF candidate issue #65 remains open.",
+      "evidence_artifact": "analysis/current-head/OPERATOR-FLOW-EDGE-CONTRACT-001-E1-20261209.md",
+      "limitations": [
+        "No E2 contract regression, HTTP test, browser test, exploitability proof, or Windows qualification.",
+        "CONTRACT-13 is an observed unfrozen contract and expressly records the open CSRF limitation.",
+        "Does not claim Phase 1 completion or release readiness."
+      ]
     }
   ],
   "known_gaps": [
@@ -20625,7 +20656,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 61,
+    "E1_count": 62,
     "E2_count": 216,
     "E3_count": 21,
     "E4_count": 6,

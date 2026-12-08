@@ -225,7 +225,8 @@
           "output": "PipeMessage",
           "file": "src/platform/win32_pipe.zig",
           "boundary": "Control Protocol",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-04"
         },
         {
           "step": 3,
@@ -1129,13 +1130,13 @@
     },
     {
       "id": "DASHBOARD-WEB-001",
-      "name": "Loopback web dashboard read and capability-gated command path",
+      "name": "Loopback web dashboard projections and operator dispatch",
       "type": "operator_control_surface",
       "plane": "PLANE-E -> PLANE-B",
       "status": "OPTIONAL_LOCAL_OPERATOR_CONSOLE",
-      "description": "Flask serves loopback routes, delegates operations through a capability registry and canonical aegisctl command path, and leaves runtime authorization with Zig. Read endpoints and mutating POST routes have distinct capability/role labels.",
-      "boundary": "127.0.0.1 HTTP -> capabilities -> aegisctl -> CONTRACT-04",
-      "contract": "CONTRACT-04",
+      "description": "Flask serves loopback routes. GET projections may use the protected AegisClient control pipe, local log/config reads, or selected CLI probes. Selected mutations spawn aegisctl with fixed argv; sensor.bind uses AegisClient directly. The capability registry advertises command/role metadata; route elevation checks and Zig control authorization are distinct. No browser-origin/CSRF protection is claimed (issue #65).",
+      "boundary": "Browser HTTP -> Flask routes -> local projection and/or aegisctl subprocess (CONTRACT-13); protected control-pipe requests -> Zig (CONTRACT-04)",
+      "contract": "CONTRACT-13",
       "layers": [
         {
           "step": 1,
@@ -1143,20 +1144,23 @@
           "plane": "PLANE-E",
           "owner": "Flask dashboard",
           "component": "web_dashboard",
-          "input": "GET read route or POST capability action",
-          "output": "validated route/capability request",
-          "file": "tools/aegisctl/web_dashboard/app.py"
+          "input": "GET projection route or POST route action",
+          "output": "matched Flask route and route-specific request body",
+          "file": "tools/aegisctl/web_dashboard/app.py",
+          "contract": "CONTRACT-13",
+          "note": "Routes distinguish GET projections and POST commands, but no Origin/CSRF/strict JSON guard is claimed; see issue #65."
         },
         {
           "step": 2,
-          "name": "Capability policy and command dispatch",
+          "name": "Route-specific CLI dispatch and role metadata",
           "plane": "PLANE-E",
           "owner": "Capability registry and canonical CLI",
           "component": "aegisctl",
-          "input": "registered capability ID",
-          "output": "read-only or explicitly mutating aegisctl command",
-          "file": "tools/aegisctl/web_dashboard/capabilities.py",
-          "note": "Registry labels the command/role; it does not create authority beyond the CLI/runtime."
+          "input": "selected route handler and fixed command argv",
+          "output": "bounded subprocess result; capability metadata separately advertises command/role labels",
+          "file": "tools/aegisctl.py",
+          "contract": "CONTRACT-13",
+          "note": "The Flask app starts this CLI with fixed argv. `capabilities.py` publishes metadata; `_admin_gate` checks process elevation. Neither authenticates browser origin. Some reads and sensor.bind call AegisClient directly rather than spawning CLI."
         },
         {
           "step": 3,

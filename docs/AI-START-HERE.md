@@ -1,6 +1,6 @@
 # AI contributor start page
 
-**Current snapshot:** records HEAD `29e8375fa6abea4186e4d2f5dc96b09b6832702c`; build source `8396bf01c312378a717000d891c989d40b4594ef`. Verify locally with `git rev-parse HEAD`, `git status --short`, and `python tools/truth.py verify` before making changes.
+**Initial reconciliation baseline:** records HEAD `29e8375fa6abea4186e4d2f5dc96b09b6832702c`; build source `8396bf01c312378a717000d891c989d40b4594ef`. Records-only commits have advanced since that baseline. Always read the live records HEAD with `git rev-parse HEAD`; verify source/maps with `python tools/truth.py verify` before making changes.
 
 ## Read in this order
 

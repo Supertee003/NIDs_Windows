@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:10:53.142838+00:00",
+  "generated_at": "2026-12-08T20:22:08.983280+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4737,
+  "total_files": 4739,
   "by_role": {
-    "documentation": 748,
+    "documentation": 750,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -1194,6 +1194,10 @@
       "role": "documentation"
     },
     "analysis/current-head/OPERATOR-001-PATCH.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/OPERATOR-FLOW-EDGE-CONTRACT-001-E1-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -3782,6 +3786,10 @@
       "role": "documentation"
     },
     "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/runtime/DASHBOARD_HTTP_CONTRACT.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

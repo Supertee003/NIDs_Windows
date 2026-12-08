@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:10:53.135720+00:00",
+  "generated_at": "2026-12-08T20:22:08.976894+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4737,
+  "total_files": 4739,
   "by_class": {
-    "canonical-docs": 763,
+    "canonical-docs": 765,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1309,6 +1309,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 6994
+    },
+    {
+      "path": "analysis/current-head/OPERATOR-FLOW-EDGE-CONTRACT-001-E1-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3064
     },
     {
       "path": "analysis/current-head/OWNER-DECISION-20261119.md",
@@ -3792,7 +3798,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 25016
+      "size": 26591
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -4146,7 +4152,7 @@
       "path": "docs/AI-START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4270
+      "size": 4358
     },
     {
       "path": "docs/architecture/ADR-RUNTIME-CONVERGENCE.md",
@@ -4824,7 +4830,7 @@
       "path": "docs/OPERATOR-SURFACE-MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6391
+      "size": 6639
     },
     {
       "path": "docs/OPERATOR_COMMAND_MAP.md",
@@ -4866,7 +4872,7 @@
       "path": "docs/PHASE-1-CLOSEOUT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6623
+      "size": 7136
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -5191,6 +5197,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 4577
+    },
+    {
+      "path": "docs/runtime/DASHBOARD_HTTP_CONTRACT.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3124
     },
     {
       "path": "docs/runtime/HEALTH_MODEL.md",
@@ -5742,13 +5754,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1885945
+      "size": 1887934
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64768
+      "size": 65492
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5850,7 +5862,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 761338
+      "size": 761673
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6150,7 +6162,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 612408
+      "size": 612675
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

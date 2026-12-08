@@ -366,6 +366,29 @@
         "C compiler build not performed in the current environment",
         "No executable cross-language ABI harness or Windows E5 qualification"
       ]
+    },
+    {
+      "id": "CONTRACT-13",
+      "name": "Flask Dashboard HTTP and CLI Dispatch Boundary",
+      "file": "docs/runtime/DASHBOARD_HTTP_CONTRACT.md",
+      "implementation": "tools/aegisctl/web_dashboard/app.py; tools/aegisctl/web_dashboard/capabilities.py; tools/aegisctl/client.py",
+      "producer": "Browser and Flask dashboard routes",
+      "consumer": "Flask projections, aegisctl subprocess, or protected AegisClient control-pipe query",
+      "schema": "Observed route methods/paths from the operator surface matrix; route-specific JSON/HTML/SSE responses; fixed argv subprocess result {ok, exit, cli, stdout, stderr} or {ok, error}; sensor.bind uses the control protocol directly.",
+      "version": "1 observed source contract; unfrozen pending browser-security remediation",
+      "languages": [
+        "Browser JavaScript",
+        "Python"
+      ],
+      "cross_language": true,
+      "frozen": false,
+      "authority": "Presentation and operator dispatch only; AegisClient/CONTRACT-04 and Zig retain runtime authorization. Elevation check is not browser-origin authentication.",
+      "known_limits": [
+        "No source-visible Origin/Referer, CSRF token, Sec-Fetch-Site, or strict JSON content-type guard on all mutations; tracked by issue #65",
+        "Capabilities endpoint advertises command/role metadata and is not an authentication mechanism",
+        "Selected local projections read log/config state separately from daemon-authoritative responses",
+        "No browser or Windows workflow qualification"
+      ]
     }
   ],
   "supplementary_contracts": [
