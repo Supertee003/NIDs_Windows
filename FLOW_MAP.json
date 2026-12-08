@@ -49,7 +49,8 @@
           "producer_identity_file": "nose/producer_identity.go",
           "ingress_guard_file": "src/capture/producer_identity.zig",
           "boundary": "Windows named pipe \\\\.\\pipe\\aegis_nose only; no TCP fallback is implemented (P4-RUNTIME-TRUTH: nose/pipe_writer.go dials via os.OpenFile only)",
-          "note": "S3: Go issues a durable per-interface generation plus dedicated capture_sequence in the v3 envelope; Zig validates the tuple, rejects exact replay/regression, and counts identity drops. Identity is evidence only and never authorizes enforcement."
+          "note": "S3: Go issues a durable per-interface generation plus dedicated capture_sequence in the v3 envelope; Zig validates the tuple, rejects exact replay/regression, and counts identity drops. Identity is evidence only and never authorizes enforcement. Boundary contract covers both CanonicalEvent wire schema and the length-prefixed Go-to-Zig transport; this is not a C ABI.",
+          "contract": "CONTRACT-01"
         },
         {
           "step": 4,
@@ -125,7 +126,8 @@
           "input": "PEP decision + provider receipt",
           "output": "ActionResult; no production host effect",
           "file": "src/policy/action_dispatcher.zig",
-          "note": "Host effects remain out of scope in production; any lab effect requires a validated provider read-back receipt."
+          "note": "Host effects remain out of scope in production; any lab effect requires a validated provider read-back receipt. Return decision crosses the same Zig/Rust PEP ABI defined by CONTRACT-02.",
+          "contract": "CONTRACT-02"
         },
         {
           "step": 11,

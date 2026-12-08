@@ -130,6 +130,11 @@ def test_data_flow_is_production_detection_only_and_all_file_paths_exist() -> No
     assert "IDS Evidence Receipt" in data["name"]
     assert "enforcement" not in data["name"].lower()
     assert any("host effects" in layer.get("note", "").lower() for layer in data["layers"])
+    ingress = next(layer for layer in data["layers"] if layer["step"] == 3)
+    pep_return = next(layer for layer in data["layers"] if layer["step"] == 10)
+    assert ingress["contract"] == "CONTRACT-01"
+    assert "not a C ABI" in ingress["note"]
+    assert pep_return["contract"] == "CONTRACT-02"
 
     for flow in flow_map["flows"]:
         for layer in flow["layers"]:
