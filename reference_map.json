@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:47:56.259218+00:00",
+  "generated_at": "2026-12-08T17:56:12.382630+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4716,
+  "total_files": 4717,
   "by_role": {
-    "documentation": 728,
+    "documentation": 729,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1258,6 +1258,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-DASHBOARD-CENSUS-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-DOCS-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

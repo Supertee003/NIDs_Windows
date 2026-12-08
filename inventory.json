@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:47:56.252707+00:00",
+  "generated_at": "2026-12-08T17:56:12.376279+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4716,
+  "total_files": 4717,
   "by_class": {
-    "canonical-docs": 743,
+    "canonical-docs": 744,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1405,6 +1405,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3256
+    },
+    {
+      "path": "analysis/current-head/PATCH-DOCS-TRUTH-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2973
     },
     {
       "path": "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md",
@@ -3918,7 +3924,7 @@
       "path": "docs/AEGIS_NIDS_New_Roadmap_and_Production_Readiness.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 14406
+      "size": 14778
     },
     {
       "path": "docs/AEGIS_Operator_CLI.md",
@@ -3930,7 +3936,7 @@
       "path": "docs/AEGIS_Operator_Usage_Manual.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 21354
+      "size": 23183
     },
     {
       "path": "docs/AEGIS_Operator_UX_Specification.md",
@@ -3942,7 +3948,7 @@
       "path": "docs/AEGIS_Pro_Control_Center_Console.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6431
+      "size": 3610
     },
     {
       "path": "docs/AEGIS_PRODUCTION_HANDOFF_2026-09-22.md",
@@ -4890,7 +4896,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 22787
+      "size": 22922
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5178,13 +5184,13 @@
       "path": "docs/SPRINT_2_PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3376
+      "size": 3822
     },
     {
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7818
+      "size": 3891
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -5634,7 +5640,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1866087
+      "size": 1867771
     },
     {
       "path": "FLOW_MAP.json",
@@ -5742,7 +5748,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 757631
+      "size": 757810
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6036,13 +6042,13 @@
       "path": "README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 44082
+      "size": 44804
     },
     {
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 609447
+      "size": 609593
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -27072,7 +27078,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 15328
+      "size": 16802
     },
     {
       "path": "tests/security/test_network_test_scope.py",
