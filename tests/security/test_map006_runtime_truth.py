@@ -389,6 +389,21 @@ def test_typescript_policy_ir_is_an_optional_mirror_not_runtime_policy_input() -
     assert "Policy IR" not in pep_abi
 
 
+def test_cross_language_flow_edges_reference_their_declared_contracts() -> None:
+    flows = {item["id"]: item for item in _json("FLOW_MAP.json")["flows"]}
+    expectations = {
+        "FFI-001": {1: "CONTRACT-02", 2: "CONTRACT-02", 3: "CONTRACT-02"},
+        "FFI-003": {1: "CONTRACT-01", 2: "CONTRACT-01"},
+        "HOST-001": {2: "CONTRACT-10", 4: "CONTRACT-04"},
+        "BRIDGE-OPTIONAL-001": {1: "CONTRACT-06", 3: "CONTRACT-06"},
+        "POLICY-IR-OPTIONAL-001": {2: "CONTRACT-05"},
+    }
+    for flow_id, steps in expectations.items():
+        layers = {layer["step"]: layer for layer in flows[flow_id]["layers"]}
+        for step, contract_id in steps.items():
+            assert layers[step]["contract"] == contract_id
+
+
 def test_every_mapped_component_has_a_flow_reference_and_flow_refs_resolve() -> None:
     component_ids = {item["id"] for item in _json("SYSTEM_MAP.json")["components"]}
     flow_map = _json("FLOW_MAP.json")

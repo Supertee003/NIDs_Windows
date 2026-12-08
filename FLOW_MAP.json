@@ -484,7 +484,9 @@
           "input": "PepRequest struct (64 bytes)",
           "output": "FFI call to aegis_pep.dll",
           "file": "src/policy/pep_bindings.zig",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-02",
+          "note": "Boundary/representation is governed by CONTRACT-02."
         },
         {
           "step": 2,
@@ -494,7 +496,9 @@
           "input": "PepRequest (C ABI)",
           "output": "PepDecision",
           "file": "rust-src/lib.rs",
-          "component": "rust_pep"
+          "component": "rust_pep",
+          "contract": "CONTRACT-02",
+          "note": "Boundary/representation is governed by CONTRACT-02."
         },
         {
           "step": 3,
@@ -504,7 +508,9 @@
           "input": "PepResponse (24 bytes; not the 16-byte evidence-only PepAssessmentResponse)",
           "output": "PepDecision to Zig",
           "file": "src/policy/pep_bindings.zig",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-02",
+          "note": "Boundary/representation is governed by CONTRACT-02."
         }
       ]
     },
@@ -567,7 +573,9 @@
           "output": "Length-prefixed binary frame",
           "file": "nose/pipe_writer.go",
           "boundary": "\\\\.\\pipe\\aegis_nose",
-          "component": "go_nose"
+          "component": "go_nose",
+          "contract": "CONTRACT-01",
+          "note": "Boundary/representation is governed by CONTRACT-01."
         },
         {
           "step": 2,
@@ -577,7 +585,9 @@
           "input": "Length-prefixed binary frame",
           "output": "Validated CanonicalEvent in EventQueue",
           "file": "src/capture/nose_pipe_reader.zig",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-01",
+          "note": "Boundary/representation is governed by CONTRACT-01."
         }
       ]
     },
@@ -798,7 +808,9 @@
           "input": "Pulled kernel records",
           "output": "Canonical host events submitted to EventQueue",
           "file": "src/capture/minifilter_reader.zig",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-10",
+          "note": "Boundary/representation is governed by CONTRACT-10."
         },
         {
           "step": 3,
@@ -820,8 +832,9 @@
           "output": "DEGRADED health and labeled integrity counters",
           "file": "src/control/state_machine.zig",
           "api_file": "src/control/handler_registry.zig",
-          "note": "Cumulative loss counters remain visible for the daemon lifetime; no automatic enforcement or service stop.",
-          "component": "zig_core"
+          "note": "Cumulative loss counters remain visible for the daemon lifetime; no automatic enforcement or service stop. Boundary/representation is governed by CONTRACT-04.",
+          "component": "zig_core",
+          "contract": "CONTRACT-04"
         }
       ],
       "contract": "CONTRACT-10"
@@ -845,7 +858,9 @@
           "input": "selected runtime context and detection fields",
           "output": "packed Bridge Event v2 (76 bytes)",
           "file": "src/core/nids_analyze.zig",
-          "consumer_file": "src/core/bridge_init.zig"
+          "consumer_file": "src/core/bridge_init.zig",
+          "contract": "CONTRACT-06",
+          "note": "Boundary/representation is governed by CONTRACT-06."
         },
         {
           "step": 2,
@@ -867,7 +882,9 @@
           "input": "Bridge Event v2",
           "output": "advisory queue polling/production only",
           "file": "brain/cython/bridge_ipc.pyx",
-          "consumer_file": "bridge/aegis_bridge_ctypes.py"
+          "consumer_file": "bridge/aegis_bridge_ctypes.py",
+          "contract": "CONTRACT-06",
+          "note": "Boundary/representation is governed by CONTRACT-06."
         }
       ]
     },
@@ -1171,7 +1188,8 @@
           "input": "configs/policy_ir.json and optional policy_ir.sig.json",
           "output": "runtime-visible optional mirror input",
           "file": "src/daemon.zig",
-          "note": "There is no direct TS-to-daemon transport or automatic file write in the authoring library."
+          "note": "There is no direct TS-to-daemon transport or automatic file write in the authoring library. Boundary/representation is governed by CONTRACT-05.",
+          "contract": "CONTRACT-05"
         },
         {
           "step": 3,
