@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:18:18.543361+00:00",
+  "generated_at": "2026-12-08T17:23:51.168721+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4710,
+  "total_files": 4711,
   "by_class": {
-    "canonical-docs": 737,
+    "canonical-docs": 738,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1405,6 +1405,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3332
+    },
+    {
+      "path": "analysis/current-head/PATCH-SHIELD-TRUTH-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 4537
     },
     {
       "path": "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md",
@@ -4860,7 +4866,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 22068
+      "size": 22220
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5118,7 +5124,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3580
+      "size": 3609
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5604,7 +5610,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1859421
+      "size": 1861456
     },
     {
       "path": "FLOW_MAP.json",
@@ -5712,7 +5718,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 756681
+      "size": 756829
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5994,7 +6000,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 10231
     },
     {
       "path": "pytest.ini",
@@ -6012,7 +6018,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 608700
+      "size": 608815
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6126,7 +6132,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16483
+      "size": 16621
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -28275,5 +28281,5 @@
       "size": 624
     }
   ],
-  "source_commit": "057d199"
+  "source_commit": "6950fbe"
 }

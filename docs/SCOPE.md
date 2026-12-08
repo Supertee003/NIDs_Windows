@@ -47,7 +47,7 @@ lab evidence only; it does not describe production behavior.
 | Term | Meaning | Current value |
 |---|---|---|
 | Published release identity | Immutable `v1.1` / signed candidate `466a226` / build source `a53eda8` | SHIPPABLE, 6/6 gates PASS, `open=0` — **HISTORICAL relative to current source** |
-| Current repository build source | `057d199a72585ac929f6a39d7bbebe7dc565d70e` | **NOT REQUALIFIED / NOT SHIPPABLE**; Shield is support/load-only; `release_signature` and `soak_24h` OPEN; current-head Windows E5 NOT_PROVEN |
+| Current repository build source | `6950fbe07a27979c4cfb9fd1345e5cafacf72dd6` | **NOT REQUALIFIED / NOT SHIPPABLE**; Shield is support/load-only; `release_signature` and `soak_24h` OPEN; current-head Windows E5 NOT_PROVEN |
 | Active deployed soak candidate | `a03cc3f8f059537f259283471452b2fa59eecd34` | 2026-12-08 window IN_PROGRESS; evidence applies only to this deployed bundle, not the newer repository source |
 | Product scope | Detection-only / Observe-only | unchanged by either board |
 

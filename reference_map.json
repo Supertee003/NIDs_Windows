@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:18:18.550546+00:00",
+  "generated_at": "2026-12-08T17:23:51.174933+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4710,
+  "total_files": 4711,
   "by_role": {
-    "documentation": 722,
+    "documentation": 723,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1258,6 +1258,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-SHIELD-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19174,5 +19178,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "057d199"
+  "source_commit": "6950fbe"
 }

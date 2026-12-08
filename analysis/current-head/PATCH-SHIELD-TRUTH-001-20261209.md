@@ -3,7 +3,8 @@
 **PATCH-ID:** `SHIELD-TRUTH-001`
 **FLOW-ID:** `SHIELD-OPTIONAL-001`
 **Target HEAD:** `d843f7e5d05f7b7401cbf546e0a25952a8e4bd96`
-**Final source HEAD:** `057d199a72585ac929f6a39d7bbebe7dc565d70e`
+**Source code commit:** `057d199a72585ac929f6a39d7bbebe7dc565d70e`
+**Final source/build HEAD:** `6950fbe07a27979c4cfb9fd1345e5cafacf72dd6`
 **Disposition:** Shield remains optional SUPPORT; the daemon may load/probe the DLL, but the production flow does not consume screening verdicts.
 
 ## Patch transaction
@@ -41,11 +42,11 @@
 - `tests/security/test_map006_runtime_truth.py::test_shield_provider_load_is_not_reported_as_active_screening`
 - `tests/runtime/test_operator_contracts.py`
 - `shared/protocol/shield_screen_v1.md`
-- `python tools/rebuild_truth.py` regenerated current-source maps at `057d199`; initial verifier result was invalid only because this new untracked contract file had not yet been committed. The final committed rebaseline is recorded after the records commit.
+- `python tools/rebuild_truth.py` regenerated current-source maps and reported `TRUTH_VALID` at `6950fbe`. The source-code behavior fix is commit `057d199`; adding the shared Shield contract legitimately advances the source/build baseline under ADR-0008 because `shared/protocol/` is in the source inventory.
 
 ## Rollback
 
-Revert source commit `057d199` and the associated records-only rebaseline commit. Do not restore only one status field or one map; rollback the whole patch transaction together.
+Revert source commit `057d199` and the associated records-only commits `6950fbe` plus the evidence-summary rebaseline commit. Do not restore only one status field or one map; rollback the whole patch transaction together.
 
 ## Remaining risk and open blockers
 

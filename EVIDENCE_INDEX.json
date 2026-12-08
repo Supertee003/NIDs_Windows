@@ -1,5 +1,5 @@
 {
-  "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
+  "head_sha": "6950fbe07a27979c4cfb9fd1345e5cafacf72dd6",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
@@ -13497,7 +13497,7 @@
     },
     {
       "id": "SHIELD-TRUTH-001-E2-20261209",
-      "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
+      "head_sha": "6950fbe07a27979c4cfb9fd1345e5cafacf72dd6",
       "timestamp": "2026-12-09",
       "title": "Separate optional Shield DLL availability from production screening use",
       "level": "E2",
@@ -20202,7 +20202,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 202,
+    "E2_count": 203,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,
