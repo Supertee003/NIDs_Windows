@@ -53,6 +53,18 @@ pub var g_etw_classes = EtwClasses{};
 /// queue-full drops so operators can tell policy from overflow.
 pub var g_shed_overload: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
 
+/// Keep ETW provider families on their own bounded queue ingress lanes. The
+/// queue applies source quotas before the downstream rule layer is selected.
+fn sourceForEtwProvider(provider_guid: *const [16]u8) event.EventSource {
+    if (std.mem.eql(u8, provider_guid, &etw.KERNEL_REGISTRY_GUID.guid)) {
+        return .capture_registry;
+    }
+    if (std.mem.eql(u8, provider_guid, &etw.KERNEL_FILE_GUID.guid)) {
+        return .capture_fim;
+    }
+    return .capture_etw;
+}
+
 /// GAP-015 G4.1: first-write exemption. Storm shed must never blind a
 /// file the pipeline has never seen (new DLL drop amid a write storm is
 /// exactly the attacker-relevant case): the first sighting of a payload
@@ -508,7 +520,7 @@ fn flushDeleteAggregate(now_ms: i64) void {
     var buf: [512]u8 = undefined;
     const payload = g_delete_agg.formatDue(now_ms, &buf) orelse return;
     var ev = event.IpcEvent.init(.fim_change);
-    ev.source = .capture_etw;
+    ev.source = .capture_fim;
     ev.timestamp_ns = @intCast(std.time.nanoTimestamp());
     ev.event_id = diag.metrics.events_emitted.next();
     ev.setPayload(payload);
@@ -521,7 +533,7 @@ fn etwCallback(ctx: *anyopaque, rec: *const etw.EtwEventRecord, ext_data: []cons
     _ = ctx;
     flushDeleteAggregate(std.time.milliTimestamp());
     var ev = event.IpcEvent.init(.etw_process_create);
-    ev.source = .capture_etw;
+    ev.source = sourceForEtwProvider(&rec.provider_guid);
     ev.timestamp_ns = @intCast(rec.timestamp_ns);
     // Provider event_id is local to the ETW provider. Reserve a monotonic
     // AEGIS event identity separately for downstream trace/forensic joins.
@@ -1144,6 +1156,19 @@ test "ETW name-create dedupe env switch defaults on and only '0' disables" {
     // Typo-safety: any other value keeps the lane duplicate-suppressed only
     // under the same minifilter gate; it never *removes* a telemetry lane.
     try std.testing.expect(parseNameDedupeEnv("off"));
+}
+
+test "ETW providers use separate semantic ingress quotas" {
+    try std.testing.expectEqual(event.EventSource.capture_etw, sourceForEtwProvider(&etw.KERNEL_PROCESS_GUID.guid));
+    try std.testing.expectEqual(event.EventSource.capture_fim, sourceForEtwProvider(&etw.KERNEL_FILE_GUID.guid));
+    try std.testing.expectEqual(event.EventSource.capture_registry, sourceForEtwProvider(&etw.KERNEL_REGISTRY_GUID.guid));
+
+    while (queue.popEvent()) |_| {}
+    const registry = etw.EtwEventRecord{ .provider_guid = etw.KERNEL_REGISTRY_GUID.guid, .event_id = 5 };
+    etwCallback(undefined, &registry, "registry-value");
+    const queued = queue.popEvent().?;
+    try std.testing.expectEqual(event.EventKind.reg_change, queued.ev.kind);
+    try std.testing.expectEqual(event.EventSource.capture_registry, queued.ev.source);
 }
 
 test "GAP-015 G4.1 exemption passes first sighting, sheds repeats, respects bucket" {
