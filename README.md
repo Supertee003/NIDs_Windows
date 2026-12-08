@@ -35,12 +35,12 @@ subsystems report `RUNNING` and the console shows authoritative daemon data.*
 
 > **Current source vs published release.** The `v1.1` proof row above is the immutable published
 > release identity (`466a226` / `a53eda8`) and is HISTORICAL relative to current development. The
-> repository build source is `d59ee22` (records HEAD is shown by `git rev-parse HEAD`). Current
-> source work includes E2 ETW ABI/source-quota slices and prior Brain severity, WFP startup cleanup,
-> and minifilter client-port fixes. `zig build test` passes at `d59ee22`; this is not Windows E5.
+> repository build source is `8396bf0` (records HEAD is shown by `git rev-parse HEAD`). Current
+> source work includes E2 ETW ABI/source-quota/routed-lane pacing slices and prior Brain severity, WFP startup cleanup,
+> and minifilter client-port fixes. `zig build test` passes at `8396bf0`; this is not Windows E5.
 > Current-source Windows/driver qualification is NOT_PROVEN, `release_signature` and `soak_24h`
 > remain OPEN, and the release is NOT SHIPPABLE. The armed soak applies only to deployed candidate
-> `a03cc3f8f059537f259283471452b2fa59eecd34`; it does not qualify `d59ee22`. Previous `aa3b7b0`
+> `a03cc3f8f059537f259283471452b2fa59eecd34`; it does not qualify `8396bf0`. Previous `aa3b7b0`
 > E5/E6 results and its 5/6 board are historical at this source. See [current completion plan]
 > (docs/PROJECT-COMPLETION-PLAN.md) and [current status](release/release-status.json).
 
@@ -59,11 +59,11 @@ deliberately out of scope?" No implementation claim here implies a production ho
 
 | Area | Implemented | Verified | Production scope |
 |---|---|---|---|
-| Zig runtime / event pipeline | Yes | `zig build test` passes at `d59ee22` (E2); current-source Windows E5 NOT_PROVEN | Yes — runtime owner |
+| Zig runtime / event pipeline | Yes | `zig build test` passes at `8396bf0` (E2); current-source Windows E5 NOT_PROVEN | Yes — runtime owner |
 | Go Nose packet ingress | Yes | Existing build/host records are tied to earlier sources; current-source Windows E5 NOT_PROVEN | Yes — acquisition only |
 | C/C++ WFP / ETW / FIM / Registry adapters | Yes | Earlier observe-only host proofs are historical; current WDK build and Windows driver/ETW E5 NOT_PROVEN | Yes — telemetry evidence |
 | Detection rules (23) | Yes | Catalog and fixture evidence exist; live L4/R9006 and R2003 host proofs are historical at earlier sources; full current-source matrix NOT_PROVEN | Yes — detection only |
-| Correlation / forensics / evidence receipts | Yes | Current Zig unit suite passes at `d59ee22`; current-source Windows persistence/restart and operator-retrieval E5 NOT_PROVEN | Yes — evidence only |
+| Correlation / forensics / evidence receipts | Yes | Current Zig unit suite passes at `8396bf0`; current-source Windows persistence/restart and operator-retrieval E5 NOT_PROVEN | Yes — evidence only |
 | Release v1.1 | Yes | One Ed25519 signature over `SHA256SUMS`; 674/674 artifact hashes verified; 36.52 h soak PASS | Published, immutable |
 | Host blocking / WFP mutation / quarantine | Lab-only historical code | Lab qualification only | **Out of scope — not planned, not enabled** |
 
@@ -72,10 +72,10 @@ deliberately out of scope?" No implementation claim here implies a production ho
 - No production host enforcement; the system is detection-only and observe-only.
 - L7 inspection is limited by current packet visibility; TLS payloads are not plaintext-inspected.
 - TCP stream reassembly is implemented but has no production caller; do not claim session-level reassembly.
-- Detection rule live-validation coverage is partial: the 22/23 host-evaluable census and R2003 narrow E5 at `aa3b7b0` are historical relative to `d59ee22`; no full current-source matrix is proven.
-- Control IPC enforces nonce/replay in source; exact replay denial has narrow E5 at `aa3b7b0`, historical relative to `d59ee22`, and does not establish a full matrix proof.
+- Detection rule live-validation coverage is partial: the 22/23 host-evaluable census and R2003 narrow E5 at `aa3b7b0` are historical relative to `8396bf0`; no full current-source matrix is proven.
+- Control IPC enforces nonce/replay in source; exact replay denial has narrow E5 at `aa3b7b0`, historical relative to `8396bf0`, and does not establish a full matrix proof.
 - Windows compatibility evidence is limited to earlier tested configurations; no full current-source Windows/WFP E5 result is claimed.
-- The armed 24 h window is for deployed candidate `a03cc3f8f059537f259283471452b2fa59eecd34`, not current repository source `d59ee22`; it cannot close current-source release gates. Final soak remains the last qualification stage.
+- The armed 24 h window is for deployed candidate `a03cc3f8f059537f259283471452b2fa59eecd34`, not current repository source `8396bf0`; it cannot close current-source release gates. Final soak remains the last qualification stage.
 
 Full list with evidence boundaries: [Known limitations and open work](#known-limitations-and-open-work).
 Disposition of the remaining gaps — physical proof versus `CLOSED as documented gap`:
@@ -88,10 +88,10 @@ Status source: [`release/release-status.json`](release/release-status.json).
 |---|---|---|
 | Rule catalog | 23/23 rules have `match_pattern`, `regex_pattern`, a fixture vector, and a shared rule-ID hash | rule-ID census pinned by `tests/security/test_detection_contract_pin.py`; lab attack scripts are opt-in and skipped on a fresh clone |
 | Code-path evaluable | 23/23 | Zig evaluates `match_pattern`; Python `regex_pattern` is advisory Tier-2 analytics |
-| Host-evaluable | 22/23 (historical) | Census and narrow R2003 E5 were recorded at `aa3b7b0`; both are historical relative to current source `d59ee22`, and the full detection matrix has not been re-measured |
+| Host-evaluable | 22/23 (historical) | Census and narrow R2003 E5 were recorded at `aa3b7b0`; both are historical relative to current source `8396bf0`, and the full detection matrix has not been re-measured |
 | Synthetic proof | 23/23 at fixture level | E1/E2 pins only — not a claim of detection efficacy on live traffic |
 | Live host-positive proof | L4 family only; strongest recorded result is R9006 with a 40-port positive and 10-port negative control | Historical narrow E5 at `aa3b7b0`; one lab host/interface, with loopback as a self-test binding |
-| Known gap | Full detection matrix is not qualified at current source | R2003 producer has narrow E5 at `aa3b7b0`, historical at `d59ee22`; the full matrix requires a fresh current-source measurement |
+| Known gap | Full detection matrix is not qualified at current source | R2003 producer has narrow E5 at `aa3b7b0`, historical at `8396bf0`; the full matrix requires a fresh current-source measurement |
 
 A synthetic fixture and a live detector firing are different evidence levels. There is no
 authoritative MITRE ATT&CK mapping in this repository. Details:
@@ -660,12 +660,12 @@ at build source `ab0fa17`; the remaining items are still open.
 | 1 | WFP is observe-only telemetry; the lab driver retains an unreachable block handler | Source call-graph reading only (not disassembly). `WFP-STALE-BLOCK-001` deletes persisted provider-owned filters at startup (E2); Windows driver build/load qualification remains NOT_PROVEN |
 | 2 | TCP stream reassembly exists in `src/capture/stream_reassembly.zig` but has no production caller | Detection runs on single-packet prefixes. Do not claim session-level reassembly |
 | 3 | Canonical length/version mismatch (fixed at `ab0fa17`, issue #41 closed) | All codecs now require exact per-version length; a mismatch is rejected and counted in `nose_frames_rejected`. Still no E5 corrupted-frame injection test |
-| 4 | Older Zig/Python suite counts | Counts at `f0baadf`, `ab0fa17` and `aa3b7b0` are historical. `zig build test` exits 0 at current source `d59ee22`; no current full Python suite result is claimed |
+| 4 | Older Zig/Python suite counts | Counts at `f0baadf`, `ab0fa17` and `aa3b7b0` are historical. `zig build test` exits 0 at current source `8396bf0`; no current full Python suite result is claimed |
 | 5 | ABI framing contradiction (fixed at `ab0fa17`, issue #43 closed) | Active pipe framing is a 4-byte length prefix + payload (`113/137/169..1193` bytes); the old `125-byte` WEV1 contract is explicitly scoped as legacy |
-| 6 | Control IPC v2 nonce/replay | Source enforcement is present; exact replay-denial E5 at `aa3b7b0` is historical at `d59ee22` and does not prove the full matrix |
+| 6 | Control IPC v2 nonce/replay | Source enforcement is present; exact replay-denial E5 at `aa3b7b0` is historical at `8396bf0` and does not prove the full matrix |
 | 7 | Loopback capture is a self-test binding, not a general live-network proof | The bounded SYN burst from `192.168.1.39` to `192.0.2.1:1..40` with a 10-port negative control is historical E5 at `aa3b7b0` |
-| 8 | R2003 (PowerShell cradle) | The read-only source from `493648f` has narrow E5 host proof at `aa3b7b0`; that proof and the `22/23` census are historical at `d59ee22`. The full matrix is still not re-measured |
-| 9 | No authoritative MITRE ATT&CK mapping, Splunk content, coverage-guided fuzz campaign, clean install/uninstall campaign, or full WFP E5 result for current source | Deterministic fuzz/bench E2 and 100 connections/s loopback E5 were recorded at `aa3b7b0`; all are historical at `d59ee22`. The listed campaigns remain NOT_RUN/NOT_PROVEN, not evidence |
+| 8 | R2003 (PowerShell cradle) | The read-only source from `493648f` has narrow E5 host proof at `aa3b7b0`; that proof and the `22/23` census are historical at `8396bf0`. The full matrix is still not re-measured |
+| 9 | No authoritative MITRE ATT&CK mapping, Splunk content, coverage-guided fuzz campaign, clean install/uninstall campaign, or full WFP E5 result for current source | Deterministic fuzz/bench E2 and 100 connections/s loopback E5 were recorded at `aa3b7b0`; all are historical at `8396bf0`. The listed campaigns remain NOT_RUN/NOT_PROVEN, not evidence |
 | 10 | Historical lab snapshots have nonzero drop/shed counters | The values shown are from an earlier host snapshot and are not current runtime measurements. The v1.1 soak measured zero loss only during its named 36.52 h window; never claim “zero loss ever” on this host |
 
 Source-side comment/capability overclaims were corrected at `ab0fa17` (issue #40 closed).

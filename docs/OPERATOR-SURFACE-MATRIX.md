@@ -1,6 +1,6 @@
 # Operator Surface Matrix
 
-**Scope:** current source/build truth `d59ee22ef2c4cc387f0e631652e1e193395da54c`. The route inventory below was checked against `tools/aegisctl/web_dashboard/app.py` at this source. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
+**Scope:** current source/build truth `8396bf01c312378a717000d891c989d40b4594ef`. The route inventory below was checked against `tools/aegisctl/web_dashboard/app.py` at this source. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
 
 | Surface / view | User-visible data or action | API / command path | Runtime edge and authority | Freshness / failure behavior |
 |---|---|---|---|---|

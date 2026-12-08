@@ -1,6 +1,6 @@
 # Owner action card — current work and protected host state
 
-**Current repository build source:** `d59ee22ef2c4cc387f0e631652e1e193395da54c` (verify with `python tools/truth.py verify`).
+**Current repository build source:** `8396bf01c312378a717000d891c989d40b4594ef` (verify with `python tools/truth.py verify`).
 **Current records tip:** read `git rev-parse HEAD`.
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
@@ -8,7 +8,7 @@
 
 This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is currently OPEN. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
 
-The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-001` (`6bdade2`), and `BRAIN-SEVERITY-001` (`3557b83`). WFP startup clears stale provider-owned block filters; minifilter DisconnectNotify uses `FltCloseClientPort`, while server-port cleanup stays separate. Both have E2 source evidence only; no host, driver, service or soak action occurred. Issue #50 remains open for kernel qualification/signing. Phase 1 also has unversioned Brain edges, ETW native build/Windows qualification and remaining lifecycle/driver reachability edges to close; it remains OPEN. The current ETW per-provider quota mapping is E2 only. Phases 2–7 remain gated.
+The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-001` (`6bdade2`), and `BRAIN-SEVERITY-001` (`3557b83`). WFP startup clears stale provider-owned block filters; minifilter DisconnectNotify uses `FltCloseClientPort`, while server-port cleanup stays separate. Both have E2 source evidence only; no host, driver, service or soak action occurred. Issue #50 remains open for kernel qualification/signing. Phase 1 also has unversioned Brain edges, ETW native build/Windows qualification and remaining lifecycle/driver reachability edges to close; it remains OPEN. The current ETW provider routing and aggregate routed-lane pacing are E2 only; Windows ETW/driver qualification remains NOT_PROVEN. Phases 2–7 remain gated.
 
 ## Work proceeding now
 

@@ -4,15 +4,17 @@
 
 
 
-**HEAD:** `d59ee22ef2c4cc387f0e631652e1e193395da54c` (build source commit — ADR-0008)
+**HEAD:** `8396bf01c312378a717000d891c989d40b4594ef` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
 **BRANCH:** `codex/project-completion`
 
-**GENERATED:** 2026-12-09 (UTC; tools/rebuild_truth.py)
+**GENERATED:** 2026-12-08 (UTC; tools/rebuild_truth.py)
 
 ## Current source overlay — 2026-12-09
+
+Current source `8396bf01c312378a717000d891c989d40b4594ef` includes `ETW-ROUTED-LANE-PACING-001`: ETW process/file/registry callbacks route to semantic EventSource lanes, and the shared ETW session now paces against aggregate occupancy across all three routed lanes. Pure threshold tests cover each lane and saturating addition; `zig build test` exits 0 (E2). FIM/Registry queue occupancy is shared with their other producers, so this is aggregate lane pressure, not ETW-only occupancy. Windows ETW/driver E5 remains NOT_PROVEN; Phase 1 remains OPEN and Phases 2–7 remain gated.
 
 Current build source `d59ee22ef2c4cc387f0e631652e1e193395da54c` also maps ETW Kernel-Process, Kernel-File and Kernel-Registry records into separate existing queue source quotas (`ETW-INGRESS-QUOTA-001`, E2; `zig build test` exits 0). The FFI-002 flow records this queue attribution. Windows ETW/load qualification remains NOT_PROVEN. Phase 1 remains OPEN and Phases 2–7 remain gated.
 

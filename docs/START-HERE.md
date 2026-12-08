@@ -1,6 +1,6 @@
 # Start here — AEGIS NIDS Windows
 
-**Current repository build source:** `d59ee22ef2c4cc387f0e631652e1e193395da54c` (ADR-0008; verify live with `python tools/truth.py verify`).
+**Current repository build source:** `8396bf01c312378a717000d891c989d40b4594ef` (ADR-0008; verify live with `python tools/truth.py verify`).
 **Records tip:** read `git rev-parse HEAD`; records-only commits can move without changing the build source.
 **Release:** **NOT SHIPPABLE**. `release_signature`, current-source Windows E5 qualification, and `soak_24h` remain open.
 **Authority:** detection-only / observe-only; no component authorizes a production host effect.
@@ -19,7 +19,7 @@ This page is an onboarding index, not evidence. Do not promote test or host resu
 
 ## Current development state
 
-- Repository build source is `d59ee22`; WFP stale-block cleanup, minifilter client-port handling, Brain severity mapping, ETW ABI declaration and ETW per-provider queue quotas have E2 source/contract evidence. WDK build, Windows driver/ETW lifecycle and Windows pipe integration remain NOT_PROVEN. Brain wire remains unversioned.
+- Repository build source is `8396bf0`; WFP stale-block cleanup, minifilter client-port handling, Brain severity mapping, ETW ABI declaration and ETW routed-lane quota/pacing have E2 source/contract evidence. WDK build, Windows driver/ETW lifecycle and Windows pipe integration remain NOT_PROVEN. Brain wire remains unversioned.
 - `MOUTH-TRUTH-001` aligns Mouth, `aegisctl`, maps and the operator surface matrix. `COMPONENT-MATRIX-TRUTH-001` replaces the outdated runtime matrix and removes legacy host-enforcement claims from that current-facing document.
 - Phase 1 remains OPEN: full lifecycle/dependency/failure edges, Windows pipe/UI qualification, driver reachability and cross-surface workflow evidence are not complete.
 - Work follows the order and gate criteria in the project completion plan. Do not start Phase 2–9 slices before their predecessor gates pass. Soak is last.

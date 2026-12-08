@@ -1,6 +1,6 @@
 # Queue semantics — drop, backpressure, and what the counters actually mean
 
-> Scope: production observe-only runtime at build source `4dd3393`.
+> Scope: production observe-only runtime at current build source `8396bf01c312378a717000d891c989d40b4594ef`. Earlier window/result references below remain historical at their named source.
 > This is a **mapping document** for AEGIS-PLAN-007. It does not change a queue,
 > add a blocking producer, or claim a new host measurement.
 > Source of truth: `src/control/state_machine.zig`, `docs/runtime/RUNTIME_CONTRACT.md`,
@@ -46,18 +46,19 @@ the health snapshot.
    lane was not duplicate delivery, so "compress it" was the wrong lever.
 3. ADR-0014 isolated the ETW `NameDelete` lane at ingress after a census showed
    it dominated the queue. The fix was admission filtering, not blocking.
-4. The 4 MiB kernel ring change is recorded in `EVIDENCE_INDEX.json`: after it,
+4. ETW provider records map to semantic source lanes: process → `capture_etw`, file → `capture_fim`, registry → `capture_registry`. ETW pacing observes aggregate occupancy of those three routed queue lanes (not a producer-only counter), then waits up to 5 ms; the native provider `events_lost` counter remains the loss observation. This E2 behavior is pinned in `ETW-ROUTED-LANE-PACING-001`.
+5. The 4 MiB kernel ring change is recorded in `EVIDENCE_INDEX.json`: after it,
    a 180 s elevated window drained 178,499 rows with ring drops 0, pipeline
    drops 0, and queue drops 0. That is a **historical window**, not a guarantee
    at `4dd3393`.
 
 ## 4. Evidence level
 
-| Claim | Level at `4dd3393` |
+| Claim | Level at current source `8396bf0` |
 |---|---|
 | Counters exist and are emitted in health JSON | E1 (source mapping), E2 via `tests/runtime/test_health.py` |
 | Queue is bounded and sheds rather than blocks | E1 (source + ADR record) |
-| Zero-loss behavior over a specified interval | **Not measured at `4dd3393`**; historical soak at release identity only |
+| Zero-loss behavior over a specified interval | **Not measured at current source `8396bf0`**; historical soak at release identity only |
 | Blocking-producer backpressure | **Not implemented** |
 
 ## 5. Open work / owner actions

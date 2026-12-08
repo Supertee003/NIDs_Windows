@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:27:54.174327+00:00",
+  "generated_at": "2026-12-08T19:52:25.013998+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4728,
+  "total_files": 4732,
   "by_role": {
-    "documentation": 739,
+    "documentation": 743,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -665,6 +665,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/BRANCH-RECONCILIATION-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/BUILD-ARTIFACTS-C01E809-20261129.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1277,6 +1281,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-ETW-ROUTED-LANE-PACING-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1293,11 +1301,19 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-OPERATOR-ROUTES-CENSUS-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-OWNER-ACTIONS-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
     "analysis/current-head/PATCH-POLICY-IR-TRUTH-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-README-CURRENT-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19246,5 +19262,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "d59ee22"
+  "source_commit": "8396bf0"
 }
