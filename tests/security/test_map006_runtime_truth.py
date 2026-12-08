@@ -218,3 +218,38 @@ def test_aggregator_http_surface_is_read_only_for_callers() -> None:
     server = (REPO / "go/aggregator/server_runtime.go").read_text(encoding="utf-8")
     assert 'mux.HandleFunc("/api/purge", server.handlePurge)' in server
     assert "def purge_old_alerts" not in (REPO / "scripts/aegis_api.py").read_text(encoding="utf-8")
+
+
+def test_shield_provider_load_is_not_reported_as_active_screening() -> None:
+    system = _json("SYSTEM_MAP.json")
+    shield = next(item for item in system["components"] if item["id"] == "shield")
+    assert "may load/probe" in shield["role"].lower()
+    assert "not consumed" in shield["boundary"].lower()
+
+    flow_map = _json("FLOW_MAP.json")
+    flow = next(item for item in flow_map["flows"] if item["id"] == "SHIELD-OPTIONAL-001")
+    assert flow["status"] == "LOAD_ONLY_NOT_RUNTIME_CONSUMED"
+    assert flow["contract"] == "CONTRACT-07"
+
+    contract_map = _json("CONTRACT_MAP.json")
+    contract = next(item for item in contract_map["contracts"] if item["id"] == "CONTRACT-07")
+    assert contract["production_consumption"] == "NOT_WIRED"
+    assert "host-effect authority" in contract["authority"].lower()
+
+    daemon = (REPO / "src/daemon.zig").read_text(encoding="utf-8")
+    state = (REPO / "src/policy/tier3_state.zig").read_text(encoding="utf-8")
+    assert "shield_screen.tryLoadDefault()" in daemon
+    assert "tier3.g_tier3.payload_screening = true" not in daemon
+    assert "payload_screening = true" not in state
+    production_zig = [
+        path for path in (REPO / "src").rglob("*.zig")
+        if path.name != "shield_screen.zig"
+    ]
+    assert not any(
+        "shield_screen.screen(" in line and not line.lstrip().startswith("//")
+        for path in production_zig
+        for line in path.read_text(encoding="utf-8").splitlines()
+    )
+
+    manifest = _json("runtime_manifest.json")
+    assert "does not consume shield_screen.screen() verdicts" in " ".join(manifest["authority_invariants"]).lower()

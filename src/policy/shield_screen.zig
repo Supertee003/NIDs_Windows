@@ -1,16 +1,16 @@
 //! policy/shield_screen.zig — SHIELD-WIRE-123: Tier-3 screening provider.
 //!
-//! Loads sec_monitor.dll (shield crate, SUPPORT) at daemon startup and
-//! exposes its advisory screening verdict to the runtime. Design rules:
+//! Loads/probes sec_monitor.dll (shield crate, SUPPORT) at daemon startup and
+//! exposes an advisory screening API. Current production code has no caller
+//! of `screen`; loading the DLL does not mean payloads are screened.
 //!
 //!   - DynLib runtime lookup ONLY. There is deliberately no link-time
 //!     extern declaration for the screening library anywhere, so the
 //!     NEG-001 pin (test_zig_pep_extern_lives_in_one_module) keeps
 //!     passing unchanged.
 //!   - Advisory ONLY. A `suspicious` verdict never enforces, never touches
-//!     WFP/quotas/receipts; it is an input the canonical policy path may
-//!     consider. Enforcement gating (tier3_state + Rust PEP receipt) is
-//!     untouched by this module.
+//!     WFP/quotas/receipts. The current production flow does not consume the
+//!     verdict. Enforcement state is untouched by this module.
 //!   - Fail-safe default. No DLL, no symbol, or any load error means
 //!     `unknown`; prior runtime behavior is then bit-identical.
 //!   - No CWD planting (B-01): candidate paths are fixed subdirectories,
@@ -19,8 +19,8 @@
 //!
 //! FFI contract (must match shield/src/lib.rs exactly):
 //!   aegis_shield_screen(ptr: *const u8, len: usize) -> i32
-//!   0 = clean/advisory-allow, >0 = suspicious (escalate to canonical
-//!   policy path, never enforce), <0 = rejected (null/oversize input).
+//!   0 = clean, >0 = suspicious, <0 = rejected (null/oversize input).
+//! This ABI is declared and unit-tested but not consumed by the production flow.
 
 const std = @import("std");
 

@@ -1,7 +1,7 @@
-//! tier3_state.zig - Tier-3 Security Authority State Machine
+//! tier3_state.zig - Tier-3 Security Provider State Machine
 //!
-//! SECURITY (P0.2): Defines the operational state of the Tier-3 subsystem
-//! (PEP + payload screening). All enforcement decisions are gated by this state.
+//! SECURITY (P0.2): Defines the operational state of Tier-3 providers.
+//! Provider presence must not be confused with feature consumption.
 //!
 //! State Machine:
 //!   ABSENT  → Tier-3 not loaded. No enforcement allowed. Health = DEGRADED.
@@ -77,11 +77,12 @@ pub const Tier3State = enum(u8) {
 pub const Tier3Subsystem = struct {
     state: Tier3State = .absent,
     pep_loaded: bool = false,
+    /// True only when payload screening results are consumed by a runtime
+    /// flow. The daemon currently loads/probes the optional Shield DLL but
+    /// has no production caller of shield_screen.screen().
     payload_screening: bool = false,
-    /// SHIELD-WIRE-123: sec_monitor.dll screening provider loaded by the
-    /// daemon via policy/shield_screen.zig (DynLib, advisory only).
-    /// Independent of `state`: screening availability never gates
-    /// enforcement; only `state == .ready` (PEP path) does that.
+    /// Optional sec_monitor.dll successfully loaded by the startup probe.
+    /// This reports provider availability, not active screening.
     shield_loaded: bool = false,
     error_message: ?[]const u8 = null,
     init_attempted: bool = false,
@@ -126,7 +127,6 @@ pub const Tier3Subsystem = struct {
     pub fn markReady(self: *Tier3Subsystem) void {
         self.state = .ready;
         self.pep_loaded = true;
-        self.payload_screening = true;
         self.error_message = null;
     }
 

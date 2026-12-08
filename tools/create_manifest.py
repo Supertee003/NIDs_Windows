@@ -193,6 +193,7 @@ def main() -> int:
         'installer preserves user data and upgrade rollback records RPO and RTO',
         'policy_engine is the canonical policy decision model; unsigned privileged policy is rejected',
         'control plane authority: the Zig control plane authorizes every state mutation; operators act only through tools/aegisctl.py over the authenticated named pipe',
+        'Shield is optional SUPPORT: daemon startup may load/probe sec_monitor.dll, but the current production flow does not consume shield_screen.screen() verdicts; provider loaded is not screening active',
         'fail-closed: no production path can request a host effect; the WFP block IOCTL returns STATUS_NOT_SUPPORTED, the Rust PEP reports block/quarantine requests as ESCALATE reason 8, and capture callouts only permit (BLOCKED_CONFIRMED is never emitted without a receipt, and no receipt can now be minted)',
     ]
 

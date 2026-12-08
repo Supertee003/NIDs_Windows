@@ -3165,9 +3165,8 @@ test "enforcement.verify rejects unknown direction and missing inbound peer" {
     try std.testing.expectEqualStrings("INVALID_INPUT", ctx2.failure_code.?);
 }
 
-test "enforcementStatus exposes shield screening flags" {
-    // SHIELD-WIRE-123: advisory screening state rides the enforcement
-    // posture payload without affecting any gate.
+test "enforcementStatus distinguishes loaded Shield from consumed screening" {
+    // SHIELD-TRUTH-001: provider load is not active payload screening.
     const tier3 = @import("../policy/tier3_state.zig");
     const prev_shield = tier3.g_tier3.shield_loaded;
     const prev_screen = tier3.g_tier3.payload_screening;
@@ -3176,12 +3175,12 @@ test "enforcementStatus exposes shield screening flags" {
         tier3.g_tier3.payload_screening = prev_screen;
     }
     tier3.g_tier3.shield_loaded = true;
-    tier3.g_tier3.payload_screening = true;
+    tier3.g_tier3.payload_screening = false;
     var ctx = HandlerContext{ .start_ns = 0, .request_id = 29, .caller_role = .read, .caller_pid = 0 };
     const out = handlers.enforcementStatus(std.testing.allocator, .{ .null = {} }, &ctx).?;
     defer std.testing.allocator.free(out);
     try std.testing.expect(std.mem.indexOf(u8, out, "\"shield_loaded\":true") != null);
-    try std.testing.expect(std.mem.indexOf(u8, out, "\"payload_screening\":true") != null);
+    try std.testing.expect(std.mem.indexOf(u8, out, "\"payload_screening\":false") != null);
 }
 
 test "rulesShow rejects malformed payloads before touching disk" {

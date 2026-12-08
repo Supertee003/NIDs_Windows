@@ -132,7 +132,7 @@ class TestWebDashboardSurface(unittest.TestCase):
             "packets_captured": 424242, "flows_active": 7,
             "endpoint_ownership": {"status": "FOREIGN", "foreign_count": 1, "findings": []},
         }
-        enforcement = {"shield_loaded": True, "payload_screening": True,
+        enforcement = {"shield_loaded": True, "payload_screening": False,
                        "prevention_gate": "closed", "host_effect_capable": False}
         with patch.object(dashboard, "get_health_payload", return_value=health), \
              patch.object(dashboard, "query_control", side_effect=lambda command, payload=None: {
@@ -148,7 +148,7 @@ class TestWebDashboardSurface(unittest.TestCase):
             self.assertEqual(body["health"]["flows_active"], 7)
             self.assertEqual(body["health"]["endpoint_ownership"]["status"], "FOREIGN")
             self.assertTrue(body["enforcement"]["shield_loaded"])
-            self.assertTrue(body["enforcement"]["payload_screening"])
+            self.assertFalse(body["enforcement"]["payload_screening"])
 
 
 if __name__ == "__main__":
