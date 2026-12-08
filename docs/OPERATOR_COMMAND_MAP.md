@@ -91,6 +91,37 @@ row names a subcommand that does not exist.
 | Operations map | read | `/api/capabilities` (one row per command below) |
 | System panel | read | `aegisctl status --json`, `aegisctl components --json`, `aegisctl forensics verify --json` |
 
+### Screen → API → runtime/data source
+
+The Flask console (`python -m tools.aegisctl.web_dashboard.app`) is distinct
+from both `aegisctl dashboard` (terminal projection) and the optional Rust/egui
+application in `aegis_dashboard/`. The screen rows below map to the Flask
+routes and their authoritative source. `CAPABILITIES` is the exact CLI action
+registry shown on Operations; these screen APIs are projections and do not add
+runtime authority.
+
+| Screen | Browser API | Runtime / data source | Action class |
+|---|---|---|---|
+| Overview | `GET /api/snapshot` | `aegisctl snapshot`, `status`, `metrics`, event/incident views, and bounded local evidence projections | read |
+| Sensor | `GET /api/sensor`, `POST /api/sensor/bind` | `aegisctl sensor list --json` / `sensor bind <adapter>` through the control client | read / privileged acquisition rebind |
+| Detection | `GET /api/incidents`, `/api/snapshot` | runtime incident state plus bounded detection feed projection | read |
+| Correlation | `GET /api/snapshot` | `aegisctl xdr list --json`; advisory XDR evidence only | read |
+| Alerts | `GET /api/snapshot` | fixed local `D:\AEGIS\logs\alerts.ndjson` projection | read |
+| Kernel | `GET /api/kernel`, `/api/snapshot` | `aegisctl forensics list`, `queue --json`; kernel telemetry is observe-only | read |
+| Rules | `GET /api/snapshot`, `POST /api/rules/mutate`, `POST /api/rules/reload` | `aegisctl rules list/add/update/delete/reload`; validated catalog writes then live reload | read / privileged config mutation |
+| Policy & Host-Effect Status | `GET /api/snapshot` | `aegisctl enforce status`, `policy list`; production host-effect activation is out of scope | read |
+| Forensics | `GET /api/evidence`, `POST /api/policy/reload` | `aegisctl forensics verify`, `policy validate/verify/reload`; evidence and policy verdict views | read / privileged policy reload |
+| Integrity | `GET /api/integrity` | `aegisctl readiness`, `authority`, and bridge-channel diagnostics | read |
+| Operations | `GET /api/session`, `/api/capabilities` | impersonated-token role plus capability registry in `capabilities.py` | read |
+| System | `GET /api/status`, `/api/components` | `aegisctl status --json`, `components --json`, worker and forensic health | read |
+| Live updates | `GET /stream` | same snapshot projection as above; no client-invented events | read |
+
+Additional routes include `GET /health`, `/health/check`, `/rules`, `/api/receipt`.
+Rule mutation and policy reload are gated by the capability registry and
+delegated to the CLI/control plane. Sensor binding is privileged but only
+changes acquisition selection; it is not a host effect. The `/api/receipt`
+view reports recorded evidence and must not be read as proof of a host effect.
+
 Role model: the daemon decides from the impersonated client token
 (`src/control/authorization.zig`), so an elevated console session is
 `privileged` and anything else is `read`. The browser form gates on the same

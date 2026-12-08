@@ -13406,6 +13406,29 @@
       "artifact_status": "missing",
       "notes": "Source reachability and focused regression only; optional DLL loading on Windows and host E5 remain NOT_PROVEN.",
       "artifact_status_basis": "Patch artifact is currently untracked; it becomes repository-resolvable when this records transaction is committed."
+    },
+    {
+      "id": "DASHBOARD-CENSUS-001-E2-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Native, web and terminal dashboard surfaces have distinct identities and mapped routes",
+      "level": "E2",
+      "component": "Rust egui dashboard; Flask loopback dashboard; aegisctl terminal dashboard",
+      "flow_id": "OPERATOR-UI-SURFACES-001",
+      "description": "Corrected the SYSTEM_MAP native GUI role and added the separate optional Flask web component. Added screen-to-API-to-runtime/data/action mapping to the operator command map. MAP-006 plus existing web dashboard tests pass 52/52 with a fresh pytest temp root; doc checker 23/23 and truth verification pass. No runtime source or host/soak operation.",
+      "evidence_artifact": "analysis/current-head/PATCH-DASHBOARD-CENSUS-001-20261208.md",
+      "files_verified": [
+        "SYSTEM_MAP.json",
+        "docs/OPERATOR_COMMAND_MAP.md",
+        "tools/aegisctl/web_dashboard/app.py",
+        "tools/aegisctl/web_dashboard/capabilities.py",
+        "tools/aegisctl.py",
+        "tests/security/test_map006_runtime_truth.py",
+        "tests/tools/test_web_dashboard.py"
+      ],
+      "artifact_status": "missing",
+      "artifact_status_basis": "Patch artifact is currently untracked; it becomes repository-resolvable when this records transaction is committed.",
+      "notes": "E2 focused map/UI regression only; native dashboard behavior and Windows E5 remain NOT_PROVEN."
     }
   ],
   "known_gaps": [
@@ -20078,7 +20101,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 198,
+    "E2_count": 199,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

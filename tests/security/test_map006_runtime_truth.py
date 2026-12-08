@@ -104,6 +104,24 @@ def test_cpp_bridge_manifest_matches_runtime_reachability_and_authority() -> Non
     assert "return -2" in cpp
 
 
+def test_operator_dashboards_are_distinct_components() -> None:
+    system = _json("SYSTEM_MAP.json")
+    components = {item["id"]: item for item in system["components"]}
+    native = components["dashboard"]
+    web = components["web_dashboard"]
+    assert "native egui" in native["role"].lower()
+    assert native["entrypoint"] == "aegis_dashboard/src/main.rs"
+    assert "flask" in web["role"].lower()
+    assert web["entrypoint"] == "tools/aegisctl/web_dashboard/app.py"
+    assert "127.0.0.1" in web["boundary"]
+    assert "aegisctl" in web["boundary"].lower()
+
+    app = (REPO / web["entrypoint"]).read_text(encoding="utf-8")
+    cli = (REPO / "tools/aegisctl.py").read_text(encoding="utf-8")
+    assert 'app.run(host="127.0.0.1"' in app
+    assert "def cmd_dashboard(args)" in cli
+
+
 def test_data_flow_is_production_detection_only_and_all_file_paths_exist() -> None:
     flow_map = _json("FLOW_MAP.json")
     data = next(flow for flow in flow_map["flows"] if flow["id"] == "DATA-001")

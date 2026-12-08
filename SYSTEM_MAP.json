@@ -485,7 +485,7 @@
       "language": "Rust",
       "tier": 2,
       "plane": "PLANE-E",
-      "role": "Web dashboard backend (egui native GUI)",
+      "role": "Optional native egui operator GUI; separate from the Flask web console and the aegisctl terminal dashboard",
       "entrypoint": "aegis_dashboard/src/main.rs",
       "build_command": "cd aegis_dashboard && cargo build --release",
       "boundary": "Control Protocol â†’ Zig",
@@ -496,6 +496,19 @@
         "result": "exit 0 (egui binary rebuilds at this HEAD)",
         "evidence": "COMPONENT-STANDING-001-E1-20261109"
       }
+    },
+    {
+      "id": "web_dashboard",
+      "language": "Python",
+      "tier": 4,
+      "plane": "PLANE-E",
+      "role": "Optional loopback Flask operator console; projects runtime and CLI truth and has no independent policy or host-effect authority",
+      "entrypoint": "tools/aegisctl/web_dashboard/app.py",
+      "build_command": "python -m tools.aegisctl.web_dashboard.app",
+      "boundary": "127.0.0.1 HTTP -> local aegisctl client -> authenticated Zig control pipe",
+      "classification": "OPTIONAL",
+      "note": "Bound to loopback by default. Read views use runtime/control projections and local evidence files; privileged sensor/rule/policy operations are capability-gated and delegated to aegisctl. This component is distinct from the native egui dashboard and terminal `aegisctl dashboard` view.",
+      "boundary_ring": "ring2_support"
     },
     {
       "id": "mouth",
@@ -548,7 +561,8 @@
     ],
     "OPTIONAL": [
       "mouth/",
-      "aegis_dashboard/"
+      "aegis_dashboard/ (native egui GUI)",
+      "tools/aegisctl/web_dashboard/ (loopback Flask UI)"
     ],
     "ALIAS": [
       "core/*.zig â†’ src/** (manifest module IDs, not paths)"
