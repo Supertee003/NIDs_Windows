@@ -18,12 +18,12 @@
 
 ## Patch result
 
-- **FINAL HEAD:** pending source commit and records rebaseline
-- **FILES CHANGED:** WFP driver source, security regression, this report, and current-source machine maps/evidence after rebaseline. User-maintained soak/T20 files are excluded.
+- **FINAL HEAD:** build source `5801f553a6cf5296848c8e1eb8d89c9d346733ad`; current records baseline `89db9d93002e98abe4d0b92354d68ce2b06fe68c`
+- **FILES CHANGED:** WFP driver source, security regression, this report, `SYSTEM_MAP.json`, `AUTHORITY_MAP.json`, `CONTRACT_MAP.json`, `FLOW_MAP.json`, `runtime_manifest.json`, `build_truth.json`, component/lifecycle/operator source-of-truth docs, and E2 evidence after rebaseline. User-maintained soak/T20 files are excluded.
 - **OLD FLOW → NEW FLOW:** Startup re-adopted enabled provider-owned block filters → startup deletes every provider-owned block filter, failing provider preparation if deletion fails.
 - **INVARIANT:** No persisted WFP block filter is recovered as active host state in detection-only operation.
 - **BUILD RESULT:** WDK/MSBuild toolchain was not found in this workspace; driver compile not performed.
-- **TEST RESULT:** `python -m pytest tests/security/test_detection_only_gate.py -q` — 4 passed.
+- **TEST RESULT:** `python -m pytest tests/security/test_detection_only_gate.py tests/security/test_map006_runtime_truth.py -q` — 24 passed; `python scripts/doc_checker.py` — 23 checks, 0 FAIL, 0 WARN.
 - **WINDOWS RESULT:** Not run; no driver load/unload, host or live WFP change was performed.
 - **EVIDENCE LEVEL:** E2 (static regression only).
 - **EVIDENCE ARTIFACTS:** This report; MAP-006/detection-only regression output; current-head evidence index entry after rebaseline.

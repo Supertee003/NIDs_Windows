@@ -1,5 +1,5 @@
 {
-  "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "architecture": "Hub-and-Spoke with Plane Separation",
@@ -396,7 +396,7 @@
       "language": "C/C++",
       "tier": 2,
       "plane": "PLANE-A",
-      "role": "Windows native adapters and telemetry: WFP boundary, ETW, FIM; no production WFP enforcement route",
+      "role": "User-mode Windows native telemetry adapters (WFP DLL boundary, ETW, FIM); no production WFP enforcement route",
       "entrypoint": "src/windows/aegis_wfp.c",
       "build_command": "cmake -B build && cmake --build build",
       "artifacts": [
@@ -405,7 +405,8 @@
         "build/Release/aegis_fim_helper.dll"
       ],
       "boundary": "C ABI â†’ Zig",
-      "boundary_ring": "ring1_contract"
+      "boundary_ring": "ring1_contract",
+      "note": "Kernel WFP and minifilter drivers are separately inventoried as wfp_kernel_driver and minifilter_driver."
     },
     {
       "id": "cpp_bridge",
@@ -550,6 +551,38 @@
       "test_command": "python -m pytest tests/tools/test_aegisctl.py",
       "classification": "OPTIONAL",
       "modules": []
+    },
+    {
+      "id": "wfp_kernel_driver",
+      "language": "C (WDK)",
+      "tier": 2,
+      "plane": "PLANE-A",
+      "role": "Optional kernel network telemetry sensor; startup removes persisted provider-owned block filters; no production block request is accepted",
+      "entrypoint": "drivers/wfp_callout/aegis_wfp.c",
+      "build_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/wdk_build_production.ps1",
+      "artifacts": [
+        "build/x64/wfp/aegis_wfp.sys"
+      ],
+      "boundary": "WFP callout -> kernel ring -> Rust-owned read_events adapter -> Zig telemetry loop",
+      "boundary_ring": "ring1_contract",
+      "classification": "OPTIONAL_NOT_PROVEN",
+      "note": "WFP-STALE-BLOCK-001 clears persistent provider block filters at startup; E2 source evidence only. Current-source driver load/unload and signing remain NOT_PROVEN."
+    },
+    {
+      "id": "minifilter_driver",
+      "language": "C (WDK)",
+      "tier": 2,
+      "plane": "PLANE-A",
+      "role": "Optional file/process telemetry minifilter; publishes fixed records over Filter Manager communication port to the Zig ring reader",
+      "entrypoint": "drivers/minifilter/aegis_minifilter.c",
+      "build_command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/wdk_build_production.ps1",
+      "artifacts": [
+        "build/x64/minifilter/aegis_minifilter.sys"
+      ],
+      "boundary": "Filter Manager communication port -> kernel ring -> Zig minifilter reader -> EventQueue",
+      "boundary_ring": "ring1_contract",
+      "classification": "OPTIONAL_NOT_PROVEN",
+      "note": "Unload callback/ring lifetime race and incorrect client-port close API remain STOP-THE-LINE findings under issue #50; current-source host lifecycle is NOT_PROVEN."
     }
   ],
   "legacy_markers": [

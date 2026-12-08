@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T18:06:29.366650+00:00",
+  "generated_at": "2026-12-08T18:21:19.867262+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4719,
+  "total_files": 4721,
   "by_class": {
-    "canonical-docs": 746,
+    "canonical-docs": 748,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -264,13 +264,13 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 10039
+      "size": 10140
     },
     {
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 67384
+      "size": 68046
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1419,6 +1419,12 @@
       "size": 5570
     },
     {
+      "path": "analysis/current-head/PATCH-KERNEL-MANIFEST-TRUTH-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3151
+    },
+    {
       "path": "analysis/current-head/PATCH-MOUTH-TRUTH-001-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1465,6 +1471,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2938
+    },
+    {
+      "path": "analysis/current-head/PATCH-WFP-STALE-BLOCK-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 4328
     },
     {
       "path": "analysis/current-head/PAYLOAD-ENVELOPE-V3-001-20261109.md",
@@ -3138,7 +3150,7 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 21537
+      "size": 22680
     },
     {
       "path": "brain/__init__.py",
@@ -3510,7 +3522,7 @@
       "path": "build_truth.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4578
+      "size": 4944
     },
     {
       "path": "Cargo.lock",
@@ -3714,7 +3726,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 19595
+      "size": 21904
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -4752,7 +4764,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3891
+      "size": 4205
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -4908,7 +4920,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 23811
+      "size": 25542
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5094,7 +5106,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6760
+      "size": 8089
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5112,7 +5124,7 @@
       "path": "docs/runtime/KERNEL_LIFECYCLE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4293
+      "size": 4464
     },
     {
       "path": "docs/runtime/LIFECYCLE.md",
@@ -5166,7 +5178,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3609
+      "size": 3531
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5202,7 +5214,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3891
+      "size": 3946
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -5304,7 +5316,7 @@
       "path": "drivers/wfp_callout/aegis_wfp.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 58757
+      "size": 58434
     },
     {
       "path": "drivers/wfp_callout/aegis_wfp.h",
@@ -5652,13 +5664,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1870641
+      "size": 1873852
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 53526
+      "size": 59998
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5760,7 +5772,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 758327
+      "size": 758679
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6060,7 +6072,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 610009
+      "size": 610293
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6174,7 +6186,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16712
+      "size": 16731
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -23220,7 +23232,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 25128
+      "size": 26274
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -26106,7 +26118,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 27800
+      "size": 28992
     },
     {
       "path": "tests/__init__.py",
@@ -27012,7 +27024,7 @@
       "path": "tests/security/test_detection_only_gate.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 3065
+      "size": 3944
     },
     {
       "path": "tests/security/test_digest_gate.py",
@@ -27090,7 +27102,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 19640
+      "size": 21526
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -27786,7 +27798,7 @@
       "path": "tools/create_manifest.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 23330
+      "size": 24958
     },
     {
       "path": "tools/deploy_windows.py",
@@ -28329,5 +28341,5 @@
       "size": 624
     }
   ],
-  "source_commit": "81b7a3e"
+  "source_commit": "5801f55"
 }

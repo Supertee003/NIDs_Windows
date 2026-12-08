@@ -1,21 +1,22 @@
 # Kernel lifecycle — load, unload, cleanup, and proof boundary
 
-> Scope: build source `4dd3393` (HISTORICAL at current source `c01e809`). AEGIS-PLAN-009.
+> Scope: build source `5801f55` (full SHA in `SYSTEM_MAP.json`). AEGIS-PLAN-009.
 > This is a **contract and runbook index**, not a claim that a driver was loaded
 > in this session. The agent session is non-elevated; no kernel object was
 > touched while writing this page.
 >
-> Current-source source-line findings for WFP and minifilter lifecycle are in
-> [`HEALTH-KERNEL-E1-AUDIT`](../../analysis/current-head/HEALTH-KERNEL-E1-AUDIT-AA3B7B0-20261128.md);
-> its source work stays frozen under #47/#50 pending the owner decision in
-> [`SOURCE-SLICE-DECISIONS`](../SOURCE-SLICE-DECISIONS.md). No load, unload,
-> cleanup or signature PASS is claimed here.
+> The 2026-11-28 E1 audit is historical to `5801f55`. The owner authorized
+> repository development on 2026-12-09; no host/driver/soak action is authorized
+> by that instruction. `WFP-STALE-BLOCK-001` is E2 source-only and deletes
+> persisted provider-owned block filters at startup. Minifilter teardown/API
+> fixes remain open under #50. No load, unload or signing PASS is claimed here.
 
 ## 1. Canonical kernel surface
 
 | Artifact | Canonical builder | Role |
 |---|---|---|
 | `aegis_minifilter.sys` | WDK / minifilter project under `drivers/minifilter/` | Host telemetry ingress into the 4 MiB ring |
+| `aegis_wfp.sys` | WDK / callout project under `drivers/wfp_callout/` | Optional network telemetry; startup clears persisted provider block filters |
 | `aegis_wfp_user.dll` | root `CMakeLists.txt` | User-mode WFP telemetry bridge (read-only in current architecture) |
 | `aegis_etw_helper.dll`, `aegis_fim_helper.dll` | root `CMakeLists.txt` | Native telemetry adapters |
 | `aegis_nids.exe` | `zig build` | Daemon; owns ring pull and health reporting |
@@ -52,20 +53,20 @@ A valid kernel lifecycle proof at a given build source must record:
   record explicitly states that no E5 functional capture claim was established.
   That honesty is preserved here.
 
-## 4. Status at `aa3b7b0`
+## 4. Status at `5801f55`
 
 | Check | Status |
 |---|---|
 | Kernel contract documented | E1 PASS (this page) |
-| Load/unload/cleanup executed at `aa3b7b0` | **NOT_PROVEN** |
+| Stale WFP block-filter startup cleanup | E2 source regression PASS; host BFE behavior **NOT_PROVEN** |
+| Load/unload/cleanup executed at `5801f55` | **NOT_PROVEN** |
 | Signed driver at current source | **NOT_PROVEN** (immutable release identity is `v1.1` / `466a226` / `a53eda8`; the additive `6c94b47` record verifies a release record, not a signed driver) |
 | Full kernel IDS qualification | **NOT_PROVEN** |
 
-These rows remain `NOT_PROVEN`; they are listed as `CLOSED as documented gap` in
-`analysis/current-head/REMAINING-GAPS-DISPOSITION-AA3B7B0-20261126.md`. That is a
-status-page disposition only — no evidence `status`, `level`, `result`,
-`status_basis` or gate verdict was promoted, and no signed-driver or E7 claim is
-made.
+The E2 startup-cleanup proof is source-only and does not promote any host
+evidence row. Driver load/unload, signing, and full kernel IDS qualification
+remain `NOT_PROVEN`; historical dispositions do not close those current-source
+gates.
 
 ## 5. Open work
 

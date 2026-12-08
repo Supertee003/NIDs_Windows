@@ -1,5 +1,5 @@
 {
-  "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
@@ -20,6 +20,62 @@
     "E7": "Release verification"
   },
   "evidence": [
+    {
+      "id": "KERNEL-MANIFEST-TRUTH-001-E2-20261209",
+      "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
+      "timestamp": "2026-12-09",
+      "title": "Preserve WFP and minifilter telemetry in generated runtime truth",
+      "level": "E2",
+      "component": "Runtime manifest generator and kernel telemetry inventory",
+      "flow_id": "WFP-TELEMETRY-001",
+      "description": "Updated tools/create_manifest.py to preserve both kernel drivers and both Zig telemetry readers as explicit optional non-golden-path runtime modules. Regenerated runtime_manifest.json; focused source/map checks pass 24/24. WDK and host qualification remain NOT_PROVEN.",
+      "evidence_artifact": "analysis/current-head/PATCH-KERNEL-MANIFEST-TRUTH-001-20261209.md",
+      "files_verified": [
+        "tools/create_manifest.py",
+        "runtime_manifest.json",
+        "SYSTEM_MAP.json",
+        "FLOW_MAP.json",
+        "AUTHORITY_MAP.json",
+        "CONTRACT_MAP.json",
+        "build_truth.json",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "tests": [
+        "python tools/create_manifest.py: succeeded; generated four kernel telemetry module entries",
+        "python -m pytest tests/security/test_map006_runtime_truth.py tests/security/test_detection_only_gate.py -q: 24 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Runtime manifest module inventory is source-derived. This does not claim kernel build, package inclusion, driver signing, Windows host lifecycle, or E5."
+    },
+    {
+      "id": "WFP-STALE-BLOCK-001-E2-20261209",
+      "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
+      "timestamp": "2026-12-09",
+      "title": "Delete persisted provider-owned WFP block filters during driver startup",
+      "level": "E2",
+      "component": "WFP kernel telemetry driver",
+      "flow_id": "WFP-STARTUP-CLEANUP-001",
+      "description": "AegisWfpPrepareProofProvider now enumerates provider-owned filters and deletes block filters in either BFE enabled state instead of restoring them into the active proof table. Enumeration or deletion errors fail provider preparation. Security and MAP-006 regressions pass 24/24; source only, with no WDK compile or host load.",
+      "evidence_artifact": "analysis/current-head/PATCH-WFP-STALE-BLOCK-001-20261209.md",
+      "files_verified": [
+        "drivers/wfp_callout/aegis_wfp.c",
+        "drivers/wfp_callout/aegis_wfp.h",
+        "tests/security/test_detection_only_gate.py",
+        "tests/security/test_map006_runtime_truth.py",
+        "SYSTEM_MAP.json",
+        "AUTHORITY_MAP.json",
+        "CONTRACT_MAP.json",
+        "FLOW_MAP.json",
+        "build_truth.json",
+        "runtime_manifest.json"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_detection_only_gate.py tests/security/test_map006_runtime_truth.py -q: 24 passed",
+        "python scripts/doc_checker.py: 23 checks; 0 FAIL, 0 WARN"
+      ],
+      "result": "PASS_E2",
+      "notes": "No WDK/MSBuild toolchain was available locally. No host, service, driver, binary, or soak operation occurred. Windows load/unload and BFE behavior remain NOT_PROVEN."
+    },
     {
       "id": "POLICY-IR-TRUTH-001-E2-20261209",
       "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
@@ -20360,7 +20416,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 209,
+    "E2_count": 211,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

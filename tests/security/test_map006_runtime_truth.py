@@ -395,3 +395,38 @@ def test_every_mapped_component_has_a_flow_reference_and_flow_refs_resolve() -> 
                 assert component in component_ids, f"{flow['id']} references unknown component {component}"
                 referenced.add(component)
     assert referenced == component_ids
+
+
+def test_kernel_driver_census_matches_current_build_flow_and_authority_maps() -> None:
+    system = _json("SYSTEM_MAP.json")
+    components = {item["id"]: item for item in system["components"]}
+    wfp = components["wfp_kernel_driver"]
+    minifilter = components["minifilter_driver"]
+    assert wfp["entrypoint"] == "drivers/wfp_callout/aegis_wfp.c"
+    assert "startup removes" in wfp["role"].lower()
+    assert minifilter["entrypoint"] == "drivers/minifilter/aegis_minifilter.c"
+    assert "issue #50" in minifilter["note"].lower()
+
+    build = _json("build_truth.json")["build_commands"]
+    assert build["wfp_driver"]["produces"] == ["build/x64/wfp/aegis_wfp.sys"]
+    assert build["minifilter_driver"]["produces"] == [
+        "build/x64/minifilter/aegis_minifilter.sys"
+    ]
+    runtime = _json("runtime_manifest.json")["modules"]
+    assert runtime["drivers/wfp_callout/aegis_wfp.c"]["golden_path"] is False
+    assert runtime["drivers/minifilter/aegis_minifilter.c"]["golden_path"] is False
+
+    flows = _json("FLOW_MAP.json")["flows"]
+    wfp_flow = next(item for item in flows if item["id"] == "WFP-TELEMETRY-001")
+    cleanup = next(item for item in flows if item["id"] == "WFP-STARTUP-CLEANUP-001")
+    teardown = next(item for item in flows if item["id"] == "MINIFILTER-TEARDOWN-001")
+    assert wfp_flow["contract"] == "CONTRACT-09"
+    assert cleanup["status"] == "SOURCE_E2_PASS; WINDOWS_NOT_PROVEN"
+    assert teardown["status"] == "STOP_THE_LINE_OPEN_ISSUE_50"
+    contracts = {item["id"] for item in _json("CONTRACT_MAP.json")["contracts"]}
+    assert {"CONTRACT-09", "CONTRACT-10"} <= contracts
+
+    authority = _json("AUTHORITY_MAP.json")
+    plane_a = next(item for item in authority["planes"] if item["id"] == "PLANE-A")
+    authority_ids = {item["id"] for item in plane_a["components"]}
+    assert {"WFP_KERNEL_DRIVER", "MINIFILTER_DRIVER"} <= authority_ids

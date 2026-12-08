@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-10-23T00:00:00.000000+00:00",
-  "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
   "build_commands": {
     "zig": {
       "command": "zig build",
@@ -76,6 +76,15 @@
       "source_root": "go/aggregator/main.go",
       "classification": "SUPPORT",
       "note": "Optional operator alert sidecar. Not on the golden path."
+    },
+    "minifilter_driver": {
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/wdk_build_production.ps1",
+      "produces": [
+        "build/x64/minifilter/aegis_minifilter.sys"
+      ],
+      "source_root": "drivers/minifilter/aegis_minifilter.c",
+      "classification": "CANONICAL",
+      "notes": "Built by the canonical WDK workflow alongside the WFP kernel driver; test-signed payload is not production-signed. Host lifecycle remains NOT_PROVEN."
     }
   },
   "ci_assertions": [

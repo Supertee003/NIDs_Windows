@@ -4,13 +4,24 @@
 
 
 
-**HEAD:** `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83` (build source commit — ADR-0008)
+**HEAD:** `5801f553a6cf5296848c8e1eb8d89c9d346733ad` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
 **BRANCH:** `codex/project-completion`
 
 **GENERATED:** 2026-12-08 (UTC; tools/rebuild_truth.py)
+
+## Current source overlay — 2026-12-09
+
+Build source `5801f553a6cf5296848c8e1eb8d89c9d346733ad` adds
+`WFP-STALE-BLOCK-001`: WFP startup deletes persisted provider-owned block
+filters and fails provider preparation if cleanup fails. Focused source/map
+regressions pass at E2; no WDK build, host load, signing, E5, or soak proof is
+claimed. `SYSTEM_MAP.json` now separates the WFP and minifilter kernel drivers
+from user-mode native adapters; `CONTRACT-09/10` and their lifecycle/telemetry
+flows are current. Minifilter unload rundown and client-port API findings stay
+open under issue #50, so Phase 1 remains OPEN and release remains NOT SHIPPABLE.
 
 **GENERATOR:** Manus + `tools/rebuild_truth.py` (ADR-0008 source-commit stamp)
 

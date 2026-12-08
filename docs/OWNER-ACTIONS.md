@@ -1,12 +1,14 @@
 # Owner action card — current work and protected host state
 
-**Current repository build source:** `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83` (verify with `python tools/truth.py verify`).
+**Current repository build source:** `5801f553a6cf5296848c8e1eb8d89c9d346733ad` (verify with `python tools/truth.py verify`).
 **Current records tip:** read `git rev-parse HEAD`.
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
 **Active soak record:** [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) — reports `IN_PROGRESS` for the deployed `a03cc3f` candidate; it qualifies only that bundle.
 
 This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is currently OPEN. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
+
+The current source includes `WFP-STALE-BLOCK-001` (`5801f55`): persistent provider-owned WFP block filters are removed at driver startup. This is E2 source evidence only; no host, driver, service or soak action occurred. The minifilter unload/API findings in issue #50 remain open and block Phase 1 completion.
 
 ## Work proceeding now
 

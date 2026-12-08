@@ -1,5 +1,5 @@
 {
-  "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "architecture": "Hub-and-Spoke with Plane Separation",
@@ -10,7 +10,8 @@
       "description": "Sensors, packet capture, Windows native adapters",
       "languages": [
         "Go",
-        "C/C++"
+        "C/C++",
+        "C (WDK)"
       ],
       "boundary": "Go Nose named pipe; C/C++ C ABI -> Zig Runtime Spine",
       "components": [
@@ -57,6 +58,48 @@
             "bridge/*.hpp"
           ],
           "boundary": "C ABI â†’ Zig"
+        },
+        {
+          "id": "WFP_KERNEL_DRIVER",
+          "language": "C (WDK)",
+          "role": "Optional kernel network telemetry producer and stale provider-filter cleanup owner",
+          "scope": [
+            "WFP flow/payload telemetry",
+            "bounded kernel ring",
+            "startup deletion of persisted provider-owned block filters"
+          ],
+          "does_not_own": [
+            "production host-effect authorization",
+            "policy decisions",
+            "detection logic"
+          ],
+          "files": [
+            "drivers/wfp_callout/*.c",
+            "drivers/wfp_callout/*.h"
+          ],
+          "boundary": "Kernel ring read by the Rust PEP adapter; Zig consumes decoded telemetry",
+          "note": "The block IOCTL returns STATUS_NOT_SUPPORTED. Startup cleanup removes stale filters; it does not grant block authority."
+        },
+        {
+          "id": "MINIFILTER_DRIVER",
+          "language": "C (WDK)",
+          "role": "Optional file/process telemetry producer",
+          "scope": [
+            "Filter Manager callbacks",
+            "fixed event records",
+            "kernel ring and communication port"
+          ],
+          "does_not_own": [
+            "policy decisions",
+            "host-effect authorization",
+            "detection logic"
+          ],
+          "files": [
+            "drivers/minifilter/*.c",
+            "drivers/minifilter/*.h"
+          ],
+          "boundary": "Filter Manager communication port -> Zig minifilter reader",
+          "note": "Unload ring rundown and FltCloseClientPort mismatch remain open under issue #50; host qualification is NOT_PROVEN."
         }
       ]
     },

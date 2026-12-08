@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T18:06:29.372980+00:00",
+  "generated_at": "2026-12-08T18:21:19.873685+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4719,
+  "total_files": 4721,
   "by_role": {
-    "documentation": 731,
+    "documentation": 733,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1269,6 +1269,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-KERNEL-MANIFEST-TRUTH-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-MOUTH-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1298,6 +1302,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-TRUTH-CONTEXT-002-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-WFP-STALE-BLOCK-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19210,5 +19218,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "81b7a3e"
+  "source_commit": "5801f55"
 }

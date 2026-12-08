@@ -1,5 +1,5 @@
 {
-  "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "historical_source_note": "P6-DOC-TRUTH: shared/abi/pep_abi.md is a source-path ABI snapshot whose enforcement / FINAL security authority narrative predates RETIRE-HOST-EFFECT-001. ABI bytes are unchanged; current authority is AUTHORITY_MAP.json (detection-only, is_final_enforcement=false, no host-effect authority). In-file banner tracked in issue #45.",
@@ -274,6 +274,52 @@
       "cross_language": false,
       "frozen": false,
       "authority": "Read-only optional operator health projection. Core dependency uses CONTRACT-04 system.health; no policy, enforcement, or host-effect authority."
+    },
+    {
+      "id": "CONTRACT-09",
+      "name": "WFP Kernel Event Ring and Read Adapter",
+      "file": "drivers/wfp_callout/aegis_wfp.h",
+      "implementation": "drivers/wfp_callout/aegis_wfp.c; rust-src/lib.rs; src/policy/wfp_ioctl.zig; src/capture/wfp_telemetry.zig",
+      "producer": "WFP kernel telemetry driver",
+      "consumer": "Rust read_events adapter and Zig telemetry decoder",
+      "schema": "48-byte WfpEventHeader (event_type@0, source_ip@4, dest_ip@8, source_port@12, dest_port@14, protocol@16, direction@17, layer_id@18, flags@19, payload_length@20, rule_id@24, severity@28, tcp_flags_meta@32, timestamp@40) followed by payload_length bytes; max payload 4096",
+      "version": "1.0 header layout; semantic flags additive",
+      "languages": [
+        "C (WDK)",
+        "Rust",
+        "Zig"
+      ],
+      "cross_language": true,
+      "frozen": true,
+      "production_consumption": "OPTIONAL_KERNEL_TELEMETRY; explicit kernel-primary or split opt-in; default network ingress remains Go Nose",
+      "types": {
+        "AEGIS_EVENT_HEADER": "packed 48-byte record header",
+        "payload": "0..4096 bytes; whole records only",
+        "flags": "bit0 IPv6 sidecar; bit1 TCP flags metadata valid"
+      },
+      "authority": "Telemetry transport only. It does not authorize policy or host effects; startup removes persisted provider-owned block filters."
+    },
+    {
+      "id": "CONTRACT-10",
+      "name": "Minifilter Event Ring and Filter Manager Port",
+      "file": "drivers/minifilter/aegis_minifilter.h",
+      "implementation": "drivers/minifilter/aegis_minifilter.c; drivers/minifilter/aegis_minifilter_comm.c; src/capture/minifilter_reader.zig",
+      "producer": "Minifilter file/process callbacks",
+      "consumer": "Zig minifilter reader",
+      "schema": "Fixed AEGIS_EVENT_RECORD fields: EventType, Size, ProcessId, ParentPid, Timestamp, Status, NameLen, Path[220]; shared 4 MiB ring and Filter Manager communication port. The record carries no explicit schema version.",
+      "version": "legacy unversioned layout; versioning and lifecycle closure remain open",
+      "languages": [
+        "C (WDK)",
+        "Zig"
+      ],
+      "cross_language": true,
+      "frozen": false,
+      "production_consumption": "OPTIONAL_HOST_TELEMETRY; host lifecycle NOT_PROVEN",
+      "types": {
+        "AEGIS_EVENT_RECORD": "fixed-layout record defined in aegis_minifilter.h",
+        "AEGIS_RING_BUFFER": "shared bounded ring with TotalEvents and DroppedEvents"
+      },
+      "authority": "Host telemetry only; no policy or host-effect authorization. Unload rundown and client-port close findings remain open under issue #50."
     }
   ],
   "supplementary_contracts": [

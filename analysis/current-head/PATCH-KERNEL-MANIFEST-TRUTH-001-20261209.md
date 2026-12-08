@@ -18,7 +18,7 @@
 
 ## Patch result
 
-- **FINAL HEAD:** pending source commit and records rebaseline
+- **FINAL HEAD:** generator records commit `89db9d93002e98abe4d0b92354d68ce2b06fe68c`; build source remains `5801f553a6cf5296848c8e1eb8d89c9d346733ad`
 - **FILES CHANGED:** generator, runtime manifest, test, completion records/maps/docs and this report. User-maintained soak/T20 files are excluded.
 - **OLD FLOW → NEW FLOW:** `rebuild_truth.py` regenerated a manifest omitting WFP/minifilter drivers and readers → generator emits all four modules, with explicit optional/non-golden status and roles.
 - **INVARIANT:** Regenerating truth cannot remove an inventoried kernel telemetry component or accidentally classify it as a default golden-path dependency.
