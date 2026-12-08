@@ -13879,6 +13879,30 @@
         "Static route/source inspection only; no Windows browser or runtime qualification.",
         "Authentication, permission, browser security and UI workflow behavior are not proven by route inventory."
       ]
+    },
+    {
+      "id": "README-CURRENT-TRUTH-001-E1-20261209",
+      "head_sha": "d59ee22ef2c4cc387f0e631652e1e193395da54c",
+      "timestamp": "2026-12-09",
+      "title": "Reconcile README claims with current repository source and historical evidence",
+      "level": "E1",
+      "component": "README product scope, proof summary and qualification claims",
+      "flow_id": "DATA-001",
+      "description": "Updated README status to distinguish the immutable published v1.1 release, current repository build source d59ee22, and armed soak candidate a03cc3f. Previously current-looking aa3b7b0 host results are explicitly historical. Current E2 Zig suite and missing current-source Windows qualifications are stated separately.",
+      "files_verified": [
+        "README.md",
+        "release/release-status.json",
+        "docs/SCOPE.md",
+        "analysis/current-head/BRANCH-RECONCILIATION-20261209.md"
+      ],
+      "tests": [
+        "Static documentation/source-truth comparison; no product tests or host actions."
+      ],
+      "result": "PASS_E1",
+      "evidence_artifact": "analysis/current-head/PATCH-README-CURRENT-TRUTH-001-20261209.md",
+      "limitations": [
+        "Documentation consistency only; does not qualify current Windows runtime, drivers, detection matrix, or release."
+      ]
     }
   ],
   "known_gaps": [
@@ -20550,7 +20574,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 59,
+    "E1_count": 60,
     "E2_count": 215,
     "E3_count": 21,
     "E4_count": 6,
