@@ -18,7 +18,7 @@
 
 ## Patch result
 
-- **FINAL HEAD:** pending records-only commit
+- **FINAL HEAD:** `97a13d84c57b6f6ade7c6b62d7b6fefd1d27ff02` (records-only; build source remains `81b7a3e`)
 - **FILES CHANGED:** declared maps, MAP-006, completion plan, evidence index, generated truth inventories, and this report. User-maintained soak/T20 edits are excluded.
 - **OLD FLOW → NEW FLOW:** CONTRACT-05 claimed TypeScript Policy IR fed Zig and Rust PEP → TS exports deterministic JSON/optional signature; operator places optional artifact; Zig may load a verify-only mirror for read-only simulation; the canonical runtime PolicySet is separate and Rust PEP has no direct TS artifact input. Dashboard component edges are explicit.
 - **INVARIANT:** Optional IR absence/invalidity cannot replace the runtime PolicySet, create an event-time decision, or authorize a host effect.
@@ -29,7 +29,7 @@
 - **EVIDENCE ARTIFACTS:** This report; `EVIDENCE_INDEX.json`; MAP-006 output.
 - **ROLLBACK:** Revert this records-only patch; no runtime artifact or host state to restore.
 - **REMAINING RISK:** Phase 1 remains OPEN; full dependency/failure/lifecycle and Windows DLL/dashboard qualification remain unproven.
-- **OPEN BLOCKERS:** Stop-line issue #62 until this reconciliation and evidence are committed; full Phase 1 exit gate remains open.
+- **OPEN BLOCKERS:** Full Phase 1 exit gate remains open; issue #62 closed after commit and evidence verification.
 - **COMPLETION GATE:** Reconciliation slice passes at E2 after truth verification and records commit; does not close Phase 1 or authorize later phases.
 
 ## Source observations

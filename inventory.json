@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T18:04:57.965049+00:00",
+  "generated_at": "2026-12-08T18:06:29.366650+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4719,
@@ -1434,7 +1434,7 @@
       "path": "analysis/current-head/PATCH-POLICY-IR-TRUTH-001-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3827
+      "size": 3872
     },
     {
       "path": "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md",
@@ -4908,7 +4908,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 23014
+      "size": 23811
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5652,7 +5652,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1870609
+      "size": 1870641
     },
     {
       "path": "FLOW_MAP.json",
@@ -5760,7 +5760,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 758154
+      "size": 758327
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6060,7 +6060,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 609870
+      "size": 610009
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

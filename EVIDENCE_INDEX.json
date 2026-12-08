@@ -45,7 +45,7 @@
         "python -m pytest tests/security/test_map006_runtime_truth.py -q: 19 passed"
       ],
       "result": "PASS_E2",
-      "notes": "Source/build commit remains 81b7a3e. Phase 1 remains open; issue #62 awaits final records verification and commit."
+      "notes": "Source/build commit remains 81b7a3e; records commit 97a13d8. Phase 1 remains open; issue #62 resolved and closed after final records verification."
     },
     {
       "id": "OBSERVABILITY-001-E2-20261119",
