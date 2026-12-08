@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:17:14.039753+00:00",
+  "generated_at": "2026-12-08T19:23:49.709510+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4725,
+  "total_files": 4727,
   "by_class": {
-    "canonical-docs": 751,
+    "canonical-docs": 753,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -264,13 +264,13 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 10000
+      "size": 10313
     },
     {
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 67871
+      "size": 69280
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1417,6 +1417,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2973
+    },
+    {
+      "path": "analysis/current-head/PATCH-ETW-ABI-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2139
     },
     {
       "path": "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md",
@@ -3738,7 +3744,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23912
+      "size": 25016
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -4776,7 +4782,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4366
+      "size": 4408
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -4932,7 +4938,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 27448
+      "size": 28253
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5118,7 +5124,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8126
+      "size": 8174
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5190,7 +5196,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3599
+      "size": 3677
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5226,7 +5232,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4142
+      "size": 4185
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -5676,13 +5682,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1856659
+      "size": 1878684
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 63550
+      "size": 64474
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5784,7 +5790,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 759151
+      "size": 759465
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6084,7 +6090,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 610663
+      "size": 610909
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6198,7 +6204,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16817
+      "size": 17252
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -24105,6 +24111,12 @@
       "size": 30
     },
     {
+      "path": "shared/abi/etw_native_abi.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3463
+    },
+    {
       "path": "shared/abi/pep_abi.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -27126,7 +27138,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 24415
+      "size": 25241
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -28365,5 +28377,5 @@
       "size": 624
     }
   ],
-  "source_commit": "3557b83"
+  "source_commit": "61cb0a8"
 }

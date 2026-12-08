@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:17:14.046184+00:00",
+  "generated_at": "2026-12-08T19:23:49.716207+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4725,
+  "total_files": 4727,
   "by_role": {
-    "documentation": 736,
+    "documentation": 738,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -1266,6 +1266,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-DOCS-TRUTH-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-ETW-ABI-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -16393,6 +16397,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "shared/abi/etw_native_abi.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "shared/abi/pep_abi.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -19234,5 +19242,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "3557b83"
+  "source_commit": "61cb0a8"
 }

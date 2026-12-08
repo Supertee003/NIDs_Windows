@@ -1,5 +1,5 @@
 {
-  "head_sha": "3557b83b6c7c8aec504a24fb2b0083afeab3d2b1",
+  "head_sha": "61cb0a84a150203cd00d4ed8558a48f609b76b7e",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-09",
   "generator_version": "3.0",
@@ -13800,6 +13800,34 @@
         "Brain wire remains unversioned and permissive; no pipe acknowledgement proves queue admission.",
         "No host, service, driver, release-signing or soak operation was performed."
       ]
+    },
+    {
+      "id": "ETW-ABI-001-E2-20261209",
+      "head_sha": "61cb0a84a150203cd00d4ed8558a48f609b76b7e",
+      "timestamp": "2026-12-09",
+      "title": "Define native Zig ETW helper C ABI and align FFI-002 flow contract",
+      "level": "E2",
+      "component": "Zig runtime -> native ETW C helper",
+      "flow_id": "FFI-002",
+      "description": "Added CONTRACT-12 with x64 layout/offsets, callable signatures, error semantics, callback lifetime, TLV tags and ownership boundaries; corrected FFI-002 references and annotated its layers. Focused ABI lifecycle and flow/map regression checks pass 27/27. This proves contract and source/map consistency only.",
+      "files_verified": [
+        "shared/abi/etw_native_abi.md",
+        "CONTRACT_MAP.json",
+        "FLOW_MAP.json",
+        "tests/security/test_map006_runtime_truth.py",
+        "tests/security/test_etw_lifecycle_contract.py"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_map006_runtime_truth.py tests/security/test_etw_lifecycle_contract.py -q: 27 passed",
+        "python scripts/doc_checker.py: 23 checks passed"
+      ],
+      "result": "PASS_E2",
+      "evidence_artifact": "analysis/current-head/PATCH-ETW-ABI-001-20261209.md",
+      "limitations": [
+        "Native C helper build was not performed; local MSVC/WDK toolchain unavailable.",
+        "Windows E5 lifecycle/ABI qualification is NOT_PROVEN.",
+        "No host, service, driver, signing, release, or soak operation was performed."
+      ]
     }
   ],
   "known_gaps": [
@@ -20472,7 +20500,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 213,
+    "E2_count": 214,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

@@ -4,7 +4,7 @@
 
 
 
-**HEAD:** `3557b83b6c7c8aec504a24fb2b0083afeab3d2b1` (build source commit — ADR-0008)
+**HEAD:** `61cb0a84a150203cd00d4ed8558a48f609b76b7e` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
@@ -30,7 +30,7 @@ removal/unregister precedes ring destruction; focused source/map checks are
 E2 only. WDK build, Windows load/unload, signing and full kernel E5 remain
 NOT_PROVEN. Phase 1 remains OPEN.
 
-Build source `3557b83b6c7c8aec504a24fb2b0083afeab3d2b1` adds CONTRACT-11 for the
+Build source `61cb0a84a150203cd00d4ed8558a48f609b76b7e` adds CONTRACT-12 for the native Zig ETW helper C ABI, including x64 layout, function signatures, errors, callback ownership and TLV tags. FFI-002 now references this contract. The declaration and focused E2 map/contract checks do not prove the C helper build or Windows E5. Earlier source `3557b83b6c7c8aec504a24fb2b0083afeab3d2b1` added CONTRACT-11 for the
 observed optional Brain UDP/pipe paths and fixes a live severity representation
 mismatch: Brain produced numeric severities while Zig accepts labels. The shared
 vector now pins Low/Medium/High/Critical through Python generation and Zig

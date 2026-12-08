@@ -1,6 +1,6 @@
 # Runtime Component Matrix
 
-**Current source/build truth:** `3557b83b6c7c8aec504a24fb2b0083afeab3d2b1` (ADR-0008).
+**Current source/build truth:** `61cb0a84a150203cd00d4ed8558a48f609b76b7e` (ADR-0008).
 **Authority:** `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, `AUTHORITY_MAP.json`. This document is a human-readable view of those maps. The previous version described a different runtime and included retired components and host-effect claims; it is superseded and must not be used as a launch or release runbook.
 
 The canonical production runtime is the Zig daemon. Product policy is detection-only / observe-only; no component can authorize a host effect in this product. Runtime state and optional operator surfaces must not be described as proof of Windows host effects. “Not proven” below means no current-source host qualification is claimed.

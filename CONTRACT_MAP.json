@@ -1,5 +1,5 @@
 {
-  "head_sha": "3557b83b6c7c8aec504a24fb2b0083afeab3d2b1",
+  "head_sha": "61cb0a84a150203cd00d4ed8558a48f609b76b7e",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "historical_source_note": "P6-DOC-TRUTH: shared/abi/pep_abi.md is a source-path ABI snapshot whose enforcement / FINAL security authority narrative predates RETIRE-HOST-EFFECT-001. ABI bytes are unchanged; current authority is AUTHORITY_MAP.json (detection-only, is_final_enforcement=false, no host-effect authority). In-file banner tracked in issue #45.",
