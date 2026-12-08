@@ -13342,6 +13342,26 @@
       ],
       "artifact_status": "present",
       "notes": "No product, host or soak changes. Records docs retain the user's existing soak and board facts."
+    },
+    {
+      "id": "DASHBOARD-AUTHORITY-001-E2-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Dashboard labels role-gated admin actions separately from detection-only PEP authority",
+      "level": "E2",
+      "component": "web dashboard -> operator session gate -> CLI/control plane -> detection-only policy evidence",
+      "flow_id": "DASHBOARD-AUTHORITY-001",
+      "description": "Removed misleading PEP authorization claim from dashboard module text, subtitle and footer; renamed the policy/host-effect status panel and capability labels. AGENTS.md now records current repository source f42a536 separately from active soak artifact a03cc3f. Focused web dashboard and runtime authority-label tests pass 49/49; doc checker 23/23 and truth verify pass. No host/runtime/soak operation.",
+      "evidence_artifact": "analysis/current-head/PATCH-DASHBOARD-AUTHORITY-001-20261208.md",
+      "files_verified": [
+        "AGENTS.md",
+        "tools/aegisctl/web_dashboard/app.py",
+        "tools/aegisctl/web_dashboard/capabilities.py",
+        "tests/tools/test_web_dashboard.py",
+        "tests/release/test_runtime_authority_labels.py"
+      ],
+      "artifact_status": "present",
+      "notes": "E2 focused regression proof only. No component gained host-effect authority; issue #47 has other open findings."
     }
   ],
   "known_gaps": [

@@ -457,6 +457,20 @@ def test_index_page_labels_fp_marks_as_advisory():
     assert "no detection effect" in html
 
 
+def test_index_page_describes_detection_only_authority_and_role_gated_admin_actions():
+    html = app_module.app.test_client().get("/").get_data(as_text=True)
+    assert "read views with role-gated admin actions" in html
+    assert "Policy &amp; Host-Effect Status" in html
+    assert "admin actions are role-gated by the control plane" in html
+    assert "Rust PEP records detection evidence only; host effects are unavailable" in html
+    assert "Privileged actions stay behind the Rust PEP" not in html
+
+    source = Path(app_module.__file__).read_text(encoding="utf-8")
+    module_contract = source.split("from __future__ import annotations", 1)[0]
+    assert "does not authorize host effects" in module_contract
+    assert "behind the Rust PEP" not in module_contract
+
+
 # --- CAPABILITY-MAP-001 / RULES-WRITE-001 --------------------------------
 # The console's action surface must be the CLI's surface: a dashboard button
 # with no `aegisctl` command behind it would be a second, drifting engine.

@@ -130,7 +130,7 @@ CAPABILITIES: tuple[dict[str, Any], ...] = (
         "detail": "Signed policy lifecycle state; verdict labels only.",
         "cli": "aegisctl policy list",
         "role": "read",
-        "panel": "Enforcement",
+        "panel": "Policy & Host-Effect Status",
     },
     {
         "id": "sensor-list",
@@ -239,7 +239,7 @@ CAPABILITIES: tuple[dict[str, Any], ...] = (
         "detail": "Re-reads configs/policies.json into the live verdict set.",
         "cli": "aegisctl policy reload",
         "role": "privileged",
-        "panel": "Enforcement",
+        "panel": "Policy & Host-Effect Status",
     },
     {
         "id": "policy-toggle",
@@ -248,7 +248,7 @@ CAPABILITIES: tuple[dict[str, Any], ...] = (
         "detail": "Policy evidence labels only — detection is never gated.",
         "cli": "aegisctl policy enable | disable",
         "role": "privileged",
-        "panel": "Enforcement",
+        "panel": "Policy & Host-Effect Status",
     },
     {
         "id": "policy-sign",
@@ -275,7 +275,7 @@ CAPABILITIES: tuple[dict[str, Any], ...] = (
         "detail": "Detection-only product: host effects are refused by design.",
         "cli": "aegisctl block list",
         "role": "privileged",
-        "panel": "Enforcement",
+        "panel": "Policy & Host-Effect Status",
     },
     {
         "id": "mark-fp",

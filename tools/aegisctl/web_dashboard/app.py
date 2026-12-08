@@ -1,10 +1,10 @@
-"""Read-only AEGIS operator dashboard.
+"""Read-mostly AEGIS operator dashboard.
 
 The web layer is deliberately thin. It queries the Zig control plane through
 ``control_api`` and never infers a host block from a log line or policy action.
 Confirmed blocking is displayed only when an EnforcementReceipt validates.
 
-Data sources (all read-only):
+Read projections (read-only):
   * control plane  - health / enforcement / metrics / forensics / incident
                      counters, queue.stats (kernel sensor blocks), and the
                      kernel record pages (forensics.list by canonical
@@ -13,13 +13,10 @@ Data sources (all read-only):
                      data path as the desktop dashboard)
   * rule config    - configs/Rules.json
 
-This module never mutates host state. Privileged actions stay in the control
-plane behind the Rust PEP; the UI only projects what the backend attests.
-
-The single exception is acquisition binding (SENSOR-BIND-002): moving the
-packet sensor between adapters changes *what is watched*, never what the host
-does. It still goes through the control plane's privileged-role gate, so the
-web layer can only request it — the daemon decides.
+Rule edits, rule and policy reloads, and sensor rebinding are separate
+role-gated admin operations that pass through the control plane. The dashboard
+does not authorize host effects: Rust PEP is detection/evidence-only, and host
+effects are unavailable in the current product scope.
 """
 from __future__ import annotations
 
@@ -775,7 +772,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
     <div class="mark">A</div>
     <div>
       <h1>AEGIS NIDS</h1>
-      <div class="sub">Windows operator console · read-only projection of the control plane</div>
+      <div class="sub">Windows operator console · read views with role-gated admin actions</div>
     </div>
   </div>
   <div class="hdr-stats">
@@ -875,7 +872,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
     </div>
     <div>
       <div class="panel" id="enforcement">
-        <h2>Enforcement</h2>
+        <h2>Policy &amp; Host-Effect Status</h2>
         <div id="enfBody" class="kv"></div>
         <div class="receipt-note">Confirmed blocks and quarantines require a validated EnforcementReceipt (status ENFORCED + host-effect proof + provider read-back). Log lines and policy labels alone never count.</div>
       </div>
@@ -914,7 +911,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
     <div class="receipt-note">Every row below is a real <code>aegisctl</code> command — the console only projects it. PRIVILEGED rows need an elevated session and stay audited by the daemon.</div>
   </div>
 
-  <footer>AEGIS operator console — thin read-only client of the AEGIS control plane. Privileged actions stay behind the Rust PEP.</footer>
+  <footer>AEGIS operator console — admin actions are role-gated by the control plane. Rust PEP records detection evidence only; host effects are unavailable.</footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);

@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T14:54:28.790829+00:00",
+  "generated_at": "2026-12-08T15:17:50.710940+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4700,
+  "total_files": 4701,
   "by_role": {
-    "documentation": 713,
+    "documentation": 714,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1226,6 +1226,10 @@
       "role": "documentation"
     },
     "analysis/current-head/OWNER-RUN-HOST-PROOF-RUNBOOK-20261126.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-DASHBOARD-AUTHORITY-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
