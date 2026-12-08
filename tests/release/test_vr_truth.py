@@ -145,6 +145,20 @@ def test_refresh_docstring_no_longer_describes_removed_collector_rules() -> None
     assert "picks up gitignored Cython" not in text
 
 
+def test_truth_rebuild_restamps_all_build_manifest_component_sources() -> None:
+    rebuild = _load("rebuild_truth_vr", "tools/rebuild_truth.py")
+    manifest = {
+        "source_commit": "old1234",
+        "components": [
+            {"id": "core", "commit": "a03cc3f"},
+            {"id": "pep", "commit": "old1234"},
+        ],
+    }
+    assert rebuild.stamp_component_commits(manifest, "f42a536") is True
+    assert [row["commit"] for row in manifest["components"]] == ["f42a536", "f42a536"]
+    assert rebuild.stamp_component_commits(manifest, "f42a536") is False
+
+
 def test_advisory_ci_jobs_are_not_canonical_gates() -> None:
     coverage = json.loads(_read("ci_coverage.json"))
     by_id = {p["id"]: p for p in coverage["projects"]}
@@ -167,3 +181,21 @@ def test_current_security_docs_carry_the_current_build_source() -> None:
         text = _read(rel)
         assert "ab0fa17" not in text, rel
         assert "a26c573" in text, rel
+
+
+def test_release_status_separates_repository_source_from_active_soak_artifact() -> None:
+    truth = _load("truth_current_status", "tools/truth.py")
+    status = json.loads(_read("release/release-status.json"))
+    repo_source = truth.git_source()
+    assert status["current_build_source"] == repo_source
+    assert status["active_soak_candidate_source"] == "a03cc3f8f059537f259283471452b2fa59eecd34"
+    repo = status["repository_worktree_disposition"]
+    assert repo["build_source"] == repo_source
+    assert repo["release"] == "NOT_SHIPPABLE"
+    assert repo["release_signature"] == "OPEN"
+    assert repo["soak_24h"] == "OPEN"
+    assert repo["current_head_windows_e5"] == "NOT_PROVEN"
+
+    scope = _read("docs/SCOPE.md")
+    assert repo_source in scope
+    assert status["active_soak_candidate_source"] in scope

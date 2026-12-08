@@ -13429,6 +13429,26 @@
       "artifact_status": "missing",
       "artifact_status_basis": "Patch artifact is currently untracked; it becomes repository-resolvable when this records transaction is committed.",
       "notes": "E2 focused map/UI regression only; native dashboard behavior and Windows E5 remain NOT_PROVEN."
+    },
+    {
+      "id": "RELEASE-STATUS-TRUTH-001-E2-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Release status separates current repository source from the active soak candidate",
+      "level": "E2",
+      "component": "truth source resolver -> release-status metadata -> scope status table",
+      "flow_id": "REPOSITORY-SOURCE-TO-RELEASE-BOARD-001",
+      "description": "Corrected stale current-source labels to the truth-resolved repository build source and recorded the separate active soak artifact identity. The soak is not attributed to the newer source; current repository release remains NOT SHIPPABLE, signature/soak OPEN and current-head Windows E5 NOT_PROVEN. Rebuild truth now also restamps build_manifest component source fields consistently. Focused tests and truth verification pass; no gate threshold or verdict changed.",
+      "evidence_artifact": "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md",
+      "files_verified": [
+        "release/release-status.json",
+        "docs/SCOPE.md",
+        "tools/rebuild_truth.py",
+        "build_manifest.json",
+        "tests/release/test_vr_truth.py"
+      ],
+      "artifact_status": "missing",
+      "artifact_status_basis": "Patch artifact is untracked pending this records commit; the evidence index is recomputed after staging so the pointer resolves from the repository tree."
     }
   ],
   "known_gaps": [
@@ -20101,7 +20121,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 199,
+    "E2_count": 200,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,
@@ -20110,7 +20130,7 @@
     "E5_with_artifact_count": 80,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 32,
-    "unresolvable_artifact_pointer_count": 52,
+    "unresolvable_artifact_pointer_count": 51,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

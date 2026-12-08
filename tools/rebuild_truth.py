@@ -123,6 +123,16 @@ def stamp_generated_maps(source_short: str) -> list[str]:
     return changed
 
 
+def stamp_component_commits(manifest: dict, source_short: str) -> bool:
+    """Keep component source stamps aligned with the manifest source."""
+    changed = False
+    for component in manifest.get("components", []):
+        if component.get("commit") != source_short:
+            component["commit"] = source_short
+            changed = True
+    return changed
+
+
 def stamp_source(source: str, source_short: str, branch: str, generated_on: str) -> list[str]:
     """Rewrite head_sha/source_commit/HEAD fields to the source commit."""
     changed: list[str] = []
@@ -143,14 +153,27 @@ def stamp_source(source: str, source_short: str, branch: str, generated_on: str)
         path = ROOT / name
         text = path.read_text(encoding="utf-8")
         current = json.loads(text).get("source_commit")
-        if not current or current == source_short:
-            continue
-        old = f'"source_commit": "{current}"'
-        if old not in text:
-            raise RuntimeError(f"{name}: source_commit field is not a literal string")
-        path.write_text(text.replace(old, f'"source_commit": "{source_short}"', 1), encoding="utf-8")
-        if name not in changed:
-            changed.append(name)
+        file_changed = False
+        if current and current != source_short:
+            old = f'"source_commit": "{current}"'
+            if old not in text:
+                raise RuntimeError(f"{name}: source_commit field is not a literal string")
+            text = text.replace(old, f'"source_commit": "{source_short}"', 1)
+            file_changed = True
+
+        # V&R-02: component commit fields are build-source stamps, not
+        # independent last-touched revisions. Keep build_manifest internally
+        # consistent with its top-level source_commit during a truth rebase.
+        if name == "build_manifest.json":
+            manifest = json.loads(text)
+            if stamp_component_commits(manifest, source_short):
+                text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
+                file_changed = True
+
+        if file_changed:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            if name not in changed:
+                changed.append(name)
 
     for name in MARKDOWN_HEAD_FILES:
         path = ROOT / name

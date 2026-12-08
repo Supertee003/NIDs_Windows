@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T15:31:23.422479+00:00",
+  "generated_at": "2026-12-08T15:43:15.537079+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4704,
+  "total_files": 4705,
   "by_class": {
-    "canonical-docs": 732,
+    "canonical-docs": 733,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1387,6 +1387,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5570
+    },
+    {
+      "path": "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3345
     },
     {
       "path": "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md",
@@ -3444,7 +3450,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 147259
+      "size": 142809
     },
     {
       "path": "build_truth.json",
@@ -4842,7 +4848,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 21256
+      "size": 21511
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5100,7 +5106,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3231
+      "size": 3502
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5586,7 +5592,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1854773
+      "size": 1856238
     },
     {
       "path": "FLOW_MAP.json",
@@ -5694,7 +5700,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 755689
+      "size": 756042
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5976,7 +5982,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 9794
     },
     {
       "path": "pytest.ini",
@@ -5994,7 +6000,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 607913
+      "size": 608197
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6108,7 +6114,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 15555
+      "size": 16483
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -26682,7 +26688,7 @@
       "path": "tests/release/test_vr_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 6540
+      "size": 7931
     },
     {
       "path": "tests/reliability/test_t15_reliability_config.py",
@@ -28002,7 +28008,7 @@
       "path": "tools/rebuild_truth.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 9205
+      "size": 10184
     },
     {
       "path": "tools/refresh_install_manifest.ps1",

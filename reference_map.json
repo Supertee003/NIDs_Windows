@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T15:31:23.432535+00:00",
+  "generated_at": "2026-12-08T15:43:15.549755+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4704,
+  "total_files": 4705,
   "by_role": {
-    "documentation": 717,
+    "documentation": 718,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1246,6 +1246,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
