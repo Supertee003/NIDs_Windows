@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T14:50:31.355329+00:00",
+  "generated_at": "2026-12-08T14:54:28.790829+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4699,
+  "total_files": 4700,
   "by_role": {
-    "documentation": 712,
+    "documentation": 713,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1238,6 +1238,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-TRUTH-CONTEXT-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-TRUTH-CONTEXT-002-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T14:50:31.349266+00:00",
+  "generated_at": "2026-12-08T14:54:28.784631+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4699,
+  "total_files": 4700,
   "by_class": {
-    "canonical-docs": 727,
+    "canonical-docs": 728,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1375,6 +1375,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3098
+    },
+    {
+      "path": "analysis/current-head/PATCH-TRUTH-CONTEXT-002-20261208.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2938
     },
     {
       "path": "analysis/current-head/PAYLOAD-ENVELOPE-V3-001-20261109.md",
@@ -4656,7 +4662,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 12153
+      "size": 12643
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -4812,7 +4818,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 20951
+      "size": 20986
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5106,7 +5112,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7452
+      "size": 7818
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -5556,7 +5562,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1847875
+      "size": 1848954
     },
     {
       "path": "FLOW_MAP.json",
@@ -5664,7 +5670,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 754996
+      "size": 755167
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5964,7 +5970,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 607356
+      "size": 607493
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

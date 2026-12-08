@@ -1,8 +1,9 @@
 # Start here — AEGIS NIDS Windows
 
-**BUILD SOURCE:** `aa3b7b0161e425e54155d5767737bffcde7939b5` (ADR-0008; records-only commits do not move it)  
-**RECORDS TIP:** read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`)  
-**BOARD:** **5/6 PASS — `soak_24h` OPEN — NOT SHIPPABLE.** No E7 claim.  
+**ACTIVE SOAK ARTIFACT SOURCE:** `a03cc3f8f059537f259283471452b2fa59eecd34` (deployed candidate; do not replace during its window)  
+**CURRENT REPO BUILD SOURCE:** `f42a5365c83bf2540fb0e1f661a67619585e5a45` (verify with `python tools/truth.py verify`; records-only commits do not move it)  
+**RECORDS TIP:** read `git rev-parse HEAD` for the live value (this page is a records commit and cannot contain its own SHA)  
+**BOARD:** **2/6 open — `release_signature`, `soak_24h` — NOT SHIPPABLE.** No E7 claim. The 24 h window armed `2026-12-08T16:41:48` at gate budgets `0/0` is **IN_PROGRESS**; see `analysis/current-head/SOAK-WINDOW-20261208.md`.  
 **AUTHORITY:** detection-only. Rust PEP is a detection/evidence authority; no component authorizes a host effect.
 
 This page is an onboarding index, not a new proof. It points to the current truth surfaces and to the exact order in which work may resume. It changes no evidence level, gate verdict or authority.
@@ -11,11 +12,11 @@ This page is an onboarding index, not a new proof. It points to the current trut
 
 1. `AGENTS.md` — control loop, STOP-THE-LINE triggers, patch transaction fields, test matrix.
 2. `AI_CONTEXT.md` plus `SYSTEM_MAP.json`, `FLOW_MAP.json`, `AUTHORITY_MAP.json`, `CONTRACT_MAP.json`, `EVIDENCE_INDEX.json` — machine-readable truth. Verify their build-source stamp before relying on them.
-3. `analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md` — the one-page combined view of what is proven, documented or open at this source.
-4. `docs/gates/PRODUCTION_READINESS.md` and `tools/final_audit.py` — the gate board and the rules that evaluate it.
-5. `analysis/current-head/REMAINING-GAPS-DISPOSITION-AA3B7B0-20261126.md` — separates physical proof from `CLOSED as documented gap`.
+3. `analysis/current-head/SOAK-WINDOW-20261208.md` — the armed window, what voids it, what was run inside it, and what is deferred. The `AA3B7B0` closeout/gaps pages are HISTORICAL at this source.
+4. `docs/gates/PRODUCTION_READINESS.md` and `tools/final_audit.py` — the gate board and the rules that evaluate it. Regenerate the board with the tool; do not trust a prose board line.
+5. `analysis/current-head/REMAINING-GAPS-DISPOSITION-AA3B7B0-20261126.md` — the last disposition pass (HISTORICAL at this source; still the reference for `CLOSED as documented gap`).
 6. `docs/DOCS_LIFECYCLE.md` and `analysis/historical/HISTORICAL-NAMESPACE.md` — what is frozen, archived or historical.
-7. `docs/PATH-TO-COMPLETE.md` — what remains, the three owner inputs required, and the exact closeout sequence. It is a plan, not new proof.
+7. `docs/PROJECT-COMPLETION-PLAN.md` — current delegated repository work and ordered phase gates. `docs/PATH-TO-COMPLETE.md` is a historical `a03cc3f` closeout snapshot, not current project status.
 8. `analysis/current-head/SOAK-225843-FINALIZER-FAIL-AA3B7B0-20261127.md` and `SOAK-VOID-LATE-FINALIZER-GAPS-FIRST-AA3B7B0-20261127.md` — the real finalizer verdicts (`FAIL`) and the STOP-THE-LINE runtime swap. Neither closes a gate.
 9. `docs/OWNER-ACTIONS.md` — the short card separating what still needs owner input from what the agent can do immediately.
 
@@ -23,37 +24,58 @@ This page is an onboarding index, not a new proof. It points to the current trut
 
 | Issue | Disposition at this records tip |
 |---|---|
-| #47 P0 | Items 4 (PEP ABI) and 5 (status source-of-truth) reconciled records-only. Items 1–3 (minifilter UAF/close API/persistent block filters) and 6 (release-gate per-file checks) remain frozen pending owner disposition. |
-| #48, #49 | Records reconciliation complete and pushed; no source moved. |
-| #50, #51 | Kernel/WFP and network source work frozen. The real finalizer verdict was `FAIL` and the window was VOID for a runtime swap; no product patch without a separate owner rebaseline decision. |
-| #52 | Evidence provenance sidecars, E6/E7 historical labels and logical namespace done. Gate-depth and policy-boundary items are owner decisions, not silent changes. |
-| #53 | Testing-maturity items are source/CI/test changes; remain frozen. `NOT_RUN` stays `NOT_RUN`. |
-| #54 | Real SYSTEM finalizer result consumed: `verdict=FAIL`, window VOID (#55). Gate stays OPEN; rebaseline only after an owner-authorized clean window. |
-| #55 | STOP-THE-LINE: a stale finalizer swapped the runtime of the live `225843` window; verbatim FAIL artifacts are tracked. Owner must serialize finalizers and re-arm one clean window. |
+| `soak_24h` | **The live item.** Window armed `2026-12-08T16:41:48` at `0/0` on the `a03cc3f` bundle; the SYSTEM task `AegisSoakMonitor_20261208` checks it every 20 min and writes the verdict itself. Close procedure and void conditions: `analysis/current-head/SOAK-WINDOW-20261208.md`. Nothing restarts the service or driver until it closes. |
+| `release_signature` | **Open, owner key.** `release/T20-final/128c7f5` signs `c01e809`; the shipped runtime is `a03cc3f`, so the signed tree predates it. The owner key stays external; only the public anchor `DCNPphsq…` is recorded. |
+| #54, #55 | HISTORICAL at this source: those windows (`225843`, `c01e809`) ended `FAIL`/VOID and carry no credit. Their lesson is encoded in the current window: one monitor, one owner, no second finalizer, no mid-window swap. |
+| #47 P0 items 1–3, #50, #51, #53 | Kernel/WFP source work remains frozen pending an explicit owner disposition; the detection-only posture is unchanged. Records reconciliation work (#48, #49, #52) is complete. |
+| CI | Both workflows are the live check: `AEGIS CI` (canonical matrix) and `Host Regression (Phase T+K)`. A red run is a defect to fix, not a fact to explain away; the 2026-12-08 `test_aegisctl` timeout and the WDK coverage drift were both fixed that way. |
 
 ## 3. Truth commands (records-only, no host effect)
 
-- `python tools/truth.py verify` → `TRUTH_VALID @ c01e809` (check `AGENTS.md` for the current build source).
-- `python scripts/check_summary.py` → `SUMMARY_VALID` (the 48 unresolvable pointers are explicitly marked, not PASS evidence).
+Measured at build source `a03cc3f` on 2026-12-08, read from this host and its
+committed tools — not copied forward from an older source:
+
+- `python tools/truth.py verify` → `TRUTH_VALID` (maps carry `a03cc3f`, ancestor
+  of HEAD, source history and worktree clean).
+- `python scripts/check_summary.py` → `SUMMARY_VALID`.
 - `python scripts/doc_checker.py` → `0 FAIL, 0 WARN, 23 total`.
-- `python tools/release_engineering.py --verify` → `OK - 691 artifacts ... source_commit=c01e809`.
-- `python -m pytest -q tests/ --ignore=tests/test_e2e.py -m "not host_live"` → at `c01e809`: `1519 passed, 1 skipped, 18 deselected, 27 subtests passed in 181.42s (0:03:01)`; E2 only, not a host/soak/signature proof.
-- `python tools/sign_release.py --verify --dir release/T20-final/128c7f5` → `PASS` for the owner-delegated current-source signature (`EBE91BB403BFF248...`).
-- `python tools/final_audit.py --check` with the owner anchor → `NOT SHIPPABLE (1/6 gates open: soak_24h)` after the owner-delegated signature at `128c7f5`; T20 drift is reverted after every check.
-- CI reconciliation (`analysis/current-head/CI-RECORDS-CLOSEOUT-20261128.md`): both workflows green at `e20f46f`, `9aef957`, `128c7f5`, `f5c9b1a`, `f467f54`, `d595b2f`, `44ea815` and `f33431d`; the earlier `6de0184` AEGIS CI failure was a records-level evidence-level defect, fixed before `e20f46f`. Unpushed source/rebaseline commits have no CI run and are not credited.
+- `python tools/release_engineering.py --verify` → `OK - 708 artifacts ...
+  source_commit=a03cc3f`.
+- `python tools/ci_coverage.py` → exit 0, every required project has a CI job
+  (`drivers` is a documented manual-workflow gap, `e2e` stays a decision).
+- pytest, run in read-only chunks while the soak window was open: `tests/tools
+  tests/contracts tests/forensics tests/docs tests/policy_signing` 562 passed;
+  `tests/release tests/security` 698 passed; `tests/runtime` minus
+  `test_harness_integration.py` 322 passed + 23 subtests; `tests/cython
+  tests/brain brain` 92 + 88 passed with zero skips; the remaining
+  `tests/wfp tests/integration tests/e2e tests/host_telemetry tests/ips
+  tests/federation tests/lab tests/pep tests/typescript tests/adapters
+  tests/vectors tests/reliability` 190 passed with 2 deferred errors that need
+  an elevated sensor bind. `zig build test --summary all` at `a03cc3f` → 20/20
+  steps, 3419/3419 tests, exit 0, zero skips. All of this is E2 unless a line
+  says otherwise; no single full-suite invocation has been run because the
+  deferred files start/stop the service.
+- `python tools/sign_release.py --verify --dir release/T20-final/128c7f5` →
+  `PASS`, but that tree contains `c01e809`, not `a03cc3f`: `release_signature`
+  is **OPEN** for the shipped runtime.
+- `python tools/final_audit.py --check` with the owner anchor → `NOT SHIPPABLE
+  (2/6 gates open: release_signature, soak_24h)`; T20 drift is reverted after
+  every check.
+- CI: `AEGIS CI` and `Host Regression` are green at `50e372e`; later pushes are
+  read live with `gh run list` and are not credited until they report success.
 
 ## 4. Hard rules until a valid current-source soak PASS exists
 
 - Do not touch the host, binaries, service, drivers, soak window or finalizer.
-- Do not start product source fixes without an explicit owner disposition; STOP-THE-LINE is still in force for #47.
+- Keep the scoped #47/#50/#51/#53 stop-line items frozen until their required disposition. The user has separately authorized repository development under `docs/PROJECT-COMPLETION-PLAN.md`; follow its ordered phase gates and patch transactions.
 - Do not relax, skip, xfail or edit a guard, gate, verdict or test to hide a failure.
-- Accept a soak only with `verdict=PASS`, `elapsed_hours>=24`, `problems=[]`, `restore.verified=true` and counter deltas consistent with the raw transcript. A VOID/FAIL is recorded honestly.
+- Accept a soak only with a real `soak-24h-final.json` whose `verdict=PASS`, `elapsed_hours>=24`, empty problem list, counter deltas consistent with the raw checks, and a binary set whose hashes still match the arm-time hashes. The gate budgets are `0/0`; the daemon's own internal 3500 is not the gate. A VOID/FAIL is recorded honestly.
 - `docs/gates/T20_100pct_audit.{json,md}` stay at their historical `8f01825` stamp. The real artifact is in place but is `FAIL`; `final_audit.py --check` rewrites those files on every run, so that drift is reverted before each commit.
 - A soak PASS alone does not create E7, a new release identity or production qualification.
 
 ## 5. Do not infer
 
-- Narrow E5/E6 proofs at `aa3b7b0` are not the full 23-rule host matrix, a full Windows E5 or kernel IDS qualification.
+- Narrow E5/E6 proofs at older sources are not the full 23-rule host matrix, a full Windows E5 or kernel IDS qualification. The current `clean_host_e5` gate PASS is the 2026-12-06 preflight bound to that installer/runtime/driver hash set; it is not a soak.
 - The Ed25519 record signature is not Authenticode and is not a driver-load claim.
-- Published `v1.1` / `466a226` / `a53eda8` evidence is HISTORICAL relative to this build source.
+- Published `v1.1` / `466a226` / `a53eda8` evidence is HISTORICAL relative to this build source, and so are the `c01e809`, `aa3b7b0` and `87a038b` records.
 - A documented gap with `CLOSED as documented gap` is still `NOT_RUN` / `NOT_PROVEN` underneath.

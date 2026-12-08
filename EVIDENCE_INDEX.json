@@ -13323,6 +13323,25 @@
       ],
       "artifact_status": "present",
       "notes": "Records-only; build source remains f42a536. No product, host, or soak claim."
+    },
+    {
+      "id": "TRUTH-CONTEXT-002-E1-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Current onboarding separates deployed soak candidate from authorized repository development",
+      "level": "E1",
+      "component": "START-HERE + OWNER-ACTIONS -> current project plan + soak guardrails",
+      "flow_id": "TRUTH-CONTEXT-002",
+      "description": "Onboarding and owner card now distinguish the active a03cc3f soak artifact from repository build source f42a536, point to PROJECT-COMPLETION-PLAN for delegated development and retain all live host/soak limits.",
+      "evidence_artifact": "analysis/current-head/PATCH-TRUTH-CONTEXT-002-20261208.md",
+      "files_verified": [
+        "docs/START-HERE.md",
+        "docs/OWNER-ACTIONS.md",
+        "docs/PROJECT-COMPLETION-PLAN.md",
+        "docs/PATH-TO-COMPLETE.md"
+      ],
+      "artifact_status": "present",
+      "notes": "No product, host or soak changes. Records docs retain the user's existing soak and board facts."
     }
   ],
   "known_gaps": [

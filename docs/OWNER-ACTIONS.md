@@ -1,10 +1,12 @@
 # Owner action card — what blocks us and what the agent can do now
 
-**BUILD SOURCE:** `c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce` (unchanged by records commits)  
-**BOARD:** **5/6 PASS — `soak_24h` OPEN — NOT SHIPPABLE** (`release_signature` PASS via the owner-delegated signature at `128c7f5`)  
-**STATUS:** the real `225843` finalizer verdict is `FAIL`; the window is also VOID for a runtime swap (#55). `aa3b7b0` and earlier source proofs are HISTORICAL at `c01e809`.
+**BUILD SOURCE:** `a03cc3f8f059537f259283471452b2fa59eecd34` (unchanged by records commits)  
+**BOARD:** **2/6 open — `release_signature`, `soak_24h` — NOT SHIPPABLE**  
+**STATUS:** the 24 h window armed `2026-12-08T16:41:48` at gate budgets `0/0` is **IN_PROGRESS** on the bundle deployed from this source; `release_signature` is OPEN because the owner-delegated tree at `128c7f5` signs `c01e809`, not `a03cc3f`. `aa3b7b0` and earlier source proofs are HISTORICAL at this source.
 
-This page is a **decision card, not evidence**. It changes no gate, verdict, level, signature, authority or source file. `docs/PATH-TO-COMPLETE.md` holds the full sequence; this page is the short version of what exactly is waiting and what can proceed immediately.
+**SCOPE UPDATE (2026-12-08):** `a03cc3f` is the active deployed soak artifact. The current repository build source is `f42a536` (verify with `python tools/truth.py verify`). The owner has authorized repository development; follow [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md) for current work and phase gates. This card remains authoritative for live host, soak and release-gate restrictions. `PATH-TO-COMPLETE.md` is a historical a03cc3f snapshot.
+
+This page is a **decision card, not evidence**. It changes no gate, verdict, level, signature, authority or source file. `docs/PROJECT-COMPLETION-PLAN.md` holds the current repository sequence; this card covers the live soak and release blockers.
 
 **Records completed 2026-11-28 (owner-supplied 20-item plan):** canonical scope lock at [`docs/SCOPE.md`](SCOPE.md), per-gate detail on the current board in `release/release-status.json`, and the honest 20-item disposition with verification commands at [`analysis/current-head/AEGIS-001-020-DISPOSITION-20261128.md`](../analysis/current-head/AEGIS-001-020-DISPOSITION-20261128.md). Source-level items marked PARTIAL in that disposition remain blocked by Card B; none was promoted by this documentation work.
 
@@ -12,23 +14,39 @@ This page is a **decision card, not evidence**. It changes no gate, verdict, lev
 
 | Bucket | Items | Who acts |
 |---|---|---|
-| **DONE — no waiting** | Real finalizer consumed and recorded as FAIL/VOID; verbatim artifacts + SHA-256 manifests; EVIDENCE_INDEX entries; status surfaces rebased; all local gates green; CI green; issue comments #47–#55 | Agent — complete |
-| **WAITING — hard blockers** | (A) clean soak window; (B) separate owner decision on frozen #47/#50 source and a later authorized host window; (C) real E7 / signed-driver evidence only — the Ed25519 release-record signature was completed under delegation | Owner |
-| **CAN DO NOW — without touching those blockers** | Re-run read-only verification; keep status surfaces honest; consume a verdict the moment a real artifact appears | Agent — on request |
+| **DONE — no waiting** | Deploy of the `a03cc3f` bundle with a manifest that hashes the installed bytes; driver reload so the driver-lifetime drop counter starts at 0; armed 24 h window at `0/0` checked by a SYSTEM task; zero-skip `zig build test` (3419/3419); 1,952 Python tests green in read-only chunks (2 deferred for an elevated sensor bind); Cython accelerator built so its tests stopped skipping; WDK coverage/pin drift fixed; CI green; truth/summary/digest gates green | Agent — complete |
+| **RUNNING — time only** | (A) the armed 24 h soak window; it closes itself and writes `soak-24h-final.json` on PASS | Clock — nothing to touch |
+| **WAITING — hard blockers** | (B) separate owner decision on frozen #47/#50/#51/#53 source and any later authorized host window; (C) a signature over the **current** runtime (`release_signature`) and real E7 / HLK / catalog / Authenticode evidence if wanted | Owner |
+| **CAN DO NOW — without touching the active host window** | Repository source/records work in the ordered project plan; keep soak/runtime untouched; consume the verdict after the window closes | Agent — owner-authorized |
 
-No combination of local tests, documentation or static review substitutes for A/B/C. The delegated signature at `release/T20-final/128c7f5` is recorded at `analysis/current-head/RELEASE-SIGNATURE-C01E809-20261128.md`.
+No combination of local tests, documentation or static review substitutes for A/B/C. The delegated signature at `release/T20-final/128c7f5` is recorded at `analysis/current-head/RELEASE-SIGNATURE-C01E809-20261128.md`, and it does **not** cover `a03cc3f`.
 
-## 2. Card A — clean soak window (closes / fails `soak_24h`)
+## 2. Card A — the soak window (`soak_24h`)
 
-**Owner must do:** stop/remove the stale `214622` finalizer and the `225843` watcher; ensure exactly **one finalizer per window**; arm one fresh 24 h window with no concurrent host work, driver swap or agent I/O; leave the finalizer's real artifact at its own path.
+**State:** armed, not waiting for an owner to arm it. The window started
+`2026-12-08T16:41:48` on the `a03cc3f` bundle at gate budgets `0/0`; the SYSTEM
+task `AegisSoakMonitor_20261208` checks it every 20 min with the checker plus
+the fail-closed guard, writes `check-*.json` per run, `failure-*.json` on a
+failure latch, and `soak-24h-final.json` on PASS. Record and void conditions:
+`analysis/current-head/SOAK-WINDOW-20261208.md`.
 
-**What the agent needs to know:** the new run directory / `result.json` path and confirmation that cleanup is done and the window is armed. The agent does not need the key or the verdict pasted into chat — it reads the artifact read-only.
+**What still has to happen:** ~24 h of wall clock with no service restart, no
+driver reload, no binary swap and no non-zero counter delta. Nothing else is
+required from the owner for the window to close; touching the host is the only
+way to break it.
 
-**Acceptance the agent will apply (unchanged):** `verdict=PASS`, `elapsed_hours>=24`, `problems=[]`, `restore.verified=true`, counter deltas consistent with the raw transcript, and a stable binary set for the whole window. Anything else is recorded honestly as VOID/FAIL and `soak_24h` stays OPEN. No `loss_budget=3500` is added, no old PASS is reused.
+**Acceptance the agent will apply (unchanged):** `verdict=PASS`,
+`elapsed_hours>=24`, empty problem list, counter deltas consistent with the raw
+checks, and the three runtime hashes plus `process_generation_ms` unchanged
+from arm time. Anything else is recorded honestly as VOID/FAIL and `soak_24h`
+stays OPEN. No `loss_budget=3500` is added and no older PASS is reused.
 
-**Agent's immediate next actions once A exists:** read the artifact and raw traces; byte-exact copy into tracked raw artifacts with SHA-256 manifest; apply the acceptance rule; re-run truth/summary/doc/release/final_audit; rebaseline with the real verdict; commit/push and comment #54/#55. A PASS is still only a gate input — never E7, a new signature or a new release by itself.
+### 2a. HISTORICAL — the `c01e809` handoff plan (superseded 2026-12-08)
 
-### 2a. Corrected handoff at `c01e809` — planning only, not evidence
+The subsection below described what the owner had to arm when no current-source
+start/finalize script existed. It is kept verbatim as the record of that state;
+the agent has since deployed a bundle from `a03cc3f` and armed the window with
+its own monitor, so nothing in 2a/2b is an instruction for this window.
 
 The external soak pair located earlier is **HISTORICAL and must not be reused** for this build: `D:\aegis-tmp\owner_soak_start.ps1` pins `build_source=aa3b7b0…` and `loss_budget=3500` in `start.json`, and `owner_soak_finalize.ps1` inherits those values from that start artifact. `analysis/current-head/soak-466a226.ps1` targets the older published candidate (`466a226`) and its old trust anchor, and also passes `--loss-budget 3500`. Reusing any of them would recreate the build/runtime mismatch and the forbidden budget change behind STOP-THE-LINE #55.
 
@@ -41,7 +59,7 @@ No current-source start/finalize script has been supplied in the tree. The agent
 
 The owner needs to send only the run directory / `result.json` path and confirmation that cleanup and arming are complete. The agent then applies the unchanged acceptance rule in §2 and the read-only consume/rebaseline sequence in `docs/PATH-TO-COMPLETE.md` §3. This subsection changes no gate and is not soak evidence.
 
-### 2b. Pre-arm verification gate and exact clock (added after the `20261128-051541` VOID)
+### 2b. HISTORICAL — pre-arm verification gate and exact clock (the `20261128-051541` VOID)
 
 Run `20261128-051541` was voided because no SYSTEM finalizer existed at the target end; see `analysis/current-head/SOAK-VOID-NO-FINALIZER-C01E809-20261128.md`. Before any new window, the owner arms the finalizer and **confirms all three gates below while the agent reads them back read-only**. The agent does not arm, run or edit host scripts.
 
@@ -77,9 +95,11 @@ Only after all three pass may the clock be treated as running. Then leave the ho
   `release/T20-final/128c7f5` (SHA-256 of `SHA256SUMS`:
   `EBE91BB403BFF2488E87A9F7A2E9D78AC566B612197DBE0DFF921196FCB32501`,
   public anchor `DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=`). It contains
-  build source `c01e809`; `final_audit.py --check` reports `release_signature`
-  PASS with the owner anchor and 5/6 overall with `soak_24h` alone OPEN. Full
-  record: `analysis/current-head/RELEASE-SIGNATURE-C01E809-20261128.md`.
+  build source `c01e809`; `tools/sign_release.py --verify --dir` reports PASS
+  for that tree, but the shipped runtime is now `a03cc3f`, so
+  `final_audit.py --check` reports `release_signature` **OPEN** again — the
+  signed tree predates the shipped runtime. Full record of what was signed:
+  `analysis/current-head/RELEASE-SIGNATURE-C01E809-20261128.md`.
 
 No private key was tracked or printed; the owner-held seed remains at
 `D:\aegis-tmp\keys\aegis-release-aa3b7b0.ed25519` and must never be pasted into
@@ -100,6 +120,6 @@ PASS and the Ed25519 release-record signature do not create either.
 
 ## 6. Immediate answer
 
-- **Still waiting:** A (one clean serialized soak window), B (separate decision on frozen #47/#50 source and any later authorized host window), C (E7/HLK/catalog/Authenticode evidence only — the delegated Ed25519 signature is complete).
-- **Can do right away, without A/B/C:** re-run read-only verification and keep records honest; consume a real soak artifact the moment the owner produces one.
-- **Everything else is already done** at records tip `git rev-parse HEAD` with build source `c01e809`; board 5/6, `soak_24h` OPEN, NOT SHIPPABLE.
+- **Still waiting:** A is running on the clock (nothing for the owner to do but leave the host alone); B (separate decision on frozen #47/#50 source and any later authorized host window); C (a signature over the current runtime plus E7/HLK/catalog/Authenticode evidence if wanted).
+- **Can do right away, without A/B/C:** re-run read-only verification and keep records honest; consume the soak verdict the moment the window closes.
+- **Everything else has been moved forward** at records tip `git rev-parse HEAD` with build source `a03cc3f`; board 2/6 open, NOT SHIPPABLE. The 24 h window is the last gating item that does not need an owner decision.
