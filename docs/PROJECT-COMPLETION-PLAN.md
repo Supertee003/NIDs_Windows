@@ -219,3 +219,5 @@ Use only `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `PASS`, `NOT_PROVEN`, `ACCEPTE
 
 
 **Current source update (2026-12-09):** build source `61cb0a84a150203cd00d4ed8558a48f609b76b7e` adds `shared/abi/etw_native_abi.md` as CONTRACT-12 and corrects FFI-002's contract reference. The contract records x64 structure layout/offsets, callback lifetime, TLV tags, error semantics and ownership boundaries; focused contract/map E2 checks pass 27/27. No native C helper build or Windows E5 qualification is claimed. Phase 1 remains OPEN; Phases 2–7 remain gated until their predecessor gates pass. Release remains NOT SHIPPABLE; signature and soak remain OPEN, with soak last.
+
+**Current source update (2026-12-09):** source `d59ee22ef2c4cc387f0e631652e1e193395da54c` isolates ETW process, file, and registry records on their existing per-source bounded queue lanes (`ETW-INGRESS-QUOTA-001`). Full `zig build test` exits 0; E2 only, with Windows ETW/load qualification NOT_PROVEN. Phase 1 remains OPEN; Phases 2–7 remain gated.

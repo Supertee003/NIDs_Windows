@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:23:49.716207+00:00",
+  "generated_at": "2026-12-08T19:27:54.174327+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4727,
+  "total_files": 4728,
   "by_role": {
-    "documentation": 738,
+    "documentation": 739,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -1270,6 +1270,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-ETW-ABI-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-ETW-INGRESS-QUOTA-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19242,5 +19246,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "61cb0a8"
+  "source_commit": "d59ee22"
 }

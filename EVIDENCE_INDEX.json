@@ -1,5 +1,5 @@
 {
-  "head_sha": "61cb0a84a150203cd00d4ed8558a48f609b76b7e",
+  "head_sha": "d59ee22ef2c4cc387f0e631652e1e193395da54c",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-09",
   "generator_version": "3.0",
@@ -13828,6 +13828,32 @@
         "Windows E5 lifecycle/ABI qualification is NOT_PROVEN.",
         "No host, service, driver, signing, release, or soak operation was performed."
       ]
+    },
+    {
+      "id": "ETW-INGRESS-QUOTA-001-E2-20261209",
+      "head_sha": "d59ee22ef2c4cc387f0e631652e1e193395da54c",
+      "timestamp": "2026-12-09",
+      "title": "Isolate ETW provider families on bounded source quotas",
+      "level": "E2",
+      "component": "Zig ETW callback -> EventQueue per-source admission",
+      "flow_id": "FFI-002",
+      "description": "The ETW callback assigned every provider to capture_etw, sharing the queue source quota across process, file and registry telemetry. It now maps Kernel-Process to capture_etw, Kernel-File and delete aggregates to capture_fim, and Kernel-Registry to capture_registry. The callback regression verifies registry event kind and source; the full Zig suite passes.",
+      "files_verified": [
+        "src/pipeline/telemetry_threads.zig",
+        "src/pipeline/event_queue.zig",
+        "src/contract/event.zig",
+        "FLOW_MAP.json"
+      ],
+      "tests": [
+        "zig build test: exit 0"
+      ],
+      "result": "PASS_E2",
+      "evidence_artifact": "analysis/current-head/PATCH-ETW-INGRESS-QUOTA-001-20261209.md",
+      "limitations": [
+        "No Windows ETW/queue load or E5 qualification was performed.",
+        "No C ABI, wire format, detector authority, or external schema changed.",
+        "No host, service, driver, signing, release, or soak operation was performed."
+      ]
     }
   ],
   "known_gaps": [
@@ -20500,7 +20526,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 214,
+    "E2_count": 215,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

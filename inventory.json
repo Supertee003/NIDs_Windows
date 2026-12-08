@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:23:49.709510+00:00",
+  "generated_at": "2026-12-08T19:27:54.167784+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4727,
+  "total_files": 4728,
   "by_class": {
-    "canonical-docs": 753,
+    "canonical-docs": 754,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1423,6 +1423,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2139
+    },
+    {
+      "path": "analysis/current-head/PATCH-ETW-INGRESS-QUOTA-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2162
     },
     {
       "path": "analysis/current-head/PATCH-EVENT-IDENTITY-001-20261208.md",
@@ -4938,7 +4944,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 28253
+      "size": 28608
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5682,13 +5688,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1878684
+      "size": 1880075
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64474
+      "size": 64730
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5790,7 +5796,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 759465
+      "size": 759630
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6090,7 +6096,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 610909
+      "size": 611040
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6204,7 +6210,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 17252
+      "size": 17132
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -25044,7 +25050,7 @@
       "path": "src/pipeline/telemetry_threads.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 57194
+      "size": 58518
     },
     {
       "path": "src/platform/win32_pipe.zig",
@@ -28377,5 +28383,5 @@
       "size": 624
     }
   ],
-  "source_commit": "61cb0a8"
+  "source_commit": "d59ee22"
 }
