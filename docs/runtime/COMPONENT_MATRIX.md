@@ -1,6 +1,6 @@
 # Runtime Component Matrix
 
-**Current source/build truth:** `5801f553a6cf5296848c8e1eb8d89c9d346733ad` (ADR-0008).
+**Current source/build truth:** `6bdade2c92f2af447c4164eef83cf844bd6e8381` (ADR-0008).
 **Authority:** `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, `AUTHORITY_MAP.json`. This document is a human-readable view of those maps. The previous version described a different runtime and included retired components and host-effect claims; it is superseded and must not be used as a launch or release runbook.
 
 The canonical production runtime is the Zig daemon. Product policy is detection-only / observe-only; no component can authorize a host effect in this product. Runtime state and optional operator surfaces must not be described as proof of Windows host effects. “Not proven” below means no current-source host qualification is claimed.
@@ -13,7 +13,7 @@ The canonical production runtime is the Zig daemon. Product policy is detection-
 | `go_nose` | A / 2 | Optional packet acquisition; emits canonical event frames over the named pipe to Zig | `nose/main.go` → `nose/aegis-nose.exe` | `cd nose && go build -o aegis-nose.exe .` | `CONTRACT-01`; length-prefixed named pipe, no TCP fallback |
 | `cpp_native` | A / 2 | User-mode Windows native telemetry/adapters (WFP DLL boundary, ETW, FIM); no production WFP enforcement route | `src/windows/aegis_wfp.c` → C DLL outputs per build manifest | `cmake -B build && cmake --build build` | C ABI; host/driver qualification is not established by a build |
 | `wfp_kernel_driver` | A / 2 | Optional WFP kernel telemetry; deletes persistent provider-owned block filters during startup; no block request accepted | `drivers/wfp_callout/aegis_wfp.c` → `build/x64/wfp/aegis_wfp.sys` | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/wdk_build_production.ps1` | `CONTRACT-09`; source cleanup E2 only; Windows load/unload/signing NOT_PROVEN |
-| `minifilter_driver` | A / 2 | Optional file/process telemetry producer using a kernel ring and Filter Manager port | `drivers/minifilter/aegis_minifilter.c` → `build/x64/minifilter/aegis_minifilter.sys` | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/wdk_build_production.ps1` | `CONTRACT-10`; unload rundown and client-port API findings open under #50; host lifecycle NOT_PROVEN |
+| `minifilter_driver` | A / 2 | Optional file/process telemetry producer using a kernel ring and Filter Manager port | `drivers/minifilter/aegis_minifilter.c` → `build/x64/minifilter/aegis_minifilter.sys` | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/wdk_build_production.ps1` | `CONTRACT-10`; client-port API fixed at E2; current host lifecycle NOT_PROVEN |
 | `rust_pep` | D / 3 | Detection-only PEP evaluation and federation TLS; does not authorize host effects | `rust-src/lib.rs` → `target/release/aegis_pep.dll` | `cargo build --release` | `CONTRACT-02`; default prevention gate is closed |
 | `brain` | C / 2 | Optional threat analysis; may return advisory sensor events only when explicitly enabled | `brain/windows_brain.py` | `python brain/windows_brain.py` | `BRAIN-002`; optional UDP offer and opt-in admin-only pipe return; no direct policy command |
 | `cpp_bridge` | A / 2 | Optional Bridge Event v2 advisory queue; not the canonical event bus | `bridge/aegis_bridge_main.cpp` → optional bridge artifacts | `cmake -B bridge/build bridge && cmake --build bridge/build` | `CONTRACT-06`; separate 76-byte ABI; support adapters are not production authority |
@@ -39,7 +39,7 @@ These are the edges explicitly declared in `FLOW_MAP.json`; they do not imply Wi
 | `MOUTH-HEALTH-001` | Mouth → read-only `system.health`; Mouth serves local health response and labeled log fallback | Optional operator observability |
 | `WFP-TELEMETRY-001` | WFP driver ring → Rust read-only adapter → Zig decode/arbitration/EventQueue | Explicit kernel-primary/split opt-in; host qualification NOT_PROVEN |
 | `WFP-STARTUP-CLEANUP-001` | WFP DriverEntry → owned provider enumeration → stale block-filter deletion | Source E2 PASS; no driver load or host change performed |
-| `MINIFILTER-TEARDOWN-001` | Callback ring writes → Filter Manager port close → unregister → ring free | STOP-THE-LINE open; unload race/API mismatch under #50 |
+| `MINIFILTER-TEARDOWN-001` | Callback ring writes → Filter Manager client/server port close → callback unregister/drain → ring free | Client-port API fix and source order E2; Windows lifecycle NOT_PROVEN |
 
 The native and web dashboards are presentation clients whose screen-to-command/API-to-runtime links are listed in [`OPERATOR-SURFACE-MATRIX.md`](../OPERATOR-SURFACE-MATRIX.md). The source map still lacks a complete per-component lifecycle/failure graph, complete driver/adapter reachability proof, and current Windows workflow qualification. Phase 1 remains OPEN until those gaps are reconciled and evidenced.
 

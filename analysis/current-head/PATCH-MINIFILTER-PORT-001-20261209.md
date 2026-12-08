@@ -18,7 +18,7 @@
 
 ## Patch result
 
-- **FINAL HEAD:** pending source commit; build source will advance because `drivers/minifilter/aegis_minifilter_comm.c` is a source path.
+- **FINAL HEAD:** build source `6bdade2c92f2af447c4164eef83cf844bd6e8381`; records rebaseline follows.
 - **FILES CHANGED:** minifilter communication source, manifest generator, test, maps/evidence, component matrix, kernel lifecycle page, project plan and this report. User-maintained soak/T20 files are excluded.
 - **OLD FLOW → NEW FLOW:** DisconnectNotify discarded the client-port pointer without closing it, and unload attempted `FltCloseCommunicationPort(g_ClientPort)` → DisconnectNotify calls `FltCloseClientPort`; unload closes only the server port before unregister.
 - **INVARIANT:** Every client endpoint created by ConnectNotify is closed through Filter Manager's client-port API; the server handle is closed through its server-port API.

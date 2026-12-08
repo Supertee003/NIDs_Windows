@@ -1,5 +1,5 @@
 {
-  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
+  "head_sha": "6bdade2c92f2af447c4164eef83cf844bd6e8381",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
@@ -20,6 +20,31 @@
     "E7": "Release verification"
   },
   "evidence": [
+    {
+      "id": "MINIFILTER-PORT-001-E2-20261209",
+      "head_sha": "6bdade2c92f2af447c4164eef83cf844bd6e8381",
+      "timestamp": "2026-12-09",
+      "title": "Use Filter Manager client-port API and pin minifilter teardown order",
+      "level": "E2",
+      "component": "Minifilter client communication and teardown",
+      "flow_id": "MINIFILTER-TEARDOWN-001",
+      "description": "DisconnectNotify now closes the user connection through FltCloseClientPort; server cleanup remains FltCloseCommunicationPort. MAP-006 checks API roles and that process-callback removal/filter unregister precede ring destruction. Focused tests pass 25/25; source/API contract only, no WDK compile or Windows load/unload proof.",
+      "evidence_artifact": "analysis/current-head/PATCH-MINIFILTER-PORT-001-20261209.md",
+      "files_verified": [
+        "drivers/minifilter/aegis_minifilter_comm.c",
+        "drivers/minifilter/aegis_minifilter.c",
+        "tools/create_manifest.py",
+        "runtime_manifest.json",
+        "FLOW_MAP.json",
+        "CONTRACT_MAP.json",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_map006_runtime_truth.py tests/security/test_detection_only_gate.py -q: 25 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Microsoft documents the process callback Remove=TRUE wait and Filter Manager client/server port APIs. No WDK toolchain or host qualification was available/performed. Full current-source Windows lifecycle remains NOT_PROVEN."
+    },
     {
       "id": "KERNEL-MANIFEST-TRUTH-001-E2-20261209",
       "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
@@ -20416,7 +20441,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 211,
+    "E2_count": 212,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

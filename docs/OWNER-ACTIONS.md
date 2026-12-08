@@ -1,6 +1,6 @@
 # Owner action card — current work and protected host state
 
-**Current repository build source:** `5801f553a6cf5296848c8e1eb8d89c9d346733ad` (verify with `python tools/truth.py verify`).
+**Current repository build source:** `6bdade2c92f2af447c4164eef83cf844bd6e8381` (verify with `python tools/truth.py verify`).
 **Current records tip:** read `git rev-parse HEAD`.
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
@@ -8,7 +8,7 @@
 
 This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is currently OPEN. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
 
-The current source includes `WFP-STALE-BLOCK-001` (`5801f55`): persistent provider-owned WFP block filters are removed at driver startup. This is E2 source evidence only; no host, driver, service or soak action occurred. The minifilter unload/API findings in issue #50 remain open and block Phase 1 completion.
+The current source includes `WFP-STALE-BLOCK-001` (`5801f55`) and `MINIFILTER-PORT-001` (`6bdade2`). WFP startup clears stale provider-owned block filters; minifilter DisconnectNotify uses `FltCloseClientPort`, while server-port cleanup stays separate. Both have E2 source evidence only; no host, driver, service or soak action occurred. Issue #50 remains open for kernel qualification/signing and blocks Phase 1 completion.
 
 ## Work proceeding now
 

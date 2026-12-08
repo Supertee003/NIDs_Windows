@@ -1,5 +1,5 @@
 {
-  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
+  "head_sha": "6bdade2c92f2af447c4164eef83cf844bd6e8381",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "architecture": "Hub-and-Spoke with Plane Separation",
@@ -582,7 +582,7 @@
       "boundary": "Filter Manager communication port -> kernel ring -> Zig minifilter reader -> EventQueue",
       "boundary_ring": "ring1_contract",
       "classification": "OPTIONAL_NOT_PROVEN",
-      "note": "Unload callback/ring lifetime race and incorrect client-port close API remain STOP-THE-LINE findings under issue #50; current-source host lifecycle is NOT_PROVEN."
+      "note": "Client-port close API now matches Filter Manager at E2. Process callback removal and filter unregister precede ring destroy; Windows lifecycle qualification remains NOT_PROVEN under issue #50."
     }
   ],
   "legacy_markers": [

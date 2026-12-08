@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T18:21:19.873685+00:00",
+  "generated_at": "2026-12-08T18:28:33.866606+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4721,
+  "total_files": 4722,
   "by_role": {
-    "documentation": 733,
+    "documentation": 734,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1270,6 +1270,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-KERNEL-MANIFEST-TRUTH-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-MINIFILTER-PORT-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19218,5 +19222,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "5801f55"
+  "source_commit": "6bdade2"
 }

@@ -1,5 +1,5 @@
 {
-  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
+  "head_sha": "6bdade2c92f2af447c4164eef83cf844bd6e8381",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "architecture": "Hub-and-Spoke with Plane Separation",
@@ -1305,8 +1305,8 @@
       "name": "Minifilter callbacks, ring lifetime, and unload",
       "type": "kernel_driver_lifecycle",
       "plane": "PLANE-A -> PLANE-B",
-      "status": "STOP_THE_LINE_OPEN_ISSUE_50",
-      "description": "The minifilter publishes process/file callback records into a shared ring. Current unload disconnects ports, unregisters callbacks/filter, and frees the ring without an explicit callback rundown guard. Source audit also identifies FltCloseCommunicationPort used for the client port. Do not claim unload safety or Windows qualification until fixed and host-proven.",
+      "status": "PORT_API_FIXED_E2; WINDOWS_NOT_PROVEN",
+      "description": "The minifilter publishes process/file callback records into a shared ring. DisconnectNotify now closes the client endpoint with FltCloseClientPort. Teardown removes the process callback with Remove=TRUE, which waits for in-flight process callbacks, unregisters the minifilter and then frees the ring. This source order follows documented Filter Manager teardown semantics; current-source Windows load/unload qualification remains NOT_PROVEN.",
       "boundary": "Process/file callbacks -> shared ring -> Filter Manager client/server ports -> unregister -> ring destroy",
       "layers": [
         {
@@ -1318,7 +1318,7 @@
           "output": "fixed record in shared ring",
           "file": "drivers/minifilter/aegis_minifilter_proc.c",
           "component": "minifilter_driver",
-          "note": "Callbacks check/use the shared ring; unload rundown is not currently explicit."
+          "note": "Process callback removal uses Remove=TRUE; Windows documents that it waits for in-flight process callback routines before returning."
         },
         {
           "step": 2,
@@ -1329,7 +1329,7 @@
           "output": "closed communication endpoints",
           "file": "drivers/minifilter/aegis_minifilter_comm.c",
           "component": "minifilter_driver",
-          "note": "Current source calls FltCloseCommunicationPort for g_ClientPort; use of the client-port API is an open driver-contract finding."
+          "note": "DisconnectNotify uses FltCloseClientPort(g_FilterHandle, &g_ClientPort); server endpoint uses FltCloseCommunicationPort."
         },
         {
           "step": 3,
@@ -1340,7 +1340,7 @@
           "output": "ring buffers freed",
           "file": "drivers/minifilter/aegis_minifilter.c",
           "component": "minifilter_driver",
-          "note": "No explicit drain barrier proves all callbacks have exited before AegisRingDestroy."
+          "note": "AegisRingDestroy follows process-notify removal and FltUnregisterFilter; source order is pinned at E2. Windows unload execution remains NOT_PROVEN."
         },
         {
           "step": 4,

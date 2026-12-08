@@ -1,15 +1,18 @@
 # Kernel lifecycle — load, unload, cleanup, and proof boundary
 
-> Scope: build source `5801f55` (full SHA in `SYSTEM_MAP.json`). AEGIS-PLAN-009.
+> Scope: build source `6bdade2` (full SHA in `SYSTEM_MAP.json`). AEGIS-PLAN-009.
 > This is a **contract and runbook index**, not a claim that a driver was loaded
 > in this session. The agent session is non-elevated; no kernel object was
 > touched while writing this page.
 >
-> The 2026-11-28 E1 audit is historical to `5801f55`. The owner authorized
+> The 2026-11-28 E1 audit is historical to `6bdade2`. The owner authorized
 > repository development on 2026-12-09; no host/driver/soak action is authorized
 > by that instruction. `WFP-STALE-BLOCK-001` is E2 source-only and deletes
-> persisted provider-owned block filters at startup. Minifilter teardown/API
-> fixes remain open under #50. No load, unload or signing PASS is claimed here.
+> persisted provider-owned block filters at startup (`5801f55`). Minifilter
+> DisconnectNotify now uses the correct client-port API (`6bdade2`, E2);
+> source teardown order removes process callbacks and unregisters the filter
+> before freeing the ring;
+> no load, unload or signing PASS is claimed here.
 
 ## 1. Canonical kernel surface
 
@@ -53,20 +56,22 @@ A valid kernel lifecycle proof at a given build source must record:
   record explicitly states that no E5 functional capture claim was established.
   That honesty is preserved here.
 
-## 4. Status at `5801f55`
+## 4. Status at `6bdade2`
 
 | Check | Status |
 |---|---|
 | Kernel contract documented | E1 PASS (this page) |
 | Stale WFP block-filter startup cleanup | E2 source regression PASS; host BFE behavior **NOT_PROVEN** |
-| Load/unload/cleanup executed at `5801f55` | **NOT_PROVEN** |
+| Minifilter client-port close uses Filter Manager client API | E2 source regression PASS |
+| Callback drains before ring destroy | Source call order verified against documented API behavior; Windows lifecycle **NOT_PROVEN** |
+| Load/unload/cleanup executed at `6bdade2` | **NOT_PROVEN** |
 | Signed driver at current source | **NOT_PROVEN** (immutable release identity is `v1.1` / `466a226` / `a53eda8`; the additive `6c94b47` record verifies a release record, not a signed driver) |
 | Full kernel IDS qualification | **NOT_PROVEN** |
 
-The E2 startup-cleanup proof is source-only and does not promote any host
-evidence row. Driver load/unload, signing, and full kernel IDS qualification
-remain `NOT_PROVEN`; historical dispositions do not close those current-source
-gates.
+The E2 startup-cleanup and client-port proofs are source-only and do not
+promote any host evidence row. Driver load/unload, signing, and full kernel IDS
+qualification remain `NOT_PROVEN`; historical dispositions do not close those
+current-source gates.
 
 ## 5. Open work
 

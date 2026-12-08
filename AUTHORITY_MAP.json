@@ -1,5 +1,5 @@
 {
-  "head_sha": "5801f553a6cf5296848c8e1eb8d89c9d346733ad",
+  "head_sha": "6bdade2c92f2af447c4164eef83cf844bd6e8381",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "architecture": "Hub-and-Spoke with Plane Separation",
@@ -99,7 +99,7 @@
             "drivers/minifilter/*.h"
           ],
           "boundary": "Filter Manager communication port -> Zig minifilter reader",
-          "note": "Unload ring rundown and FltCloseClientPort mismatch remain open under issue #50; host qualification is NOT_PROVEN."
+          "note": "File/process telemetry only. DisconnectNotify now closes the client endpoint with FltCloseClientPort; current-source Windows lifecycle qualification remains NOT_PROVEN under issue #50."
         }
       ]
     },

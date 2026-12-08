@@ -4,7 +4,7 @@
 
 
 
-**HEAD:** `5801f553a6cf5296848c8e1eb8d89c9d346733ad` (build source commit — ADR-0008)
+**HEAD:** `6bdade2c92f2af447c4164eef83cf844bd6e8381` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
@@ -22,6 +22,13 @@ claimed. `SYSTEM_MAP.json` now separates the WFP and minifilter kernel drivers
 from user-mode native adapters; `CONTRACT-09/10` and their lifecycle/telemetry
 flows are current. Minifilter unload rundown and client-port API findings stay
 open under issue #50, so Phase 1 remains OPEN and release remains NOT SHIPPABLE.
+
+The source advanced to `6bdade2c92f2af447c4164eef83cf844bd6e8381` with
+`MINIFILTER-PORT-001`: DisconnectNotify closes the client endpoint through
+`FltCloseClientPort`, and server-port cleanup remains separate. Callback
+removal/unregister precedes ring destruction; focused source/map checks are
+E2 only. WDK build, Windows load/unload, signing and full kernel E5 remain
+NOT_PROVEN. Phase 1 remains OPEN.
 
 **GENERATOR:** Manus + `tools/rebuild_truth.py` (ADR-0008 source-commit stamp)
 
