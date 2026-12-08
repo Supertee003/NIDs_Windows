@@ -13558,6 +13558,35 @@
       ],
       "result": "PASS_E2",
       "notes": "Records governance check only; no runtime behavior, E5 host qualification, release signature, or soak claim."
+    },
+    {
+      "id": "MOUTH-TRUTH-001-E2-20261209",
+      "head_sha": "6950fbe07a27979c4cfb9fd1345e5cafacf72dd6",
+      "timestamp": "2026-12-09",
+      "title": "Align Mouth and operator surface inventory with current source wiring",
+      "level": "E2",
+      "component": "Mouth, aegisctl, native egui dashboard and Flask console",
+      "flow_id": "MOUTH-HEALTH-001",
+      "description": "Source-to-map reconciliation corrects Mouth plane/edges, adds the missing canonical aegisctl component, declares the Mouth health projection contract and records a screen/API/command/runtime matrix. MAP-006 source/map regression tests pass 15/15. No runtime behavior changed; Phase 1 census remains open pending complete edge coverage and Windows workflow proof.",
+      "evidence_artifact": "analysis/current-head/PATCH-MOUTH-TRUTH-001-20261209.md",
+      "files_verified": [
+        "mouth/windows_sec_monitor.rs",
+        "tools/aegisctl.py",
+        "tools/aegisctl/web_dashboard/app.py",
+        "aegis_dashboard/src/main.rs",
+        "SYSTEM_MAP.json",
+        "FLOW_MAP.json",
+        "AUTHORITY_MAP.json",
+        "CONTRACT_MAP.json",
+        "shared/protocol/mouth_health_v1.md",
+        "docs/OPERATOR-SURFACE-MATRIX.md",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "result": "PASS_E2",
+      "notes": "E2 source/map contract regression only. No E5 claim; Windows Mouth named-pipe ACL/workflow qualification remains open.",
+      "tests": [
+        "python -m pytest tests/security/test_map006_runtime_truth.py -q: 15 passed"
+      ]
     }
   ],
   "known_gaps": [

@@ -275,6 +275,26 @@
           ],
           "boundary": "Control Protocol â†’ Zig",
           "note": "`tools/aegisctl.py` is the single canonical operator client. `scripts/aegisctl.py` does not exist."
+        },
+        {
+          "id": "RUST_MOUTH",
+          "language": "Rust",
+          "role": "Optional operator presentation and health projection only",
+          "scope": [
+            "DEFCON presentation",
+            "log-derived diagnostic fallback",
+            "local health probe response"
+          ],
+          "does_not_own": [
+            "policy decisions",
+            "runtime orchestration",
+            "enforcement",
+            "host effects"
+          ],
+          "files": [
+            "mouth/windows_sec_monitor.rs"
+          ],
+          "boundary": "Read-only system.health query over CONTRACT-04; own health response follows CONTRACT-08; unavailable daemon is reported as UNREACHABLE"
         }
       ]
     }

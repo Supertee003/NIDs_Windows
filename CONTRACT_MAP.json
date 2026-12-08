@@ -170,7 +170,8 @@
           "health",
           "rules.list",
           "incidents.list",
-          "federation.status"
+          "federation.status",
+          "system.health"
         ],
         "OPERATE": [
           "rules.reload",
@@ -255,6 +256,22 @@
       "frozen": false,
       "production_consumption": "NOT_WIRED",
       "authority": "Optional advisory helper only; current production flow does not consume verdicts; no policy, authorization, enforcement, or host-effect authority."
+    },
+    {
+      "id": "CONTRACT-08",
+      "name": "Mouth Health Projection",
+      "file": "shared/protocol/mouth_health_v1.md",
+      "implementation": "mouth/windows_sec_monitor.rs",
+      "producer": "Mouth local health server",
+      "consumer": "Local supervisor/operator health probe",
+      "schema": "JSON HEALTH object: state/status/component/subsystem/version/pid/uptime_ms/last_event_ms/probe_latency_ms/counters/deps",
+      "version": "1",
+      "languages": [
+        "Rust"
+      ],
+      "cross_language": false,
+      "frozen": false,
+      "authority": "Read-only optional operator health projection. Core dependency uses CONTRACT-04 system.health; no policy, enforcement, or host-effect authority."
     }
   ],
   "supplementary_contracts": [

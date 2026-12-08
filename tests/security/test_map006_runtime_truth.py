@@ -237,6 +237,44 @@ def test_shield_provider_load_is_not_reported_as_active_screening() -> None:
     assert contract["production_consumption"] == "NOT_WIRED"
     assert "host-effect authority" in contract["authority"].lower()
 
+
+def test_mouth_health_edges_and_operator_inventory_match_source() -> None:
+    system = _json("SYSTEM_MAP.json")
+    components = {item["id"]: item for item in system["components"]}
+    mouth = components["mouth"]
+    cli = components["aegisctl"]
+    assert mouth["plane"] == "PLANE-E"
+    assert "system.health" in mouth["role"]
+    assert "no enforcement" in mouth["boundary"].lower()
+    assert cli["entrypoint"] == "tools/aegisctl.py"
+    assert cli["artifact"] == "interpreted"
+
+    authority = _json("AUTHORITY_MAP.json")
+    plane_e = next(item for item in authority["planes"] if item["id"] == "PLANE-E")
+    mouth_authority = next(item for item in plane_e["components"] if item["id"] == "RUST_MOUTH")
+    assert "host effects" in " ".join(mouth_authority["does_not_own"])
+
+    contracts = _json("CONTRACT_MAP.json")["contracts"]
+    mouth_contract = next(item for item in contracts if item["id"] == "CONTRACT-08")
+    assert mouth_contract["file"] == "shared/protocol/mouth_health_v1.md"
+    flow = next(item for item in _json("FLOW_MAP.json")["flows"] if item["id"] == "MOUTH-HEALTH-001")
+    assert flow["contract"] == "CONTRACT-08"
+    assert len(flow["layers"]) == 3
+    assert "system.health" in flow["layers"][1]["input"]
+
+    mouth_source = (REPO / "mouth/windows_sec_monitor.rs").read_text(encoding="utf-8")
+    assert 'b"{\\"command\\":\\"system.health\\",\\"payload\\":{}}\\0"' in mouth_source
+    assert "READ_BUDGET_MS" in mouth_source and "READ_CAP_BYTES" in mouth_source
+    assert "aegis-mouth-health" in mouth_source
+
+
+def test_operator_surface_matrix_covers_all_current_operator_clients() -> None:
+    matrix = (REPO / "docs/OPERATOR-SURFACE-MATRIX.md").read_text(encoding="utf-8")
+    for expected in ("aegisctl", "Native egui dashboard", "Flask web console", "Mouth DEFCON TUI", "TypeScript"):
+        assert expected in matrix
+    assert "Windows verification gaps" in matrix
+    assert "no surface can authorize host effects" in matrix
+
     daemon = (REPO / "src/daemon.zig").read_text(encoding="utf-8")
     state = (REPO / "src/policy/tier3_state.zig").read_text(encoding="utf-8")
     assert "shield_screen.tryLoadDefault()" in daemon

@@ -210,7 +210,8 @@
           "owner": "CLI/TUI/Web",
           "input": "User command",
           "output": "CommandRequest",
-          "file": "tools/aegisctl.py"
+          "file": "tools/aegisctl.py",
+          "component": "aegisctl"
         },
         {
           "step": 2,
@@ -220,7 +221,8 @@
           "input": "CommandRequest (JSON)",
           "output": "PipeMessage",
           "file": "src/platform/win32_pipe.zig",
-          "boundary": "Control Protocol"
+          "boundary": "Control Protocol",
+          "component": "zig_core"
         },
         {
           "step": 3,
@@ -230,7 +232,8 @@
           "input": "PipeMessage",
           "output": "AuthorizedCommand",
           "file": "src/control/handler_registry.zig",
-          "note": "Active v2 dispatch/authorization at src/control/handler_registry.zig:184-215; caller context from src/platform/win32_pipe.zig:149-156; src/policy/control_ipc.zig is test-only"
+          "note": "Active v2 dispatch/authorization at src/control/handler_registry.zig:184-215; caller context from src/platform/win32_pipe.zig:149-156; src/policy/control_ipc.zig is test-only",
+          "component": "zig_core"
         },
         {
           "step": 4,
@@ -239,7 +242,8 @@
           "owner": "Zig",
           "input": "AuthorizedCommand",
           "output": "MutatedState",
-          "file": "src/main.zig"
+          "file": "src/main.zig",
+          "component": "zig_core"
         },
         {
           "step": 5,
@@ -248,7 +252,8 @@
           "owner": "Zig",
           "input": "MutatedState",
           "output": "VerifiedResult",
-          "file": "src/main.zig"
+          "file": "src/main.zig",
+          "component": "zig_core"
         },
         {
           "step": 6,
@@ -257,7 +262,8 @@
           "owner": "Zig",
           "input": "VerifiedResult",
           "output": "AuditEntry",
-          "file": "src/core/diagnostics.zig"
+          "file": "src/core/diagnostics.zig",
+          "component": "zig_core"
         }
       ]
     },
@@ -893,6 +899,53 @@
           "file": "shield/src/lib.rs",
           "contract": "CONTRACT-07",
           "note": "Current production source has no caller of shield_screen.screen(); no canonical event or policy path consumes this result."
+        }
+      ]
+    },
+    {
+      "id": "MOUTH-HEALTH-001",
+      "name": "Mouth operator health projection and DEFCON fallback",
+      "type": "operator_observability",
+      "plane": "PLANE-E -> PLANE-B",
+      "status": "OPTIONAL_READ_ONLY_OPERATOR_SURFACE",
+      "description": "Mouth obtains authoritative DEFCON from the read-only system.health control command, labels log-derived fallback when the daemon cannot be queried, and serves a local health response whose core dependency reflects the probe result.",
+      "boundary": "CONTRACT-04 core health query; CONTRACT-08 local Mouth health JSON pipe",
+      "contract": "CONTRACT-08",
+      "layers": [
+        {
+          "step": 1,
+          "name": "Log tail and diagnostic fallback",
+          "plane": "PLANE-E",
+          "owner": "Rust Mouth",
+          "component": "mouth",
+          "input": "runtime NDJSON log",
+          "output": "displayed events and explicitly log-derived fallback DEFCON",
+          "file": "mouth/windows_sec_monitor.rs",
+          "note": "Fallback is labeled and is not the DEFCON authority."
+        },
+        {
+          "step": 2,
+          "name": "Read-only daemon health query",
+          "plane": "PLANE-E -> PLANE-B",
+          "owner": "Mouth -> Zig control handler",
+          "component": "mouth",
+          "input": "system.health JSON request",
+          "output": "validated defcon_level/defcon_label or unavailable",
+          "file": "mouth/windows_sec_monitor.rs",
+          "contract": "CONTRACT-04",
+          "note": "Bounded 1,000 ms response read and 256 KiB cap; the command is read-only."
+        },
+        {
+          "step": 3,
+          "name": "Local Mouth health response",
+          "plane": "PLANE-E",
+          "owner": "Rust Mouth",
+          "component": "mouth",
+          "input": "Mouth counters and core probe result",
+          "output": "HEALTH JSON with deps.core RUNNING or UNREACHABLE",
+          "file": "mouth/windows_sec_monitor.rs",
+          "contract": "CONTRACT-08",
+          "note": "Health availability says nothing about policy verdicts or host effects."
         }
       ]
     }

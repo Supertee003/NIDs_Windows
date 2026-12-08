@@ -514,13 +514,13 @@
       "id": "mouth",
       "language": "Rust",
       "tier": 4,
-      "plane": "PLANE-C",
-      "role": "Optional standalone DEFCON operator GUI (std-only, reads the runtime log; never links rust-src or the PEP)",
+      "plane": "PLANE-E",
+      "role": "Optional standalone DEFCON operator presenter; tails runtime log as labeled fallback, queries core system.health read-only, and serves a local health pipe; no policy or host-effect authority",
       "entrypoint": "mouth/windows_sec_monitor.rs",
       "build_command": "cd mouth && cargo build --release",
       "artifact": "dist/windows_sec_monitor.exe",
       "test_command": null,
-      "boundary": "Operator surface only: no control channel, no enforcement",
+      "boundary": "Read-only system.health request over authenticated control protocol plus local aegis-mouth-health probe endpoint; log-derived DEFCON is an explicitly labeled fallback; no enforcement",
       "boundary_ring": "ring2_support",
       "standing": {
         "verified_at": "2026-11-09",
@@ -528,6 +528,27 @@
         "result": "exit 0 (std-only; no PEP linkage)",
         "evidence": "COMPONENT-STANDING-001-E1-20261109"
       },
+      "modules": []
+    },
+    {
+      "id": "aegisctl",
+      "language": "Python",
+      "tier": 4,
+      "plane": "PLANE-E",
+      "role": "Canonical operator CLI and read-only terminal dashboard; sends authorized control requests and renders runtime truth",
+      "entrypoint": "tools/aegisctl.py",
+      "build_command": "python -m compileall -q tools/aegisctl.py",
+      "boundary": "Canonical operator client; active v2 control protocol over \\\\\\\\.\\\\pipe\\\\aegis_control; mutations remain subject to runtime authorization and detection-only scope",
+      "boundary_ring": "ring2_support",
+      "standing": {
+        "verified_at": "2026-11-09",
+        "command": "cd aegis_dashboard && cargo build --release",
+        "result": "exit 0 (egui binary rebuilds at this HEAD)",
+        "evidence": "COMPONENT-STANDING-001-E1-20261109"
+      },
+      "artifact": "interpreted",
+      "test_command": "python -m pytest tests/tools/test_aegisctl.py",
+      "classification": "OPTIONAL",
       "modules": []
     }
   ],
@@ -562,7 +583,8 @@
     "OPTIONAL": [
       "mouth/",
       "aegis_dashboard/ (native egui GUI)",
-      "tools/aegisctl/web_dashboard/ (loopback Flask UI)"
+      "tools/aegisctl/web_dashboard/ (loopback Flask UI)",
+      "tools/aegisctl.py (canonical operator CLI + terminal dashboard)"
     ],
     "ALIAS": [
       "core/*.zig â†’ src/** (manifest module IDs, not paths)"
