@@ -526,8 +526,8 @@
       "name": "Zig â†” C++ Native Adapter FFI",
       "type": "ffi_boundary",
       "plane": "PLANE-B â†” PLANE-A",
-      "description": "Cross-language boundary between Zig runtime and C++ native adapters",
-      "contract": "CONTRACT-03",
+      "description": "Cross-language boundary between the Zig ETW adapter and the native C ETW helper; ABI details are defined in CONTRACT-12.",
+      "contract": "CONTRACT-12",
       "boundary": "C ABI",
       "layers": [
         {
@@ -538,7 +538,9 @@
           "input": "adapter request",
           "output": "FFI call to C DLL",
           "file": "src/windows/etw_realtime.zig",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-12",
+          "note": "C/Zig layout and entrypoint are governed by CONTRACT-12. C/Zig layout and entrypoint are governed by CONTRACT-12; local C build and Windows integration are not proven."
         },
         {
           "step": 2,
@@ -548,7 +550,9 @@
           "input": "adapter request (C ABI)",
           "output": "adapter response",
           "file": "src/windows/etw_native.c",
-          "component": "cpp_native"
+          "component": "cpp_native",
+          "contract": "CONTRACT-12",
+          "note": "C/Zig layout and entrypoint are governed by CONTRACT-12. C/Zig layout and entrypoint are governed by CONTRACT-12; local C build and Windows integration are not proven."
         },
         {
           "step": 3,
@@ -558,9 +562,12 @@
           "input": "adapter response",
           "output": "CanonicalEvent to Zig",
           "file": "src/windows/etw_realtime.zig",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-12",
+          "note": "C/Zig layout and entrypoint are governed by CONTRACT-12. C/Zig layout and entrypoint are governed by CONTRACT-12; local C build and Windows integration are not proven."
         }
-      ]
+      ],
+      "status": "SOURCE_ABI_DECLARED; C_BUILD_AND_WINDOWS_NOT_PROVEN"
     },
     {
       "id": "FFI-003",

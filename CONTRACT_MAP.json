@@ -344,6 +344,28 @@
         "Pipe relies on admin-only ACL, not message authentication",
         "UDP HMAC is optional and requires matching configured secrets"
       ]
+    },
+    {
+      "id": "CONTRACT-12",
+      "name": "ETW Native Helper C ABI",
+      "file": "shared/abi/etw_native_abi.md",
+      "implementation": "src/windows/etw_native.c; src/windows/etw_realtime.zig",
+      "producer": "C ETW helper session/controller and event callback",
+      "consumer": "Zig EtwSource, NativeEtwEvent callback adapter, and session statistics reader",
+      "schema": "Windows x64 C ABI: 80-byte event record, 16-byte session stats, callbacks, and start/stop/query function signatures; default alignment; borrowed callback data lifetime.",
+      "version": "1 documented source layout; private unversioned helper ABI",
+      "languages": [
+        "C",
+        "Zig"
+      ],
+      "cross_language": true,
+      "frozen": false,
+      "authority": "Optional host telemetry and loss accounting only; no policy or host-effect authority.",
+      "known_limits": [
+        "No shared public C header",
+        "C compiler build not performed in the current environment",
+        "No executable cross-language ABI harness or Windows E5 qualification"
+      ]
     }
   ],
   "supplementary_contracts": [

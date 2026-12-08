@@ -411,6 +411,19 @@ def test_cross_language_flow_edges_reference_their_declared_contracts() -> None:
             assert layers[step]["contract"] == contract_id
 
 
+def test_etw_native_c_abi_is_mapped_to_its_specific_contract() -> None:
+    contracts = _json("CONTRACT_MAP.json")["contracts"]
+    contract = next(item for item in contracts if item["id"] == "CONTRACT-12")
+    assert contract["file"] == "shared/abi/etw_native_abi.md"
+    assert contract["frozen"] is False
+    assert "80-byte event record" in contract["schema"]
+    flow = next(item for item in _json("FLOW_MAP.json")["flows"] if item["id"] == "FFI-002")
+    assert flow["contract"] == "CONTRACT-12"
+    assert all(layer["contract"] == "CONTRACT-12" for layer in flow["layers"])
+    assert "CONTRACT-03" not in flow["contract"]
+    assert _source_exists(contract["file"])
+
+
 def test_every_mapped_component_has_a_flow_reference_and_flow_refs_resolve() -> None:
     component_ids = {item["id"] for item in _json("SYSTEM_MAP.json")["components"]}
     flow_map = _json("FLOW_MAP.json")
