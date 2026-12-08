@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 23280,
-      "sha256": "23f248160dbf5c9fad10e010685cb7b9711b81f41cb3757e5c7655a147d1b558",
+      "sha256": "d03ec648c350a7913b5d33da3d42a6daa8dcc05164c48e94707f8f01631f75cd",
       "language": "json"
     },
     {
@@ -4196,8 +4196,8 @@
     },
     {
       "path": "tools/ops_soak_monitor.ps1",
-      "size": 4057,
-      "sha256": "f8aafd5782001205918aaa83c22e2d8c0e659d8ef9a114210cdfa76eb4772197",
+      "size": 5169,
+      "sha256": "f262228c565de27aed8a71202c6091a7ec43a42f81406738f4001e351ede1a25",
       "language": "script"
     },
     {
@@ -4259,6 +4259,12 @@
       "size": 9811,
       "sha256": "1875fb24511016ebade1c34cc180da862e9a7540367dade9caafaebffd41e619",
       "language": "python/cython"
+    },
+    {
+      "path": "tools/soak_window_monitor.ps1",
+      "size": 4673,
+      "sha256": "47cfe37b7ee137ff65cfced29580ed6d7cb6b0a3cbd0ac18ff7397f88210c37b",
+      "language": "script"
     },
     {
       "path": "tools/stage_helpers.py",
