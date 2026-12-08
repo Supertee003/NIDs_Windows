@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:26:37.448885+00:00",
+  "generated_at": "2026-12-08T20:27:34.611360+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4741,
@@ -636,7 +636,7 @@
       "path": "analysis/current-head/COMPONENT-LIFECYCLE-CENSUS-001-E1-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2523
+      "size": 2560
     },
     {
       "path": "analysis/current-head/CONFIG-VALIDATE-001-20261114.md",
@@ -5196,7 +5196,7 @@
       "path": "docs/runtime/COMPONENT-LIFECYCLE-CENSUS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9277
+      "size": 9311
     },
     {
       "path": "docs/runtime/COMPONENT_MATRIX.md",
@@ -5874,7 +5874,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 761673
+      "size": 762010
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6156,7 +6156,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 9626
     },
     {
       "path": "pytest.ini",
@@ -6174,7 +6174,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 612675
+      "size": 612944
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -23334,7 +23334,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26327
+      "size": 25730
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",

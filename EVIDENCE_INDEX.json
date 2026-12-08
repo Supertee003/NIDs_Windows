@@ -56,9 +56,7 @@
       ],
       "tests": [],
       "result": "PASS_E1",
-      "notes": "Static inspection only. No tests, host service, driver, Windows workflow, or soak run. P1-COMP-01, P1-EDGE-02 and P1-LIFE-07 remain IN_PROGRESS.",
-      "artifact_status": "missing",
-      "artifact_status_basis": "Working-tree artifact is not yet committed; this temporary status is removed immediately after the records-only commit makes the pointer resolvable."
+      "notes": "Static inspection only. No tests, host service, driver, Windows workflow, or soak run. P1-COMP-01, P1-EDGE-02 and P1-LIFE-07 remain IN_PROGRESS."
     },
     {
       "id": "MINIFILTER-PORT-001-E2-20261209",
