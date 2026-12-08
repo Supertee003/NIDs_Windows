@@ -312,6 +312,14 @@ def test_current_operator_guides_match_source_authority_and_entrypoints() -> Non
     assert "docs/architecture/ARCHITECTURE_CANONICAL.md" in readme
     assert "docs/architecture/ARCHITECTURE-TRUTH.md)" not in readme
 
+    owner = (REPO / "docs/OWNER-ACTIONS.md").read_text(encoding="utf-8")
+    assert _json("SYSTEM_MAP.json")["head_sha"] in owner
+    assert "The owner has authorized repository development" in owner
+    assert "Do not wait for another owner decision" in owner
+    assert "The soak remains the last qualification stage" in owner
+    assert "Do not edit the owner-maintained" in owner
+    assert "all source files stay frozen" not in owner
+
     daemon = (REPO / "src/daemon.zig").read_text(encoding="utf-8")
     state = (REPO / "src/policy/tier3_state.zig").read_text(encoding="utf-8")
     assert "shield_screen.tryLoadDefault()" in daemon

@@ -13638,6 +13638,29 @@
       ],
       "result": "PASS_E2",
       "notes": "Documentation regression only; full Phase 1 docs/lifecycle census and Windows E5 remain open."
+    },
+    {
+      "id": "OWNER-ACTIONS-TRUTH-001-E2-20261209",
+      "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+      "timestamp": "2026-12-09",
+      "title": "Align owner action card with current repository authorization and protected soak boundary",
+      "level": "E2",
+      "component": "Owner action card and current project authorization",
+      "flow_id": "CONTROL-001",
+      "description": "Replaced obsolete f42a536/frozen-source guidance with the current source, the user's repository-development authorization, ordered completion-plan gates, and the separate restriction on host/active soak operations. The final soak remains last. MAP-006 passes 17/17; no runtime, host or owner-maintained soak/T20 state changed.",
+      "evidence_artifact": "analysis/current-head/PATCH-OWNER-ACTIONS-TRUTH-001-20261209.md",
+      "files_verified": [
+        "docs/OWNER-ACTIONS.md",
+        "docs/PROJECT-COMPLETION-PLAN.md",
+        "AGENTS.md",
+        "SYSTEM_MAP.json",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_map006_runtime_truth.py -q: 17 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Documentation regression only. The armed a03cc3f window still applies to its own artifact; final soak remains last after current-source qualification."
     }
   ],
   "known_gaps": [
@@ -20310,7 +20333,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 207,
+    "E2_count": 208,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,
