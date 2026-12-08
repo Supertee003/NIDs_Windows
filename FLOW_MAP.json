@@ -181,7 +181,8 @@
           "input": "Detection event (only when AEGIS_BRAIN=1)",
           "output": "Fire-and-forget UDP JSON inspection offer; no in-band decision response",
           "file": "src/pipeline/event_processor.zig",
-          "note": "Optional and non-blocking. Any Python finding returns only as a separate opt-in BRAIN-002 advisory sensor event; it does not directly gate policy or host effects."
+          "note": "Optional and non-blocking. Any Python finding returns only as a separate opt-in BRAIN-002 advisory sensor event; it does not directly gate policy or host effects. This advisory UDP projection is an independent optional branch; NDJSON evidence projection at step 16 is also independent, not a downstream Brain hop.",
+          "contract": "CONTRACT-11"
         },
         {
           "step": 16,
@@ -192,7 +193,7 @@
           "input": "Detection + recording-only IDS receipt",
           "output": "Evidence log record",
           "file": "src/pipeline/event_processor.zig",
-          "note": "The forensic ring remains the detection record; this projection does not claim host effect."
+          "note": "The forensic ring remains the detection record; this projection does not claim host effect. Independent of the optional Brain inspection branch at step 15."
         }
       ]
     },
@@ -350,7 +351,9 @@
           "output": "JSON inspection offer (AEGIS_BRAIN=1 only)",
           "file": "src/pipeline/event_processor.zig",
           "bridge_file": "src/core/bridge_init.zig",
-          "component": "zig_core"
+          "component": "zig_core",
+          "contract": "CONTRACT-11",
+          "note": "Protocol behavior is recorded in CONTRACT-11."
         },
         {
           "step": 2,
@@ -360,8 +363,9 @@
           "input": "UDP inspection offer",
           "output": "Optional Tier-2 finding",
           "file": "brain/windows_brain.py",
-          "note": "The offer is fire-and-forget; the live pipeline does not wait for a response.",
-          "component": "brain"
+          "note": "The offer is fire-and-forget; the live pipeline does not wait for a response. Protocol behavior is recorded in CONTRACT-11.",
+          "component": "brain",
+          "contract": "CONTRACT-11"
         },
         {
           "step": 3,
@@ -371,8 +375,9 @@
           "input": "Tier-2 finding with rule, severity, and network metadata",
           "output": "JSON payload sent only when AEGIS_SENSOR_PIPE=1",
           "file": "brain/windows_brain.py",
-          "note": "A failed or disabled sensor-pipe send is not a detection or enforcement claim.",
-          "component": "brain"
+          "note": "A failed or disabled sensor-pipe send is not a detection or enforcement claim. Protocol behavior is recorded in CONTRACT-11.",
+          "component": "brain",
+          "contract": "CONTRACT-11"
         },
         {
           "step": 4,
@@ -382,8 +387,9 @@
           "input": "JSON finding from the named pipe",
           "output": "IpcEvent(source=detection_brain, kind=anomaly_detected) in daemon event queue",
           "file": "src/core/nids_capture.zig",
-          "note": "The adapter assigns brain provenance and submits an event; it does not issue a policy action.",
-          "component": "zig_core"
+          "note": "The adapter assigns brain provenance and submits an event; it does not issue a policy action. Protocol behavior is recorded in CONTRACT-11.",
+          "component": "zig_core",
+          "contract": "CONTRACT-11"
         },
         {
           "step": 5,
@@ -396,7 +402,8 @@
           "note": "No direct score feedback, policy bypass, or host-effect claim is made by the Brain event itself.",
           "component": "zig_core"
         }
-      ]
+      ],
+      "contract": "CONTRACT-11"
     },
     {
       "id": "EVIDENCE-001",

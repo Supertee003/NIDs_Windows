@@ -356,3 +356,24 @@ test "applyJsonMetadata keeps default identity without brain fields" {
     try std.testing.expectEqual(event.EventKind.packet_captured, ev.kind);
     try std.testing.expectEqual(@as(u32, 0), ev.rule_id);
 }
+test "Brain sensor severity shared vectors decode without losing severity" {
+    const vector_bytes = try std.fs.cwd().readFileAlloc(
+        std.testing.allocator,
+        "shared/vectors/brain_sensor_v1.json",
+        8192,
+    );
+    defer std.testing.allocator.free(vector_bytes);
+    const parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, vector_bytes, .{});
+    defer parsed.deinit();
+    const cases = parsed.value.object.get("cases").?.array.items;
+    const expected = [_]event.EventSeverity{ .info, .warning, .alert, .critical };
+    try std.testing.expectEqual(expected.len, cases.len);
+    for (cases, 0..) |case, index| {
+        const payload = case.object.get("payload").?.string;
+        var ev = event.IpcEvent.init(.packet_captured);
+        applyJsonMetadata(&ev, payload);
+        try std.testing.expectEqual(event.EventSource.detection_brain, ev.source);
+        try std.testing.expectEqual(expected[index], ev.severity);
+        try std.testing.expectEqual(@as(u32, 2107512682), ev.rule_id);
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "contract": "CONTRACT-11",
+  "direction": "brain_tier2_to_zig_sensor_pipe",
+  "version": "legacy-unversioned; observed payload form",
+  "cases": [
+    {
+      "numeric_severity": 0,
+      "expected_event_severity": "info",
+      "payload": "{\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"Low\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "numeric_severity": 1,
+      "expected_event_severity": "warning",
+      "payload": "{\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"Medium\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "numeric_severity": 2,
+      "expected_event_severity": "alert",
+      "payload": "{\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"High\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "numeric_severity": 3,
+      "expected_event_severity": "critical",
+      "payload": "{\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"Critical\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    }
+  ]
+}

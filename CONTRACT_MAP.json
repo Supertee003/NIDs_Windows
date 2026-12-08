@@ -320,6 +320,30 @@
         "AEGIS_RING_BUFFER": "shared bounded ring with TotalEvents and DroppedEvents"
       },
       "authority": "Host telemetry only; no policy or host-effect authorization. Client-port close follows FltCloseClientPort; teardown is ordered after callback removal/unregister. Windows lifecycle qualification remains NOT_PROVEN under issue #50."
+    },
+    {
+      "id": "CONTRACT-11",
+      "name": "Optional Brain Advisory and Sensor Return Protocol",
+      "file": "shared/protocol/brain_advisory_v1.md",
+      "implementation": "src/pipeline/event_processor.zig; src/core/bridge_init.zig; brain/windows_brain.py; src/core/nids_capture.zig; brain/cython/sensor_pipe.pyx",
+      "producer": "Zig detection pipeline emits optional UDP JSON offers; Python Brain emits optional Tier-2 finding JSON over the admin-only sensor named pipe",
+      "consumer": "Python Brain loopback UDP receiver; Zig sensor-pipe adapter and canonical event queue",
+      "schema": "Two asymmetric legacy JSON message forms: loopback UDP offer with optional exact-body HMAC-SHA256; admin-only named-pipe finding return. Shared severity vector pins numeric detector severity to Low/Medium/High/Critical labels.",
+      "version": "1 documentation of observed unversioned wire; no version field on wire",
+      "languages": [
+        "Zig",
+        "Python",
+        "Cython"
+      ],
+      "cross_language": true,
+      "frozen": false,
+      "authority": "Optional advisory and telemetry only. Brain messages do not authorize policy or host effects. Pipe write success is not queue-admission evidence.",
+      "known_limits": [
+        "Permissive field parsing",
+        "No sensor-pipe acknowledgement",
+        "Pipe relies on admin-only ACL, not message authentication",
+        "UDP HMAC is optional and requires matching configured secrets"
+      ]
     }
   ],
   "supplementary_contracts": [

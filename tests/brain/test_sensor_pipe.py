@@ -14,6 +14,7 @@ brain_tier2 provenance. Pinned here:
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -35,6 +36,18 @@ MISSING_PIPE = "\\\\.\\pipe\\aegis_probe_nonexistent_9z"
 
 def test_fnv1a32_matches_zig_rule_id_space():
     assert fnv1a32("R0056") == 2107512682
+
+
+def test_numeric_detector_severities_match_the_zig_sensor_contract():
+    vector = json.loads(
+        (REPO_ROOT / "shared/vectors/brain_sensor_v1.json").read_text(encoding="utf-8")
+    )
+    for case in vector["cases"]:
+        generated = build_sensor_payload(
+            "SQL injection", "R0056", case["numeric_severity"], "192.168.126.10",
+            dst_ip="192.168.126.20", src_port=4444, dst_port=80, protocol="TCP",
+        )
+        assert generated == json.loads(case["payload"])
 
 
 def test_sensor_payload_shape_and_rule_hashing():

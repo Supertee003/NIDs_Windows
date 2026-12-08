@@ -715,6 +715,15 @@ def build_sensor_payload(match_name, rule_id, severity, src_ip, dst_ip="0.0.0.0"
     numeric_rule = rule_id
     if isinstance(rule_id, str):
         numeric_rule = fnv1a32(rule_id) if not rule_id.isdigit() else int(rule_id)
+
+    # T2-BRAIN-023 cross-language fix: detection_scan returns 0..3, while the
+    # Zig sensor adapter accepts the shared Low/Medium/High/Critical vocabulary.
+    severity_labels = {0: "Low", 1: "Medium", 2: "High", 3: "Critical"}
+    if isinstance(severity, bool):
+        severity = "Unknown"
+    elif isinstance(severity, int):
+        severity = severity_labels.get(severity, "Unknown")
+
     return {
         "source": "brain_tier2",
         "attack_type": match_name,

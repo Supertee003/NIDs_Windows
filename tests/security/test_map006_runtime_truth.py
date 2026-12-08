@@ -155,6 +155,13 @@ def test_brain_reference_flow_is_not_confused_with_optional_python_runtime_flow(
     assert "not a direct ThreatScore-to-policy command" in runtime["description"]
     returned = next(layer for layer in runtime["layers"] if layer["step"] == 4)
     assert "source=detection_brain" in returned["output"]
+    assert runtime["contract"] == "CONTRACT-11"
+    assert all(layer.get("contract") == "CONTRACT-11" for layer in runtime["layers"][:4])
+    contract = next(c for c in _json("CONTRACT_MAP.json")["contracts"] if c["id"] == "CONTRACT-11")
+    assert contract["frozen"] is False
+    assert contract["authority"].endswith("Brain messages do not authorize policy or host effects. Pipe write success is not queue-admission evidence.")
+    assert _source_exists(contract["file"])
+    assert "independent optional branch" in next(layer for layer in _json("FLOW_MAP.json")["flows"] if layer["id"] == "DATA-001")["layers"][14]["note"]
 
 
 def test_authority_and_system_maps_keep_pep_and_xdr_boundaries() -> None:
