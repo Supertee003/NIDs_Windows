@@ -275,6 +275,16 @@ def test_operator_surface_matrix_covers_all_current_operator_clients() -> None:
     assert "Windows verification gaps" in matrix
     assert "no surface can authorize host effects" in matrix
 
+
+def test_runtime_component_matrix_matches_current_inventory() -> None:
+    system = _json("SYSTEM_MAP.json")
+    matrix = (REPO / "docs/runtime/COMPONENT_MATRIX.md").read_text(encoding="utf-8")
+    assert "must not be used as a launch or release runbook" in matrix
+    assert "no component can authorize a host effect" in matrix
+    for component in system["components"]:
+        assert f"`{component['id']}`" in matrix
+    assert "Brain IPS actions" not in matrix
+
     daemon = (REPO / "src/daemon.zig").read_text(encoding="utf-8")
     state = (REPO / "src/policy/tier3_state.zig").read_text(encoding="utf-8")
     assert "shield_screen.tryLoadDefault()" in daemon

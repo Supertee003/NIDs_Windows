@@ -13587,6 +13587,30 @@
       "tests": [
         "python -m pytest tests/security/test_map006_runtime_truth.py -q: 15 passed"
       ]
+    },
+    {
+      "id": "COMPONENT-MATRIX-TRUTH-001-E2-20261209",
+      "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+      "timestamp": "2026-12-09",
+      "title": "Replace obsolete runtime matrix with current map-backed component census",
+      "level": "E2",
+      "component": "Current runtime component matrix and SYSTEM_MAP census",
+      "flow_id": "CONTROL-001",
+      "description": "Replaced the historical supervisor matrix that claimed mandatory Bridge/Brain IPS and host block behavior with a current source/map-backed census for every declared component. Added a MAP-006 assertion that every SYSTEM_MAP component is present and the historical runbook is explicitly superseded. Focused suite passes 16/16. No runtime changes or Windows host qualification.",
+      "evidence_artifact": "analysis/current-head/PATCH-COMPONENT-MATRIX-TRUTH-001-20261209.md",
+      "files_verified": [
+        "docs/runtime/COMPONENT_MATRIX.md",
+        "SYSTEM_MAP.json",
+        "FLOW_MAP.json",
+        "CONTRACT_MAP.json",
+        "AUTHORITY_MAP.json",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_map006_runtime_truth.py -q: 16 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Documentation-to-machine-map regression only. Phase 1 remains open for full lifecycle/failure edges, driver reachability and Windows qualification."
     }
   ],
   "known_gaps": [
@@ -20259,7 +20283,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 205,
+    "E2_count": 206,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,
@@ -20268,7 +20292,7 @@
     "E5_with_artifact_count": 80,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 32,
-    "unresolvable_artifact_pointer_count": 51,
+    "unresolvable_artifact_pointer_count": 52,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

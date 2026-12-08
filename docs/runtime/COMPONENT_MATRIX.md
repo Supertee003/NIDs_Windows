@@ -1,191 +1,43 @@
-# AEGIS NIDS — Component Matrix
+# Runtime Component Matrix
 
-> **HISTORICAL (re-verified 2026-10-19):** this document describes the
-> pre-single-spine "hub-and-spoke" layout (bridge-first startup, `dist/`
-> binaries). It is kept for history and is NOT current runtime truth.
-> Current canonical runtime: AGENTS.md + `runtime_manifest.json` +
-> `build_truth.json`. Sections below are retained except where explicitly
-> noted.
+**Current source/build truth:** `81b7a3e1968a3a9a1b15466322f6ee10f2e95a83` (ADR-0008).
+**Authority:** `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, `AUTHORITY_MAP.json`. This document is a human-readable view of those maps. The previous version described a different runtime and included retired components and host-effect claims; it is superseded and must not be used as a launch or release runbook.
 
-Document version: 1.0
-Last updated: 2026-09-01
+The canonical production runtime is the Zig daemon. Product policy is detection-only / observe-only; no component can authorize a host effect in this product. Runtime state and optional operator surfaces must not be described as proof of Windows host effects. “Not proven” below means no current-source host qualification is claimed.
 
----
+## Current component census
 
-## 1. How to read this matrix
+| Component | Plane / tier | Role and runtime edge | Entrypoint / artifact | Build or launch | Contract / qualification |
+|---|---|---|---|---|---|
+| `zig_core` | B / 1 | Production detection runtime; admits events, detects/correlates, observes policy, writes forensics and serves control requests | `src/main.zig` → `zig-out/bin/aegis_nids.exe` | `zig build` | `CONTRACT-01`, `03`, `04`; canonical runtime spine; current full Windows E5 NOT_PROVEN |
+| `go_nose` | A / 2 | Optional packet acquisition; emits canonical event frames over the named pipe to Zig | `nose/main.go` → `nose/aegis-nose.exe` | `cd nose && go build -o aegis-nose.exe .` | `CONTRACT-01`; length-prefixed named pipe, no TCP fallback |
+| `cpp_native` | A / 2 | Windows native telemetry/adapters (WFP boundary, ETW, FIM); no production WFP enforcement route | `src/windows/aegis_wfp.c` → C DLL outputs per build manifest | `cmake -B build && cmake --build build` | C ABI; host/driver qualification is not established by a build |
+| `rust_pep` | D / 3 | Detection-only PEP evaluation and federation TLS; does not authorize host effects | `rust-src/lib.rs` → `target/release/aegis_pep.dll` | `cargo build --release` | `CONTRACT-02`; default prevention gate is closed |
+| `brain` | C / 2 | Optional threat analysis; may return advisory sensor events only when explicitly enabled | `brain/windows_brain.py` | `python brain/windows_brain.py` | `BRAIN-002`; optional UDP offer and opt-in admin-only pipe return; no direct policy command |
+| `cpp_bridge` | A / 2 | Optional Bridge Event v2 advisory queue; not the canonical event bus | `bridge/aegis_bridge_main.cpp` → optional bridge artifacts | `cmake -B bridge/build bridge && cmake --build bridge/build` | `CONTRACT-06`; separate 76-byte ABI; support adapters are not production authority |
+| `shield` | D / 3 | Optional DLL load/probe provider; current production flow does not consume its screen verdict | `shield/src/lib.rs` → support DLL | `cd shield && cargo build --release` | `CONTRACT-07`; `shield_loaded` is availability only; `payload_screening=false` |
+| `ts_policy` | E / 2 | Policy authoring, simulation and compilation; exported policy artifact is not proof of active runtime policy | `ts_policy/src/index.ts` | `cd ts_policy && npm run typecheck && npm run test:all` | `CONTRACT-05`; offline/advisory authoring; runtime artifact consumption must be evidenced separately |
+| `aegisctl` | E / 4 | Canonical CLI and terminal dashboard; reads runtime truth and submits authorized operator commands | `tools/aegisctl.py` (interpreted) | `python tools/aegisctl.py --help` | `CONTRACT-04`; read/operate/privileged roles enforced by active Zig protocol |
+| `web_dashboard` | E / 4 | Optional loopback Flask console; presents `aegisctl` and runtime projections | `tools/aegisctl/web_dashboard/app.py` | `python -m tools.aegisctl.web_dashboard.app` | Local `127.0.0.1` UI; capability-gated commands; no independent policy or host-effect authority |
+| `dashboard` | E / 2 | Optional native egui operator UI; obtains snapshots through `aegisctl`, reads the log feed separately | `aegis_dashboard/src/main.rs` | `cd aegis_dashboard && cargo build --release` | Snapshot is polled on a background cadence; UI workflow and Windows host qualification remain open |
+| `mouth` | E / 4 | Optional DEFCON presenter; core health is authoritative, log-derived DEFCON is labeled fallback; serves its own local health probe | `mouth/windows_sec_monitor.rs` → `dist/windows_sec_monitor.exe` | `cd mouth && cargo build --release` | `CONTRACT-04` + `CONTRACT-08`; read-only, no policy or host-effect authority |
+| `aggregator` | E / 2 | Optional local NDJSON aggregation/session-correlation sidecar, outside the production golden path | `go/aggregator/main.go` → support executable | `cd go/aggregator && go build -o aegis-aggregator.exe .` | Read-only loopback REST; internal retention only; unauthenticated purge route retired |
 
-A component is a unit the supervisor treats as a single managed entity.
-Two binaries that always run together (e.g. WFP callout driver + its user-mode
-controller) are merged into one row. Two binaries that can run independently
-are split into two rows.
+## Declared flow edges
 
-The columns are:
+These are the edges explicitly declared in `FLOW_MAP.json`; they do not imply Windows integration qualification.
 
-| Column          | Meaning                                                                |
-|-----------------|------------------------------------------------------------------------|
-| `Component`     | Stable identifier used by `aegisctl` (kebab-case).                     |
-| `Binary`        | Artifact path relative to repo root, OR `internal` if in-process.     |
-| `Language`      | Implementation language(s).                                            |
-| `Inputs`        | What the component consumes (files, pipes, ports, queues).            |
-| `Outputs`       | What the component produces.                                          |
-| `Dependencies`  | Components that MUST be `RUNNING` before this one can `START`.        |
-| `Start`         | How the supervisor launches it.                                       |
-| `Health`        | Transport used by the supervisor to probe it.                         |
-| `Stop`          | How the supervisor stops it (always graceful first, then force).      |
-| `Required`      | `yes` = system cannot serve events without it. `no` = degraded mode OK. |
-| `Gate`          | First gate (A–F) at which the component must be operational.          |
+| Flow | Declared path | Status |
+|---|---|---|
+| `DATA-001` | Nose → Zig validation/event pipeline → Rust PEP evidence evaluation → Zig receipt/forensics; optional Brain advisory edge is separately gated | Production detection-only |
+| `CONTROL-001` | `aegisctl` → authenticated v2 control pipe → Zig authorization/handler/audit | Active protocol; command-specific authorization |
+| `BRAIN-002` | Zig optional inspection offer → Brain advisory finding → opt-in sensor-pipe return → normal Zig event path | Optional advisory; not a direct policy decision |
+| `BRIDGE-OPTIONAL-001` | Zig optional loader → C++ Bridge advisory queue → optional Brain consumer | Optional; not canonical event identity or policy authority |
+| `SHIELD-OPTIONAL-001` | Zig startup load/probe → Shield provider | Load-only; verdict not consumed in production |
+| `MOUTH-HEALTH-001` | Mouth → read-only `system.health`; Mouth serves local health response and labeled log fallback | Optional operator observability |
 
-A dependency marked with `*` is a **soft** dependency: its absence puts the
-component into `DEGRADED` instead of blocking startup.
+The native and web dashboards are presentation clients whose screen-to-command/API-to-runtime links are listed in [`OPERATOR-SURFACE-MATRIX.md`](../OPERATOR-SURFACE-MATRIX.md). The source map still lacks a complete per-component lifecycle/failure graph, complete driver/adapter reachability proof, and current Windows workflow qualification. Phase 1 remains OPEN until those gaps are reconciled and evidenced.
 
----
+## Not current runtime components
 
-## 2. Component inventory
-
-### 2.1 Primary engines (Gate A — Runnable)
-
-| Component        | Binary                       | Language | Inputs                                  | Outputs                                  | Deps                  | Start                              | Health                                | Stop           | Required | Gate |
-|------------------|------------------------------|----------|-----------------------------------------|------------------------------------------|-----------------------|------------------------------------|---------------------------------------|----------------|----------|------|
-| `bridge`         | `dist/aegis_bridge.exe`      | C++      | named pipe `aegis-ipc`                  | `aegis_ipc.dll`, ring buffer events     | (none)                | `aegis_bridge.exe`                 | `\\.\pipe\aegis-bridge-health` (JSON) | SIGINT -> 3s -> kill | yes | A |
-| `core`           | `zig-out/bin/aegis-nids.exe`  | Zig      | events from bridge, WFP, minifilter, pipe sensor | NDJSON forensic log, brain UDP alerts   | `bridge`*             | `aegis-nids.exe`                   | `\\.\pipe\aegis-core-health` (JSON)   | SIGINT -> 3s -> kill | yes | A |
-| `brain`          | `brain/windows_brain.py`      | Python + Cython | UDP 9999 alerts, rules.json             | firewall IPS actions, brain log         | `core`*               | `python windows_brain.py`         | UDP 9999 `{"op":"HEALTH"}` (JSON)     | SIGINT -> 3s -> kill | yes | A |
-| `nose`           | `dist/nose_dashboard.exe`   | Go       | core NDJSON, /proc-style counters       | JSON to stdout, threat map              | `core`*               | `nose_dashboard.exe --headless`    | stdout JSON beacon (HEALTH envelope)  | SIGINT -> 2s -> kill | no  | A |
-| `mouth`          | `dist/windows_sec_monitor.exe`| Rust    | core NDJSON, DEFCON inputs              | DEFCON TUI (single window)             | `core`*               | `windows_sec_monitor.exe`          | `\\.\pipe\aegis-mouth-health` (JSON)  | SIGINT -> 3s -> kill | no  | A |
-| `shield`         | `target/release/sec_monitor.dll` | Rust   | in-process FFI from core                | payload safety verdict                  | (loaded by core)      | (loaded by core)                    | `\\.\pipe\aegis-core-health` (via core) | (unloaded by core) | yes | A |
-| `aggregator`     | `go/aggregator/aegis-aggregator.exe` | Go    | `logs/aegis_core.ndjson` (fsnotify)     | dedup + correlation, REST API :9200     | `core`*               | `aegis-aggregator.exe`             | `127.0.0.1:9200/api/health` (JSON)    | SIGINT -> 3s -> kill | no  | A |
-
-### 2.2 Kernel drivers (Gate D — Operational, on Windows)
-
-| Component        | Binary                                    | Language | Inputs                              | Outputs                              | Deps                  | Start                          | Health                                | Stop                         | Required | Gate |
-|------------------|-------------------------------------------|----------|-------------------------------------|--------------------------------------|-----------------------|--------------------------------|---------------------------------------|------------------------------|----------|------|
-| `wfp-callout`    | `drivers/wfp_callout/aegis_wfp.sys`       | C        | WFP layer callbacks                  | IOCTL to core, block actions          | `core`                | `sc.exe start aegis_wfp`       | IOCTL `GET_HEALTH` (via core)         | `sc.exe stop aegis_wfp`           | no* | D |
-| `minifilter`     | `drivers/minifilter/aegis_minifilter.sys` | C        | filesystem IRPs                      | pipe events to core                   | `core`                | `sc.exe start aegis_minifilter` | IOCTL `GET_HEALTH` (via core)         | `sc.exe stop aegis_minifilter`    | no* | D |
-
-> Drivers marked `no*` are optional for the runtime contract — the system
-> can run in "sensor-only" mode without them — but they are required for
-> Gate D (real enforcement) and Gate E (production IPS canary).
-
-### 2.3 Auxiliary services
-
-| Component        | Binary                       | Language | Inputs                          | Outputs                              | Deps                  | Start                          | Health                                | Stop                          | Required | Gate |
-|------------------|------------------------------|----------|---------------------------------|--------------------------------------|-----------------------|--------------------------------|---------------------------------------|-------------------------------|----------|------|
-| `metrics`        | `scripts/aegis_metrics.py`    | Python   | core NDJSON, brain log          | Prometheus :9100 /metrics            | `core`*               | `python aegis_metrics.py`      | `127.0.0.1:9100/-/healthy`           | SIGINT → 2s → kill            | no  | C |
-| `notifier`       | `scripts/aegis_notifier.py`   | Python   | aggregator REST                 | email / webhook / syslog             | `aggregator`*         | RETIRED (EVT-152, no runner)   | n/a (retired)                         | n/a                           | no (retired) | C |
-| `dashboard`      | `aegis_dashboard/aegis_dashboard.exe` | Rust | core NDJSON (`logs/aegis_core.ndjson`) | egui window (local viewer; no HTTP server) | `core`* | `aegis_dashboard.exe`          | n/a (no HTTP server) | SIGINT -> 2s -> kill | no  | C |
-| `alert_file` (ALERT-FILE-001) | in-process (`src/forensic/alert_log.zig`) | Zig | one detection per event | `D:\AEGIS\logs\alerts.ndjson` (append-only, absolute fixed path, 100 MB × 7 rotation, no egress) | `core`* | daemon startup (always on) | `metrics.snapshot → alert_file.{path,written,failed}` | daemon stop | no | C |
-
----
-
-## 3. Port and pipe allocation
-
-To prevent collisions, every fixed transport endpoint is registered here.
-**Never reuse an endpoint.** Add new components to the bottom of the table.
-
-| Endpoint                                   | Transport | Owner        | Purpose                          |
-|--------------------------------------------|-----------|--------------|----------------------------------|
-| `\\.\pipe\aegis-ipc`                       | pipe      | bridge       | Event ring buffer (Zig ↔ C++)    |
-| `\\.\pipe\aegis-bridge-health`             | pipe      | bridge       | Health probe                     |
-| `\\.\pipe\aegis-core-health`               | pipe      | core         | Health probe                     |
-| `\\.\pipe\aegis-mouth-health`              | pipe      | mouth        | Health probe                     |
-| `\\.\pipe\aegis-notifier-health`           | pipe      | notifier     | Health probe                     |
-| `127.0.0.1:9999`                           | UDP       | brain        | Alerts from core                 |
-| `127.0.0.1:9999/health`                    | UDP       | brain        | Health probe (single-packet JSON) |
-| `127.0.0.1:9100`                           | HTTP      | metrics      | Prometheus /metrics              |
-| `127.0.0.1:9200`                           | HTTP      | aggregator   | REST API                         |
-| `127.0.0.1:5000`                           | HTTP      | web dashboard (operator-launched) | Flask operator UI (`python -m tools.aegisctl.web_dashboard.app`) |
-| `127.0.0.1:10001`                          | UDP       | dashboard    | Brain forward listener           |
-| `127.0.0.1:12345`                          | TCP       | core         | Admin pipe listener (debug)     |
-
----
-
-## 4. Startup order (verified sequence)
-
-For the **first full start** of the system, the supervisor MUST launch
-components in the following order. Each step waits for the previous step's
-health probe to return `RUNNING` before proceeding.
-
-1. `bridge` (C++ IPC hub)
-2. `core` (Zig engine; loads `shield` DLL during init)
-3. `brain` (Python detection engine)
-4. `aggregator` (Go NDJSON watcher)
-5. `nose` (Go headless collector)
-6. `mouth` (Rust DEFCON TUI; only if interactive session)
-7. `metrics` (Prometheus exporter)
-8. `notifier` (alert routing)
-9. `dashboard` (UI; only if `--with-ui` flag set)
-10. `wfp-callout` (kernel driver; only on Windows with admin)
-11. `minifilter` (kernel driver; only on Windows with admin)
-
-Optional components (steps 5, 6, 8, 9, 10, 11) may be skipped; the system
-MUST still reach `RUNNING` state on the required components.
-
-## 5. Shutdown order (reverse of startup)
-
-1. `dashboard`, `notifier`, `metrics` (UI first, then exporters)
-2. `nose`, `mouth` (collectors before engine)
-3. `aggregator`
-4. `brain` (stop detection before traffic stops)
-5. `core` (drain in-flight events)
-6. `bridge` (last — it is the IPC hub)
-7. Drivers (`wfp-callout`, `minifilter`) — only if they were started
-
-If any component fails to stop within its `shutdown_timeout`, the supervisor
-force-kills it and writes a `STOP_FORCED` event to the audit log.
-
----
-
-## 6. Failure-mode matrix
-
-This matrix lists, for each component, what happens to the rest of the
-system if that component fails. "Required = yes" rows have stricter
-consequences.
-
-| Failed component | Required? | System impact                                              | Action                                   |
-|------------------|-----------|------------------------------------------------------------|------------------------------------------|
-| `bridge`         | yes       | Cross-language event flow stops. Core cannot emit events.   | Auto-restart; system → DEGRADED          |
-| `core`          | yes       | No detection. Sensors still capture but cannot analyze.    | Auto-restart; system → FAILED after 3 tries |
-| `brain`          | yes       | No IPS actions, no rule-based detection.                   | Auto-restart; system → DEGRADED          |
-| `nose`           | no        | No threat map / perf counters. DEFCON still works.         | Auto-restart; system → DEGRADED          |
-| `mouth`          | no        | No DEFCON display. Logic still computed in core.           | Auto-restart; system → DEGRADED          |
-| `shield`        | yes       | No payload safety check. PEP cannot validate.              | Cannot fail independently — loaded by core |
-| `aggregator`     | no        | No dedup/correlation. Dashboard still reads NDJSON directly. | Auto-restart; system → DEGRADED         |
-| `metrics`        | no        | No Prometheus endpoint.                                    | Auto-restart; system → DEGRADED          |
-| `notifier`       | no        | No external alert delivery.                                | Auto-restart; system → DEGRADED          |
-| `dashboard`      | no        | No UI. Operator falls back to CLI.                          | Auto-restart; system → DEGRADED          |
-| `wfp-callout`    | no*       | No kernel network filtering. Brain IPS still works.        | No auto-restart (needs admin); DEGRADED  |
-| `minifilter`     | no*       | No filesystem events.                                      | No auto-restart (needs admin); DEGRADED  |
-
----
-
-## 7. Versioning
-
-Each component exposes a `VERSION` subcommand (or equivalent). The
-supervisor collects these and writes them to `logs/runtime/versions.json`
-on startup. The versions file is the authoritative input to the build
-manifest (`aegis.manifest.json`).
-
-| Component    | How to query version                                |
-|--------------|-----------------------------------------------------|
-| `bridge`     | `aegis_bridge.exe --version`                        |
-| `core`       | `aegis-nids.exe --version`                          |
-| `brain`      | `python windows_brain.py --version`                 |
-| `nose`       | `aegis-nose.exe --version`                          |
-| `mouth`      | `windows_sec_monitor.exe --version`                 |
-| `shield`     | Embedded in core's version string (`shield=<semver>`) |
-| `aggregator` | `aegis-aggregator.exe --version`                    |
-| `metrics`    | `python aegis_metrics.py --version`                 |
-| `notifier`   | n/a (retired EVT-152)                               |
-| `dashboard`  | `aegis_dashboard.exe --version`                     |
-
-If a component does not yet implement `--version`, it is **not** Gate-A
-conformant. See `tests/runtime/test_version.py` for the contract test.
-
----
-
-## 8. References
-
-- `docs/runtime/RUNTIME_CONTRACT.md` — states, timeouts, health probe schema.
-- `docs/runtime/LIFECYCLE.md` — visual state machine.
-- `docs/runtime/LOCAL_RUNBOOK.md` — operator-facing runbook.
-- `docs/architecture/ARCHITECTURE_CANONICAL.md` — architectural truth.
-- `docs/architecture/FILE_REGISTRY.csv` — per-file inventory.
+Historical supervisor tables referred to mandatory Bridge, Brain IPS, notifier, standalone metrics, old core health pipes, and driver-backed block actions. Those statements do not describe this build. Use the machine maps and current completion plan for present behavior; retain old reports only as historical evidence tied to their recorded source commit.
