@@ -59,6 +59,7 @@ import re  # noqa: E402
 
 COVERAGE = REPO_ROOT / "ci_coverage.json"
 HOST_REGRESSION = REPO_ROOT / ".github" / "workflows" / "host-regression.yml"
+DRIVERS = REPO_ROOT / ".github" / "workflows" / "drivers-wdk.yml"
 
 _JOB_KEY = r"^  {job}:\s*$"
 _ANY_JOB_KEY = r"^  [A-Za-z0-9_-]+:\s*$"
@@ -132,20 +133,34 @@ def test_operator_tool_jobs_build_and_test_the_real_manifests():
     assert "cargo build --release --manifest-path aegis_dashboard/Cargo.toml" in dash
 
 
-def test_drivers_job_runs_the_canonical_wdk_build_ungated():
-    """CI-GREY-GATES (2026-11-19): the WDK job was permanently grey because the
-    old `windows-latest` image ships no standalone WDK headers/libs
-    (actions/runner-images#14263). A grey required gate is unverified, so the
-    job now runs on every push on `windows-2022` (the image that still ships
-    the WDK) using the authoritative `build_truth.json` scripts and fails
-    closed when either canonical `build\\x64` output is missing or empty. The
-    legacy `build_drivers.bat` (which exits 0 on a failed compile and writes to
-    the wrong path) is gone. See
-    `analysis/current-head/CI-GREY-GATES-CLOSEOUT-20261119.md`."""
-    drivers = _job_block("drivers-wdk-build")
+def test_drivers_workflow_runs_the_canonical_wdk_build_without_a_grey_gate():
+    """CI-GREY-GATES (2026-11-19) plus the 2026-12-03 move.
+
+    The WDK job was permanently grey because the old `windows-latest` image
+    ships no standalone WDK headers/libs (actions/runner-images#14263), so it
+    was rebuilt on `windows-2022` with the authoritative `build_truth.json`
+    scripts and a fail-closed output check. A later change moved it out of
+    ci.yml entirely, because a `workflow_dispatch`-only job left in the
+    pipeline renders as a permanent skipped (grey) cell on every push -- an
+    unknown next to real results. This pin follows the job to the workflow
+    that now declares it and keeps every guarantee that mattered: the
+    WDK-capable image, the canonical scripts, the fail-closed output check,
+    the artifact upload, and no return of the legacy .bat. It also pins that
+    ci.yml does not declare it again (no duplicate job, no grey cell).
+    See `analysis/current-head/CI-GREY-GATES-CLOSEOUT-20261119.md`."""
+    drivers = _job_block("drivers-wdk", DRIVERS)
+    text = DRIVERS.read_text(encoding="utf-8")
     assert "windows-2022" in drivers, "drivers job must run on the WDK-capable image"
     assert re.search(r"^    if:", drivers, re.M) is None, (
-        "drivers job must run on push, not stay gated to workflow_dispatch"
+        "the job itself must not carry an `if:` cap; the workflow is scheduled manually"
+    )
+    assert "workflow_dispatch:" in text.split("\njobs:")[0]
+    assert "push:" not in text.split("\njobs:")[0], (
+        "the drivers workflow is manual: a push-triggered job here would be skipped "
+        "on every push and read as a grey required gate"
+    )
+    assert "drivers-wdk" not in _job_ids(CI), (
+        "ci.yml must not declare the drivers job again (duplicate/grey gate)"
     )
     assert "wdk_build_production.ps1" in drivers
     assert "wdk_build_minifilter.ps1" in drivers
@@ -177,7 +192,7 @@ def test_every_required_coverage_project_reaches_the_gate():
 
 def test_coverage_entries_reference_real_jobs_or_explain_the_gap():
     coverage = _coverage()
-    job_ids = _job_ids(CI) | _job_ids(HOST_REGRESSION)
+    job_ids = _job_ids(CI) | _job_ids(HOST_REGRESSION) | _job_ids(DRIVERS)
     for p in coverage["projects"]:
         if p.get("job"):
             assert p["job"] in job_ids, f"{p['id']}: job {p['job']!r} is in no workflow"
@@ -200,6 +215,7 @@ def test_coverage_matrix_records_the_new_reality():
     )
     for pid in ("mouth", "aegis-dashboard", "drivers"):
         assert by_id[pid]["required"] is False, f"{pid} is a non-gating report"
+    assert by_id["drivers"]["job"] == "drivers-wdk"
     assert by_id["drivers"].get("note")
     assert not by_id["e2e"].get("job"), "e2e stays a documented decision, not a green-wash job"
     assert by_id["e2e"].get("note")

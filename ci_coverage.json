@@ -106,10 +106,10 @@
         {
             "id": "drivers",
             "language": "c",
-            "job": "drivers-wdk-build",
+            "job": "drivers-wdk",
             "required": false,
             "classification": "SUPPORT",
-            "note": "WFP callout + minifilter sources. Runs on every push in .github/workflows/ci.yml on windows-2022 using the canonical WDK scripts, but is deliberately outside ci-matrix.needs and classified SUPPORT/non-required; a red driver build blocks package-release but does not create a canonical ci-matrix FAIL. Operator build path stays scripts/build_drivers.bat and install drill DEPLOY-120 (E5) remains the verification gate."
+            "note": "WFP callout + minifilter sources. Built by .github/workflows/drivers-wdk.yml (job drivers-wdk) on windows-2022 with the canonical scripts/wdk_build_production.ps1 + scripts/wdk_build_minifilter.ps1, failing closed when build\\x64\\wfp\\aegis_wfp.sys or build\\x64\\minifilter\\aegis_minifilter.sys is missing or empty, and uploading kernel_drivers. It is workflow_dispatch-only on purpose: as a skipped job inside ci.yml it rendered a permanent grey cell on every push, so it moved out of the delivery run. Classification SUPPORT/non-required; package-release stages drivers only when that artifact exists and otherwise records the driver as absent, and install drill DEPLOY-120 (E5) remains the verification gate. The legacy scripts/build_drivers.bat is still tracked but no workflow and no build_truth.json command invokes it."
         },
         {
             "id": "e2e",
