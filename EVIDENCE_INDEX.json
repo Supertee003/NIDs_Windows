@@ -13211,6 +13211,71 @@
       "result": "PASS_E2",
       "limitations": "The Windows-side fast path is proven against a nonexistent pipe on this host and by unit tests; the Linux runner proof is the green Host Regression runtime-contract job plus the corrected retry tests. The change makes absence fast only; it does not add daemon-side multi-instance, so a pipe held by a long verify still waits (documented GAP-015). The first version of this fix broke two retry-contract tests in CI and that failure is recorded here rather than rewritten.",
       "evidence_artifact": "tools/aegisctl/api/control_api.py"
+    },
+    {
+      "id": "CI-GATE-WDK-DRIFT-001-E2-20261208",
+      "head_sha": "da2a37a",
+      "timestamp": "2026-12-08",
+      "level": "E2",
+      "flow_id": "CI-GREEN, RELEASE-GATES",
+      "component": ".github/workflows/ci.yml -> .github/workflows/drivers-wdk.yml -> ci_coverage.json -> tests/release/test_ci_gates.py -> AGENTS.md",
+      "title": "The kernel-driver job, its coverage entry and its pin agree again after the job moved to its own manual workflow",
+      "description": "Commit 37fdb64 (2026-12-03) moved the WDK build out of ci.yml into .github/workflows/drivers-wdk.yml (job drivers-wdk) so a workflow_dispatch-only job would stop rendering as a permanently skipped grey cell on every push. Two consumers were not updated. ci_coverage.json still named job 'drivers-wdk-build' and described it as running on every push in ci.yml, so tools/ci_coverage.py could not resolve the project to any workflow and test_coverage_entries_reference_real_jobs_or_explain_the_gap failed. tests/release/test_ci_gates.py still scraped ci.yml for that job id and asserted it must run on push, so test_drivers_job_runs_the_canonical_wdk_build_ungated failed against the new design. Separately, AGENTS.md still carried build source 87a038b while SYSTEM_MAP/FLOW_MAP/build_truth carry a03cc3f, so test_agents_build_source_matches_the_current_maps failed. The coverage entry now names drivers-wdk and states the real contract (manual workflow, windows-2022, canonical wdk_build_production.ps1 and wdk_build_minifilter.ps1, fail-closed on missing/empty build\\x64 outputs, kernel_drivers upload, SUPPORT/non-required, package-release stages drivers only when the artifact exists, and the legacy scripts/build_drivers.bat is still tracked but invoked by no workflow and no build_truth command). The pins read the workflow that declares the job, keep every previous guarantee, and add two: the job must not reappear in ci.yml, and the manual workflow must not grow a push trigger. AGENTS.md now names a03cc3f, says what that source carried (nose ORPHAN-SENSOR-125) and records that the c01e809 signature does not cover this runtime, so release_signature is OPEN again.",
+      "files_verified": [
+        ".github/workflows/drivers-wdk.yml",
+        ".github/workflows/ci.yml",
+        "ci_coverage.json",
+        "tests/release/test_ci_gates.py",
+        "tests/release/test_runtime_authority_labels.py",
+        "AGENTS.md",
+        "build_truth.json"
+      ],
+      "tests": [
+        "python tools\\ci_coverage.py -> exit 0, 'every required project has a CI job (optional gaps documented: drivers->drivers-wdk, e2e->)'",
+        "python -m pytest tests\\release\\test_ci_gates.py tests\\release\\test_runtime_authority_labels.py -> 15 passed",
+        "python -m pytest tests\\release tests\\security -> 698 passed",
+        "python tools\\release_engineering.py --verify -> 708 artifacts match (source_commit=a03cc3f)"
+      ],
+      "actual": [
+        "ci_coverage.json drivers job is 'drivers-wdk' (was 'drivers-wdk-build'), resolved by _job_ids(drivers-wdk.yml)",
+        "the pin reads .github/workflows/drivers-wdk.yml, requires windows-2022 and both canonical scripts, refuses build_drivers.bat inside the job, requires both build\\x64 outputs and the kernel_drivers artifact, requires no push trigger and no duplicate job in ci.yml",
+        "AGENTS.md line 5 now reads **BUILD SOURCE HEAD:** `a03cc3f8f059537f259283471452b2fa59eecd34`",
+        "the four tests that failed before this change (2 in test_ci_gates, 1 runtime-authority label, plus the digest-dependent fresh-deploy/t17 set) all pass after the commit and digest refresh"
+      ],
+      "result": "PASS_E2",
+      "limitations": "Structural and unit proof only: it shows the configuration files, coverage entry and pins agree and that the repo's own tools accept them. No WDK build was run here (this host has no WDK), so the driver workflow itself remains an unverified green-to-be; kernel driver signing/HLK is still a separate OPEN decision. The legacy build_drivers.bat was not deleted, only documented as unused.",
+      "evidence_artifact": "ci_coverage.json"
+    },
+    {
+      "id": "CYTHON-T5B-BUILD-001-E2-20261208",
+      "head_sha": "da2a37a",
+      "timestamp": "2026-12-08",
+      "level": "E2",
+      "flow_id": "DETECTION-L7-PAYLOAD, BRAIN-PERF",
+      "component": "brain/cython/cython_regex_scan -> tests/cython tests",
+      "title": "Building the T5b regex accelerator in place turns the not-compiled skips into real passes",
+      "description": "tests/cython gates its benchmark on is_cython_available() and calls pytest.skip('brain.cython.cython_regex_scan is not compiled') when the extension is absent. On this host the extension had never been built, so those tests reported skips rather than results. `cd brain/cython; python setup.py build_ext --inplace` produced cython_regex_scan.cp314-win_amd64.pyd, the import resolves (build_engine/scan_cython are cyfunctions) and is_cython_available() is True. tests/cython then ran 20 passed, and tests/cython + tests/brain ran 92 passed with zero skips. The pure-Python fallback is still the documented AC4 path; what changed is that the accelerated path is now measured locally instead of skipped. CI already builds this package inside python-tests (ci.yml), so this closes a local evidence gap, not a CI gap.",
+      "files_verified": [
+        "brain/cython/setup.py",
+        "brain/cython/__init__.py",
+        "tests/cython/test_cython_benchmark.py",
+        "tests/cython/test_cython_correctness.py",
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "cd brain\\cython; python setup.py build_ext --inplace -> cython_regex_scan.cp314-win_amd64.pyd built",
+        "python -c 'from brain.cython.cython_regex_scan import build_engine, scan_cython' -> IMPORT OK, is_cython_available() True",
+        "python -m pytest tests\\cython -q -> 20 passed (previously skipped as not compiled)",
+        "python -m pytest tests\\cython tests\\brain -q -rs -> 92 passed, zero skips"
+      ],
+      "actual": [
+        "the accelerator is a cp314 Windows extension built against the local CPython 3.14 headers",
+        "the benchmark and correctness pins execute the Cython path instead of the skip branch",
+        "brain tests still pass with the extension present (the package falls back only on import failure)"
+      ],
+      "result": "PASS_E2",
+      "limitations": "The .pyd files are gitignored local build state, not tracked artifacts: a clean checkout still skips until it runs the same build_ext command. The measured speedup is one host, one payload and one rule set; it is not a performance gate. This records a local skip-to-result conversion, not an E3+ claim.",
+      "evidence_artifact": "brain/cython/setup.py"
     }
   ],
   "known_gaps": [
@@ -19883,7 +19948,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 56,
-    "E2_count": 192,
+    "E2_count": 194,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

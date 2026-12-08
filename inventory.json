@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T10:09:38.829201+00:00",
+  "generated_at": "2026-12-08T10:32:54.476105+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4693,
@@ -264,7 +264,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 11588
+      "size": 12166
     },
     {
       "path": "AI_CONTEXT.md",
@@ -3420,7 +3420,7 @@
       "path": "ci_coverage.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 6149
+      "size": 6554
     },
     {
       "path": "CMakeLists.txt",
@@ -5526,7 +5526,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1838163
+      "size": 1845014
     },
     {
       "path": "FLOW_MAP.json",
@@ -26466,7 +26466,7 @@
       "path": "tests/release/test_ci_gates.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 9058
+      "size": 9990
     },
     {
       "path": "tests/release/test_driver_packaging_sources.py",
