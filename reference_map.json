@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:52:25.013998+00:00",
+  "generated_at": "2026-12-08T19:55:40.900176+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4732,
+  "total_files": 4733,
   "by_role": {
-    "documentation": 743,
+    "documentation": 744,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -614,6 +614,10 @@
       "role": "documentation"
     },
     "analysis/current-head/AEGIS-008-SENSOR-E2-20261128.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/AI-CONTRIBUTION-RECONCILIATION-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

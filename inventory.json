@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:52:25.007403+00:00",
+  "generated_at": "2026-12-08T19:55:40.893486+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4732,
+  "total_files": 4733,
   "by_class": {
-    "canonical-docs": 758,
+    "canonical-docs": 759,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -439,6 +439,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 4927
+    },
+    {
+      "path": "analysis/current-head/AI-CONTRIBUTION-RECONCILIATION-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 7439
     },
     {
       "path": "analysis/current-head/AI-HANDOFF-AUDIT-20261119.md",
@@ -5820,7 +5826,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 760333
+      "size": 760513
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6102,7 +6108,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10093
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -6120,7 +6126,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 611606
+      "size": 611752
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
