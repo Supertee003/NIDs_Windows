@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T09:56:35.230895+00:00",
+  "generated_at": "2026-12-08T10:06:45.161779+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4693,
@@ -2340,7 +2340,7 @@
       "path": "analysis/current-head/SOAK-WINDOW-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4388
+      "size": 6687
     },
     {
       "path": "analysis/current-head/SOAK-WINDOW-466A226-20261120.md",
@@ -5634,7 +5634,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 754035
+      "size": 754034
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",

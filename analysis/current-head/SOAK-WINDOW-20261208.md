@@ -52,9 +52,30 @@ Drivers: `aegis_wfp.sys` and `aegis_minifilter.sys` both `RUNNING`, both
   `2037579089` non-loopback, nose connected, and ring/queue/nose/shed counters
   all `0`
 - monitor: `tools/soak_window_monitor.ps1` → `tools/ops_soak_monitor.ps1`
-  (checker + `tools/soak_monitor_guard.py` + exclusive latch) every 20 min:
-  `check-*.json` per interval, `soak-24h-final.json` on PASS, `failure-*.json`
-  on FAIL, `monitor.log` throughout.
+  (checker + `tools/soak_monitor_guard.py` + exclusive latch). Each run writes
+  `check-*.json`, `soak-24h-final.json` on PASS, `failure-*.json` on FAIL, and
+  appends to `monitor.log`.
+
+  It is scheduled as the SYSTEM task `AegisSoakMonitor_20261208` (registered
+  2026-12-08T17:03, first scheduled run 17:05:19, repeating every 20 min for
+  26 h, `-Once` per run so a reboot does not lose the window). The task was
+  armed about 24 min after the clock started, so those first checks were
+  agent-side only; that is recorded here rather than hidden. Registering it, if
+  it ever needs to be repeated:
+
+  ```powershell
+  $arg = '-NoProfile -ExecutionPolicy Bypass -File "D:\NIDs_Windows\tools\soak_window_monitor.ps1" ' +
+         '-Start 2026-12-08T16:41:48 -Baseline "D:\NIDs_Windows\admin-evidence\e5-soak-20261208\soak-20261208.baseline.json" ' +
+         '-OutDir "D:\NIDs_Windows\admin-evidence\e5-soak-20261208" -Hours 24 -LossBudget 0 -ShedBudget 0 -Once'
+  Register-ScheduledTask -TaskName 'AegisSoakMonitor_20261208' `
+    -Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg) `
+    -Trigger (New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) `
+      -RepetitionInterval (New-TimeSpan -Minutes 20) `
+      -RepetitionDuration (New-TimeSpan -Hours 26)) `
+    -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew `
+      -ExecutionTimeLimit (New-TimeSpan -Minutes 15)) `
+    -Principal (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest) -Force
+  ```
 
 ## What voids this window
 
@@ -81,5 +102,23 @@ $env:AEGIS_RELEASE_TRUSTED_PUBLIC_KEY = 'DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn
 python tools\final_audit.py --check
 ```
 
-The board is only refreshed from what those two commands actually say. No
+A 24 h soak here has no binary swap at either end (nothing was pinned and
+restored, because nothing changed), so the "restore" question is answered by
+hash, not by a restore step. Before the final check, hash the installed bundle
+and compare it with the stage hashes in this document:
+
+```powershell
+Get-FileHash 'C:\Program Files\AEGIS NIDS\runtime\aegis_nids.exe',
+  'C:\Program Files\AEGIS NIDS\runtime\aegis_pep.dll',
+  'C:\Program Files\AEGIS NIDS\runtime\aegis-nose.exe' -Algorithm SHA256
+```
+
+If all three match the arm-time hashes and `process_generation_ms` is unchanged
+from `1796722742859`, the binary set was stable for the whole window and the
+window record says `binary_set_stable=true`, `restore.required=false`
+(nothing to restore), `restore.verified=true` (hash identity verified). If any
+hash differs, the window is VOID for this build source and must be recorded as
+such — a different binary set measured it.
+
+The board is only refreshed from what those commands actually say. No
 threshold, waiver or verdict is adjusted to make the gate close.
