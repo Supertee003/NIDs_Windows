@@ -13928,6 +13928,32 @@
         "No external ABI, wire, authority, or host-state change.",
         "No host, service, driver, signing, release, or soak operation."
       ]
+    },
+    {
+      "id": "DASHBOARD-ELEVATED-POST-CSRF-REVIEW-001-E1-20261209",
+      "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
+      "timestamp": "2026-12-09",
+      "title": "Identify missing request-origin/CSRF guards on elevated Flask mutation routes",
+      "level": "E1",
+      "component": "Flask dashboard -> aegisctl/control pipe",
+      "flow_id": "DASHBOARD-WEB-001 -> CONTROL-001",
+      "description": "Static inspection found state-changing POST routes for policy reload, rule reload/mutation, and sensor binding. Elevation is checked, but no Origin/Referer, CSRF token, Sec-Fetch-Site, or strict JSON content-type guard was found. The reload routes do not parse a request body. This is a CSRF candidate, not a proven browser exploit.",
+      "files_verified": [
+        "tools/aegisctl/web_dashboard/app.py",
+        "docs/OPERATOR-SURFACE-MATRIX.md",
+        "analysis/current-head/DASHBOARD-ELEVATED-POST-CSRF-REVIEW-E1-20261209.md"
+      ],
+      "tests": [
+        "Static source inspection only; no request or browser exploit run."
+      ],
+      "result": "PASS_E1",
+      "finding": "Security exposure candidate filed as STOP-THE-LINE issue #65; mitigation and exploitability remain open.",
+      "evidence_artifact": "analysis/current-head/DASHBOARD-ELEVATED-POST-CSRF-REVIEW-E1-20261209.md",
+      "limitations": [
+        "No exploitability proof, browser test, or Windows qualification.",
+        "No runtime code changed; implementation is gated on Phase 1 completion.",
+        "Does not establish or imply E2, E5, or release readiness."
+      ]
     }
   ],
   "known_gaps": [
@@ -20599,7 +20625,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 60,
+    "E1_count": 61,
     "E2_count": 216,
     "E3_count": 21,
     "E4_count": 6,

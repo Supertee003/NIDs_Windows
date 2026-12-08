@@ -4,7 +4,7 @@
   "entrypoint": "src/main.zig",
   "production_binary": "zig-out/bin/aegis_nids.exe",
   "source_commit": "8396bf0",
-  "date": "2026-12-08T20:06:56.231019+00:00",
+  "date": "2026-12-08T20:10:53.260632+00:00",
   "production_modules": 3,
   "modules": {
     "nose/capture.go": {

@@ -31,7 +31,7 @@ Use `docs/PROJECT-COMPLETION-PLAN.md` numbering for project completion:
 ## Current delivery state
 
 - Product authority: detection-only/observe-only; no production host effects.
-- Phase 1: OPEN. Remaining census work includes complete dependency and failure edges, lifecycle and driver reachability classification, operator pipe/security boundary classification, Brain protocol versioning, and removal of stale/contradictory claims. Phase 1 must identify and assign Windows proof gaps; actual Windows E5 execution belongs to Phase 6. E1/E2 records do not substitute for Windows E5.
+- Phase 1: OPEN. Remaining census work includes complete dependency and failure edges, lifecycle and driver reachability classification, operator pipe/security boundary classification, Brain protocol versioning, and removal of stale/contradictory claims. STOP-THE-LINE issue [#65](https://github.com/Supertee003/NIDs_Windows/issues/65) records a source-level CSRF candidate on elevated Flask mutation routes; no runtime fix may bypass the Phase 1 gate. Phase 1 must identify and assign Windows proof gaps; actual Windows E5 execution belongs to Phase 6. E1/E2 records do not substitute for Windows E5.
 - Phases 2–7: gated by predecessor completion gates; not complete.
 - Release: NOT SHIPPABLE. Current-source Windows E5/kernel qualification is NOT_PROVEN; release signature and final soak gates remain open.
 - Soak: the owner-maintained active record and T20 audit files are protected. The final soak is last. Repository work may continue without touching host/deployment state.
