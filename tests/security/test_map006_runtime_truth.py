@@ -285,6 +285,33 @@ def test_runtime_component_matrix_matches_current_inventory() -> None:
         assert f"`{component['id']}`" in matrix
     assert "Brain IPS actions" not in matrix
 
+
+def test_current_operator_guides_match_source_authority_and_entrypoints() -> None:
+    start = (REPO / "docs/START-HERE.md").read_text(encoding="utf-8")
+    assert _json("SYSTEM_MAP.json")["head_sha"] in start
+    assert "Phase 1 remains OPEN" in start
+    assert "No E5, E6, E7" in start or "do not establish full-suite, Windows E5, E6, E7" in start
+    assert "f42a536" not in start
+
+    manual = (REPO / "docs/AEGIS_Operator_Usage_Manual.md").read_text(encoding="utf-8")
+    assert "No component authorizes production host effects" in manual
+    assert "WFP driver `aegis_wfp.sys` หากต้องการ enforcement" not in manual
+    assert "sc.exe start AegisWfp" not in manual
+
+    pro = (REPO / "docs/AEGIS_Pro_Control_Center_Console.md").read_text(encoding="utf-8")
+    assert "not the Rust PEP or a WFP enforcement panel" in pro
+    assert "MOUTH : Rust PEP/Tier3 state" not in pro
+    assert "does not reload rules" in pro
+    assert "does not provide `--mode snapshot`" in pro
+
+    sprint = (REPO / "docs/SPRINT_2_PLAN.md").read_text(encoding="utf-8")
+    assert "HISTORICAL / SUPERSEDED" in sprint
+    roadmap = (REPO / "docs/AEGIS_NIDS_New_Roadmap_and_Production_Readiness.md").read_text(encoding="utf-8")
+    assert "HISTORICAL / SUPERSEDED" in roadmap
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    assert "docs/architecture/ARCHITECTURE_CANONICAL.md" in readme
+    assert "docs/architecture/ARCHITECTURE-TRUTH.md)" not in readme
+
     daemon = (REPO / "src/daemon.zig").read_text(encoding="utf-8")
     state = (REPO / "src/policy/tier3_state.zig").read_text(encoding="utf-8")
     assert "shield_screen.tryLoadDefault()" in daemon

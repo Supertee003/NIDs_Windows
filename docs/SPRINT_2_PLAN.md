@@ -1,5 +1,7 @@
 # AEGIS Sprint 2 Plan (Phase 32+)
 
+> **HISTORICAL / SUPERSEDED (2026-12-09):** This IPS/HIDS expansion plan predates the current detection-only product decision. Its inline blocking, PEP execution and WFP tasks are not active scope. Current authority and permitted work are in [SCOPE](SCOPE.md), [AUTHORITY_MAP](../AUTHORITY_MAP.json), and [PROJECT-COMPLETION-PLAN](PROJECT-COMPLETION-PLAN.md).
+
 ## Sprint 2 Goal: NIDS → HIDS + IPS + XDR Foundation
 
 Blueprint กำหนดเส้นทาง:

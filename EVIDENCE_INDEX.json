@@ -13611,6 +13611,33 @@
       ],
       "result": "PASS_E2",
       "notes": "Documentation-to-machine-map regression only. Phase 1 remains open for full lifecycle/failure edges, driver reachability and Windows qualification."
+    },
+    {
+      "id": "DOCS-TRUTH-001-E2-20261209",
+      "head_sha": "81b7a3e1968a3a9a1b15466322f6ee10f2e95a83",
+      "timestamp": "2026-12-09",
+      "title": "Reconcile active operator documentation with current detection-only source truth",
+      "level": "E2",
+      "component": "Start page, Windows operator manual, aegisctl console documentation and current architecture navigation",
+      "flow_id": "CONTROL-001",
+      "description": "Resolved stop-line documentation issue #61: refreshed START-HERE source identity/status; removed WFP driver start guidance from the active operator manual; corrected Pro Console to the implemented menu and actual Mouth role; marked IPS roadmap plans historical; linked README to canonical architecture. MAP-006 passes 17/17 and doc_checker reports 0 FAIL, 0 WARN, 23 checks. No runtime or host state changed.",
+      "evidence_artifact": "analysis/current-head/PATCH-DOCS-TRUTH-001-20261209.md",
+      "files_verified": [
+        "docs/START-HERE.md",
+        "docs/AEGIS_Operator_Usage_Manual.md",
+        "docs/AEGIS_Pro_Control_Center_Console.md",
+        "docs/SPRINT_2_PLAN.md",
+        "docs/AEGIS_NIDS_New_Roadmap_and_Production_Readiness.md",
+        "README.md",
+        "docs/architecture/ARCHITECTURE_CANONICAL.md",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_map006_runtime_truth.py -q: 17 passed",
+        "python scripts/doc_checker.py: 0 FAIL, 0 WARN, 23 checks"
+      ],
+      "result": "PASS_E2",
+      "notes": "Documentation regression only; full Phase 1 docs/lifecycle census and Windows E5 remain open."
     }
   ],
   "known_gaps": [
@@ -20283,7 +20310,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 206,
+    "E2_count": 207,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

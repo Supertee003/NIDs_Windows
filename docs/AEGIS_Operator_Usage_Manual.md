@@ -1,5 +1,7 @@
 # AEGIS NIDS Operator Usage Manual
 
+> **Current authority (2026-12-09):** detection-only / observe-only. No component authorizes production host effects. Treat `SYSTEM_MAP.json`, `FLOW_MAP.json`, `AUTHORITY_MAP.json`, `CONTRACT_MAP.json`, and `docs/SCOPE.md` as current truth. WFP driver setup in this manual is removed; an observed `wfp` capability is telemetry/readiness state, not host blocking.
+
 ## ภาพรวม
 
 เอกสารนี้เป็นคู่มือมาตรฐานสำหรับผู้ดูแล AEGIS NIDS บน Windows ตั้งแต่การเตรียมเครื่อง การติดตั้ง release bundle การเริ่มระบบ การตรวจสุขภาพ การใช้งาน CLI/TUI/Dashboard/Threat Graph การจัดการ Rules การตรวจ forensic และการวิเคราะห์ปัญหา
@@ -18,7 +20,7 @@ Control Center pipe
 AEGIS runtime
 ```
 
-> `RUNNING` ของ process ไม่ได้แปลว่า detection หรือ enforcement พร้อมเสมอ ต้องตรวจ `health`, worker readiness, data-plane counters และ forensic integrity ร่วมกัน
+> `RUNNING` ของ process ไม่ได้แปลว่า detection หรือ enforcement พร้อมเสมอ ให้ตรวจ `health`, worker readiness, data-plane counters และ forensic integrity ร่วมกัน โดยระบบนี้ไม่มี production enforcement readiness
 
 ## 1. ข้อกำหนดของเครื่อง
 
@@ -28,7 +30,8 @@ AEGIS runtime
 
 - AEGIS release bundle ที่มี `manifest.json`
 - `aegis_nids.exe` และ native helper ที่มี hash ตรงกับ manifest
-- WFP driver `aegis_wfp.sys` หากต้องการ enforcement
+- Npcap และ adapter ที่รองรับ หากต้องการ packet acquisition
+- WFP/minifilter เป็น native telemetry capability ที่ต้อง qualification แยกต่างหาก; ห้ามถือเป็น enforcement หรือเปิดใช้งานจากคู่มือนี้
 - Python ที่เรียก `tools\aegisctl.py` ได้
 - Rust dashboard binary หรือ Rust/Cargo สำหรับ build dashboard
 - ไฟล์ `configs\Rules.json`
@@ -120,10 +123,9 @@ sc.exe query AegisWfp
 fltmc filters
 ```
 
-เริ่ม WFP driver เมื่อ service มีอยู่และเป็น driver ที่ได้รับอนุญาต:
+WFP driver/service ไม่ใช่ขั้นตอนของ observe-only runtime และคู่มือนี้ไม่สั่งเริ่มหรือเปลี่ยน driver หากต้องวินิจฉัย capability ที่ติดตั้งอยู่ ให้ใช้ read-only status เท่านั้น:
 
 ```powershell
-sc.exe start AegisWfp
 sc.exe query AegisWfp
 ```
 
@@ -213,7 +215,7 @@ python tools\aegisctl.py snapshot
 .\scripts\aegis.ps1 events tail --count 20
 ```
 
-ตัวชี้วัดสำคัญคือ events processed, detections, blocks, errors, dropped events, forensic records, frames read, frames submitted, duplicate event IDs และ non-monotonic event IDs
+ตัวชี้วัดสำคัญคือ events processed, detections, policy observations, errors, dropped events, forensic records, frames read, frames submitted, duplicate event IDs และ non-monotonic event IDs
 
 ค่าที่ควรตรวจหลัง smoke test:
 
@@ -453,7 +455,7 @@ sc.exe query AegisWfp
 fltmc filters
 ```
 
-ตรวจว่า driver อยู่ใน bundle, service path ถูกต้อง, driver signature และสิทธิ์ Administrator ครบ อย่าถือว่า process `RUNNING` หมายถึง enforcement พร้อมเมื่อ `wfp=false`
+`wfp=false` หมายถึง capability ไม่พร้อม/ไม่พบตาม health source ให้บันทึกผลและคง observe-only ต่อ อย่าติดตั้งหรือเริ่ม driver เพื่อเปิด enforcement; การติดตั้งและ qualification ของ native telemetry เป็นขั้นตอนแยกที่ยังไม่ผ่าน current-source Windows E5
 
 ### Rules reload ล้มเหลว
 
@@ -525,13 +527,15 @@ cargo build --release
 
 Controlled Attack Test ต้องทำใน Lab หรือ environment ที่ได้รับอนุญาตเท่านั้น ต้องกำหนด scope, source, target, time window และ rollback ก่อนเริ่ม การทดสอบบน production ต้องเริ่มจาก detection-only และ benign fixture ก่อนเสมอ
 
-เมื่อ PEP, WFP, driver หรือ native telemetry ไม่พร้อม ระบบต้องแสดงสถานะ non-enforcing/degraded อย่างชัดเจน ห้ามสรุปว่า policy `ALLOW` คือการบังคับใช้สำเร็จ
+ผลจาก PEP, WFP, driver หรือ native telemetry เป็นสถานะ detection/evidence และ capability เท่านั้น ระบบไม่มี production host effect; ห้ามสรุปว่า policy `ALLOW` หรือ `BLOCK` แปลว่ามีการเปลี่ยน host state
 
 ## 18. แหล่งอ้างอิงภายในโครงการ
 
 - [Operator CLI Guide](./AEGIS_Operator_CLI.md)
 - [Operator UX Specification](./AEGIS_Operator_UX_Specification.md)
-- [New Roadmap and Production Readiness](./AEGIS_NIDS_New_Roadmap_and_Production_Readiness.md)
+- [Current project scope](./SCOPE.md)
+- [Current operator surface matrix](./OPERATOR-SURFACE-MATRIX.md)
+- [New Roadmap and Production Readiness](./AEGIS_NIDS_New_Roadmap_and_Production_Readiness.md) (historical snapshot)
 - [Project README](../README.md)
 
 ## References

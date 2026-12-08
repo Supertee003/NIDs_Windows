@@ -1,5 +1,7 @@
 # AEGIS NIDS: สถานะระบบและ Roadmap ใหม่
 
+> **HISTORICAL / SUPERSEDED (2026-12-09):** This assessment is dated 2026-09-16 and predates the current detection-only authority and completion plan. It is retained as a historical planning snapshot, not a statement of current readiness. See [SCOPE](SCOPE.md), [release status](../release/release-status.json), and [PROJECT-COMPLETION-PLAN](PROJECT-COMPLETION-PLAN.md).
+
 **สถานะการประเมิน:** 16 กันยายน 2026  
 **ขอบเขต:** Windows hybrid runtime, native telemetry, control plane, detection pipeline และ production readiness
 

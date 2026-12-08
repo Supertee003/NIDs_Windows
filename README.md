@@ -698,7 +698,7 @@ can separate "implemented", "tested at fixture level", and "proven on a live hos
 - [User operations guide](docs/USER_OPERATIONS_GUIDE.md)
 - [Local runbook](docs/runtime/LOCAL_RUNBOOK.md)
 - [Canonical contracts — HISTORICAL](docs/architecture/CONTRACTS.md)
-- [Architecture truth](docs/architecture/ARCHITECTURE-TRUTH.md)
+- [Canonical architecture](docs/architecture/ARCHITECTURE_CANONICAL.md)
 - [Authority matrix](docs/architecture/authority-matrix.md)
 - [WFP IOCTL status — HISTORICAL](docs/WFP_IOCTL_STATUS.md)
 - [P0–P2 operator acceptance](docs/P0_P2_OPERATOR_ACCEPTANCE.md)
