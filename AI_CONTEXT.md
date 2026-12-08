@@ -4,7 +4,7 @@
 
 
 
-**HEAD:** `252eaec7a85ffd9bb6dbfe9daa918d7553fc3980` (build source commit — ADR-0008)
+**HEAD:** `057d199a72585ac929f6a39d7bbebe7dc565d70e` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
@@ -800,9 +800,13 @@ P0 risks as of HEAD `60c76fe` (2026-09-12) — HISTORICAL snapshot:
 
 - P0-7: `shield/` ownership — **RESOLVED (PEP-001 COMPLETE, 2026-10-17)**: the
 
-  crate is SUPPORT (advisory Tier-3 payload screening, single export
+  crate is optional SUPPORT (declared advisory Tier-3 screening API, single
 
-  `aegis_shield_screen`, DynLib-only load from `src/policy/shield_screen.zig`).
+  export `aegis_shield_screen`). The daemon may load/probe it via DynLib, but
+
+  current production source does not consume verdicts; `payload_screening`
+
+  remains false even when `shield_loaded` is true.
 
   The former duplicate PEP/WFP surface was formally removed by the PEP-001
 
@@ -902,7 +906,7 @@ cd ts_policy && npm run typecheck && npm run test:all   # TypeScript policy comp
 
 | `ts_policy/` | CANONICAL | Policy authoring + compilation to Policy IR (advisory, no artifact) | enforcement, runtime |
 
-| `shield/` | SUPPORT | Advisory Tier-3 payload screening symbol (`aegis_shield_screen`) exported to Zig (DynLib-only) | **any enforcement decision or WFP action** |
+| `shield/` | SUPPORT | Optional screening provider; current runtime only loads/probes it and does not consume verdicts | **any enforcement decision or WFP action** |
 
 | `go/aggregator/` | SUPPORT | Optional operator alert sidecar (NDJSON → REST :9200) | acquisition, policy, enforcement |
 
@@ -954,7 +958,7 @@ golden path. OPTIONAL is operator-only.
 
 4. **Rust Shield** (`shield/src/lib.rs` → `sec_monitor.dll`) — SUPPORT: loaded in-process by Zig core (DynLib-only, `src/policy/shield_screen.zig`)
 
-   - Advisory Tier-3 payload screening (single export `aegis_shield_screen`).
+   - Optional Tier-3 screening API (`aegis_shield_screen`); not consumed by current production flow.
 
    - NOT an enforcement authority. The former duplicate PEP/WFP surface was
 

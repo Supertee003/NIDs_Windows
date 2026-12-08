@@ -1,5 +1,5 @@
 {
-  "head_sha": "252eaec7a85ffd9bb6dbfe9daa918d7553fc3980",
+  "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "historical_source_note": "P6-DOC-TRUTH: shared/abi/pep_abi.md is a source-path ABI snapshot whose enforcement / FINAL security authority narrative predates RETIRE-HOST-EFFECT-001. ABI bytes are unchanged; current authority is AUTHORITY_MAP.json (detection-only, is_final_enforcement=false, no host-effect authority). In-file banner tracked in issue #45.",
@@ -236,6 +236,25 @@
       "cross_language": true,
       "frozen": true,
       "authority": "Advisory projection only; event_id carries context/session correlation, not canonical event identity or policy authority. Unsupported schema_version is rejected by the C++ admission function."
+    },
+    {
+      "id": "CONTRACT-07",
+      "name": "Optional Shield Screening ABI v1",
+      "file": "shared/protocol/shield_screen_v1.md",
+      "implementation": "src/policy/shield_screen.zig",
+      "rust_implementation": "shield/src/lib.rs",
+      "producer": "Optional Rust Shield SUPPORT DLL exports aegis_shield_screen",
+      "consumer": "No production consumer; Rust-local tests only until a separate integration slice is approved",
+      "schema": "C ABI: int32 verdict from pointer + uintptr length; 0 clean, >0 suspicious, <0 rejected; Zig wrapper returns unknown when provider unavailable",
+      "version": "1",
+      "languages": [
+        "Zig",
+        "Rust"
+      ],
+      "cross_language": true,
+      "frozen": false,
+      "production_consumption": "NOT_WIRED",
+      "authority": "Optional advisory helper only; current production flow does not consume verdicts; no policy, authorization, enforcement, or host-effect authority."
     }
   ],
   "supplementary_contracts": [

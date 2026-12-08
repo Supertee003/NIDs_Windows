@@ -1,10 +1,10 @@
 {
   "runtime_version": "5.0.0",
-  "head_sha": "252eaec7a85ffd9bb6dbfe9daa918d7553fc3980",
+  "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
   "entrypoint": "src/main.zig",
   "production_binary": "zig-out/bin/aegis_nids.exe",
-  "source_commit": "252eaec",
-  "date": "2026-12-08T16:44:16.169842+00:00",
+  "source_commit": "057d199",
+  "date": "2026-12-08T17:18:18.657957+00:00",
   "production_modules": 3,
   "modules": {
     "nose/capture.go": {
@@ -408,6 +408,7 @@
     "installer preserves user data and upgrade rollback records RPO and RTO",
     "policy_engine is the canonical policy decision model; unsigned privileged policy is rejected",
     "control plane authority: the Zig control plane authorizes every state mutation; operators act only through tools/aegisctl.py over the authenticated named pipe",
+    "Shield is optional SUPPORT: daemon startup may load/probe sec_monitor.dll, but the current production flow does not consume shield_screen.screen() verdicts; provider loaded is not screening active",
     "fail-closed: no production path can request a host effect; the WFP block IOCTL returns STATUS_NOT_SUPPORTED, the Rust PEP reports block/quarantine requests as ESCALATE reason 8, and capture callouts only permit (BLOCKED_CONFIRMED is never emitted without a receipt, and no receipt can now be minted)"
   ],
   "canonical_entrypoints": {

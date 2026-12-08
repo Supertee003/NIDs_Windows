@@ -1,5 +1,5 @@
 {
-  "head_sha": "252eaec7a85ffd9bb6dbfe9daa918d7553fc3980",
+  "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "architecture": "Hub-and-Spoke with Plane Separation",
@@ -201,9 +201,9 @@
         {
           "id": "SHIELD_TIER3",
           "language": "Rust",
-          "role": "SUPPORT: Tier-3 payload screening",
+          "role": "Optional SUPPORT screening provider API; current runtime only loads/probes it",
           "scope": [
-            "advisory payload screening symbol (aegis_shield_screen)"
+            "declared advisory payload screening symbol (aegis_shield_screen); no current production consumer"
           ],
           "does_not_own": [
             "enforcement decisions",
@@ -220,9 +220,9 @@
             "shield/src/pep.rs (REMOVED -> screen.rs; advisory-only)",
             "shield/src/windows_enforce.rs (DELETED)"
           ],
-          "boundary": "in-process DynLib call from src/policy/shield_screen.zig (SHIELD-WIRE-123; no link-time extern)",
+          "boundary": "Startup DynLib load/probe only; no production call to screen API",
           "is_final_enforcement": false,
-          "note": "Loaded in-process to screen payloads (DynLib only). Advisory; never enforces. PEP-001 (2026-10-17): the former duplicate PEP/WFP surface is fully removed; a second enforcement authority remains STOP-THE-LINE."
+          "note": "SHIELD-TRUTH-001: successful load reports provider availability only. The current production flow does not consume its verdict. No policy, authorization, enforcement, or host-effect authority."
         }
       ]
     },
@@ -438,7 +438,8 @@
     "Production host-effect activation is out of scope; the default build prevention gate is closed",
     "Zig is the runtime hub - transports follow their contracts: Go named pipe, C/C++ C ABI, Rust PEP ABI, Python Analytics Contract, TypeScript Control Protocol",
     "Cython is a performance bridge, NOT the system integration bus",
-    "Selected XDR correlation authority is src/xdr/xdr_incident_fabric.zig; it emits advisory evidence only and has no policy/PEP action surface. Detection-identity events feed it, xdr_evidence_flow persists frozen multi-source assessments as recording-only IDS receipts after hash read-back with replay, and xdr.list exposes the advisory view and receipt counters; no policy/PEP/DEFCON/ActionDispatcher consumer exists. Source integration is E2-proven (XDR-RECEIPT-002). The recording-only route was host-proven on the deployed fc108b0 build on 2026-11-05 (XDR-005-E5-20261105); current-head Windows E5 is NOT_PROVEN."
+    "Selected XDR correlation authority is src/xdr/xdr_incident_fabric.zig; it emits advisory evidence only and has no policy/PEP action surface. Detection-identity events feed it, xdr_evidence_flow persists frozen multi-source assessments as recording-only IDS receipts after hash read-back with replay, and xdr.list exposes the advisory view and receipt counters; no policy/PEP/DEFCON/ActionDispatcher consumer exists. Source integration is E2-proven (XDR-RECEIPT-002). The recording-only route was host-proven on the deployed fc108b0 build on 2026-11-05 (XDR-005-E5-20261105); current-head Windows E5 is NOT_PROVEN.",
+    "Shield provider availability is not active screening: current production loads/probes sec_monitor.dll but does not consume shield_screen.screen() verdicts (SHIELD-TRUTH-001)"
   ],
   "stop_the_line": [
     "ABI mismatch",

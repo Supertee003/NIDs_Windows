@@ -95,7 +95,7 @@
 - Detection logic, Brain/RAG logic
 
 **Authority files**: root `Cargo.toml` + `rust-src/lib.rs` (CANONICAL, golden-path
-step 9, linked into `aegis_nids.exe`); `shield/` payload screening (SUPPORT);
+step 9, linked into `aegis_nids.exe`); `shield/` optional screening provider (SUPPORT; load/probe only, no production verdict consumer);
 `mouth/` and `aegis_dashboard/` (OPTIONAL).
 
 **Rule**: Rust is the **sole detection-only policy/crypto authority**. It records

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T16:44:16.060641+00:00",
+  "generated_at": "2026-12-08T17:18:18.543361+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4709,
+  "total_files": 4710,
   "by_class": {
-    "canonical-docs": 736,
+    "canonical-docs": 737,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -270,7 +270,7 @@
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 67223
+      "size": 67384
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1362,7 +1362,7 @@
       "path": "analysis/current-head/PATCH-AGGREGATOR-PURGE-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3160
+      "size": 3444
     },
     {
       "path": "analysis/current-head/PATCH-BRIDGE-ABI-001-20261208.md",
@@ -3096,7 +3096,7 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 19120
+      "size": 19340
     },
     {
       "path": "brain/__init__.py",
@@ -3468,7 +3468,7 @@
       "path": "build_truth.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4493
+      "size": 4578
     },
     {
       "path": "Cargo.lock",
@@ -3672,7 +3672,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 17283
+      "size": 18257
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -3954,13 +3954,13 @@
       "path": "docs/ai-context/00-system-context.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1353
+      "size": 1426
     },
     {
       "path": "docs/ai-context/01-semantic-map.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1786
+      "size": 1836
     },
     {
       "path": "docs/ai-context/02-runtime-spine.md",
@@ -4056,7 +4056,7 @@
       "path": "docs/architecture/authority-matrix.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3453
+      "size": 3495
     },
     {
       "path": "docs/architecture/BUILD-TRUTH.md",
@@ -4068,7 +4068,7 @@
       "path": "docs/architecture/component-inventory.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7768
+      "size": 7774
     },
     {
       "path": "docs/architecture/CONTRACTS.md",
@@ -4134,7 +4134,7 @@
       "path": "docs/architecture/LANGUAGE_OWNERSHIP.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5350
+      "size": 5409
     },
     {
       "path": "docs/architecture/legacy-audit-nids-analyze.md",
@@ -4152,7 +4152,7 @@
       "path": "docs/architecture/MULTI_PROCESS_ARCHITECTURE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 13385
+      "size": 13457
     },
     {
       "path": "docs/architecture/PART-I-VERIFICATION.md",
@@ -4194,7 +4194,7 @@
       "path": "docs/architecture/SHIELD_ARCHITECTURE_DECISION.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6481
+      "size": 6945
     },
     {
       "path": "docs/architecture/SRC_CORE_CALL_GRAPH.json",
@@ -4308,7 +4308,7 @@
       "path": "docs/DEPLOYMENT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8709
+      "size": 8850
     },
     {
       "path": "docs/DEPLOYMENT_COMPATIBILITY.md",
@@ -4356,7 +4356,7 @@
       "path": "docs/FILE_CLASSIFICATION.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7419
+      "size": 7393
     },
     {
       "path": "docs/forensics/FORENSIC_CHAIN_STATUS.md",
@@ -4860,7 +4860,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 21511
+      "size": 22068
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5118,7 +5118,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3502
+      "size": 3580
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5604,13 +5604,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1859726
+      "size": 1859421
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 38490
+      "size": 40211
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5712,7 +5712,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 756505
+      "size": 756681
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5994,7 +5994,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10093
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -6012,7 +6012,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 608560
+      "size": 608700
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -23172,7 +23172,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 24923
+      "size": 25128
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -24099,6 +24099,12 @@
       "size": 675
     },
     {
+      "path": "shared/protocol/shield_screen_v1.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1351
+    },
+    {
       "path": "shared/protocol/versioning.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -24390,7 +24396,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 191188
+      "size": 191161
     },
     {
       "path": "src/control/protocol.zig",
@@ -24564,7 +24570,7 @@
       "path": "src/daemon.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 55966
+      "size": 55924
     },
     {
       "path": "src/detection/anomaly_detector.zig",
@@ -25038,13 +25044,13 @@
       "path": "src/policy/shield_screen.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 8458
+      "size": 8510
     },
     {
       "path": "src/policy/tier3_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 8721
+      "size": 8741
     },
     {
       "path": "src/policy/trust_store.zig",
@@ -26046,7 +26052,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26069
+      "size": 26105
     },
     {
       "path": "tests/__init__.py",
@@ -26826,7 +26832,7 @@
       "path": "tests/runtime/test_operator_contracts.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 7076
+      "size": 7078
     },
     {
       "path": "tests/runtime/test_operator_scripts_portable.py",
@@ -27030,7 +27036,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 10863
+      "size": 12530
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -27726,7 +27732,7 @@
       "path": "tools/create_manifest.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 23122
+      "size": 23330
     },
     {
       "path": "tools/deploy_windows.py",
@@ -28269,5 +28275,5 @@
       "size": 624
     }
   ],
-  "source_commit": "252eaec"
+  "source_commit": "057d199"
 }

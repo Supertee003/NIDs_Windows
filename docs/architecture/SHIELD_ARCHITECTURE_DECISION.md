@@ -6,6 +6,13 @@ this decision calls for is complete. The duplicate PEP/WFP surface is removed an
 Counts and file lists below are the 2026-09-11 historical record; current truth:
 AUTHORITY_MAP.json + EVIDENCE_INDEX EVT-228.
 
+**Current runtime disposition (SHIELD-TRUTH-001):** `shield/` is optional SUPPORT.
+The daemon may load/probe `sec_monitor.dll` and reports provider availability as
+`shield_loaded`; no production source calls `shield_screen.screen()`. Therefore
+`payload_screening` remains false and no production detection or policy flow consumes
+the provider's verdict. Earlier descriptions of an active screening path are
+historical and do not describe current source behavior.
+
 **Decision: KEEP shield/ as the Tier-3 Rust safety shield. Integrate with rust-src/ for authority consolidation.**
 
 **HEAD:** `2c7cb30` · **Mode:** corrected audit · **Date:** 2026-09-11

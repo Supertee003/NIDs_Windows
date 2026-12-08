@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T16:44:16.067061+00:00",
+  "generated_at": "2026-12-08T17:18:18.550546+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4709,
+  "total_files": 4710,
   "by_role": {
-    "documentation": 721,
+    "documentation": 722,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -16389,6 +16389,10 @@
       "class": "canonical-build",
       "role": "build-config"
     },
+    "shared/protocol/shield_screen_v1.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "shared/protocol/versioning.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -19170,5 +19174,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "252eaec"
+  "source_commit": "057d199"
 }

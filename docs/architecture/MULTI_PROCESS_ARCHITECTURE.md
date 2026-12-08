@@ -176,7 +176,7 @@ Zig Core → Rust Shield (aegis_shield_screen, advisory verdict) → Escalate/Cl
 | Zig Core | Runtime orchestration, event fabric, detection, correlation | Privileged enforcement, crypto |
 | Go Nose | Packet acquisition, canonical event production | Policy, enforcement, detection |
 | Go Aggregator | Alert dedup, correlation, REST API | Runtime, enforcement, detection |
-| Rust Shield | Advisory Tier-3 payload screening (aegis_shield_screen) | Final enforcement decisions |
+| Rust Shield | Optional SUPPORT API; current daemon may load/probe the DLL but does not consume verdicts | Detection verdicts, policy decisions, final enforcement decisions |
 | Rust PEP | Detection-only policy evaluation, authorization evidence, crypto | Payload screening, runtime, host effects |
 | C++ Bridge | Windows native adapters (ETW, FIM, WFP) | Policy, enforcement, detection |
 

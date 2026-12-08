@@ -1,5 +1,5 @@
 {
-  "head_sha": "252eaec7a85ffd9bb6dbfe9daa918d7553fc3980",
+  "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
@@ -13494,6 +13494,42 @@
         "tests/security/test_map006_runtime_truth.py"
       ],
       "notes": "E2 only. The optional aggregator remains a support sidecar with unauthenticated read-only loopback routes; Windows service installation/lifecycle and full Phase 1 census are open."
+    },
+    {
+      "id": "SHIELD-TRUTH-001-E2-20261209",
+      "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
+      "timestamp": "2026-12-09",
+      "title": "Separate optional Shield DLL availability from production screening use",
+      "level": "E2",
+      "component": "Zig Tier-3 status, optional Shield DynLib provider, control status projection",
+      "flow_id": "SHIELD-OPTIONAL-001",
+      "description": "Resolved the load-vs-consume mismatch by defining Shield as optional SUPPORT: daemon may load/probe sec_monitor.dll, but current production source has no caller of shield_screen.screen(). shield_loaded reports provider availability; payload_screening remains false. Added CONTRACT-07, flow and authority dispositions, source/map regression, and operator projection coverage. No ABI, detection authority, policy authority, or host-effect behavior changed.",
+      "evidence_artifact": "analysis/current-head/PATCH-SHIELD-TRUTH-001-20261209.md",
+      "files_verified": [
+        "src/policy/tier3_state.zig",
+        "src/daemon.zig",
+        "src/policy/shield_screen.zig",
+        "src/control/handler_registry.zig",
+        "shield/src/lib.rs",
+        "SYSTEM_MAP.json",
+        "FLOW_MAP.json",
+        "AUTHORITY_MAP.json",
+        "CONTRACT_MAP.json",
+        "runtime_manifest.json",
+        "build_truth.json",
+        "shared/protocol/shield_screen_v1.md",
+        "tests/security/test_map006_runtime_truth.py",
+        "tests/runtime/test_operator_contracts.py"
+      ],
+      "tests": [
+        "zig build: PASS",
+        "zig build test: PASS",
+        "cargo test --release (shield): 5 passed",
+        "pytest MAP-006 + operator contracts: 24 passed",
+        "zig fmt --check: PASS"
+      ],
+      "result": "PASS_E2",
+      "notes": "Static disposition and unit/component tests only. Windows DLL loading and production payload verdict consumption are NOT_PROVEN/NOT_WIRED; no E5 claim. This closes the Shield consistency issue only, not the Phase 1 census."
     }
   ],
   "known_gaps": [

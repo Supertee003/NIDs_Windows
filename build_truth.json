@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-10-23T00:00:00.000000+00:00",
-  "head_sha": "252eaec7a85ffd9bb6dbfe9daa918d7553fc3980",
+  "head_sha": "057d199a72585ac929f6a39d7bbebe7dc565d70e",
   "build_commands": {
     "zig": {
       "command": "zig build",
@@ -66,7 +66,7 @@
       ],
       "source_root": "shield/src/lib.rs",
       "classification": "SUPPORT",
-      "note": "Tier-3 payload screening DLL loaded in-process by the Zig core. Not an enforcement authority."
+      "note": "Optional SUPPORT build only. Daemon startup may load/probe sec_monitor.dll; screening verdicts are not consumed by the current production flow. Not part of golden-path detection."
     },
     "go_aggregator_support": {
       "command": "cd go/aggregator && go build -o aegis-aggregator.exe .",

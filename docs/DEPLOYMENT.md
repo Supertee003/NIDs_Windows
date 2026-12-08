@@ -5,7 +5,7 @@
 ### Build Tools
 - **Zig 0.13** - runtime spine (`aegis_nids.exe`)
 - **Rust (stable) / Cargo** - PEP (`aegis_pep.dll`); optional Shield
-  payload-screening support DLL and dashboard
+  optional Shield support DLL and dashboard (startup load/probe only; screening results are not consumed in the current production flow)
 - **CMake + MSVC** - native adapters (WFP user / ETW / FIM DLLs)
 - **Go 1.22+** - acquisition (nose); optional aggregator
 - **Python 3.11+** - brain (Tier-2) + operator CLI
@@ -41,7 +41,7 @@ cd bridge && cmake -B build && cmake --build build
 :: 5. Acquisition (Go)
 cd nose && go build -o aegis-nose.exe .
 
-:: 6. Shield payload screening (optional SUPPORT DLL)
+:: 6. Optional Shield provider (SUPPORT DLL; availability is reported separately from active screening)
 cd shield && cargo build --release
 ::    -> shield\target\release\sec_monitor.dll
 

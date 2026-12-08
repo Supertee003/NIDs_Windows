@@ -21,7 +21,7 @@ Every source file belongs to exactly ONE semantic position.
 | CORRELATE | Combine events/entities into context or incidents | core/correlation_engine.zig |
 | INTELLIGENCE | Threat intel, Brain, RAG, contextual enrichment | core/threat_intel.zig, brain/ |
 | DECIDE | Policy and decision planning | core/policy_engine.zig |
-| DETECTION POLICY (historical ENFORCE) | PEP evaluation and authorization evidence; no host action | rust-src/ (Rust PEP; shield/ is advisory screening only) |
+| DETECTION POLICY (historical ENFORCE) | PEP evaluation and authorization evidence; no host action | rust-src/ (Rust PEP; shield/ is optional load/probe-only support; verdicts are not consumed by production) |
 | REMEMBER | Forensics, audit, replay | core/forensics_engine.zig |
 | OPERATE | Lifecycle, health, metrics, deployment, config | core/lifecycle.zig, core/dispatcher.zig |
 | PROVE | Tests, proof modules, fault injection, benchmarks | core/*_proof.zig, tests/ |
