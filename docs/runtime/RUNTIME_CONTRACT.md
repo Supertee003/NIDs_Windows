@@ -1,21 +1,28 @@
-# AEGIS NIDS — Runtime Contract
+# AEGIS NIDS — Runtime Contract Reference
 
-> Authority file for component runtime behavior. Every component listed in
-> `COMPONENT_MATRIX.md` MUST honor this contract before it is allowed to
-> progress past Gate A (Runnable).
+> **Current-source boundary:** the `SystemState` enum, numeric IDs and allowed
+> transitions in §2–2.1 mirror `src/control/state_machine.zig`. This file's
+> other component-supervisor requirements (timeouts, restart policy, PID/log
+> files, signals and per-component health messages) are historical design
+> requirements unless a current source path and current evidence are cited.
+> Do not infer that every listed component implements them.
 
 Document version: 1.0
 Last updated: 2026-09-01
-Scope: All 7 engines (Nose / Core / Brain / Flow / Policy / PEP / Forensic)
-       plus all auxiliary processes (Go Aggregator, Rust Mouth, C++ Bridge).
+Scope: state vocabulary and transition structure for the Zig daemon's global
+       `SystemState`; remaining sections are legacy design guidance.
 
 ---
 
 ## 1. Purpose
 
-This document defines the **operational contract** every AEGIS component
-must satisfy so that `aegisctl` (and any other supervisor) can drive the
-system in a uniform way. The contract specifies:
+This document records the current global daemon lifecycle vocabulary and
+preserves older operational requirements for review. It does not establish
+that `aegisctl` or another supervisor starts/stops every optional component.
+The current state authority is `src/control/state_machine.zig`; emitted health
+fields are assembled there and listed in `HEALTH_MODEL.md`.
+
+The historical design requirements below describe:
 
 1. The set of lifecycle states a component can be in.
 2. The timeouts that bound each transition.
@@ -23,15 +30,16 @@ system in a uniform way. The contract specifies:
 4. The restart policy applied on failure.
 5. The wire format for `STATUS`, `HEALTH`, and `ERROR` messages.
 
-Any component that violates this contract is, by definition, **not runnable**
-and cannot advance past Gate A.
+Treat a historical requirement as a current acceptance gate only after its
+implementation path and evidence are recorded in the current phase ledger.
 
 ---
 
 ## 2. Lifecycle States
 
-Every component implements the following five-state lifecycle. No other
-states are permitted.
+The current daemon-wide `SystemState` enum has the following eight values.
+These are global runtime states, not a claim that every optional process has
+its own supervisor-managed lifecycle.
 
 | State       | Numeric | Meaning                                                                       |
 |-------------|---------|-------------------------------------------------------------------------------|
@@ -40,10 +48,13 @@ states are permitted.
 | `READY`     | 2       | Process finished initialization. May not yet be processing events. Transient.  |
 | `RUNNING`   | 3       | Process is processing events and reporting healthy on every health check.      |
 | `DEGRADED`  | 4       | Process is alive but health check failed for at least one cycle. Non-fatal.   |
-| `FAILED`    | 5       | Process exited unexpectedly, or exceeded hard failure threshold.              |
+| `RECOVERING`| 5       | Runtime is sampling recovery before returning to healthy service.                |
+| `STOPPING`  | 6       | Runtime is shutting down.                                                        |
+| `FAILED`    | 7       | Runtime entered its failed terminal/restart state.                               |
 
-> `READY` is intentionally a transient state. A component that lingers in
-> `READY` longer than the startup timeout is treated as `FAILED`.
+`READY` and `RECOVERING` semantics are implemented in the daemon state machine;
+the timeout and per-component claims later in this file are not implied by the
+enum.
 
 ### 2.1 State Transition Rules
 
@@ -68,21 +79,43 @@ STOPPED  ───────────►  STARTING  ───────�
                                                                   STOPPED
 ```
 
-Valid transitions (everything else is a contract violation):
+The following structural transitions are permitted by
+`SystemState.canTransition` (runtime call sites may apply additional logic):
 
 | From       | To         | Trigger                                   |
 |------------|------------|-------------------------------------------|
-| STOPPED    | STARTING   | `start()` invoked                         |
-| STARTING   | READY      | Process opened IPC / wrote ready beacon   |
-| READY      | RUNNING    | First healthy event processed             |
-| STARTING   | FAILED     | Startup timeout exceeded                  |
-| RUNNING    | DEGRADED   | Soft health-check failure                 |
-| RUNNING    | FAILED     | Hard health-check failure or process exit |
-| DEGRADED   | RUNNING    | `k` consecutive healthy checks            |
-| DEGRADED   | FAILED     | Degrade window elapsed without recovery  |
-| FAILED     | STOPPED    | `stop()` or auto-restart backoff elapsed  |
-| RUNNING    | STOPPED    | `stop()` invoked                          |
-| DEGRADED   | STOPPED    | `stop()` invoked                          |
+| STOPPED    | STARTING   | Daemon start path                         |
+| STARTING   | READY      | Startup path reports initialized          |
+| STARTING   | RUNNING    | Startup path promotes directly            |
+| STARTING   | DEGRADED   | Startup health is degraded                |
+| STARTING   | STOPPED    | Startup path aborts/stops                 |
+| READY      | RUNNING    | Runtime becomes active                    |
+| READY      | DEGRADED   | Runtime health degrades                   |
+| READY      | STOPPING   | Shutdown begins                            |
+| RUNNING    | DEGRADED   | Health recomputation detects degradation  |
+| RUNNING    | RECOVERING | Recovery sampling begins                  |
+| RUNNING    | STOPPING   | Shutdown begins                            |
+| DEGRADED   | RECOVERING | Health begins recovery                     |
+| DEGRADED   | STOPPING   | Shutdown begins                            |
+| DEGRADED   | FAILED     | Runtime enters failed state                |
+| RECOVERING | RUNNING    | Recovery succeeds                          |
+| RECOVERING | DEGRADED   | Recovery sample fails                      |
+| RECOVERING | FAILED     | Runtime enters failed state                |
+| RECOVERING | STOPPING   | Shutdown begins                            |
+| STOPPING   | STOPPED    | Shutdown completes                         |
+| FAILED     | STARTING   | Restart/start path begins                  |
+| FAILED     | STOPPED    | Failure is stopped                         |
+
+This table mirrors the structural guard, not the observed frequency or
+successful execution of every edge. Current-source behavior and tests remain
+the evidence for runtime claims.
+
+### Historical design sections
+
+Sections 3–8 below preserve older timeout, supervisor, restart, message,
+signal and logging requirements. They are not a description of current
+runtime behavior unless the corresponding implementation and evidence are
+explicitly linked from the current phase ledger.
 
 ---
 

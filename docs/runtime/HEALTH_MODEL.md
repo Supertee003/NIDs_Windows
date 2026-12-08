@@ -1,7 +1,8 @@
 # Runtime health model — actual fields, vocabulary mapping, and gaps
 
-> Scope: production observe-only runtime at build source `c01e809`
-> (prior `7822f4c` and `43a8bcc` scopes are HISTORICAL).
+> Scope: production observe-only runtime. Older source-specific details below
+> are historical unless they match the current build source and current source
+> implementation. Verify with `python tools/truth.py verify`.
 > This is a **mapping document**, not a source change. It does not rename states,
 > add fields, or claim that an unimplemented field exists. Source of truth for the
 > response schema is [`RUNTIME_CONTRACT.md`](RUNTIME_CONTRACT.md) §2 and §4;
@@ -11,16 +12,16 @@
 
 | Requested vocabulary | Production value that corresponds to it | Meaning |
 |---|---|---|
-| `HEALTHY` | `RUNNING` | Processing events and reporting healthy on every probe (`RUNTIME_CONTRACT.md:41`) |
-| `DEGRADED` | `DEGRADED` | Alive, health check failed for at least one cycle, non-fatal (`:42`) |
-| `FAILED` | `FAILED` | Exited unexpectedly or exceeded hard failure threshold (`:43`) |
-| `UNKNOWN` | **No value in the production vocabulary** | A probe with no response is a soft failure (`:175`); `STARTING`/`READY` are transient, not `UNKNOWN` |
+| `HEALTHY` | `RUNNING` | Processing events and reporting healthy on every probe |
+| `DEGRADED` | `DEGRADED` | Alive with a degraded health condition |
+| `FAILED` | `FAILED` | Runtime entered the failed state |
+| `UNKNOWN` | **No value in the production vocabulary** | A failed probe is reported through the existing health/degraded behavior; it is not a new enum state |
 
-The daemon state machine also carries `STOPPED`, `STARTING`, `READY`, `RECOVERING`
-and `STOPPING` (`src/control/state_machine.zig:6`). `RUNTIME_CONTRACT.md:33-43`
-says "five-state lifecycle" but lists six values and does not list `RECOVERING`
-or `STOPPING`. That inconsistency is a **documentation gap**, recorded here and not
-silently resolved by changing either file in this slice.
+The daemon `SystemState` enum in `src/control/state_machine.zig` is the
+authority: `STOPPED=0`, `STARTING=1`, `READY=2`, `RUNNING=3`, `DEGRADED=4`,
+`RECOVERING=5`, `STOPPING=6`, `FAILED=7`. `RUNTIME_CONTRACT.md` §2–2.1 now
+matches those names, numeric IDs and structural transitions. Its later
+supervisor requirements are historical design guidance, not proven behavior.
 
 ## 2. Fields that actually exist in the health payload
 

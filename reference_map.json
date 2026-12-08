@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:03:38.804504+00:00",
+  "generated_at": "2026-12-08T20:06:56.128300+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4735,
+  "total_files": 4736,
   "by_role": {
-    "documentation": 746,
+    "documentation": 747,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -1842,6 +1842,10 @@
       "role": "documentation"
     },
     "analysis/current-head/RULE-LAYER-SCOPE-001-20261117.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/RUNTIME-LIFECYCLE-CONTRACT-RECONCILIATION-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

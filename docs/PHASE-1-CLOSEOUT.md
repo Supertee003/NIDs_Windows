@@ -16,6 +16,7 @@ Phase 1 is the census/contract-ownership gate. It must classify every component 
 | Authority | AUTHORITY_MAP and current matrices classify optional/support components and detection-only authority | Does not establish driver signature/load or host behavior |
 | AI workspaces | [`AI-CONTRIBUTION-RECONCILIATION-20261209.md`](../analysis/current-head/AI-CONTRIBUTION-RECONCILIATION-20261209.md) records branches, worktrees, stash and scratch dispositions | Repository-visible inventory only; external AI sessions/opaque blobs cannot be proven complete |
 | Phase numbering | [`AI-START-HERE.md`](AI-START-HERE.md) establishes the project-plan numbering and maps FOR/FFI/VER/REL IDs | Records-only documentation reconciliation; no phase gate is thereby closed |
+| Runtime lifecycle vocabulary | `RUNTIME_CONTRACT.md` §2–2.1 matches the eight source enum values and structural transitions; supervisor requirements in §3–8 are explicitly historical unless evidenced | State vocabulary reconciliation is not runtime/Windows lifecycle proof; STOP-THE-LINE issue #64 |
 
 ## Open census items
 
@@ -27,6 +28,7 @@ Phase 1 is the census/contract-ownership gate. It must classify every component 
 | P1-BRAIN-04 | Record the versioning/compatibility decision for Brain UDP offer and sensor-pipe return protocol; current contract marks the wire legacy-unversioned/permissive | Accepted versioned contract or accepted limitation with explicit compatibility and malformed-input behavior; producer/consumer ownership is unambiguous | Protocol implementation, if selected, in Phase 3; integration proof in Phase 6 |
 | P1-DASH-05 | Reconcile screen/workflow completeness and data provenance across Flask, native egui and terminal dashboard, including loading/empty/stale/degraded/permission-error states | Every in-scope workflow maps from screen to command/API to runtime source and has an explicit unsupported/unknown disposition | Behavior work in Phase 5; Windows workflow evidence in Phase 6 |
 | P1-DOC-06 | Sweep current-facing docs and handoffs for stale source SHAs, duplicate phase numbering, retired host-effect language and conflicting “done” claims | Current docs point to this page; stale records are clearly historical; stop-line contradictions are closed with current-source verification | Before Phase 1 exit |
+| P1-LIFE-07 | Continue the lifecycle/failure audit beyond state names: verify per-component startup, recovery, shutdown and resource cleanup claims against current source; demote unimplemented supervisor requirements | Component-by-component source/symbol/status matrix; no legacy timeout/restart/PID/log guarantee presented as current without proof | Runtime fixes in Phases 2–5; Windows lifecycle proof in Phase 6 |
 
 ## Gate decision
 

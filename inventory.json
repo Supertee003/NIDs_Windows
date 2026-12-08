@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:03:38.797836+00:00",
+  "generated_at": "2026-12-08T20:06:56.121569+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4735,
+  "total_files": 4736,
   "by_class": {
-    "canonical-docs": 761,
+    "canonical-docs": 762,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -2283,6 +2283,12 @@
       "size": 9357
     },
     {
+      "path": "analysis/current-head/RUNTIME-LIFECYCLE-CONTRACT-RECONCILIATION-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2930
+    },
+    {
       "path": "analysis/current-head/RUST-FOUNDATION-STATUS-20261119.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -4134,7 +4140,7 @@
       "path": "docs/AI-START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3805
+      "size": 4072
     },
     {
       "path": "docs/architecture/ADR-RUNTIME-CONVERGENCE.md",
@@ -4854,7 +4860,7 @@
       "path": "docs/PHASE-1-CLOSEOUT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5359
+      "size": 6088
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -5184,7 +5190,7 @@
       "path": "docs/runtime/HEALTH_MODEL.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6804
+      "size": 6802
     },
     {
       "path": "docs/runtime/KERNEL_LIFECYCLE.md",
@@ -5232,7 +5238,7 @@
       "path": "docs/runtime/RUNTIME_CONTRACT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 15416
+      "size": 17571
     },
     {
       "path": "docs/runtime/TOOLCHAIN_INVENTORY.md",
