@@ -1,9 +1,23 @@
 # Path to complete — remaining work and who can close it
 
-**BUILD SOURCE:** `c01e8091995e3afb9e93e48ea3bd1d7cb6ae5cce` (ADR-0008; unchanged by records commits)
+**BUILD SOURCE:** `a03cc3f8f059537f259283471452b2fa59eecd34` (ADR-0008; unchanged by
+records commits; the last commit touching a runtime/build path is the
+`ORPHAN-SENSOR-125` nose change)
 **RECORDS TIP:** read `git rev-parse HEAD` for the live value (a commit cannot contain its own SHA)
-**BOARD:** **5/6 PASS — `soak_24h` OPEN — NOT SHIPPABLE** (`release_signature` PASS via the owner-delegated signature at `release/T20-final/128c7f5`)
-**FINALIZER:** the real `D:\aegis-tmp\owner-soak-aa3b7b0-20261126-225843\result.json` was written at `2026-11-27T22:59:23+07:00` with **`verdict=FAIL`**, `check_exit=3`, `elapsed_hours=24.0`, 7 problems and `restore.verified=true` — it does **not** close `soak_24h`. **STOP-THE-LINE (#55): a stale finalizer from the void `214622` window had already restored its pre-soak binaries over the runtime of `225843` at `21:47:03`, so the window is VOID for current-source soak evidence regardless of verdict.**
+**BOARD:** **2/6 open — NOT SHIPPABLE** (`release_signature`, `soak_24h`);
+regenerate with `python tools\final_audit.py --check` instead of trusting this line
+**ACTIVE SOAK WINDOW:** armed `2026-12-08T16:41:48` at gate budgets `0/0` on the
+bundle deployed from `f9a6c2d` (source `a03cc3f`); it is **IN_PROGRESS**, checked
+every 20 min by the SYSTEM task `AegisSoakMonitor_20261208`. Record and close
+procedure: `analysis/current-head/SOAK-WINDOW-20261208.md`. Nothing in this page
+is a PASS.
+**FINALIZER:** the historical `D:\aegis-tmp\owner-soak-aa3b7b0-20261126-225843\result.json`
+(`2026-11-27T22:59:23+07:00`) is **`verdict=FAIL`**, `check_exit=3`,
+`elapsed_hours=24.0`, 7 problems, `restore.verified=true` — it does **not** close
+`soak_24h` for this source, and neither does the 25.68 h PASS in
+`admin-evidence/e5-soak-20261206/` (`build source d098b00`). **STOP-THE-LINE (#55): a stale
+finalizer from the void `214622` window had already restored its pre-soak binaries
+over the runtime of `225843` at `21:47:03`, so that window is VOID regardless of verdict.**
 
 For the short decision card — what is blocked versus what can proceed now — see `docs/OWNER-ACTIONS.md`. This page is a **plan and an owner-input checklist, not evidence**. It does not close a gate, create a signature, add E7, or change a verdict. It exists so that "make everything complete" has one unambiguous meaning: every item the repository side can do is already done; the remaining items require inputs that only the owner or the external SYSTEM finalizer can supply.
 
@@ -16,7 +30,7 @@ For the short decision card — what is blocked versus what can proceed now — 
 | Documentation lifecycle / archive declarations | `dfc7822`, `1df890a`, `43fd661`: frozen signed records, root handoffs, case-only doc aliases, post-audit disposition §11 |
 | Onboarding | `410aa6f`: `docs/START-HERE.md` is the single developer index |
 | Issue hygiene | #47–#54 all have explicit status comments; #55 is the STOP-THE-LINE issue for the mid-window runtime swap; no skip/xfail/relaxation added |
-| Verification at build source `c01e809` | `OK - 691 artifacts ... source_commit=c01e809`; E2 proofs in `analysis/current-head/AEGIS-004A-CODEC-STRICT-E2-20261128.md`, `analysis/current-head/AEGIS-008-SENSOR-E2-20261128.md` and `analysis/current-head/AEGIS-003-HEALTH-ADDITIVE-E2-20261128.md`, E2 plus narrow private-pipe E3 proof in `analysis/current-head/AEGIS-004B-V1-GATES-E2E3-20261128.md`, and the owner-delegated cryptographic release-record proof in `analysis/current-head/RELEASE-SIGNATURE-C01E809-20261128.md`; `final_audit.py --check` with owner anchor = `NOT SHIPPABLE (1/6 gates open: soak_24h)` after the owner-delegated signature at `release/T20-final/128c7f5`; no waiver or gate change. Earlier `aa3b7b0`, `3e7e591`, `3c78c96` and `473b3fe` records are HISTORICAL at this source |
+| Verification at build source `a03cc3f` | `OK - 708 artifacts ... source_commit=a03cc3f`; `TRUTH_VALID`, `SUMMARY_VALID`, `evidence_debt` 0 unnamed product files; `final_audit.py --check` with the owner anchor = `NOT SHIPPABLE (2/6 gates open: release_signature, soak_24h)`. The `c01e809` proofs (`AEGIS-004A-CODEC-STRICT-E2-20261128.md`, `AEGIS-008-SENSOR-E2-20261128.md`, `AEGIS-003-HEALTH-ADDITIVE-E2-20261128.md`, `AEGIS-004B-V1-GATES-E2E3-20261128.md`, `RELEASE-SIGNATURE-C01E809-20261128.md`) are HISTORICAL at this source: they prove those bytes, not these. No waiver or gate change. |
 
 | CI reconciliation | Both workflows green at `e20f46f` (46056163773/46056163713), `9aef957` (46057895696/46057895645), `128c7f5` (46063152181/46063152110), `f5c9b1a` (46065310283/46065310315), `f467f54` (46066944920/46066945019), `d595b2f` (46070411876/46070411975), `44ea815` (46210623194/46210623074) and `f33431d` (46210771841/46210771797, `gh run watch --exit-status` 0). The `6de0184` AEGIS CI failure was a records-level invalid evidence level, fixed before `e20f46f`; see `analysis/current-head/CI-RECORDS-CLOSEOUT-20261128.md`. Unpushed source/rebaseline commits have no CI run and are not credited. |
 
@@ -26,7 +40,7 @@ The full non-host pytest at `c01e809` is `1519 passed, 1 skipped, 18 deselected,
 
 | Owner input | Closes / enables | Why the agent cannot supply it |
 |---|---|---|
-| **1. One clean, serialized finalizer window and its real verdict** | `soak_24h` gate | The `225843` result exists and is `FAIL` with a mid-window runtime swap (#55), so it carries no credit. The owner must serialize finalizers and arm a fresh window; touching the host, service, driver, binaries or finalizer during that window is prohibited. Accept only `verdict=PASS`, `elapsed_hours>=24`, `problems=[]`, `restore.verified=true` and counter deltas consistent with the raw transcript; otherwise record VOID/FAIL honestly. |
+| **1. 24 h of wall clock on the armed window, then an honest close record** | `soak_24h` gate | **Armed, running.** The window started `2026-12-08T16:41:48` on the `a03cc3f` bundle with gate budgets `0/0`, and the SYSTEM task `AegisSoakMonitor_20261208` checks it every 20 min (checker + fail-closed guard + latch) and writes `soak-24h-final.json` on PASS. What remains is 24 h of uptime, no restart/swap/driver reload, and a close record that reports what the artifacts actually say. Any restart, swap or non-zero delta voids it; the 25.68 h PASS at `d098b00` does not transfer. |
 | **2. Rebaseline decision + later authorized host window** | #47 P0 items 1–3 and 6, #50, #51, #53 source/CI/test work | These are SOURCE_PATHS and STOP-THE-LINE items. Changing them now would move the build source and invalidate the running soak and all current-source evidence. Each fix needs a PATCH-ID / FLOW-ID / IN-SCOPE / OUT-OF-SCOPE / CONTRACT / ABI / AUTHORITY / STATE / TEST / EVIDENCE transaction per `AGENTS.md`. |
 | **3. Real E7 / signed-driver evidence** | E7, Authenticode/catalog/HLK signing | The owner delegated the Ed25519 release-record signature on 2026-11-28 (`release/T20-final/128c7f5`, digest `EBE91BB4…`); that closes `release_signature` only. The private key remains outside the tree and is the owner's custody responsibility. The signature covers `SHA256SUMS`, not driver bytes; `tools/final_audit.py` has no HLK/E7 gate. A soak PASS does not create E7, a new release identity or driver signing. |
 

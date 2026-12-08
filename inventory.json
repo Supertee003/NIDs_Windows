@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T10:09:01.907697+00:00",
+  "generated_at": "2026-12-08T10:09:38.829201+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 4693,
@@ -4644,7 +4644,7 @@
       "path": "docs/PATH-TO-COMPLETE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 14613
+      "size": 14962
     },
     {
       "path": "docs/PAYLOAD_REASSEMBLY_LIMITATION.md",
