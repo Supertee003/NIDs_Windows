@@ -1,12 +1,12 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T18:28:33.860566+00:00",
+  "generated_at": "2026-12-08T19:17:14.039753+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4722,
+  "total_files": 4725,
   "by_class": {
-    "canonical-docs": 749,
-    "canonical-build": 482,
+    "canonical-docs": 751,
+    "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
     "canonical-test": 540,
@@ -264,13 +264,13 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 10237
+      "size": 10000
     },
     {
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 68458
+      "size": 67871
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1369,6 +1369,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3444
+    },
+    {
+      "path": "analysis/current-head/PATCH-BRAIN-SEVERITY-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2729
     },
     {
       "path": "analysis/current-head/PATCH-BRIDGE-ABI-001-20261208.md",
@@ -3432,7 +3438,7 @@
       "path": "brain/windows_brain.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 55097
+      "size": 55490
     },
     {
       "path": "bridge/__init__.py",
@@ -3732,7 +3738,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 22401
+      "size": 23912
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -4770,7 +4776,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4319
+      "size": 4366
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -4926,7 +4932,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 26523
+      "size": 27448
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5112,7 +5118,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8110
+      "size": 8126
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5184,7 +5190,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3531
+      "size": 3599
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5220,7 +5226,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4036
+      "size": 4142
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -5670,13 +5676,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1854971
+      "size": 1856659
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 61556
+      "size": 63550
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5778,7 +5784,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 758852
+      "size": 759151
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6078,7 +6084,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 610432
+      "size": 610663
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6192,7 +6198,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16824
+      "size": 16817
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -24141,6 +24147,12 @@
       "size": 4807
     },
     {
+      "path": "shared/protocol/brain_advisory_v1.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3035
+    },
+    {
       "path": "shared/protocol/bridge_event_v2.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -24217,6 +24229,12 @@
       "class": "canonical-source",
       "role": "source",
       "size": 4578
+    },
+    {
+      "path": "shared/vectors/brain_sensor_v1.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1469
     },
     {
       "path": "shared/vectors/policy_canonical_v1.json",
@@ -24588,7 +24606,7 @@
       "path": "src/core/nids_capture.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 15960
+      "size": 17009
     },
     {
       "path": "src/core/nids_main.zig",
@@ -26220,7 +26238,7 @@
       "path": "tests/brain/test_sensor_pipe.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 3958
+      "size": 4465
     },
     {
       "path": "tests/contracts/bridge_event_v2.bin",
@@ -27108,7 +27126,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 22759
+      "size": 24415
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -28347,5 +28365,5 @@
       "size": 624
     }
   ],
-  "source_commit": "6bdade2"
+  "source_commit": "3557b83"
 }

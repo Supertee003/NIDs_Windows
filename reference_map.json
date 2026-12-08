@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T18:28:33.866606+00:00",
+  "generated_at": "2026-12-08T19:17:14.046184+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4722,
+  "total_files": 4725,
   "by_role": {
-    "documentation": 734,
-    "build-config": 471,
+    "documentation": 736,
+    "build-config": 472,
     "other": 34,
     "lockfile": 6,
     "rust-build": 4,
@@ -1234,6 +1234,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-AGGREGATOR-PURGE-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-BRAIN-SEVERITY-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -16417,6 +16421,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "shared/protocol/brain_advisory_v1.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "shared/protocol/bridge_event_v2.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -16468,6 +16476,10 @@
     "shared/schema/canonical_event_v1.h": {
       "class": "canonical-source",
       "role": "source"
+    },
+    "shared/vectors/brain_sensor_v1.json": {
+      "class": "canonical-build",
+      "role": "build-config"
     },
     "shared/vectors/policy_canonical_v1.json": {
       "class": "canonical-build",
@@ -19222,5 +19234,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "6bdade2"
+  "source_commit": "3557b83"
 }

@@ -450,6 +450,8 @@ def test_kernel_driver_census_matches_current_build_flow_and_authority_maps() ->
     assert wfp_flow["contract"] == "CONTRACT-09"
     assert cleanup["status"] == "SOURCE_E2_PASS; WINDOWS_NOT_PROVEN"
     assert teardown["status"] == "PORT_API_FIXED_E2; WINDOWS_NOT_PROVEN"
+    minifilter_ingress = next(layer for layer in teardown["layers"] if layer["step"] == 4)
+    assert minifilter_ingress["contract"] == "CONTRACT-10"
     assert "remove=true, which waits for in-flight process callbacks" in teardown["description"].lower()
     contracts = {item["id"] for item in _json("CONTRACT_MAP.json")["contracts"]}
     assert {"CONTRACT-09", "CONTRACT-10"} <= contracts

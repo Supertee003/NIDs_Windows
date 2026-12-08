@@ -1,7 +1,7 @@
 {
-  "head_sha": "6bdade2c92f2af447c4164eef83cf844bd6e8381",
+  "head_sha": "3557b83b6c7c8aec504a24fb2b0083afeab3d2b1",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-12-08",
+  "last_updated_at": "2026-12-09",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -13769,6 +13769,37 @@
       ],
       "result": "PASS_E2",
       "notes": "Documentation regression only. The armed a03cc3f window still applies to its own artifact; final soak remains last after current-source qualification."
+    },
+    {
+      "id": "BRAIN-SEVERITY-001-E2-20261209",
+      "head_sha": "3557b83b6c7c8aec504a24fb2b0083afeab3d2b1",
+      "timestamp": "2026-12-09",
+      "title": "Preserve Brain finding severity across the optional sensor pipe",
+      "level": "E2",
+      "component": "Python Brain -> Zig sensor pipe -> canonical event admission",
+      "flow_id": "BRAIN-002",
+      "description": "Numeric detector severities 0..3 were sent as JSON integers, but the Zig adapter mapped only string severities. CONTRACT-11 now records both current Brain message directions, Python maps numeric findings to the shared vocabulary, and the shared golden vector pins all four severities through Python generation and Zig admission.",
+      "files_verified": [
+        "brain/windows_brain.py",
+        "src/core/nids_capture.zig",
+        "shared/protocol/brain_advisory_v1.md",
+        "shared/vectors/brain_sensor_v1.json",
+        "FLOW_MAP.json",
+        "CONTRACT_MAP.json",
+        "tests/brain/test_sensor_pipe.py",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "tests": [
+        "python -m pytest tests/brain/test_sensor_pipe.py tests/security/test_map006_runtime_truth.py tests/security/test_detection_only_gate.py -q: 33 passed",
+        "zig build test: exit 0"
+      ],
+      "result": "PASS_E2",
+      "evidence_artifact": "analysis/current-head/PATCH-BRAIN-SEVERITY-001-20261209.md",
+      "limitations": [
+        "No Windows named-pipe E5 integration proof.",
+        "Brain wire remains unversioned and permissive; no pipe acknowledgement proves queue admission.",
+        "No host, service, driver, release-signing or soak operation was performed."
+      ]
     }
   ],
   "known_gaps": [
@@ -20441,7 +20472,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 212,
+    "E2_count": 213,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

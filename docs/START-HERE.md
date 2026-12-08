@@ -1,6 +1,6 @@
 # Start here — AEGIS NIDS Windows
 
-**Current repository build source:** `6bdade2c92f2af447c4164eef83cf844bd6e8381` (ADR-0008; verify live with `python tools/truth.py verify`).
+**Current repository build source:** `3557b83b6c7c8aec504a24fb2b0083afeab3d2b1` (ADR-0008; verify live with `python tools/truth.py verify`).
 **Records tip:** read `git rev-parse HEAD`; records-only commits can move without changing the build source.
 **Release:** **NOT SHIPPABLE**. `release_signature`, current-source Windows E5 qualification, and `soak_24h` remain open.
 **Authority:** detection-only / observe-only; no component authorizes a production host effect.
@@ -19,7 +19,7 @@ This page is an onboarding index, not evidence. Do not promote test or host resu
 
 ## Current development state
 
-- Repository build source is `6bdade2`; `WFP-STALE-BLOCK-001` removes persisted provider-owned block filters during startup, and `MINIFILTER-PORT-001` closes client ports with Filter Manager's client API. These are E2 source proofs only; WDK build and Windows driver lifecycle remain NOT_PROVEN.
+- Repository build source is `6bdade2`; `WFP-STALE-BLOCK-001` removes persisted provider-owned block filters during startup, and `MINIFILTER-PORT-001` closes client ports with Filter Manager's client API. These are E2 source proofs only; WDK build and Windows driver lifecycle remain NOT_PROVEN. `BRAIN-SEVERITY-001` now pins numeric-to-label severity at E2; the Brain wire itself remains unversioned and Windows pipe integration is NOT_PROVEN.
 - `MOUTH-TRUTH-001` aligns Mouth, `aegisctl`, maps and the operator surface matrix. `COMPONENT-MATRIX-TRUTH-001` replaces the outdated runtime matrix and removes legacy host-enforcement claims from that current-facing document.
 - Phase 1 remains OPEN: full lifecycle/dependency/failure edges, Windows pipe/UI qualification, driver reachability and cross-surface workflow evidence are not complete.
 - Work follows the order and gate criteria in the project completion plan. Do not start Phase 2–9 slices before their predecessor gates pass. Soak is last.
