@@ -182,3 +182,20 @@ def test_production_gate_and_ids_receipt_order_match_the_maps() -> None:
     hash_at = processor.index("forensic_ring.recordHash(forensic_seq)")
     issue_at = processor.index("ids_receipt.issue(")
     assert append_at < hash_at < issue_at
+
+
+def test_optional_bridge_event_abi_is_explicit_and_separate_from_canonical() -> None:
+    contract_map = _json("CONTRACT_MAP.json")
+    contract = next(item for item in contract_map["contracts"] if item["id"] == "CONTRACT-06")
+    assert "76-byte packed" in contract["schema"]
+    assert contract["authority"].find("not canonical event identity") >= 0
+    flow_map = _json("FLOW_MAP.json")
+    flow = next(item for item in flow_map["flows"] if item["id"] == "BRIDGE-OPTIONAL-001")
+    assert flow["contract"] == "CONTRACT-06"
+    assert "optional" in flow["description"].lower()
+    header = (REPO / "bridge/aegis_ipc.hpp").read_text(encoding="utf-8")
+    assert "static_assert(sizeof(IpcEvent) == 76" in header
+    cpp = (REPO / "bridge/aegis_ipc.cpp").read_text(encoding="utf-8")
+    assert "event->schema_version != kBridgeEventSchemaVersion" in cpp
+    vector = (REPO / "tests/contracts/bridge_event_v2.bin").read_bytes()
+    assert len(vector) == 76

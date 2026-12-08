@@ -412,7 +412,7 @@
       "language": "C++",
       "tier": 2,
       "plane": "PLANE-A",
-      "role": "IPC bridge + adapter framework",
+      "role": "Optional advisory Bridge Event v2 queue (packed 76-byte ABI; not CanonicalEvent); adapter framework SUPPORT-only",
       "entrypoint": "bridge/aegis_bridge_main.cpp",
       "build_command": "cmake -B bridge/build bridge && cmake --build bridge/build",
       "artifacts": [

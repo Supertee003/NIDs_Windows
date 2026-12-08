@@ -233,7 +233,7 @@ cdef void _fill_event(CEvent* ev, unsigned int event_type, unsigned int src_ip,
     ev.source_pid = 0
     ev.defcon_impact = sev if sev >= 3 else 4
     ev.event_id = 0
-    ev.schema_version = 0
+    ev.schema_version = 2
     ev.confidence = 0
     ev.provenance = 0
     ev.parent_pid = 0

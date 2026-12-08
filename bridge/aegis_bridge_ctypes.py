@@ -212,6 +212,8 @@ def push_event(event_type, source_ip, dest_ip, source_port, dest_port,
     event.timestamp      = 0
     event.source_pid     = 0
     event.defcon_impact  = severity if severity >= 3 else 4
+    event.event_id       = 0  # no canonical event identity in this sidecar
+    event.schema_version = 2
 
     return _bridge_push(ctypes.byref(event))
 

@@ -57,8 +57,12 @@ int main() {
     event.tier_result = 1;
     event.rule_id = 56;
     event.severity = Aegis::Bridge::kSeverityCritical;
+    event.schema_version = Aegis::Bridge::kBridgeEventSchemaVersion;
 
     TEST_ASSERT(aegis_bridge_push_event(&event) == 0, "Push event succeeds");
+    event.schema_version = 1;
+    TEST_ASSERT(aegis_bridge_push_event(&event) == -3, "Reject unsupported Bridge schema version");
+    event.schema_version = Aegis::Bridge::kBridgeEventSchemaVersion;
     TEST_ASSERT(aegis_bridge_get_event_count() == 1, "Event count is 1");
 
     Aegis::Bridge::IpcEvent outEvent;

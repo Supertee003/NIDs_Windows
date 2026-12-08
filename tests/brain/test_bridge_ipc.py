@@ -5,7 +5,7 @@ IPC bridge (ctypes shim in `bridge/aegis_bridge_ctypes.py` delegates to
 it; ctypes stays as fallback). Pinned here (no DLL required — every
 assertion holds in BOTH standalone and connected modes):
 
-  C1. ABI struct sizes: IpcEvent 72, IpcCommand 24 (matches
+  C1. ABI struct sizes: IpcEvent 76, IpcCommand 24 (matches
       `bridge/aegis_ipc.hpp` #pragma pack(1)).
   C2. Honesty without a DLL decision: every callable returns its
       documented fallback (init -1, push -1, pop None, counts 0,
@@ -43,6 +43,18 @@ import aegis_bridge_ctypes as shim  # noqa: E402
 def test_abi_struct_sizes_match_cpp_header():
     assert cy.IPC_EVENT_SIZE == 76
     assert cy.IPC_COMMAND_SIZE == 24
+
+
+def test_shared_bridge_event_v2_vector_layout():
+    import struct
+    vector = (REPO_ROOT / "tests/contracts/bridge_event_v2.bin").read_bytes()
+    assert len(vector) == 76
+    assert struct.unpack_from("<H", vector, 60)[0] == 2
+    assert cy.IPC_EVENT_SIZE == len(vector)
+    import ctypes
+    assert ctypes.sizeof(shim.AegisIpcEvent) == len(vector)
+    assert shim.AegisIpcEvent.schema_version.offset == 60
+    assert bytes(shim.AegisIpcEvent.from_buffer_copy(vector)) == vector
 
 
 def test_fallback_honesty_without_dll():

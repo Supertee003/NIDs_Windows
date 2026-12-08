@@ -217,6 +217,25 @@
         "Policy": "struct: id, name, condition, action, severity, ttl_sec"
       },
       "signing": "Ed25519 signature over policy_id + condition + action + severity"
+    },
+    {
+      "id": "CONTRACT-06",
+      "name": "Optional Bridge Event v2 ABI",
+      "file": "shared/protocol/bridge_event_v2.md",
+      "implementation": "src/core/bridge_init.zig; bridge/aegis_ipc.hpp",
+      "producer": "Zig runtime advisory sidecar; Python/Cython advisory bindings",
+      "consumer": "Optional C++ Bridge queue and Python Brain polling",
+      "schema": "76-byte packed little-endian record, alignment 1; shared golden vector at tests/contracts/bridge_event_v2.bin",
+      "version": "2",
+      "languages": [
+        "Zig",
+        "C++",
+        "Python",
+        "Cython"
+      ],
+      "cross_language": true,
+      "frozen": true,
+      "authority": "Advisory projection only; event_id carries context/session correlation, not canonical event identity or policy authority. Unsupported schema_version is rejected by the C++ admission function."
     }
   ],
   "supplementary_contracts": [

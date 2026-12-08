@@ -175,7 +175,7 @@
           "name": "Optional Brain Inspection",
           "plane": "PLANE-B -> PLANE-C",
           "owner": "Zig -> Python Brain",
-          "component": "python_brain",
+          "component": "brain",
           "input": "Detection event (only when AEGIS_BRAIN=1)",
           "output": "Fire-and-forget UDP JSON inspection offer; no in-band decision response",
           "file": "src/pipeline/event_processor.zig",
@@ -770,6 +770,51 @@
           "file": "src/control/state_machine.zig",
           "api_file": "src/control/handler_registry.zig",
           "note": "Cumulative loss counters remain visible for the daemon lifetime; no automatic enforcement or service stop."
+        }
+      ]
+    },
+    {
+      "id": "BRIDGE-OPTIONAL-001",
+      "status": "OPTIONAL_ADVISORY_NOT_CANONICAL",
+      "name": "Optional Bridge event sidecar: Zig runtime to C++ queue and Python Brain",
+      "type": "advisory_sidecar",
+      "plane": "PLANE-B -> PLANE-C",
+      "description": "The daemon optionally loads aegis_ipc.dll and projects selected runtime detections into a bounded C++ event queue. Python/Cython can produce and poll the same legacy Bridge Event v2 record. This path is not the canonical event wire, has no policy or host-effect authority, and is not required for the production detection path.",
+      "boundary": "Packed 76-byte Bridge Event v2 C ABI; schema_version=2 admission required; CONTRACT-06",
+      "contract": "CONTRACT-06",
+      "layers": [
+        {
+          "step": 1,
+          "name": "Optional runtime projection",
+          "plane": "PLANE-B",
+          "owner": "Zig Runtime",
+          "component": "zig_core",
+          "input": "selected runtime context and detection fields",
+          "output": "packed Bridge Event v2 (76 bytes)",
+          "file": "src/core/nids_analyze.zig",
+          "consumer_file": "src/core/bridge_init.zig"
+        },
+        {
+          "step": 2,
+          "name": "Optional C++ queue admission",
+          "plane": "PLANE-B",
+          "owner": "C++ Bridge",
+          "component": "cpp_bridge",
+          "input": "packed Bridge Event v2 pointer",
+          "output": "queued advisory record or rejected schema version",
+          "file": "bridge/aegis_ipc.cpp",
+          "contract": "CONTRACT-06"
+        },
+        {
+          "step": 3,
+          "name": "Optional Python/Cython producer and consumer",
+          "plane": "PLANE-C",
+          "owner": "Python Brain",
+          "component": "brain",
+          "input": "Bridge Event v2",
+          "output": "advisory queue polling/production only",
+          "file": "brain/cython/bridge_ipc.pyx",
+          "consumer_file": "bridge/aegis_bridge_ctypes.py"
         }
       ]
     }

@@ -721,9 +721,6 @@ fn pushTier1Match(
     payload_len: u32,
 ) void {
     const event: bridge_init.AegisIpcEvent = .{
-        .magic = bridge_init.AEGIS_IPC_MAGIC,
-        .version = bridge_init.AEGIS_IPC_VERSION,
-        .struct_size = @sizeOf(bridge_init.AegisIpcEvent),
         .event_type = if (ctx.is_pipe) 3 else 0,
         .source_ip = ctx.source_ip,
         .dest_ip = ctx.dest_ip,
@@ -740,6 +737,13 @@ fn pushTier1Match(
         .timestamp = @as(u64, @bitCast(std.time.milliTimestamp())),
         .source_pid = 0,
         .defcon_impact = 4,
+        .event_id = ctx.session_id,
+        .schema_version = bridge_init.AEGIS_IPC_SCHEMA_VERSION,
+        .confidence = 0,
+        .provenance = 0,
+        .parent_pid = 0,
+        .evidence_offset = 0,
+        .evidence_length = 0,
     };
     // BP206: Count bridge IPC pushes for operational visibility
     _ = g_bridge_ipc_pushes.fetchAdd(1, .monotonic);
@@ -755,9 +759,6 @@ fn pushForwardedEvent(
     payload_len: u32,
 ) void {
     const event: bridge_init.AegisIpcEvent = .{
-        .magic = bridge_init.AEGIS_IPC_MAGIC,
-        .version = bridge_init.AEGIS_IPC_VERSION,
-        .struct_size = @sizeOf(bridge_init.AegisIpcEvent),
         .event_type = if (ctx.is_pipe) 3 else 0,
         .source_ip = ctx.source_ip,
         .dest_ip = ctx.dest_ip,
@@ -774,6 +775,13 @@ fn pushForwardedEvent(
         .timestamp = @as(u64, @bitCast(std.time.milliTimestamp())),
         .source_pid = 0,
         .defcon_impact = 5,
+        .event_id = ctx.session_id,
+        .schema_version = bridge_init.AEGIS_IPC_SCHEMA_VERSION,
+        .confidence = 0,
+        .provenance = 0,
+        .parent_pid = 0,
+        .evidence_offset = 0,
+        .evidence_length = 0,
     };
     // BP206: Count bridge IPC pushes for operational visibility
     _ = g_bridge_ipc_pushes.fetchAdd(1, .monotonic);

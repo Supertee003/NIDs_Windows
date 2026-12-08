@@ -67,39 +67,77 @@ fn projectWfpReadiness(snapshot: BridgeState, provider_ready: bool) BridgeState 
 // C++ IPC Bridge DLL (runtime loaded, same as nids_analyze.zig)
 // ============================================================
 
-// B-05: Magic + version fields for ABI safety
-// If Zig and C++ have different struct layouts, validation fails immediately
-pub const AEGIS_IPC_MAGIC: u32 = 0x41454749; // "AEGI" in ASCII
-pub const AEGIS_IPC_VERSION: u16 = 1;
+// BRIDGE-ABI-001: this must match bridge/aegis_ipc.hpp IpcEvent exactly.
+// The C++ queue and Python/Cython bindings use pack(1); explicit align(1)
+// on every extern field reproduces that 76-byte pointer ABI in Zig.
+pub const AEGIS_IPC_SCHEMA_VERSION: u16 = 2;
 
 pub const AegisIpcEvent = extern struct {
-    magic: u32, // B-05: 0x41454749 ("AEGI") - validates struct layout
-    version: u16, // B-05: struct version (bump on schema change)
-    struct_size: u16, // B-05: sizeof(AegisIpcEvent) for forward compatibility
-    event_type: u32,
-    source_ip: u32,
-    dest_ip: u32,
-    source_port: u16,
-    dest_port: u16,
-    protocol: u8,
-    direction: u8,
-    layer_id: u8,
-    tier_result: u8,
-    payload_length: u32,
-    rule_id: u32,
-    severity: u32,
-    reserved: u32,
-    timestamp: u64,
-    source_pid: u32,
-    defcon_impact: u32,
+    event_type: u32 align(1),
+    source_ip: u32 align(1),
+    dest_ip: u32 align(1),
+    source_port: u16 align(1),
+    dest_port: u16 align(1),
+    protocol: u8 align(1),
+    direction: u8 align(1),
+    layer_id: u8 align(1),
+    tier_result: u8 align(1),
+    payload_length: u32 align(1),
+    rule_id: u32 align(1),
+    severity: u32 align(1),
+    reserved: u32 align(1),
+    timestamp: u64 align(1),
+    source_pid: u32 align(1),
+    defcon_impact: u32 align(1),
+    event_id: u64 align(1),
+    schema_version: u16 align(1),
+    confidence: u8 align(1),
+    provenance: u8 align(1),
+    parent_pid: u32 align(1),
+    evidence_offset: u32 align(1),
+    evidence_length: u32 align(1),
 };
 
-/// B-05: Validate that an IpcEvent has correct magic + version
+/// Validate the versioned packed Bridge event contract before dispatch.
 pub fn validateIpcEvent(event: *const AegisIpcEvent) bool {
-    if (event.magic != AEGIS_IPC_MAGIC) return false;
-    if (event.version != AEGIS_IPC_VERSION) return false;
-    if (event.struct_size != @sizeOf(AegisIpcEvent)) return false;
-    return true;
+    return event.schema_version == AEGIS_IPC_SCHEMA_VERSION;
+}
+
+test "Bridge Event v2 matches shared packed ABI vector" {
+    const event = AegisIpcEvent{
+        .event_type = 1,
+        .source_ip = 0x01020304,
+        .dest_ip = 0x05060708,
+        .source_port = 0x1122,
+        .dest_port = 0x3344,
+        .protocol = 6,
+        .direction = 1,
+        .layer_id = 2,
+        .tier_result = 3,
+        .payload_length = 0x090A0B0C,
+        .rule_id = 0x0D0E0F10,
+        .severity = 3,
+        .reserved = 0,
+        .timestamp = 0x0102030405060708,
+        .source_pid = 0x11121314,
+        .defcon_impact = 4,
+        .event_id = 0x2122232425262728,
+        .schema_version = AEGIS_IPC_SCHEMA_VERSION,
+        .confidence = 99,
+        .provenance = 5,
+        .parent_pid = 0x31323334,
+        .evidence_offset = 0x41424344,
+        .evidence_length = 0x51525354,
+    };
+    const expected = try std.fs.cwd().readFileAlloc(std.testing.allocator, "tests/contracts/bridge_event_v2.bin", 76);
+    defer std.testing.allocator.free(expected);
+    try std.testing.expectEqual(@as(usize, 76), @sizeOf(AegisIpcEvent));
+    try std.testing.expectEqual(@as(usize, 1), @alignOf(AegisIpcEvent));
+    try std.testing.expectEqualSlices(u8, expected, std.mem.asBytes(&event));
+    try std.testing.expect(validateIpcEvent(&event));
+    var invalid = event;
+    invalid.schema_version = 1;
+    try std.testing.expect(!validateIpcEvent(&invalid));
 }
 
 const FnBridgeInit = *const fn () callconv(.C) i32;

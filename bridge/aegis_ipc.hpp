@@ -22,6 +22,7 @@
 #define AEGIS_IPC_HPP
 
 #include <cstdint>
+#include <cstddef>
 #include <cstring>
 
 // ====== Namespace ======
@@ -61,10 +62,9 @@ enum TierResult : uint8_t {
     kTier3Behavioral = 3,   // Behavioral validation (Rust)
 };
 
-// ====== Canonical Event (G2 — single source of truth for all subsystems) ======
-// Extended from the original 48-byte IpcEvent to cover the full canonical contract:
-//   Event ID, Timestamp, Source, Type, Host identity, Process identity,
-//   Network identity, Evidence, Risk/Confidence, Provenance, Schema version.
+// ====== Legacy Bridge Event v2 (optional advisory sidecar projection) ======
+// This is not the production CanonicalEvent wire codec. It is the packed C ABI
+// record shared by Zig bridge_init, this C++ queue, and Python/Cython bindings.
 //
 // Binary layout: first 48 bytes are backward-compatible with the original IpcEvent.
 // New fields (event_id, schema_version, confidence, provenance, parent_pid) are
@@ -73,7 +73,7 @@ enum TierResult : uint8_t {
 // Kernel AEGIS_EVENT_HEADER (40 bytes) maps to the first 40 bytes of this struct.
 #pragma pack(push, 1)
 struct IpcEvent {
-    // ===== Core fields (bytes 0-43 — kernel AEGIS_EVENT_HEADER compatible) =====
+    // ===== Core fields (bytes 0-43) =====
     uint32_t  event_type;       // EventType enum (0=network, 1=kernel_file, 2=kernel_process, 3=pipe)
     uint32_t  source_ip;        // IPv4 source (network events; 0 for host-only)
     uint32_t  dest_ip;          // IPv4 destination (network events; 0 for host-only)
@@ -93,22 +93,23 @@ struct IpcEvent {
     uint32_t  source_pid;       // PID of the process that generated this event (0 if unknown)
     uint32_t  defcon_impact;    // DEFCON level impact (1-5)
 
-    // ===== G2 canonical extension (bytes 52-75 — NEW, appended for canonical contract) =====
-    uint64_t  event_id;         // Producer/source number; Zig assigns the runtime event ID
+    // ===== Bridge Event v2 extension (bytes 52-75) =====
+    uint64_t  event_id;         // Context/session correlation only; not canonical event identity
     uint16_t  schema_version;   // Schema version of this event (currently 2)
     uint8_t   confidence;       // Detection confidence 0-100 (0 = no detection, 100 = certain)
     uint8_t   provenance;       // SubsystemId that produced this event
     uint32_t  parent_pid;       // Parent process PID (for process tree correlation; 0 if unknown)
     uint32_t  evidence_offset;  // Offset to evidence data in payload (0 if none)
     uint32_t  evidence_length;  // Length of evidence data (0 if none)
-    // Total size: 76 bytes (field sum; the old "72" comment predates the
-    // reserved/timestamp growth — all three implementations agree: C++
-    // pack(1) == ctypes _pack_=1 == Cython packed == 76).
+    // Total size: 76 bytes. BRIDGE-ABI-001 pins this against Zig and the Python vector.
 };
 #pragma pack(pop)
 
-// Schema version constant
-constexpr uint16_t kCanonicalEventSchemaVersion = 2;
+static_assert(sizeof(IpcEvent) == 76, "Bridge Event v2 ABI size drift");
+static_assert(offsetof(IpcEvent, timestamp) == 36, "Bridge Event v2 timestamp offset drift");
+static_assert(offsetof(IpcEvent, event_id) == 52, "Bridge Event v2 event_id offset drift");
+static_assert(offsetof(IpcEvent, schema_version) == 60, "Bridge Event v2 schema offset drift");
+constexpr uint16_t kBridgeEventSchemaVersion = 2;
 
 // ====== IPS Action ======
 enum IpsAction : uint8_t {

@@ -288,6 +288,9 @@ AEGIS_BRIDGE_API int32_t aegis_bridge_push_event(const Aegis::Bridge::IpcEvent* 
     using namespace Aegis::Bridge;
 
     if (!g_initialized || !event) return -1;
+    // BRIDGE-ABI-001: reject unknown layouts/versions before copying into the
+    // fixed-size queue. Never treat an incompatible pointer as an IpcEvent.
+    if (event->schema_version != kBridgeEventSchemaVersion) return -3;
 
     if (!g_eventQueue.Push(*event)) {
         fprintf(stderr, "[AEGIS Bridge] Event queue full — dropped (total: %u)\n",

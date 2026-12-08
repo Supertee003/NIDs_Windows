@@ -13449,6 +13449,31 @@
       ],
       "artifact_status": "missing",
       "artifact_status_basis": "Patch artifact is untracked pending this records commit; the evidence index is recomputed after staging so the pointer resolves from the repository tree."
+    },
+    {
+      "id": "BRIDGE-ABI-001-E2-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Zig, C++ and Python Bridge Event v2 layouts are pinned to the 76-byte vector",
+      "level": "E2",
+      "component": "Zig bridge_init -> optional C++ bridge queue; Python/Cython Bridge ABI",
+      "flow_id": "BRIDGE-OPTIONAL-001",
+      "description": "Fixed the reachable Zig/C++ ABI mismatch by matching the packed 76-byte Bridge Event v2 layout and setting schema_version=2 in Zig, Cython and ctypes producers. C++ rejects unknown versions before queue insertion. A shared golden vector pins Zig byte layout and Python ctypes bytes; C++ asserts size/offset and rejects an invalid version. zig build test passed, focused Python/map tests passed 17/17, and the C++ harness passed 37/37. No Windows-host E5 or deployment is claimed.",
+      "evidence_artifact": "analysis/current-head/PATCH-BRIDGE-ABI-001-20261208.md",
+      "files_verified": [
+        "src/core/bridge_init.zig",
+        "src/core/nids_analyze.zig",
+        "bridge/aegis_ipc.hpp",
+        "bridge/aegis_ipc.cpp",
+        "bridge/aegis_bridge_ctypes.py",
+        "brain/cython/bridge_ipc.pyx",
+        "tests/contracts/bridge_event_v2.bin",
+        "tests/brain/test_bridge_ipc.py",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "artifact_status": "missing",
+      "notes": "E2 cross-language unit/source proof only; current-head Windows loading and E5 remain NOT_PROVEN. Cython setup compiled bridge_ipc but final in-place build failed copying an unrelated locked cython_regex_scan extension; focused bridge tests passed after.",
+      "artifact_status_basis": "Patch artifact is untracked before this transaction commit; repository-resolvable after commit."
     }
   ],
   "known_gaps": [
@@ -20121,7 +20146,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 200,
+    "E2_count": 201,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,
@@ -20130,7 +20155,7 @@
     "E5_with_artifact_count": 80,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 32,
-    "unresolvable_artifact_pointer_count": 51,
+    "unresolvable_artifact_pointer_count": 52,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
