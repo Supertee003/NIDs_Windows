@@ -457,13 +457,13 @@
       "id": "aggregator",
       "language": "Go",
       "tier": 2,
-      "plane": "PLANE-A",
-      "role": "Multi-node event aggregation",
+      "plane": "PLANE-E",
+      "role": "Optional local NDJSON alert aggregation and session-correlation sidecar",
       "entrypoint": "go/aggregator/main.go",
       "build_command": "cd go/aggregator && go build -o aegis-aggregator.exe .",
-      "boundary": "Optional operator REST sidecar on :9200; no CanonicalEvent production or Zig C ABI ingress",
+      "boundary": "Optional operator REST sidecar on loopback :9200; reads the daemon NDJSON log; no CanonicalEvent production or Zig C ABI ingress",
       "classification": "SUPPORT",
-      "note": "Optional operator alert sidecar (REST :9200). Not on the golden path; produces no Canonical Event.",
+      "note": "SUPPORT only. Not on the production golden path; no node-ingest interface and no Canonical Event output.",
       "boundary_ring": "ring2_support"
     },
     {

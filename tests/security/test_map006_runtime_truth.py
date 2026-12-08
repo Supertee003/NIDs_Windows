@@ -60,6 +60,26 @@ def test_go_transport_boundary_is_not_mislabeled_as_c_abi() -> None:
     assert "EventQueue" in canonical["consumer"]
 
 
+def test_go_aggregator_is_an_optional_local_log_sidecar() -> None:
+    system = _json("SYSTEM_MAP.json")
+    aggregator = next(item for item in system["components"] if item["id"] == "aggregator")
+    assert aggregator["plane"] == "PLANE-E"
+    assert "optional local ndjson alert aggregation" in aggregator["role"].lower()
+    assert "rest sidecar" in aggregator["boundary"].lower()
+    assert "loopback :9200" in aggregator["boundary"].lower()
+    assert aggregator["classification"] == "SUPPORT"
+    assert "multi-node" not in aggregator["role"].lower()
+    assert "Canonical Event output" in aggregator["note"]
+
+    manifest = _json("runtime_manifest.json")
+    assert not any("aggregator" in stage.lower() for stage in manifest["golden_path"])
+    server = (REPO / "go/aggregator/server_runtime.go").read_text(encoding="utf-8")
+    collector = (REPO / "go/aggregator/collector.go").read_text(encoding="utf-8")
+    assert "NewCollector(absLogPath, aggregator)" in server
+    assert 'http.Server{Addr: apiAddr(apiPort)' in server
+    assert "os.Open(c.filePath)" in collector
+
+
 def test_data_flow_is_production_detection_only_and_all_file_paths_exist() -> None:
     flow_map = _json("FLOW_MAP.json")
     data = next(flow for flow in flow_map["flows"] if flow["id"] == "DATA-001")

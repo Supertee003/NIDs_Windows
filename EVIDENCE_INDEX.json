@@ -13362,6 +13362,27 @@
       ],
       "artifact_status": "present",
       "notes": "E2 focused regression proof only. No component gained host-effect authority; issue #47 has other open findings."
+    },
+    {
+      "id": "CENSUS-AGGREGATOR-001-E2-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Go aggregator is classified as an optional local NDJSON operator sidecar, outside the production golden path",
+      "level": "E2",
+      "component": "daemon NDJSON log -> go/aggregator collector -> in-memory alert/session view -> loopback REST",
+      "flow_id": "CENSUS-AGGREGATOR-001",
+      "description": "Reconciled SYSTEM_MAP role and plane with AUTHORITY_MAP and reachable source: it watches a local log, aggregates/deduplicates alerts and serves loopback REST. No node-ingest API, CanonicalEvent output, or canonical-path ingress is declared. MAP-006 tests pass 7/7. Records-only; no source/host/soak change.",
+      "evidence_artifact": "analysis/current-head/PATCH-CENSUS-AGGREGATOR-001-20261208.md",
+      "files_verified": [
+        "SYSTEM_MAP.json",
+        "AUTHORITY_MAP.json",
+        "runtime_manifest.json",
+        "go/aggregator/collector.go",
+        "go/aggregator/server_runtime.go",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "artifact_status": "present",
+      "notes": "Source inspection plus map regression; does not imply runtime deployment or host qualification."
     }
   ],
   "known_gaps": [
