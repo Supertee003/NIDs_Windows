@@ -13383,6 +13383,29 @@
       ],
       "artifact_status": "present",
       "notes": "Source inspection plus map regression; does not imply runtime deployment or host qualification."
+    },
+    {
+      "id": "BRIDGE-TRUTH-001-E2-20261208",
+      "head_sha": "f42a5365c83bf2540fb0e1f661a67619585e5a45",
+      "timestamp": "2026-12-08",
+      "title": "Bridge runtime reachability and support-only adapter role reconciled",
+      "level": "E2",
+      "component": "daemon -> bridge_init -> optional aegis_ipc DLL; C++ adapter wrapper test-only",
+      "flow_id": "OPTIONAL-BRIDGE-EVENTS-001",
+      "description": "Corrected structure/build documentation and runtime manifest coverage from current source reachability. The daemon initializes an optional IPC DLL for detection events and DEFCON; the adapter framework has no production caller. Firewall mutation compatibility exports fail closed with -2. Focused MAP-006 tests pass 8/8 and truth verify is TRUTH_VALID. No runtime source, host, service, driver or soak changed.",
+      "evidence_artifact": "analysis/current-head/PATCH-BRIDGE-TRUTH-001-20261208.md",
+      "files_verified": [
+        "src/daemon.zig",
+        "src/core/bridge_init.zig",
+        "src/windows/cpp_adapter.zig",
+        "bridge/aegis_ipc.cpp",
+        "docs/STRUCTURE.md",
+        "runtime_manifest.json",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "artifact_status": "missing",
+      "notes": "Source reachability and focused regression only; optional DLL loading on Windows and host E5 remain NOT_PROVEN.",
+      "artifact_status_basis": "Patch artifact is currently untracked; it becomes repository-resolvable when this records transaction is committed."
     }
   ],
   "known_gaps": [
@@ -20054,8 +20077,8 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 56,
-    "E2_count": 194,
+    "E1_count": 58,
+    "E2_count": 198,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,
@@ -20064,7 +20087,7 @@
     "E5_with_artifact_count": 80,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 32,
-    "unresolvable_artifact_pointer_count": 51,
+    "unresolvable_artifact_pointer_count": 52,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

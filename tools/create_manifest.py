@@ -51,6 +51,9 @@ def main() -> int:
     AUTHORITY_MODULES = [
         # Windows ingress and canonical event path.
         'nose/capture.go', 'nose/canonical.go', 'nose/pipe_writer.go',
+        # Optional production C++ IPC event/DEFCON sidecar and test-only adapter ABI.
+        'src/core/bridge_init.zig', 'src/windows/cpp_adapter.zig',
+        'bridge/aegis_ipc.cpp', 'bridge/aegis_adapter.cpp',
         'core/nose_pipe_reader.zig', 'core/event_fabric.zig',
         'src/capture/nose_pipe_reader.zig', 'src/contract/event_fabric.zig',
         'src/capture/npcap_capture.zig', 'src/windows/windows_adapters.zig',
@@ -145,6 +148,18 @@ def main() -> int:
             entry['role'] = 'Selected multi-source XDR evidence authority; advisory-only and runtime-wired read-only evidence (XDR-WIRE-001) with recording-only source-to-forensic receipt/replay (XDR-RECEIPT-002) via xdr.list; no decision/effect path; host E5 recorded at deployed fc108b0 (XDR-005-E5-20261105), current-head E5 NOT_PROVEN'
         if display_path == 'src/policy/wfp_production.zig':
             entry['role'] = 'Fail-closed WFP boundary; submitViaPep returns unavailable; no production host effect or runtime WFP enforcement'
+        if display_path == 'src/core/bridge_init.zig':
+            entry['role'] = 'Production-reachable optional loader for aegis_ipc.dll; detection event and DEFCON sidecar only; absence degrades gracefully; no host-effect authority'
+        if display_path == 'src/windows/cpp_adapter.zig':
+            entry['status'] = 'SUPPORT'
+            entry['golden_path'] = False
+            entry['role'] = 'C++ adapter ABI wrapper imported by unit tests only; no production caller in current source'
+        if display_path == 'bridge/aegis_ipc.cpp':
+            entry['role'] = 'Optional runtime IPC event/DEFCON sidecar; legacy firewall mutation exports fail closed with -2'
+        if display_path == 'bridge/aegis_adapter.cpp':
+            entry['status'] = 'SUPPORT'
+            entry['golden_path'] = False
+            entry['role'] = 'C++ adapter framework build/selftest artifact; no production caller in current source'
         if display_path == 'core/windows_adapters.zig':
             entry['role'] = 'Windows adapter framework; 100/100 tests; no policy authority'
         if display_path != canonical_path:

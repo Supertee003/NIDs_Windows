@@ -80,6 +80,30 @@ def test_go_aggregator_is_an_optional_local_log_sidecar() -> None:
     assert "os.Open(c.filePath)" in collector
 
 
+def test_cpp_bridge_manifest_matches_runtime_reachability_and_authority() -> None:
+    manifest = _json("runtime_manifest.json")
+    bridge_init = manifest["modules"]["src/core/bridge_init.zig"]
+    assert bridge_init["status"] == "REAL"
+    assert "optional loader" in bridge_init["role"].lower()
+    assert "no host-effect authority" in bridge_init["role"].lower()
+
+    adapter = manifest["modules"]["src/windows/cpp_adapter.zig"]
+    assert adapter["status"] == "SUPPORT"
+    assert adapter["golden_path"] is False
+    assert "no production caller" in adapter["role"].lower()
+
+    daemon = (REPO / "src/daemon.zig").read_text(encoding="utf-8")
+    loader = (REPO / "src/core/bridge_init.zig").read_text(encoding="utf-8")
+    tests = (REPO / "src/all_tests.zig").read_text(encoding="utf-8")
+    assert "bridge_init.initAll()" in daemon
+    assert '"aegis_ipc.dll"' in loader
+    assert '"windows/cpp_adapter.zig"' in tests
+
+    cpp = (REPO / "bridge/aegis_ipc.cpp").read_text(encoding="utf-8")
+    assert "direct mutation disabled" in cpp
+    assert "return -2" in cpp
+
+
 def test_data_flow_is_production_detection_only_and_all_file_paths_exist() -> None:
     flow_map = _json("FLOW_MAP.json")
     data = next(flow for flow in flow_map["flows"] if flow["id"] == "DATA-001")

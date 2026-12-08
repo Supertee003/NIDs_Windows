@@ -22,7 +22,8 @@
 |---|---|---|---|
 | `zig build` | `aegis_nids.exe` | Tier-1 runtime spine: event, flow, dispatcher, detection, correlation, forensics | `src/` |
 | `cargo build --release` | `aegis_pep.dll` | Tier-3 detection-only policy/crypto authority (no host effects) | `rust-src/` |
-| `cmake -B build && cmake --build build` | 3 native C DLLs | Windows telemetry adapters (WFP/ETW/FIM/Registry) | `bridge/`, `drivers/` user-mode helpers |
+| `cmake -B build && cmake --build build` | 3 native C DLLs | Windows telemetry adapters (WFP/ETW/FIM/Registry) | `src/windows/`, `drivers/` user-mode helpers |
+| `cmake -B bridge/build bridge && cmake --build bridge/build` | optional `aegis_ipc.dll`, adapter DLL, standalone bridge harness | legacy C++ IPC integration and adapter framework | `bridge/` |
 | `cd nose && go build -o aegis-nose.exe .` | `aegis-nose.exe` | Go packet acquisition only | `nose/` |
 | `python brain/windows_brain.py` | interpreted | Tier-2 analytics, advisory regex, RAG | `brain/` |
 | `cd ts_policy && npm run typecheck && npm run test:all` | none | Policy authoring/compiler (advisory) | `ts_policy/` |
@@ -84,7 +85,7 @@ part of the one production runtime described in `AGENTS.md` and `runtime_manifes
 
 | Path | Description |
 |---|---|
-| `bridge/` | Older C++ IPC bridge and selftest harness; current Windows adapters live in `src/windows/` and `drivers/` |
+| `bridge/` | Mixed role: `aegis_ipc.dll` is dynamically loaded as an optional production event/DEFCON sidecar by `src/core/bridge_init.zig`; adapter framework and standalone bridge executable are support/selftest artifacts. Firewall mutation exports fail closed and are not the production enforcement route. Current Windows telemetry adapter sources live in `src/windows/` and `drivers/`. |
 | `go/aggregator/` | Earlier Go aggregator/console experiment; canonical Go acquisition is `nose/` |
 | `mouth/` | Historical Rust DEFCON/TUI experiment |
 | `lib/` | Vendored dashboard JavaScript/CSS assets |

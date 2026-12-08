@@ -4,7 +4,7 @@
   "entrypoint": "src/main.zig",
   "production_binary": "zig-out/bin/aegis_nids.exe",
   "source_commit": "f42a536",
-  "date": "2026-12-08T15:21:04.882184+00:00",
+  "date": "2026-12-08T15:27:11.135701+00:00",
   "production_modules": 3,
   "modules": {
     "nose/capture.go": {
@@ -21,6 +21,30 @@
       "status": "REAL",
       "golden_path": true,
       "canonical_path": "nose/pipe_writer.go"
+    },
+    "src/core/bridge_init.zig": {
+      "status": "REAL",
+      "golden_path": true,
+      "canonical_path": "src/core/bridge_init.zig",
+      "role": "Production-reachable optional loader for aegis_ipc.dll; detection event and DEFCON sidecar only; absence degrades gracefully; no host-effect authority"
+    },
+    "src/windows/cpp_adapter.zig": {
+      "status": "SUPPORT",
+      "golden_path": false,
+      "canonical_path": "src/windows/cpp_adapter.zig",
+      "role": "C++ adapter ABI wrapper imported by unit tests only; no production caller in current source"
+    },
+    "bridge/aegis_ipc.cpp": {
+      "status": "REAL",
+      "golden_path": true,
+      "canonical_path": "bridge/aegis_ipc.cpp",
+      "role": "Optional runtime IPC event/DEFCON sidecar; legacy firewall mutation exports fail closed with -2"
+    },
+    "bridge/aegis_adapter.cpp": {
+      "status": "SUPPORT",
+      "golden_path": false,
+      "canonical_path": "bridge/aegis_adapter.cpp",
+      "role": "C++ adapter framework build/selftest artifact; no production caller in current source"
     },
     "core/nose_pipe_reader.zig": {
       "status": "REAL",

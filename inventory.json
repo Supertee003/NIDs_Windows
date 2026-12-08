@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T15:21:04.729435+00:00",
+  "generated_at": "2026-12-08T15:27:10.983197+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4702,
+  "total_files": 4703,
   "by_class": {
-    "canonical-docs": 730,
+    "canonical-docs": 731,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1357,6 +1357,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 9491
+    },
+    {
+      "path": "analysis/current-head/PATCH-BRIDGE-TRUTH-001-20261208.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3008
     },
     {
       "path": "analysis/current-head/PATCH-CENSUS-AGGREGATOR-001-20261208.md",
@@ -4830,7 +4836,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 20986
+      "size": 21161
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5136,7 +5142,7 @@
       "path": "docs/STRUCTURE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8516
+      "size": 8986
     },
     {
       "path": "docs/TECHNOLOGY_DECISIONS.md",
@@ -5574,7 +5580,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1851681
+      "size": 1833139
     },
     {
       "path": "FLOW_MAP.json",
@@ -5682,7 +5688,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 755344
+      "size": 755689
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5982,7 +5988,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 607636
+      "size": 607913
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -23142,7 +23148,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23828
+      "size": 24923
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -26988,7 +26994,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 6800
+      "size": 7873
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -27684,7 +27690,7 @@
       "path": "tools/create_manifest.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 21983
+      "size": 23122
     },
     {
       "path": "tools/deploy_windows.py",
