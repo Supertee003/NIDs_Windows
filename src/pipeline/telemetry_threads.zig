@@ -177,6 +177,22 @@ pub fn shouldPaceEtw(occupancy: u64, cap: u64, margin: u64) bool {
     return occupancy +| margin >= cap;
 }
 
+/// The ETW session contains three provider families, but queue accounting is
+/// now split into semantic source lanes. Pacing must see the combined ETW
+/// occupancy or a file/registry backlog could lose ETW events before the
+/// process lane reaches its own quota.
+pub fn etwIngressOccupancy(process: u64, file: u64, registry: u64) u64 {
+    return process +| file +| registry;
+}
+
+fn currentEtwIngressOccupancy() u64 {
+    return etwIngressOccupancy(
+        queue.sourceOccupancy(.capture_etw),
+        queue.sourceOccupancy(.capture_fim),
+        queue.sourceOccupancy(.capture_registry),
+    );
+}
+
 /// Bounded waits taken instead of a refused push. A wait is not a loss; it is
 /// published so a lane that is permanently at its share is visible.
 pub var g_etw_pace_waits: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
@@ -185,7 +201,7 @@ fn paceEtwShare() void {
     var waits: u32 = 0;
     while (waits < ETW_PACE_MAX_WAITS_MS and
         !state.g_stop_requested.load(.acquire) and
-        shouldPaceEtw(queue.sourceOccupancy(.capture_etw), queue.SOURCE_OCCUPANCY_CAP, ETW_PACE_MARGIN))
+        shouldPaceEtw(currentEtwIngressOccupancy(), queue.SOURCE_OCCUPANCY_CAP, ETW_PACE_MARGIN))
     {
         std.time.sleep(1 * std.time.ns_per_ms);
         waits += 1;
@@ -600,7 +616,7 @@ fn etwCallback(ctx: *anyopaque, rec: *const etw.EtwEventRecord, ext_data: []cons
     // row, give the lane a bounded chance to drain. The session's own buffer is
     // the store behind the pause; `etw.events_lost` reports anything the pause
     // costs there. Counted as a wait, never as a loss.
-    if (shouldPaceEtw(queue.sourceOccupancy(.capture_etw), queue.SOURCE_OCCUPANCY_CAP, ETW_PACE_MARGIN)) {
+    if (shouldPaceEtw(currentEtwIngressOccupancy(), queue.SOURCE_OCCUPANCY_CAP, ETW_PACE_MARGIN)) {
         _ = g_etw_pace_waits.fetchAdd(1, .monotonic);
         paceEtwShare();
     }
@@ -612,7 +628,7 @@ fn etwCallback(ctx: *anyopaque, rec: *const etw.EtwEventRecord, ext_data: []cons
     // content is always evaluated once even mid-storm; FIM duplicates
     // deletes regardless.
     if (!critical_write and !critical_delete and isStormSheddable(&rec.provider_guid, rec.event_id) and
-        etwSharePressure(queue.queueDepth(), queue.sourceOccupancy(.capture_etw)))
+        etwSharePressure(queue.queueDepth(), currentEtwIngressOccupancy()))
     {
         if (!tryExempt(payload, std.time.milliTimestamp())) {
             _ = g_shed_overload.fetchAdd(1, .monotonic);
@@ -1018,6 +1034,13 @@ test "QLOSS-ETW-PACE-001: ETW paces at its own share, and a saturated counter ca
     try std.testing.expect(shouldPaceEtw(cap, cap, ETW_PACE_MARGIN));
     // Saturating arithmetic: an absurd occupancy cannot wrap and look calm.
     try std.testing.expect(shouldPaceEtw(std.math.maxInt(u64), cap, ETW_PACE_MARGIN));
+    // Provider-specific queue lanes still share one ETW session. A file or
+    // registry backlog must therefore trigger the same session pause.
+    try std.testing.expectEqual(cap - ETW_PACE_MARGIN - 1, etwIngressOccupancy(cap - ETW_PACE_MARGIN - 1, 0, 0));
+    try std.testing.expect(!shouldPaceEtw(etwIngressOccupancy(0, cap - ETW_PACE_MARGIN - 1, 0), cap, ETW_PACE_MARGIN));
+    try std.testing.expect(shouldPaceEtw(etwIngressOccupancy(0, cap - ETW_PACE_MARGIN, 0), cap, ETW_PACE_MARGIN));
+    try std.testing.expect(shouldPaceEtw(etwIngressOccupancy(0, 0, cap - ETW_PACE_MARGIN), cap, ETW_PACE_MARGIN));
+    try std.testing.expectEqual(std.math.maxInt(u64), etwIngressOccupancy(std.math.maxInt(u64), 1, 1));
     // The pause line must not sit above the shed line, or a paced row would
     // still be shed before the wait could help.
     try std.testing.expect(ETW_PACE_MARGIN == ETW_SHARE_MARGIN);
