@@ -1,5 +1,5 @@
 {
-  "head_sha": "4b93106fe6426c0c7cf8c210682d2539a9de8284",
+  "head_sha": "252eaec7a85ffd9bb6dbfe9daa918d7553fc3980",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-08",
   "generator_version": "3.0",
@@ -13471,9 +13471,7 @@
         "tests/brain/test_bridge_ipc.py",
         "tests/security/test_map006_runtime_truth.py"
       ],
-      "artifact_status": "missing",
-      "notes": "E2 cross-language unit/source proof only; current-head Windows loading and E5 remain NOT_PROVEN. Cython setup compiled bridge_ipc but final in-place build failed copying an unrelated locked cython_regex_scan extension; focused bridge tests passed after.",
-      "artifact_status_basis": "Patch artifact is untracked before this transaction commit; repository-resolvable after commit."
+      "notes": "E2 cross-language unit/source proof only; current-head Windows loading and E5 remain NOT_PROVEN. Cython setup compiled bridge_ipc but final in-place build failed copying an unrelated locked cython_regex_scan extension; focused bridge tests passed after."
     },
     {
       "id": "AGGREGATOR-PURGE-001-E2-20261208",
@@ -13495,9 +13493,7 @@
         "FLOW_MAP.json",
         "tests/security/test_map006_runtime_truth.py"
       ],
-      "artifact_status": "missing",
-      "notes": "E2 only. The optional aggregator remains a support sidecar with unauthenticated read-only loopback routes; Windows service installation/lifecycle and full Phase 1 census are open.",
-      "artifact_status_basis": "Patch artifact is untracked until this transaction is committed."
+      "notes": "E2 only. The optional aggregator remains a support sidecar with unauthenticated read-only loopback routes; Windows service installation/lifecycle and full Phase 1 census are open."
     }
   ],
   "known_gaps": [
@@ -20170,7 +20166,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 58,
-    "E2_count": 201,
+    "E2_count": 202,
     "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,

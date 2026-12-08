@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T16:05:38.207808+00:00",
+  "generated_at": "2026-12-08T16:44:16.067061+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4708,
+  "total_files": 4709,
   "by_role": {
-    "documentation": 720,
+    "documentation": 721,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1226,6 +1226,10 @@
       "role": "documentation"
     },
     "analysis/current-head/OWNER-RUN-HOST-PROOF-RUNBOOK-20261126.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-AGGREGATOR-PURGE-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19166,5 +19170,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "4b93106"
+  "source_commit": "252eaec"
 }

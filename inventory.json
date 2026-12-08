@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T16:05:38.200988+00:00",
+  "generated_at": "2026-12-08T16:44:16.060641+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4708,
+  "total_files": 4709,
   "by_class": {
-    "canonical-docs": 735,
+    "canonical-docs": 736,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1359,10 +1359,16 @@
       "size": 9491
     },
     {
+      "path": "analysis/current-head/PATCH-AGGREGATOR-PURGE-001-20261208.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3160
+    },
+    {
       "path": "analysis/current-head/PATCH-BRIDGE-ABI-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4325
+      "size": 4700
     },
     {
       "path": "analysis/current-head/PATCH-BRIDGE-TRUTH-001-20261208.md",
@@ -5598,13 +5604,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1858083
+      "size": 1859726
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 36431
+      "size": 38490
     },
     {
       "path": "go/aggregator/alert.go",
@@ -5658,25 +5664,25 @@
       "path": "go/aggregator/main.go",
       "class": "canonical-source",
       "role": "go-source",
-      "size": 9462
+      "size": 9490
     },
     {
       "path": "go/aggregator/main_test.go",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 11231
+      "size": 11001
     },
     {
       "path": "go/aggregator/README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2337
+      "size": 2287
     },
     {
       "path": "go/aggregator/server_runtime.go",
       "class": "canonical-source",
       "role": "go-source",
-      "size": 3100
+      "size": 3398
     },
     {
       "path": "go/aggregator/service_main.go",
@@ -5706,7 +5712,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 756042
+      "size": 756505
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -5988,7 +5994,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 10093
     },
     {
       "path": "pytest.ini",
@@ -6006,7 +6012,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 608197
+      "size": 608560
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -23226,7 +23232,7 @@
       "path": "scripts/aegis_api.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 5517
+      "size": 4998
     },
     {
       "path": "scripts/aegis_block.py",
@@ -26040,7 +26046,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 25959
+      "size": 26069
     },
     {
       "path": "tests/__init__.py",
@@ -27024,7 +27030,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 9820
+      "size": 10863
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -28263,5 +28269,5 @@
       "size": 624
     }
   ],
-  "source_commit": "4b93106"
+  "source_commit": "252eaec"
 }
