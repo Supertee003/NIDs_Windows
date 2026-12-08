@@ -596,8 +596,8 @@
     },
     {
       "path": "ci_coverage.json",
-      "size": 6149,
-      "sha256": "a611b875c27cb556018a5660608e78266acbd34bfd378553cf4c3e88e5cf2648",
+      "size": 6554,
+      "sha256": "0ca8194768dfc7c566f06db0f375f98869445634065105738fe746e7a70ac8a0",
       "language": "json"
     },
     {
