@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:43:11.948337+00:00",
+  "generated_at": "2026-12-08T17:47:56.259218+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4715,
+  "total_files": 4716,
   "by_role": {
-    "documentation": 727,
+    "documentation": 728,
     "build-config": 471,
     "other": 34,
     "lockfile": 6,
@@ -1246,6 +1246,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-CENSUS-AGGREGATOR-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-COMPONENT-MATRIX-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

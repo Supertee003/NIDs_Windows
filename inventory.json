@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T17:43:11.942152+00:00",
+  "generated_at": "2026-12-08T17:47:56.252707+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4715,
+  "total_files": 4716,
   "by_class": {
-    "canonical-docs": 742,
+    "canonical-docs": 743,
     "canonical-build": 482,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -1387,6 +1387,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3102
+    },
+    {
+      "path": "analysis/current-head/PATCH-COMPONENT-MATRIX-TRUTH-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2559
     },
     {
       "path": "analysis/current-head/PATCH-DASHBOARD-AUTHORITY-001-20261208.md",
@@ -4884,7 +4890,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 22658
+      "size": 22787
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5070,7 +5076,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 14851
+      "size": 6760
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5628,7 +5634,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1864636
+      "size": 1866087
     },
     {
       "path": "FLOW_MAP.json",
@@ -6150,7 +6156,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16957
+      "size": 16712
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -27066,7 +27072,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 14861
+      "size": 15328
     },
     {
       "path": "tests/security/test_network_test_scope.py",
