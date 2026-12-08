@@ -39,9 +39,11 @@ true at the same build source commit** (`git_source`, ADR-0008):
    commit and source paths are clean.
 2. Component audit PASS (66/66 modules, 0 production failures, Part II 5/5).
 3. A **current-source 24 h soak** PASS: `--baseline auto` start, hourly rechecks
-   against the saved baseline, `--hours 24`, budgets `--loss-budget 3500
-   --shed-budget 20000`, no problems, no counter regression, no restart, no
-   degraded health. Older windows at other source commits do not count.
+   against the saved baseline, `--hours 24`, **gate** budgets
+   `--loss-budget 0 --shed-budget 0` (ADR-0015), no problems, no counter
+   regression, no restart, no degraded health. The `3500`/`20000` pair in
+   ADR-0014 belongs to that older window and does not close this gate. Older
+   windows at other source commits do not count.
 4. `tools/host_preflight.py` PASS on the clean host (drivers Valid, 4/4 services
    RUNNING, topology PASS, duplicate-pair probe recorded).
 5. Release signature verifies on the **current candidate**
@@ -89,7 +91,14 @@ baseline. Gate 9 is a recorded decision pending owner sign-off.
 | `soak_24h` | `tools/host_soak_check.py --start <recorded> --hours 24 --baseline <snapshot>`; SYSTEM-scheduled owner finalizer with verified restore | **OPEN**: the 36.52 h PASS is HISTORICAL at `a53eda8` and predates `c01e809`. Four `aa3b7b0` windows carry no credit and are HISTORICAL at `c01e809`: three early voids (agent I/O; finalizer lost on server restart; owner-directed gaps-first void) plus `225843`, whose real finalizer verdict was `FAIL` (7 problems, generation change) and whose runtime was swapped at `21:47:03` by the stale `214622` finalizer. See `SOAK-ATTEMPT-VOID-AA3B7B0-20261126.md`, `SOAK-ATTEMPT-VOID-DEFER-AA3B7B0-20261126.md`, `SOAK-ATTEMPT-VOID-GAPS-FIRST-AA3B7B0-20261126.md`, `SOAK-225843-FINALIZER-FAIL-AA3B7B0-20261127.md`, `SOAK-VOID-LATE-FINALIZER-GAPS-FIRST-AA3B7B0-20261127.md` (all under `analysis/current-head/`); STOP-THE-LINE #55. | E0/E5 | **NOT PROVEN** — fresh, serialized window still required |
 | `evidence_debt` | `tools/evidence_debt.py`; `scripts/check_summary.py` | 0 unnamed product files; `SUMMARY_VALID` | E1 | yes |
 
-Current board: `python tools/final_audit.py --check` with `AEGIS_RELEASE_TRUSTED_PUBLIC_KEY=DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=` reports **5/6 PASS, `soak_24h` OPEN — NOT SHIPPABLE**. The `host_live` pytest pair is deliberately excluded from the local gate (`-m "not host_live"`); it passed only in the elevated current-source owner run and fails on the restored baseline. No test was relaxed or xfailed. One-page combined status: `analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md`.
+Current board: regenerate it — `python tools/final_audit.py --check` with
+`AEGIS_RELEASE_TRUSTED_PUBLIC_KEY=DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=`.
+At 2026-12-08 it reports **3/6 gates open — NOT SHIPPABLE**: `truth_artifacts`,
+`release_signature` and `soak_24h`. Do not trust any gate count written in this
+file; the per-row "Current?" column below records the commit it was last checked
+at. The `host_live` pytest pair is deliberately excluded from the local gate
+(`-m "not host_live"`); it passed only in an elevated current-source owner run.
+No test was relaxed or xfailed. One-page combined status: `analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md`.
 
 Current-source narrow E5 proofs for the canonical pipe reader and the R2003 producer are recorded
 in `PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md` and
@@ -146,8 +155,8 @@ No Alertmanager/pager exists. The only fail-closed thresholds are:
 
 | Surface | Threshold | Source |
 |---|---|---|
-| Soak loss budget | 3500 | `tools/host_soak_check.py` (`--loss-budget`); env `AEGIS_LOSS_BUDGET` |
-| Soak shed budget | 20000 | `tools/host_soak_check.py` (`--shed-budget`) |
+| Soak loss budget | `0` (gate) | `tools/host_soak_check.py` (`--loss-budget`); the daemon's internal `3500` DEGRADED threshold is **not** the gate |
+| Soak shed budget | `0` (gate) | `tools/host_soak_check.py` (`--shed-budget`) |
 | Readiness gate | `aegisctl readiness` verdict | `src/control/state_machine.zig` |
 | Dashboard colours | visual only, no notification | `aegisctl` web dashboard / egui dashboard |
 

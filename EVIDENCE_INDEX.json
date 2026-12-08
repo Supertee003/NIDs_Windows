@@ -13141,6 +13141,74 @@
       ],
       "result": "PARTIAL",
       "limitations": "E4, not E5: the shield verdict path is proven by the crate's unit tests and by the daemon reporting shield_loaded=true with tier3 READY; no end-to-end payload was screened through the live daemon by an operator. The sensor stall exit is observed in the repro artifact (the killed core's sensor exited at t+51 s), but that run ended with two sensors because a pre-fix sensor was already resident; single-sensor supervision is asserted by the updated test and still needs a clean handover on a host running only the fixed binary. No soak covers this slice; soak_24h remains OPEN."
+    },
+    {
+      "id": "OPS-BUNDLE-TRUTH-001-E3-20261208",
+      "head_sha": "8dae222",
+      "timestamp": "2026-12-08",
+      "level": "E3",
+      "flow_id": "OPS-DEPLOY-001, HEALTH-INTEGRITY, SOAK-VERDICT",
+      "component": "tools/refresh_install_manifest.ps1 -> scripts/deploy_runtime_bundle.ps1 -> tools/ops_soak_monitor.ps1 -> tools/soak_window_monitor.ps1",
+      "title": "The installed bundle is described by a manifest that hashes its own bytes, and the soak monitor takes its window as arguments",
+      "description": "Two host-truth defects closed. (1) Bundle identity: tools/swap_runtime.ps1 replaced aegis_nids.exe and aegis-nose.exe without touching <install>\\manifest.json, so on 2026-12-08 the installed exe was 5,384,192 bytes while the manifest still described the 2026-12-05 image (5,313,024), and the installed aegis_pep.dll was a 2026-11-19 image while the daemon ran a 2026-12-07 Rust build. tools/refresh_install_manifest.ps1 rewrites the manifest from every installed runtime/config/driver file, records build_source_commit, and re-reads every hash after writing; scripts/deploy_runtime_bundle.ps1 verifies staged hashes, stops the service and sensor, stops AegisMinifilter so its driver-lifetime DroppedEvents counter starts at zero (a stale 5,772 kept health DEGRADED across service restarts), installs, restarts, waits for a non-loopback sensor with zero counters, then regenerates and verifies the manifest. (2) Soak tooling: tools/ops_soak_monitor.ps1 hard-coded a 2026-12-03 baseline path inside a .manus worktree and that window's start, so a new window could not be monitored; it now takes -Start/-Baseline/-OutDir/-Hours/-LossBudget/-ShedBudget and forwards them verbatim to tools/host_soak_check.py and tools/soak_monitor_guard.py. tools/soak_window_monitor.ps1 runs that check on an interval and closes the window itself. docs/runbooks/RB-024 also told the operator to soak at 3500/20000 and verify with the retired anchor txigrGWz while the gate is 0/0 (ADR-0015) and the owner anchor is DCNPphsq; both were corrected, and its stale '6/6 SHIPPABLE' current-board claim is now labelled as that build source's result.",
+      "files_verified": [
+        "tools/refresh_install_manifest.ps1",
+        "scripts/deploy_runtime_bundle.ps1",
+        "tools/ops_soak_monitor.ps1",
+        "tools/soak_window_monitor.ps1",
+        "docs/runbooks/RB-024-final-release-window.md",
+        "analysis/current-head/SOAK-WINDOW-20261208.md",
+        "tools/host_soak_check.py",
+        "tools/soak_monitor_guard.py"
+      ],
+      "tests": [
+        "powershell -File scripts\\deploy_runtime_bundle.ps1 -Stage D:\\aegis-tmp\\stage-final-20261208-163530 -SourceCommit a03cc3f -HeadSha f9a6c2d -> exit 0",
+        "python -m pytest tests\\tools\\test_soak_monitor_guard.py -> 14 passed",
+        "PowerShell parser check tools\\ops_soak_monitor.ps1 / tools\\soak_window_monitor.ps1 -> PS_PARSE_OK",
+        "python tools\\soak_monitor_guard.py --exit-code 2 --report check-armed.json -> failed=false, reasons []",
+        "python tools\\truth.py verify -> TRUTH_VALID at build source a03cc3f",
+        "python tools\\release_engineering.py --verify -> 708 artifacts match"
+      ],
+      "actual": [
+        "deploy.json: source_commit a03cc3f, service Running, degraded false, ring/queue/nose/shed counters all 0, nose iface 2037579089 loopback false connected true",
+        "installed hashes equal the staged hashes for all 7 required artifacts (exe 1D0A233B..., pep DB3D2187..., nose DB913F71...), drivers Valid",
+        "<install>\\manifest.json now lists 16 artifacts (runtime exe/dll, configs, drivers) with build_source_commit=a03cc3f; refresh_install_manifest.ps1 fails closed if a read-back hash differs",
+        "soak window armed 2026-12-08T16:41:48 at 0/0 with baseline soak-20261208.baseline.json; first checks are IN_PROGRESS and the guard reports failed=false",
+        "RB-024 section 7 now uses --loss-budget 0 --shed-budget 0 and section 8 uses DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU="
+      ],
+      "result": "PASS_E3",
+      "limitations": "One host, one deploy, one window. This proves the manifest describes the installed bytes and that the deploy reset the driver-lifetime counter; it does not prove the bytes are a signed release (release_signature is still OPEN) and it is not a 24 h soak (the window opened here is IN_PROGRESS at 0 h, so no soak claim is made). The monitor's PASS/FAIL path is exercised only in its IN_PROGRESS branch so far.",
+      "evidence_artifact": "admin-evidence/deploy-bundle-20261208-163855/deploy.json",
+      "artifact_status": "historical",
+      "artifact_locator": "D:\\NIDs_Windows\\admin-evidence\\deploy-bundle-20261208-163855\\deploy.json (operator host, 2026-12-08)"
+    },
+    {
+      "id": "CTRL-PIPE-ABSENT-FASTFAIL-001-E2-20261208",
+      "head_sha": "8dae222",
+      "timestamp": "2026-12-08",
+      "level": "E2",
+      "flow_id": "CTRL-API-001, CI-GREEN",
+      "component": "tools/aegisctl/api/control_api.py (_query_daemon, _query_daemon_retry)",
+      "title": "aegisctl stops retrying a control pipe that does not exist, so status is unavailable instead of hung",
+      "description": "Host Regression on the 5d6323f push failed 8 test_aegisctl status/dashboard tests with 'status --json should exit 0, got -1; TIMEOUT after 10s'. _query_daemon_retry backs off 0.05..0.8 s over 7 attempts (~2.35 s) per call to ride out another client holding the single pipe instance, and cmd_status makes several calls (system.status, system.health, health). On the Linux runner _query_daemon returns None immediately, so every call paid the full backoff for a daemon that cannot exist on that platform. The CreateFileW error is now recorded, and the loop returns immediately on ERROR_FILE_NOT_FOUND/ERROR_PATH_NOT_FOUND (pipe absent, not busy) and on non-Windows. Contention backoff is unchanged, so a pipe held by a full-ring verify still gets its retries.",
+      "files_verified": [
+        "tools/aegisctl/api/control_api.py",
+        "tests/runtime/test_aegisctl.py"
+      ],
+      "tests": [
+        "nonexistent pipe: _query_daemon_retry('system.status') -> None in 0.021 s (was ~2.35 s), pipe_error=2",
+        "python -m pytest tests\\runtime\\test_aegisctl.py -> 50 passed (was 8 failed under CI conditions)",
+        "aegisctl status against the live daemon -> 0.764 s, State RUNNING",
+        "GitHub Host Regression on 8dae222 -> success"
+      ],
+      "actual": [
+        "control_api.py records ctypes.get_last_error() when CreateFileW fails and skips the backoff for ERROR_FILE_NOT_FOUND (2) / ERROR_PATH_NOT_FOUND (3)",
+        "tests/runtime/test_aegisctl.py 50/50 locally, including test_incidents_top_groups_rules which had failed earlier under pipe contention",
+        "Host Regression (Phase T+K) run 48033954364 on 8dae222 completed success"
+      ],
+      "result": "PASS_E2",
+      "limitations": "The CI proof is one green run of the runtime contract job; aegisctl's other callers were not re-timed. The change makes absence fast only; it does not add daemon-side multi-instance, so a pipe held by a long verify still waits (documented GAP-015).",
+      "evidence_artifact": "tools/aegisctl/api/control_api.py"
     }
   ],
   "known_gaps": [
@@ -19813,8 +19881,8 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 56,
-    "E2_count": 191,
-    "E3_count": 20,
+    "E2_count": 192,
+    "E3_count": 21,
     "E4_count": 6,
     "E5_count": 130,
     "E6_count": 2,
@@ -19822,7 +19890,7 @@
     "E5_with_artifact_count": 80,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 32,
-    "unresolvable_artifact_pointer_count": 50,
+    "unresolvable_artifact_pointer_count": 51,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

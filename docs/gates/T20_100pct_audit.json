@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "e2b6522",
+  "commit": "8dae222",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -24,13 +24,11 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "truth_artifacts",
       "release_signature",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
-      "truth_artifacts",
       "release_signature",
       "soak_24h"
     ],
@@ -41,9 +39,9 @@
     "gates": [
       {
         "id": "truth_artifacts",
-        "ok": false,
+        "ok": true,
         "owner": "none",
-        "detail": "TRUTH_INVALID — stale/mis-stamped artifacts: <source-worktree>; EVIDENCE_INDEX INVALID:"
+        "detail": "TRUTH_VALID — artifacts carry build source a03cc3f (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -55,7 +53,7 @@
         "id": "release_signature",
         "ok": false,
         "owner": "owner",
-        "detail": "release\\T20-final\\2ce2666\\signatures.json was built from 2ce2666, which does not contain the current runtime commit d098b003579b9215837e5c94486f2da43908a10f; the signed tree predates the shipped runtime"
+        "detail": "release\\T20-final\\2ce2666\\signatures.json was built from 2ce2666, which does not contain the current runtime commit a03cc3f8f059537f259283471452b2fa59eecd34; the signed tree predates the shipped runtime"
       },
       {
         "id": "clean_host_e5",
@@ -67,7 +65,7 @@
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261206\\soak-20261206.json is PASS at 25.68/24.0 h but it predates the current runtime source commit; it does not cover this build"
+        "detail": "admin-evidence\\e5-soak-20261208\\soak-20261208-start.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
       },
       {
         "id": "evidence_debt",
