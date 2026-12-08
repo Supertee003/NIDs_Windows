@@ -817,6 +817,49 @@
           "consumer_file": "bridge/aegis_bridge_ctypes.py"
         }
       ]
+    },
+    {
+      "id": "AGGREGATOR-LOCAL-REST-001",
+      "status": "OPTIONAL_READ_ONLY_SUPPORT",
+      "name": "Optional local NDJSON alert sidecar and loopback REST queries",
+      "type": "support_data_projection",
+      "plane": "PLANE-B -> PLANE-E",
+      "description": "The optional Go aggregator tails the daemon NDJSON log and serves local read-only alert/session/status queries. External purge is retired (410 Gone) because this loopback service has no caller authentication; age-based cleanup remains an internal retention task. It does not emit CanonicalEvent or feed the production detection path.",
+      "boundary": "Loopback REST on 127.0.0.1; read-only HTTP surface; internal retention only; SUPPORT classification",
+      "layers": [
+        {
+          "step": 1,
+          "name": "Read daemon evidence log",
+          "plane": "PLANE-B -> PLANE-E",
+          "owner": "Go aggregator collector",
+          "component": "aggregator",
+          "input": "daemon NDJSON log",
+          "output": "deduplicated in-memory alert projection",
+          "file": "go/aggregator/collector.go",
+          "consumer_file": "go/aggregator/alert.go"
+        },
+        {
+          "step": 2,
+          "name": "Serve local read-only queries",
+          "plane": "PLANE-E",
+          "owner": "Go aggregator REST",
+          "component": "aggregator",
+          "input": "in-memory alert/session/status projection",
+          "output": "loopback JSON responses; /api/purge is retired with 410 Gone",
+          "file": "go/aggregator/server_runtime.go",
+          "consumer_file": "go/aggregator/main.go"
+        },
+        {
+          "step": 3,
+          "name": "Bound in-memory retention internally",
+          "plane": "PLANE-E",
+          "owner": "Go aggregator retention loop",
+          "component": "aggregator",
+          "input": "internal age threshold",
+          "output": "expired alert/session records removed without HTTP request",
+          "file": "go/aggregator/main.go"
+        }
+      ]
     }
   ]
 }

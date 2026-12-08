@@ -461,9 +461,9 @@
       "role": "Optional local NDJSON alert aggregation and session-correlation sidecar",
       "entrypoint": "go/aggregator/main.go",
       "build_command": "cd go/aggregator && go build -o aegis-aggregator.exe .",
-      "boundary": "Optional operator REST sidecar on loopback :9200; reads the daemon NDJSON log; no CanonicalEvent production or Zig C ABI ingress",
+      "boundary": "Optional read-only operator REST sidecar on loopback :9200; reads daemon NDJSON; automatic retention is internal; unauthenticated HTTP cannot purge alert state",
       "classification": "SUPPORT",
-      "note": "SUPPORT only. Not on the production golden path; no node-ingest interface and no Canonical Event output.",
+      "note": "SUPPORT only. Not on the production golden path; no node-ingest and no Canonical Event output. HTTP routes are read-only; retention purge is internal, and /api/purge returns 410 Gone.",
       "boundary_ring": "ring2_support"
     },
     {

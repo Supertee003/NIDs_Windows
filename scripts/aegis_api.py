@@ -104,18 +104,7 @@ class AegisAPI:
         """Get aggregator statistics."""
         return self._get("/api/stats") or {}
 
-    def purge_old_alerts(self, max_age_hours: int = 24) -> int:
-        """Purge alerts older than specified hours. Returns count purged."""
-        url = f"{self.base_url}/api/purge"
-        try:
-            body = json.dumps({"max_age_hours": max_age_hours}).encode('utf-8')
-            req = Request(url, data=body, method='POST')
-            req.add_header('Content-Type', 'application/json')
-            with urlopen(req, timeout=self.timeout) as response:
-                result = json.loads(response.read().decode('utf-8'))
-                return result.get("purged", 0)
-        except (URLError, HTTPError, json.JSONDecodeError):
-            return 0
+
 
 
 def main():

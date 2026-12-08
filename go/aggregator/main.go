@@ -15,7 +15,7 @@
 //   GET  /api/sessions/{id}    - Get session timeline
 //   GET  /api/stats            - Aggregator statistics
 //   GET  /api/health           - Health check
-//   POST /api/purge             - Purge old alerts (body: {"max_age_hours": 24})
+//   POST /api/purge             - Retired (410); retention is internal only
 
 package main
 
@@ -196,34 +196,21 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
         writeJSON(w, response)
 }
 
+// handlePurge is intentionally retired. The loopback HTTP API has no caller
+// authentication, so exposing destructive alert retention as a request would
+// let any local process erase operator-visible evidence. Scheduled cleanup
+// remains internal in purgeLoop.
 func (s *Server) handlePurge(w http.ResponseWriter, r *http.Request) {
-        if r.Method != "POST" {
-                http.Error(w, "POST required", http.StatusMethodNotAllowed)
-                return
-        }
-
-        var req struct {
-                MaxAgeHours int `json:"max_age_hours"`
-        }
-        if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-                http.Error(w, "Invalid JSON", http.StatusBadRequest)
-                return
-        }
-
-        if req.MaxAgeHours == 0 {
-                req.MaxAgeHours = DEFAULT_MAX_AGE_HRS
-        }
-
-        purged := s.aggregator.PurgeOlder(time.Duration(req.MaxAgeHours) * time.Hour)
-        writeJSON(w, map[string]int{"purged": purged})
+        http.Error(w, "purge API retired; retention is managed internally", http.StatusGone)
 }
 
 // apiAddr builds the aggregator listen address. Loopback only (T1-NET-019):
 // the documented contract is 127.0.0.1:9200 (COMPONENT_MATRIX.md,
 // Operator Manual) and every in-tree client (scripts/aegis_api.py,
 // tools/aegisctl/client.py AegisAPI, README curl examples) uses loopback.
-// Binding all interfaces would expose alert data + the purge endpoint to
-// the LAN with no authentication, so bare ":port" is never constructed.
+// Binding all interfaces would expose alert data to the LAN without
+// authentication, so bare ":port" is never constructed. The purge endpoint
+// is separately retired because loopback does not authenticate local callers.
 func apiAddr(apiPort int) string {
         return fmt.Sprintf("127.0.0.1:%d", apiPort)
 }

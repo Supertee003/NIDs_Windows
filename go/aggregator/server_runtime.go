@@ -66,6 +66,20 @@ func runAggregator() {
 	go server.correlateAlerts()
 	go server.purgeLoop()
 
+	server.httpServer = &http.Server{Addr: apiAddr(apiPort), Handler: newAPIMux(server)}
+	shutdownServer = server.httpServer
+	shutdownCollector = collector
+
+	log.Printf("[AGGREGATOR] REST API available at %s", apiAddr(apiPort))
+	if err := server.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Printf("[AGGREGATOR] HTTP server error: %v", err)
+	}
+}
+
+// newAPIMux is the canonical optional sidecar HTTP surface. Its only mutation-
+// shaped compatibility route is an explicit retired response; retention is
+// performed by purgeLoop, outside any caller-controlled request.
+func newAPIMux(server *Server) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/alerts", server.handleAlerts)
 	mux.HandleFunc("/api/alerts/critical", server.handleCriticalAlerts)
@@ -76,13 +90,5 @@ func runAggregator() {
 	mux.HandleFunc("/api/health", server.handleHealth)
 	mux.HandleFunc("/api/purge", server.handlePurge)
 	mux.HandleFunc("/", server.handleRoot)
-
-	server.httpServer = &http.Server{Addr: apiAddr(apiPort), Handler: mux}
-	shutdownServer = server.httpServer
-	shutdownCollector = collector
-
-	log.Printf("[AGGREGATOR] REST API available at %s", apiAddr(apiPort))
-	if err := server.httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		log.Printf("[AGGREGATOR] HTTP server error: %v", err)
-	}
+	return mux
 }

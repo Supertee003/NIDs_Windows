@@ -13474,6 +13474,30 @@
       "artifact_status": "missing",
       "notes": "E2 cross-language unit/source proof only; current-head Windows loading and E5 remain NOT_PROVEN. Cython setup compiled bridge_ipc but final in-place build failed copying an unrelated locked cython_regex_scan extension; focused bridge tests passed after.",
       "artifact_status_basis": "Patch artifact is untracked before this transaction commit; repository-resolvable after commit."
+    },
+    {
+      "id": "AGGREGATOR-PURGE-001-E2-20261208",
+      "head_sha": "4b93106fe6426c0c7cf8c210682d2539a9de8284",
+      "timestamp": "2026-12-08",
+      "title": "Unauthenticated aggregator purge endpoint is retired without affecting internal retention",
+      "level": "E2",
+      "component": "Go aggregator REST mux and internal retention loop",
+      "flow_id": "AGGREGATOR-LOCAL-REST-001",
+      "description": "Retired loopback POST /api/purge, which accepted arbitrary retention ages without caller authentication. The route now returns 410 for all methods and does not read or mutate alert state; periodic internal age-based cleanup remains. A Go regression sends negative max_age_hours through the actual mux and asserts 410 plus unchanged alert count. Go tests pass; MAP-006 and aggregator entrypoint/vet checks pass 17/17. No Windows service/E5 claim.",
+      "evidence_artifact": "analysis/current-head/PATCH-AGGREGATOR-PURGE-001-20261208.md",
+      "files_verified": [
+        "go/aggregator/main.go",
+        "go/aggregator/server_runtime.go",
+        "go/aggregator/main_test.go",
+        "go/aggregator/README.md",
+        "scripts/aegis_api.py",
+        "SYSTEM_MAP.json",
+        "FLOW_MAP.json",
+        "tests/security/test_map006_runtime_truth.py"
+      ],
+      "artifact_status": "missing",
+      "notes": "E2 only. The optional aggregator remains a support sidecar with unauthenticated read-only loopback routes; Windows service installation/lifecycle and full Phase 1 census are open.",
+      "artifact_status_basis": "Patch artifact is untracked until this transaction is committed."
     }
   ],
   "known_gaps": [

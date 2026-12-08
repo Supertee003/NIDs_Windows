@@ -199,3 +199,22 @@ def test_optional_bridge_event_abi_is_explicit_and_separate_from_canonical() -> 
     assert "event->schema_version != kBridgeEventSchemaVersion" in cpp
     vector = (REPO / "tests/contracts/bridge_event_v2.bin").read_bytes()
     assert len(vector) == 76
+
+
+def test_aggregator_http_surface_is_read_only_for_callers() -> None:
+    system = _json("SYSTEM_MAP.json")
+    aggregator = next(item for item in system["components"] if item["id"] == "aggregator")
+    assert "read-only" in aggregator["boundary"].lower()
+    assert "/api/purge returns 410 gone" in aggregator["note"].lower()
+
+    flow_map = _json("FLOW_MAP.json")
+    flow = next(item for item in flow_map["flows"] if item["id"] == "AGGREGATOR-LOCAL-REST-001")
+    assert flow["status"] == "OPTIONAL_READ_ONLY_SUPPORT"
+    assert "purge is retired" in flow["description"].lower()
+
+    runtime = (REPO / "go/aggregator/main.go").read_text(encoding="utf-8")
+    assert "http.StatusGone" in runtime
+    assert "PurgeOlder(DEFAULT_MAX_AGE_HRS * time.Hour)" in runtime
+    server = (REPO / "go/aggregator/server_runtime.go").read_text(encoding="utf-8")
+    assert 'mux.HandleFunc("/api/purge", server.handlePurge)' in server
+    assert "def purge_old_alerts" not in (REPO / "scripts/aegis_api.py").read_text(encoding="utf-8")

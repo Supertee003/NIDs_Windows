@@ -283,31 +283,24 @@ func TestSessionByIDRejectsNonNumericAndFormatsTimeline(t *testing.T) {
 	}
 }
 
-func TestPurgeEndpointMethodAndBodyContract(t *testing.T) {
-	srv := newHandlerTestServer()
+func TestPurgeEndpointIsRetiredAndCannotMutateAlerts(t *testing.T) {
+	agg := NewAlertAggregator(100)
+	agg.AddAlert(&Alert{
+		Level: "warning", Event: "signature_match", Rule: "R1",
+		SrcIP: "10.0.0.1", Source: "zig", LastSeen: time.Now().Add(-48 * time.Hour),
+	})
+	srv := &Server{aggregator: agg}
 
-	get := httptest.NewRecorder()
-	srv.handlePurge(get, httptest.NewRequest("GET", "/api/purge", nil))
-	if get.Code != 405 {
-		t.Fatalf("GET on purge must answer 405, got %d", get.Code)
-	}
-
-	badBody := httptest.NewRecorder()
-	srv.handlePurge(badBody, httptest.NewRequest("POST", "/api/purge", strings.NewReader("not-json")))
-	if badBody.Code != 400 {
-		t.Fatalf("malformed body must answer 400, got %d", badBody.Code)
-	}
-
-	ok := httptest.NewRecorder()
-	srv.handlePurge(ok, httptest.NewRequest("POST", "/api/purge", strings.NewReader(`{"max_age_hours":1}`)))
-	if ok.Code != 200 {
-		t.Fatalf("valid purge must answer 200, got %d", ok.Code)
-	}
-	var body map[string]int
-	if err := json.Unmarshal(ok.Body.Bytes(), &body); err != nil {
-		t.Fatalf("purge response must be JSON: %v", err)
-	}
-	if body["purged"] != 0 {
-		t.Fatalf("fresh alerts are newer than cutoff: want purged 0, got %d", body["purged"])
+	handler := newAPIMux(srv)
+	for _, method := range []string{"GET", "POST", "DELETE"} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(method, "/api/purge", strings.NewReader(`{"max_age_hours":-1}`))
+		handler.ServeHTTP(rec, req)
+		if rec.Code != 410 {
+			t.Fatalf("%s purge request must return 410 Gone, got %d", method, rec.Code)
+		}
+		if got := agg.Count(); got != 1 {
+			t.Fatalf("retired API mutated alert state: count=%d, want 1", got)
+		}
 	}
 }
