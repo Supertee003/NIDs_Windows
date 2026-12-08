@@ -9,6 +9,7 @@ import (
 	"errors"
 	"os"
 	"testing"
+	"time"
 )
 
 func TestWriteAllFailsClosedOnNilConn(t *testing.T) {
@@ -175,5 +176,51 @@ func TestSendWireReconnectsOnNextFrame(t *testing.T) {
 	}
 	if want := lengthPrefixedFrame([]byte{4, 5}); !bytes.Equal(data, want) {
 		t.Fatalf("file after reconnect = % x, want % x", data, want)
+	}
+}
+
+// ORPHAN-SENSOR-125: a sensor whose consumer is gone must report a stall so
+// the capture loop can end it, and a quiet network must never look stalled.
+func TestConsumerStalledRequiresRepeatedFailures(t *testing.T) {
+	now := time.Now().UnixNano()
+	var w FrameWriter
+
+	// Quiet network: nothing sent, nothing failed -> never stalled.
+	if w.ConsumerStalled(now+sensorStallWindow.Nanoseconds()*10, sensorStallWindow) {
+		t.Fatal("a writer with no delivery attempts must not report a stall")
+	}
+
+	// One failure, then success clears the streak.
+	w.noteDelivery(false, now)
+	w.noteDelivery(true, now+time.Second.Nanoseconds())
+	if w.ConsumerStalled(now+sensorStallWindow.Nanoseconds()*10, sensorStallWindow) {
+		t.Fatal("a delivered frame must clear the stall")
+	}
+
+	// Continuous failures under the window are still tolerated.
+	w.noteDelivery(false, now)
+	if w.ConsumerStalled(now+sensorStallWindow.Nanoseconds()/2, sensorStallWindow) {
+		t.Fatal("failures shorter than the window must not end the sensor")
+	}
+	if !w.ConsumerStalled(now+sensorStallWindow.Nanoseconds(), sensorStallWindow) {
+		t.Fatal("failures spanning the window must report a stall")
+	}
+}
+
+// The real path: an unwritable sink keeps failing, so the writer reports a
+// stall without any injected state.
+func TestConsumerStalledAfterFailingWrites(t *testing.T) {
+	w := &FrameWriter{pipePath: "irrelevant", conn: &pipeConn{sink: &scriptedSink{failAfter: 0}}}
+	start := time.Now().UnixNano()
+	for i := 0; i < 3; i++ {
+		if w.sendWire([]byte{1, 2, 3}, uint64(i+1)) {
+			t.Fatal("failing sink must not report a delivered frame")
+		}
+	}
+	if w.ConsumerStalled(start, sensorStallWindow) {
+		t.Fatal("a burst of failures must not count as a full window")
+	}
+	if !w.ConsumerStalled(start+sensorStallWindow.Nanoseconds(), sensorStallWindow) {
+		t.Fatal("failures spanning the window must report a stall")
 	}
 }

@@ -13099,11 +13099,48 @@
         "XDR host/network join succeeded 127 times against 518,388 attempts (no network entity on most WFP events); measured, not fixed"
       ],
       "result": "PASS_E3",
-      "evidence_artifact": "admin-evidence/host-swap-20261208-011245",
+      "evidence_artifact": "admin-evidence/host-swap-20261208-011245/swap_record.json",
+      "artifact_status": "historical",
+      "artifact_locator": "D:\\NIDs_Windows\\admin-evidence\\host-swap-20261208-011245\\swap_record.json (operator host, 2026-12-08)",
       "artifacts": [
         "tools/aegisctl/policy_signing.py",
         "tests/tools/test_policy_signing.py"
       ]
+    },
+    {
+      "id": "SHIELD-SENSOR-125-E4-20261208",
+      "head_sha": "e2b6522",
+      "timestamp": "2026-12-08",
+      "level": "E4",
+      "flow_id": "SHIELD-WIRE-123, SENSOR-SUPERVISE-001, SENSOR-BIND-003",
+      "component": "shield/src/lib.rs -> src/policy/shield_screen.zig -> src/control/handler_registry.zig (enforcement.status); nose/capture.go -> nose/pipe_writer.go -> src/capture/nose_supervisor.zig",
+      "title": "Tier-3 screening DLL actually installed and loaded on the host, and a sensor that outlives its consumer now ends itself instead of splitting capture",
+      "description": "Two defects found by driving the host, both fixed and observed. (1) Shield: `enforce status` on the installed service reported shield_loaded=false in every run because installer.generated.nsi shipped aegis_pep.dll but never shield\target\release\\sec_monitor.dll, so shield_screen.tryLoadDefault() had nothing to load beside the daemon; the crate's own tests passed while the product shipped without its Tier-3 advisory provider. The DLL is now listed in the installer, installed into <install>\runtime, and the restarted service reports shield_loaded=true with tier3 READY. (2) Sensor: a handover repro (stop AegisNids, run a repo core, kill it, restart the service) left the killed core's sensor alive; it kept capturing with no consumer, and two reporters measured three aegis-nose.exe processes competing for one pipe instance after repeated handovers. FrameWriter now tracks a delivery-failure streak (cleared by any delivered frame, untouched by an idle network) and the capture loop exits after 30 s without a consumer, so the runtime supervises exactly one sensor. Re-running the same repro with the fixed sensor: the sensor spawned by the killed core exited on its own at t+51 s (the host went from three aegis-nose processes to two). The two that remained were the service's own sensor and a pre-fix sensor that predates this change and therefore has no stall logic; that older process cannot self-exit. The updated lifecycle test asserts sensor_count <= 1 as well as the restored interface, so installing the fixed binary and restarting the service is what removes the pre-fix leftover. The runtime lifecycle test now asserts both the restored interface and that no second sensor survived, and the loopback proof binds/releases the sensor itself with a behavioural release check.",
+      "evidence_artifact": "admin-evidence/e4-shield-sensor-125-20261208/repro_handover.out",
+      "artifact_status": "historical",
+      "artifact_locator": "D:\\NIDs_Windows\\admin-evidence\\e4-shield-sensor-125-20261208\\repro_handover.out (operator host, 2026-12-08)",
+      "files_verified": [
+        "shield/src/lib.rs",
+        "src/policy/shield_screen.zig",
+        "installer.generated.nsi",
+        "nose/capture.go",
+        "nose/pipe_writer.go",
+        "nose/pipe_writer_test.go",
+        "src/capture/nose_supervisor.zig",
+        "tests/integration/conftest.py",
+        "tests/integration/loopback_attribution.py",
+        "tests/runtime/test_harness_integration.py",
+        "tests/runtime/test_gate_e.py"
+      ],
+      "commands": [
+        "cd shield && cargo test --release  # 5 passed",
+        "cd nose && go test ./...  # ok (including the new stall tests)",
+        "aegisctl enforce status  # shield_loaded: true",
+        "powershell logs/repro_handover.ps1  # orphan exits, single sensor",
+        "python -m pytest tests/ -q -rs (elevated)  # see logs/pytest_elevated.xml"
+      ],
+      "result": "PARTIAL",
+      "limitations": "E4, not E5: the shield verdict path is proven by the crate's unit tests and by the daemon reporting shield_loaded=true with tier3 READY; no end-to-end payload was screened through the live daemon by an operator. The sensor stall exit is observed in the repro artifact (the killed core's sensor exited at t+51 s), but that run ended with two sensors because a pre-fix sensor was already resident; single-sensor supervision is asserted by the updated test and still needs a clean handover on a host running only the fixed binary. No soak covers this slice; soak_24h remains OPEN."
     }
   ],
   "known_gaps": [
@@ -19778,14 +19815,14 @@
     "E1_count": 56,
     "E2_count": 191,
     "E3_count": 20,
-    "E4_count": 5,
+    "E4_count": 6,
     "E5_count": 130,
     "E6_count": 2,
     "E7_count": 5,
     "E5_with_artifact_count": 80,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 32,
-    "unresolvable_artifact_pointer_count": 48,
+    "unresolvable_artifact_pointer_count": 50,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

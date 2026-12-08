@@ -164,6 +164,10 @@ func validateCaptureInterface(iface string) error {
 	return fmt.Errorf("interface %q not found; run --list-devices and pass the exact Npcap name", iface)
 }
 
+// sensorStallWindow is how long a sensor keeps trying to deliver to a
+// consumer that never answers before it exits (see ORPHAN-SENSOR-125).
+const sensorStallWindow = 30 * time.Second
+
 // runCapture opens a live pcap handle, encodes packets as canonical
 // events, and streams them to the Zig core pipe until signalled.
 func runCapture(iface string, pipe string, stop <-chan struct{}) error {
@@ -238,6 +242,14 @@ func runCapture(iface string, pipe string, stop <-chan struct{}) error {
 		atomic.AddUint64(&stateAtomic.bytesTotal, uint64(captureInfo.CaptureLength))
 		_ = w.SendWithPayload(ev, env, payload)
 		atomic.StoreUint64(&stateAtomic.droppedPipe, droppedVia(w))
+		// ORPHAN-SENSOR-125: end this sensor when no consumer can be reached
+		// for long enough that the runtime it served must be gone. Without
+		// this the old sensor outlives its runtime and splits capture with the
+		// next runtime's sensor (two processes, one pipe instance).
+		if w.ConsumerStalled(time.Now().UnixNano(), sensorStallWindow) {
+			fmt.Fprintf(os.Stderr, "[NOSE CAPTURE] consumer unreachable for %s; exiting so the runtime supervises a fresh sensor\n", sensorStallWindow)
+			return fmt.Errorf("nose capture: consumer unreachable for %s", sensorStallWindow)
+		}
 		count++
 		if count%100 == 0 {
 			fmt.Fprintf(os.Stderr, "[NOSE CAPTURE] packets=%d canonical=%d dropped=%d\n", count, atomic.LoadUint64(&stateAtomic.canonical), atomic.LoadUint64(&stateAtomic.droppedPipe))

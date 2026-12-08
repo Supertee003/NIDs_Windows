@@ -38,6 +38,12 @@ type FrameWriter struct {
 	conn     *pipeConn
 	dropped  uint64
 	sent     uint64
+	// Consumer-stall bookkeeping: a sensor whose consumer is gone must not
+	// outlive it (ORPHAN-SENSOR-125). The streak starts at the first failed
+	// delivery and is cleared by the next successful one, so a quiet network
+	// (nothing to send) never looks like a stall.
+	failStreak  uint64
+	firstFailNs int64
 }
 
 // pipeSink is the minimal sink contract used by writeAll. Production uses an
@@ -174,9 +180,38 @@ func (w *FrameWriter) SendWithPayload(ev *CanonicalEvent, env V3Envelope, payloa
 	return w.sendWire(wire, ev.EventID)
 }
 
+// ConsumerStalled reports whether every delivery attempt since
+// `firstFailNs` has failed for at least `window`. Used by the live capture
+// loop to end a sensor that no consumer will ever read again: the previous
+// runtime is gone (service stop/restart), and a sensor that stays alive only
+// splits capture with the next runtime's sensor (two processes, one pipe).
+func (w *FrameWriter) ConsumerStalled(nowNs int64, window time.Duration) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.failStreak == 0 || w.firstFailNs == 0 {
+		return false
+	}
+	return time.Duration(nowNs-w.firstFailNs) >= window
+}
+
+// noteDelivery keeps the stall bookkeeping in step with a send result.
+// Caller holds w.mu.
+func (w *FrameWriter) noteDelivery(ok bool, nowNs int64) {
+	if ok {
+		w.failStreak = 0
+		w.firstFailNs = 0
+		return
+	}
+	if w.failStreak == 0 {
+		w.firstFailNs = nowNs
+	}
+	w.failStreak++
+}
+
 func (w *FrameWriter) sendWire(wire []byte, eventID uint64) bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	nowNs := time.Now().UnixNano()
 
 	// Defense in depth: SerializeV3 already bounds payloads, but a direct
 	// caller must never desynchronise the u32 length prefix from the bytes
@@ -184,6 +219,9 @@ func (w *FrameWriter) sendWire(wire []byte, eventID uint64) bool {
 	// the fixed frame buffer (wire layout is unchanged).
 	if len(wire) > EventV3MaxWireSize {
 		w.dropped++
+		// A frame this process authored and could not encode is not evidence
+		// that the consumer is gone; leave the stall clock untouched.
+
 		if w.dropped == 1 {
 			fmt.Fprintf(os.Stderr, "[NOSE PIPE] first frame dropped: oversize wire %d > %d event_id=%d\n",
 				len(wire), EventV3MaxWireSize, eventID)
@@ -193,6 +231,7 @@ func (w *FrameWriter) sendWire(wire []byte, eventID uint64) bool {
 
 	if !w.conn.connected() {
 		w.dropped++
+		w.noteDelivery(false, nowNs)
 		if w.dropped == 1 {
 			fmt.Fprintf(os.Stderr, "[NOSE PIPE] first frame dropped: consumer unavailable (%s)\n", w.pipePath)
 		}
@@ -211,10 +250,12 @@ func (w *FrameWriter) sendWire(wire []byte, eventID uint64) bool {
 	werr := w.conn.writeAll(frame[:4+len(wire)])
 	if werr != nil {
 		w.dropped++
+		w.noteDelivery(false, nowNs)
 		w.conn.close()
 		w.conn = nil
 		return false
 	}
+	w.noteDelivery(true, nowNs)
 	w.sent++
 	if w.sent == 1 {
 		fmt.Fprintf(os.Stderr, "[NOSE PIPE] first canonical frame sent: %d bytes event_id=%d\n", len(frame), eventID)

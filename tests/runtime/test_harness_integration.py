@@ -92,6 +92,17 @@ def _sensor_interface_id() -> int:
     return int(plane.get("nose_last_interface_id") or 0)
 
 
+def _sensor_process_count() -> int:
+    proc = subprocess.run(
+        ["tasklist", "/FI", "IMAGENAME eq aegis-nose.exe", "/FO", "CSV", "/NH"],
+        capture_output=True, text=True, timeout=30,
+    )
+    return sum(
+        1 for line in (proc.stdout or "").splitlines()
+        if line.lower().startswith('"aegis-nose.exe"')
+    )
+
+
 def _restore_data_plane(timeout_s: float = 90.0) -> bool:
     """Re-bind the sensor after a core handover and wait for it to register.
 
@@ -103,7 +114,11 @@ def _restore_data_plane(timeout_s: float = 90.0) -> bool:
     _aegisctl("sensor", "bind", "auto", "--json")
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
-        if _sensor_interface_id() != 0:
+        # One sensor, not one-plus-a-remainder: a sensor left behind by the
+        # handover would split capture with the service's own sensor. The sensor
+        # ends itself after 30 s without a consumer (ORPHAN-SENSOR-125), so a
+        # short grace period is part of the wait, not a tolerance for two.
+        if _sensor_interface_id() != 0 and _sensor_process_count() <= 1:
             return True
         time.sleep(1.5)
     return False
