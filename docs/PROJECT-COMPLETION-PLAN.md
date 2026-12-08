@@ -1,0 +1,197 @@
+# AEGIS NIDS Windows — Project Completion Plan
+
+**Purpose:** turn the remaining work into a dependency-ordered, evidence-based completion path across the runtime, sensors, control surfaces, dashboard, packaging and release.
+
+**Snapshot used:** records HEAD `ff1a33e90bd5d0545fa7b9511053d1261e5bd236`; build source `a03cc3f8f059537f259283471452b2fa59eecd34`; `python tools/truth.py verify` = `TRUTH_VALID`. The checkout had existing user edits in five files when this plan was written; this plan does not modify them.
+
+**Current disposition:** release is **NOT SHIPPABLE**. `release_signature` is OPEN for the current runtime; `soak_24h` is OPEN while the 2026-12-08 zero-loss/zero-shed window is IN_PROGRESS. The owner has directed that the final soak run only after source work, Windows qualification, packaging, signing and all other checks are complete. Preserve the currently armed run as evidence for its own artifact if its conditions remain valid; it does not replace the final soak for the eventual candidate. Follow [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) and [`PATH-TO-COMPLETE.md`](PATH-TO-COMPLETE.md) for the currently armed run’s exact conditions. This document is a plan, not evidence or permission to change the running host.
+
+## 1. What “complete” means
+
+Completion means the declared product scope works as one coherent, observable Windows detection system; every production and support component has an explicit role and dependency; the main event and operator flows cross their real boundaries; each claim has evidence at the right level; and no unresolved stop-the-line issue, stale map, undocumented authority or release gate is hidden.
+
+The product scope currently locked in [`SCOPE.md`](SCOPE.md) is **detection-only / observe-only**. “Complete” does not mean enabling prevention or claiming IPS behavior. Rust PEP is detection/evidence authority only; no component currently authorizes host effects. The CLI, dashboard, Brain, Mouth, Bridge, Shield and Nose must reflect this authority exactly.
+
+## 2. Dependency spine
+
+Treat this as the project’s central acceptance path. Each edge needs a named contract, failure behavior, telemetry and evidence; component presence or a green isolated test does not prove the edge.
+
+```text
+Windows/Npcap + host telemetry
+          ↓
+Go Nose / native adapters → named pipe / C ABI → Zig core + event queue
+          ↓                                      ↓
+     source identity + validation → flow → detection → correlation → incident
+                                                        ↓
+                                             observe-only policy / Rust PEP
+                                                        ↓
+                                               evidence receipt (no host effect)
+                                                        ↓
+                              durable forensics / verify / search / replay / export
+                                                        ↓
+                          CLI + web/native dashboard + Brain advisory + Mouth/Bridge
+                                                        ↓
+                                health, lifecycle, packaging, upgrade, rollback
+                                                        ↓
+                                Windows qualification → signed release → soak
+```
+
+The current [`FLOW_MAP.json`](../FLOW_MAP.json), [`SYSTEM_MAP.json`](../SYSTEM_MAP.json), [`AUTHORITY_MAP.json`](../AUTHORITY_MAP.json) and [`CONTRACT_MAP.json`](../CONTRACT_MAP.json) are the machine-readable baseline. Rebuild/re-verify them after every source patch. Reconcile each named component against its reachable runtime path; do not infer production wiring from a crate, directory, legacy file, dashboard screen or test alone.
+
+## 3. Current position and constraints
+
+| Area | Current evidence-based position | Completion implication |
+|---|---|---|
+| Truth and source identity | Maps verify at `a03cc3f`; source paths are clean. Records HEAD is later. | Preserve ADR-0008 distinction between records tip and build source. Regenerate via canonical tools after source changes. |
+| Release gates | T20 audit: component audit 66/66, clean-host gate PASS, evidence debt PASS; signature and soak OPEN. | Close only with current-source artifacts accepted by `final_audit.py`; do not reuse old release/soak records. |
+| Soak | One current-source 24 h window IN_PROGRESS at budgets 0/0. | No service/driver restart, binary swap or source deploy during the window. Record PASS/FAIL/VOID from real artifacts. |
+| Scope/authority | Detection-only; host effect disabled. | Keep all interfaces and status labels truthful; prevention is a separate scope and architecture decision. |
+| Historical evidence | Prior source records remain useful background but do not transfer automatically. | Every proof must identify the build source and artifact digest it covers. |
+| Event identity | STOP-THE-LINE issue [#58](https://github.com/Supertee003/NIDs_Windows/issues/58): live samples contain zero IDs; FIM/Registry queue producers leave IDs unset; several independent producer counters make a blind fallback unsafe. | Resolve the identity contract, producer reachability, and collision semantics before source changes continue. No unrelated source slice starts while this blocker is open. |
+| Existing plans | [`PATH-TO-COMPLETE.md`](PATH-TO-COMPLETE.md), [`OWNER-ACTIONS.md`](OWNER-ACTIONS.md), and disposition records contain current operational constraints. | This roadmap adds the whole-system dependency sequence; those records remain authoritative for live host actions and exact release gates. |
+
+## 4. Ordered completion phases
+
+Do not start a later phase until its exit gate passes. STOP-THE-LINE findings take priority over the schedule. The owner authorized project work; every source change still follows the vertical slice and patch transaction declared by `AGENTS.md`, while host actions remain subject to the active soak constraints.
+
+### Phase 0 — Protect the currently running candidate
+
+**Goal:** preserve the already deployed `a03cc3f` artifact and its running window while development proceeds in the repository. The currently armed run remains tied to that exact build; it is not the project's final soak after later source changes.
+
+1. Leave the host, runtime binaries, service, drivers and scheduled monitor untouched until the existing window closes.
+2. Do not install any later build or run service/driver-touching qualification while this window is active.
+3. When this run ends, consume the actual artifacts. Validate elapsed time, empty problem list, counter deltas, process generation and binary hashes against its arm-time baseline; record PASS, FAIL or VOID exactly for `a03cc3f`.
+4. Continue the source and integration phases below against the repository. A new source commit makes the old soak historical for release purposes.
+
+**Exit gate:** the deployed candidate remains unchanged until the currently armed window ends and its result is honestly recorded. This gate does not close the final release board.
+
+### Phase 1 — Reconcile the full component and dependency census
+
+**Goal:** prove that every planned name is either production-wired, optional/support, test-only, quarantined, or explicitly retired.
+
+Inventory the following as one graph, not a set of folders:
+
+- **Runtime:** Zig core, daemon/supervisor, event fabric/queue, flow/detection/correlation/incident/forensics, health and lifecycle.
+- **Acquisition:** Go Nose, Npcap selector, capture lifecycle, producer identity, pipe writer/reader, ETW, FIM/minifilter, Registry and WFP telemetry adapters.
+- **Security and contracts:** Rust PEP, cryptography/trust, policy representation, event schemas/codecs, C ABI, PEP ABI, pipe/control protocol, error/status vocabularies.
+- **Intelligence:** AEGIS Brain, RAG/analytics, optional Cython acceleration and the exact advisory request/response boundary.
+- **Control and UX:** `aegisctl` CLI, web dashboard, `aegis_dashboard` native crate, Mouth, Bridge, Shield, configuration, logs, alerts, incidents and operator workflows.
+- **Delivery:** CMake/native helpers, WDK drivers, installer, service lifecycle, manifests, upgrades, rollback, uninstall, CI and release tooling.
+
+For each component record: canonical entrypoint, build artifact, runtime owner, upstream/downstream edges, contract/version, lifecycle, failure mode, security boundary, tests, evidence level, platform constraints, and whether it is in v1.1 scope. Resolve duplicate-looking implementations and legacy surfaces by reachability evidence. For dashboard, write a screen-to-command/API-to-runtime matrix and mark each action read-only, advisory, or mutating; current product policy should keep unsupported host mutations unavailable.
+
+**Exit gate:** maps and a human-readable component ledger agree; every edge has a contract and owner; all unconnected/duplicate authority edges are classified with an accepted disposition; no contradictory architecture claim remains.
+
+### Phase 2 — Forensic integrity vertical slice (FOR-001/002/003)
+
+**Goal:** prove event-to-evidence integrity through the actual persistence and operator retrieval paths.
+
+Trace one canonical event through identity admission, detection/incident linkage, receipt creation, sequence/hash/CRC, persistence, restart/read, verification, replay/audit and CLI/dashboard retrieval. Verify bounded storage/rotation, corruption handling, retention, export/import and privacy/redaction behavior. Close every boundary where an API reports success without doing the named operation.
+
+**Exit gate:** deterministic end-to-end forensic slice passes at its claimed E-level; malformed/tampered/truncated inputs fail closed; records link event, source identity, policy digest/version, runtime generation and evidence trace; CLI and dashboard show matching source data and honest truncation/retention state.
+
+### Phase 3 — Multi-language integration (FFI-001/002/003/004)
+
+**Goal:** make all cross-language and IPC edges explicit and mechanically compatible.
+
+1. Freeze/version canonical event, Nose pipe, native adapter C ABI, PEP ABI, control protocol, Brain advisory protocol and any Mouth/Bridge/Shield surface contracts.
+2. Pin byte size, offsets, alignment, endianness, enum values, ownership/lifetime, timeout, cancellation and error mapping on both sides of each edge.
+3. Use shared golden vectors where schemas cross languages; update every codec and vectors in one transaction for any wire change.
+4. Validate DLL exports/loading and error paths with a real ABI harness on Windows; test reconnect, duplicate/replay identity and shutdown races.
+5. Keep Rust PEP detection-only: the output is evidence, not a host-effect receipt.
+
+**Exit gate:** all declared ABIs and transports pass cross-language vectors and Windows component integration; no mismatch, silent drop, ambiguous authority or unsupported fallback remains.
+
+### Phase 4 — Reliability, security and lifecycle closure
+
+**Goal:** make failures bounded, attributable and recoverable across the full graph.
+
+Cover queue saturation and loss accounting; sensor disconnect/reconnect; driver/service recovery; process shutdown and worker joins; config/policy reload; resource limits; clocks and identity; permissions and client authentication; safe defaults; secret handling; dependency/package integrity; and rollback/restore. Exercise fail-closed behavior for malformed input, missing components, timeout, partial writes, stale identities and storage failure. Record recovery states instead of presenting stale READY state.
+
+**Exit gate:** each failure class has a testable invariant and recovery path; no unresolved STOP-THE-LINE issue; clean lifecycle and security boundary evidence at the level the claim requires.
+
+### Phase 5 — Complete operator surfaces and dashboard
+
+**Goal:** make CLI, web dashboard, native dashboard, Brain and Mouth views consistent with runtime truth.
+
+For each surface, define supported workflows: install/preflight, health/diagnose, component status, capture/source status, rules/policy status, alert and incident review, forensic search/verify/export, configuration validation, logs and troubleshooting. Show freshness timestamp, source/build identity, degraded/unknown state, drop counters and permission errors. Every command/action must map to a documented API or CLI contract and have an authorization classification. Ensure keyboard/accessibility, empty/error/loading states, bounded log/alert views and no stale cached health masquerading as current state.
+
+**Exit gate:** every in-scope operator workflow is demonstrable end-to-end; CLI and dashboards agree on canonical status; unsupported actions are absent or explicitly disabled; UI tests assert behavior and data provenance rather than screenshots alone.
+
+### Phase 6 — Verification and Windows qualification (VER-001/002/003/004)
+
+**Goal:** prove the integrated product at honest evidence levels on the supported Windows matrix.
+
+Run component tests, cross-language contracts, golden path, fault/recovery scenarios, clean-user/permission negatives, install/upgrade/rollback/uninstall, and sensor qualification. Exercise detection positive and negative controls through the real production ingress; measure attribution, duplicate/loss counters, coverage limitations and cleanup. Separate host telemetry from network detection, and keep all claims bound to source hash, binary digest, OS/build, privileges, commands and raw artifacts.
+
+Use an authorized Windows host window where service/driver/capture changes are necessary. Do not count old-source E5/E6 records as current. Do not claim full matrix coverage from a narrow canary.
+
+**Exit gate:** required E2–E5 rows pass for each declared capability and supported OS row; host-only gates are independently evidenced; deferred/NOT_PROVEN items have explicit scope decisions and owners.
+
+### Phase 7 — Release engineering preparation (REL-001/002/003/004)
+
+**Goal:** produce and verify one reproducible release candidate from the qualified source before starting the final soak.
+
+Bind source commit, toolchain, dependencies, build commands, artifacts and hashes into the manifest/SBOM/provenance; package only canonical runtime artifacts; sign with owner-held trust material outside the repo; verify clean install, upgrade, rollback and uninstall; verify signatures and hashes from a fresh checkout. Keep signed-driver/HLK/catalog and E7 claims separate unless their own artifacts exist.
+
+**Exit gate:** all pre-soak release gates pass; every shipped byte matches the signed manifest; install/rollback evidence is current; CI is green; maps and docs are current; tree is clean; scope and limitations are accurate. The final soak is deliberately still open.
+
+### Phase 8 — Final soak and release gate close
+
+**Goal:** make the 24-hour soak the final operational qualification on the exact signed, installed candidate after all source changes, host qualification and release checks are complete.
+
+1. Confirm the previous run is closed and its evidence is recorded; it must not overlap or conflict with the new window.
+2. Arm exactly one approved monitor/finalizer for the final signed bundle. Record baseline hashes, process generation, counters and exact gate budgets before the clock starts.
+3. Leave the host and candidate untouched for the full required duration. Any invalidating event produces an honest FAIL/VOID and requires a fresh run.
+4. Consume real artifacts, verify hashes/counter deltas and finalize `soak_24h` without changing thresholds or reusing older evidence.
+5. Run the final read-only release audit and truth checks, then record the final disposition and handoff.
+
+**Exit gate:** the final candidate's soak passes with the required duration and zero budget violations, its artifact hashes match the signed installed bundle, and the canonical audit reports all release gates PASS. If any condition fails, the release remains NOT SHIPPABLE and the soak is repeated after the cause is fixed.
+
+### Phase 9 — Post-release operational readiness
+
+**Goal:** hand over a maintainable product rather than a one-time build.
+
+Publish operator runbooks, incident response, support bundle/export, backup/recovery and upgrade policy; define version/support matrix and deprecation process; document known limitations and escalation; establish repeatable qualification and release cadence. Track any out-of-scope feature (including prevention) as a separate design decision with threat model, authority model and new gates.
+
+**Exit gate:** a new operator can install, validate health, inspect a detection, verify its forensic evidence, recover from a documented failure, upgrade/rollback and identify support boundaries using the shipped documentation.
+
+## 5. Per-slice checklist
+
+Before source work, declare all `PATCH-ID`, `FLOW-ID`, target head/files/symbols, scope, contract/ABI/authority/state/test/evidence impact. Then:
+
+1. Capture the pre-change truth snapshot and source-vs-records heads.
+2. State the old flow, intended flow and invariant.
+3. Implement one vertical slice; avoid unrelated cleanup.
+4. Run only the verification needed by that slice and report its exact evidence level. Do not inflate E2 into Windows proof.
+5. Rebuild affected truth maps and update evidence/status after the patch.
+6. Record final head, changed files, build/test/Windows results, evidence artifacts, rollback, risks, blockers and completion gate.
+7. Recheck working tree ownership before staging; never overwrite user changes.
+
+## 6. Completion dashboard (project tracking fields)
+
+Track each item in one table or issue ledger with these columns:
+
+`ID | flow | component/edge | current state | blocker/owner | patch transaction | acceptance evidence | evidence level | source hash | status`.
+
+Use only `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `PASS`, `NOT_PROVEN`, `ACCEPTED_LIMITATION`. A documentation disposition cannot promote a runtime claim. The dashboard should derive its overall state from the release gates and blocking flow rows, not a manually maintained percentage.
+
+## 7. Immediate sequence
+
+1. Preserve the currently running candidate; do not install or test a different build on the host during its active window.
+2. Reconcile the component/edge census, especially Mouth, Bridge, Shield and every dashboard implementation, against runtime reachability and authority maps.
+3. Execute the mandated source order: forensic integrity → multi-language integration → verification → release engineering. Reliability and operator-surface work are part of the relevant slices and gates.
+4. Perform Windows host qualification and release packaging/signing before the final soak.
+5. Run the final soak only as Phase 8, against the exact final signed candidate; close the release gate from real artifacts.
+6. At each gate, refresh this plan’s status from artifacts; do not mark an item complete based on intention, folder presence or historical evidence.
+
+## 8. Source register
+
+- `AGENTS.md` — required execution order, source-truth hierarchy, patch transaction and evidence levels.
+- `AI_CONTEXT.md`, `SYSTEM_MAP.json`, `FLOW_MAP.json`, `AUTHORITY_MAP.json`, `CONTRACT_MAP.json`, `EVIDENCE_INDEX.json` — machine-readable architecture, flows, authority, contracts and evidence.
+- `docs/SCOPE.md` — release scope and authority boundary.
+- `docs/PATH-TO-COMPLETE.md`, `docs/OWNER-ACTIONS.md` — current release blockers, live soak and owner inputs.
+- `analysis/current-head/SOAK-WINDOW-20261208.md` — active soak evidence and invalidation conditions.
+- `docs/gates/T20_100pct_audit.md` and `release/release-status.json` — current release gate board; verify with the canonical audit before acting.
+- `analysis/current-head/AEGIS-001-020-DISPOSITION-20261128.md` — completeness checklist with PARTIAL items explicitly distinguished from DONE.
+- Older reports are context only unless their source commit matches the build source under review.
