@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:55:40.893486+00:00",
+  "generated_at": "2026-12-08T20:03:38.797836+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4733,
+  "total_files": 4735,
   "by_class": {
-    "canonical-docs": 759,
+    "canonical-docs": 761,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -264,7 +264,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 10313
+      "size": 11031
     },
     {
       "path": "AI_CONTEXT.md",
@@ -4131,6 +4131,12 @@
       "size": 6949
     },
     {
+      "path": "docs/AI-START-HERE.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3805
+    },
+    {
       "path": "docs/architecture/ADR-RUNTIME-CONVERGENCE.md",
       "class": "canonical-docs",
       "role": "architecture-decision",
@@ -4806,7 +4812,7 @@
       "path": "docs/OPERATOR-SURFACE-MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6282
+      "size": 6391
     },
     {
       "path": "docs/OPERATOR_COMMAND_MAP.md",
@@ -4818,7 +4824,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4641
+      "size": 4754
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -4843,6 +4849,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2829
+    },
+    {
+      "path": "docs/PHASE-1-CLOSEOUT.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5359
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -4974,7 +4986,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 29036
+      "size": 29387
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5160,7 +5172,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8174
+      "size": 8351
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5826,7 +5838,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 760513
+      "size": 760963
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6126,7 +6138,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 611752
+      "size": 612101
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

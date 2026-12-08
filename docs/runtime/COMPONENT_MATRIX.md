@@ -41,7 +41,7 @@ These are the edges explicitly declared in `FLOW_MAP.json`; they do not imply Wi
 | `WFP-STARTUP-CLEANUP-001` | WFP DriverEntry → owned provider enumeration → stale block-filter deletion | Source E2 PASS; no driver load or host change performed |
 | `MINIFILTER-TEARDOWN-001` | Callback ring writes → Filter Manager client/server port close → callback unregister/drain → ring free | Client-port API fix and source order E2; Windows lifecycle NOT_PROVEN |
 
-The native and web dashboards are presentation clients whose screen-to-command/API-to-runtime links are listed in [`OPERATOR-SURFACE-MATRIX.md`](../OPERATOR-SURFACE-MATRIX.md). The source map still lacks a complete per-component lifecycle/failure graph, complete driver/adapter reachability proof, and current Windows workflow qualification. Phase 1 remains OPEN until those gaps are reconciled and evidenced.
+The native and web dashboards are presentation clients whose screen-to-command/API-to-runtime links are listed in [`OPERATOR-SURFACE-MATRIX.md`](../OPERATOR-SURFACE-MATRIX.md). The remaining Phase 1 census items are tracked in [`PHASE-1-CLOSEOUT.md`](../PHASE-1-CLOSEOUT.md): lifecycle/failure classification, exact source reachability for every optional adapter/driver, operator security mapping, Brain protocol disposition and dashboard workflow completeness. Windows runtime qualification is assigned to Phase 6; it must be listed as NOT_PROVEN here until then. Phase 1 remains OPEN.
 
 ## Not current runtime components
 

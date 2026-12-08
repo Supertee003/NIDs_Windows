@@ -42,4 +42,4 @@ Every registered route in `tools/aegisctl/web_dashboard/app.py` is listed here. 
 
 ## Census limits and open proof
 
-This matrix maps the implemented entrypoints and command edges visible in source. It does not assert that every UI state has been exercised on Windows, that optional DLLs load on the target host, or that the dashboard workflow is qualified. Those remain Phase 1 / Windows verification gaps. The dashboard must describe detection/evidence state as such; any historical “block” wording is not evidence of a production host effect.
+This matrix maps the implemented entrypoints and command edges visible in source. It does not assert that every UI state has been exercised on Windows, that optional DLLs load on the target host, or that the dashboard workflow is qualified. Census gaps are tracked in [`PHASE-1-CLOSEOUT.md`](PHASE-1-CLOSEOUT.md); Windows runtime and workflow qualification belongs to Phase 6 and remains NOT_PROVEN. The dashboard must describe detection/evidence state as such; any historical “block” wording is not evidence of a production host effect.

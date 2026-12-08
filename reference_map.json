@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T19:55:40.900176+00:00",
+  "generated_at": "2026-12-08T20:03:38.804504+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4733,
+  "total_files": 4735,
   "by_role": {
-    "documentation": 744,
+    "documentation": 746,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -3077,6 +3077,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/AI-START-HERE.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/architecture/ADR-RUNTIME-CONVERGENCE.md": {
       "class": "canonical-docs",
       "role": "architecture-decision"
@@ -3550,6 +3554,10 @@
       "role": "documentation"
     },
     "docs/PEP_QUARANTINE_STATUS.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/PHASE-1-CLOSEOUT.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

@@ -5,6 +5,8 @@
 **BUILD SOURCE HEAD:** `8396bf01c312378a717000d891c989d40b4594ef` (last commit touching the source/build tree under ADR-0008; records HEAD is read with `git rev-parse HEAD`). Runtime status correction is source commit `057d199`; Shield contract was added at `6950fbe`; Mouth health projection contract at `81b7a3e`; WFP stale persistent block cleanup is `5801f55`; minifilter client-port correction is `6bdade2`; Brain severity contract/fix is `3557b83` (E2 only). Brain wire remains legacy-unversioned. Phase 1 census remains OPEN; Windows kernel qualification remains NOT_PROVEN; issue #50 remains open for kernel lifecycle/signing work. release is NOT SHIPPABLE; `release_signature` and `soak_24h` are OPEN; current-head Windows E5 remains NOT_PROVEN. The armed soak candidate is `a03cc3f8f059537f259283471452b2fa59eecd34` and qualifies only that deployed bundle. See `docs/PROJECT-COMPLETION-PLAN.md` and `analysis/current-head/SOAK-WINDOW-20261208.md`; do not treat older-source proofs as current.
 **Applies to:** All human + AI agents contributing to AEGIS NIDS Windows
 
+**AI entry point:** Read [`docs/AI-START-HERE.md`](docs/AI-START-HERE.md) before repository work. It points to the current phase ledger, gate state and AI-worktree reconciliation. `docs/PROJECT-COMPLETION-PLAN.md` owns project phase numbering; FOR/FFI/VER/REL are workstream IDs, not an alternate phase sequence.
+
 ---
 
 ## PRIME DIRECTIVE
@@ -303,11 +305,15 @@ python tools/truth.py verify   # TRUTH_VALID, exit 0
 
 ## EXECUTION ORDER
 
-```
-Phase 6: Forensic Integrity          (FOR-001, FOR-002, FOR-003)
-Phase 7: Multi-Language Integration  (FFI-001, FFI-002, FFI-003, FFI-004)
-Phase 8: Testing & Verification      (VER-001, VER-002, VER-003, VER-004)
-Phase 9: Release Engineering         (REL-001, REL-002, REL-003, REL-004)
-```
+The canonical project sequence and exit criteria are in
+[`docs/PROJECT-COMPLETION-PLAN.md`](docs/PROJECT-COMPLETION-PLAN.md): Phase 1
+census → Phase 2 forensic integrity (FOR-001/002/003) → Phase 3 multi-language
+integration (FFI-001/002/003/004) → Phase 4 reliability/security/lifecycle →
+Phase 5 operator surfaces/dashboard → Phase 6 verification (VER-001/002/003/004)
+→ Phase 7 release engineering (REL-001/002/003/004) → Phase 8 final soak.
+Earlier numbering that called FOR/FFI/VER/REL Phases 6/7/8/9 was inconsistent
+and is superseded; the workstream IDs remain valid.
 
-No slice may begin until the previous slice's Completion Gate = PASS.
+No phase may begin until its predecessor's Completion Gate = PASS. Phase 8
+soak is always last. Do not infer PASS from implementation, a branch name, or
+historical evidence.

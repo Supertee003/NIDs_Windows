@@ -1,0 +1,35 @@
+# Phase 1 closeout ledger
+
+**Snapshot:** records HEAD `29e8375fa6abea4186e4d2f5dc96b09b6832702c`; build source `8396bf01c312378a717000d891c989d40b4594ef`.
+**State:** `IN_PROGRESS`; exit gate `OPEN`.
+**Authority:** [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md) § Phase 1. This ledger decomposes that gate; it cannot promote the phase to PASS by itself.
+
+Phase 1 is the census/contract-ownership gate. It must classify every component and edge, including what remains unknown and who/which phase will prove it. Actual Windows qualification belongs to Phase 6. The records below explicitly distinguish map/source visibility from runtime qualification.
+
+## Work already recorded
+
+| Area | Current record | Limit |
+|---|---|---|
+| Components | 15 SYSTEM_MAP components appear in `docs/runtime/COMPONENT_MATRIX.md`; MAP-006 regression pins map coverage | Does not prove runtime reachability on Windows |
+| Cross-component flows | 22 named flows in FLOW_MAP; 12 primary contracts plus supplementary contracts | Declared path is not end-to-end integration proof |
+| Operator surfaces | `docs/OPERATOR-SURFACE-MATRIX.md` maps CLI, native dashboard, web dashboard, Mouth and TypeScript surfaces; 21 Flask routes inventoried | Static census only; Windows/browser security and workflow tests remain unproven |
+| Authority | AUTHORITY_MAP and current matrices classify optional/support components and detection-only authority | Does not establish driver signature/load or host behavior |
+| AI workspaces | [`AI-CONTRIBUTION-RECONCILIATION-20261209.md`](../analysis/current-head/AI-CONTRIBUTION-RECONCILIATION-20261209.md) records branches, worktrees, stash and scratch dispositions | Repository-visible inventory only; external AI sessions/opaque blobs cannot be proven complete |
+| Phase numbering | [`AI-START-HERE.md`](AI-START-HERE.md) establishes the project-plan numbering and maps FOR/FFI/VER/REL IDs | Records-only documentation reconciliation; no phase gate is thereby closed |
+
+## Open census items
+
+| ID | Required work | Acceptance evidence | Later proof owner/phase |
+|---|---|---|---|
+| P1-COMP-01 | Complete per-component startup, readiness, degraded, disconnect, restart and shutdown/failure classification; connect each state transition to the responsible flow/contract and health surface | Source-backed lifecycle/failure table covers all 15 components; each unknown has owner and disposition; map and human matrix agree | Runtime fixes as required in Phases 2–5; Windows lifecycle qualification in Phase 6 |
+| P1-EDGE-02 | Close exact source reachability for WFP/minifilter drivers, ETW helper, native adapters, Bridge, Shield, Brain, Mouth and both dashboard implementations; retain optional/test-only/support-only distinctions | For every declared edge: producer/consumer symbols and files, build artifact, contract, runtime reachability status, failure behavior, and qualification level | Current-source Windows reachability and lifecycle proof in Phase 6 |
+| P1-OPS-03 | Complete security classification for operator entrypoints, control pipe, local dashboard routes and mutations, role/capability checks, browser request protections and error/freshness paths | Route/command/API matrix accounts for every entrypoint and marks authn/authz, mutation, trust boundary and failure behavior; missing runtime controls become tracked gaps | Implementation in Phase 4/5; Windows workflow proof in Phase 6 |
+| P1-BRAIN-04 | Record the versioning/compatibility decision for Brain UDP offer and sensor-pipe return protocol; current contract marks the wire legacy-unversioned/permissive | Accepted versioned contract or accepted limitation with explicit compatibility and malformed-input behavior; producer/consumer ownership is unambiguous | Protocol implementation, if selected, in Phase 3; integration proof in Phase 6 |
+| P1-DASH-05 | Reconcile screen/workflow completeness and data provenance across Flask, native egui and terminal dashboard, including loading/empty/stale/degraded/permission-error states | Every in-scope workflow maps from screen to command/API to runtime source and has an explicit unsupported/unknown disposition | Behavior work in Phase 5; Windows workflow evidence in Phase 6 |
+| P1-DOC-06 | Sweep current-facing docs and handoffs for stale source SHAs, duplicate phase numbering, retired host-effect language and conflicting “done” claims | Current docs point to this page; stale records are clearly historical; stop-line contradictions are closed with current-source verification | Before Phase 1 exit |
+
+## Gate decision
+
+**Do not mark PASS yet.** The existing source/machine census is substantial, but the records explicitly say lifecycle/failure coverage, complete runtime reachability classification, operator security mapping, Brain wire disposition and dashboard workflow coverage remain open. Phase 1 closes only when P1-COMP-01 through P1-DOC-06 are either proven or assigned an explicit accepted limitation with a named downstream owner/phase, and the maps, component matrix, operator matrix and this ledger agree.
+
+For each row, use `NOT_STARTED`, `IN_PROGRESS`, `BLOCKED`, `PASS`, `NOT_PROVEN`, or `ACCEPTED_LIMITATION` and attach its evidence artifact and source hash. The row stays open when evidence is only historical or below the level required by the claim. Do not use a completion percentage.
