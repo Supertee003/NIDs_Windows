@@ -198,8 +198,18 @@ const AEGIS_MSG_GET_STATS: u32 = 2;
 // still allowed ~10 s of boot writes to accumulate; the 2026-11-11 boot
 // proved the ring can fill at >16k records/s. 1 s bounds the backlog to the
 // ring's headroom while costing one cheap port probe per second.
+//
+// DRAIN-CADENCE-001 (2026-12-09): the 50 ms idle wake was itself a ceiling.
+// The reader drains the ring, finds it empty, and sleeps; under steady trickle
+// each pull returns ~10 records, so 20 pulls/s x 10 rows = ~200 rows/s. The
+// 2026-12-09 window measured exactly that: 226 rows/s drained while the 16 MiB
+// ring still filled (~14 min) and then dropped 41,349 records with zero queue
+// or pipeline loss. A 5 ms idle wake raises the ceiling 10x; after 20 empty
+// pulls in a row it backs off to 50 ms, so an idle host still costs nothing.
 const READ_BUF_SIZE: usize = 256 * 1024; // 554 records per pull
-const IDLE_SLEEP_MS: u64 = 50;
+const IDLE_SLEEP_MS: u64 = 5;
+const IDLE_BACKOFF_STREAK: u64 = 20;
+const IDLE_SLEEP_LONG_MS: u64 = 50;
 const CONNECT_RETRY_MS: u64 = 1_000;
 const ERROR_SLEEP_MS: u64 = 1_000;
 const STATS_POLL_EVERY: u64 = 64;
@@ -212,11 +222,22 @@ fn stopRequested() bool {
     return bridge_init.g_shutdown.load(.seq_cst) or runtime_state.g_stop_requested.load(.acquire);
 }
 
-/// Sleep that wakes early (50ms granularity) when shutdown is requested.
+/// Idle wait for `streak` consecutive empty pulls. Short while the ring is
+/// trickling, long once it is really idle. Pure, so a test can pin it.
+pub fn idleSleepMs(streak: u64) u64 {
+    return if (streak >= IDLE_BACKOFF_STREAK) IDLE_SLEEP_LONG_MS else IDLE_SLEEP_MS;
+}
+
+/// Sleep that wakes early (5 ms granularity) when shutdown is requested.
+/// The old 50 ms granularity silently turned every `interruptibleSleep(5)`
+/// into a 50 ms sleep, which is why the idle cadence could not be lowered
+/// without fixing this first.
 fn interruptibleSleep(ms: u64) void {
     var slept: u64 = 0;
-    while (slept < ms and !stopRequested()) : (slept += 50) {
-        std.time.sleep(50 * std.time.ns_per_ms);
+    while (slept < ms and !stopRequested()) {
+        const step: u64 = @min(ms - slept, @as(u64, 5));
+        std.time.sleep(@as(u64, step) * std.time.ns_per_ms);
+        slept += step;
     }
 }
 
@@ -327,6 +348,7 @@ pub fn minifilterReaderLoop() void {
 
         var ring: [READ_BUF_SIZE]u8 align(8) = undefined;
         var pulls: u64 = 0;
+        var idle_streak: u64 = 0;
         while (!stopRequested()) {
             var cmd: u32 = AEGIS_MSG_READ_EVENTS;
             var out_len: u32 = 0;
@@ -341,8 +363,13 @@ pub fn minifilterReaderLoop() void {
             runtime_state.g_minifilter_last_bytes.store(out_len, .monotonic);
 
             if (out_len == 0) {
-                interruptibleSleep(IDLE_SLEEP_MS);
+                // DRAIN-CADENCE-001: a fixed 50 ms idle wake capped the drain
+                // at 20 pulls/s. Wait 5 ms while data is still arriving, and
+                // back off to 50 ms only after 20 empty pulls in a row.
+                idle_streak += 1;
+                interruptibleSleep(idleSleepMs(idle_streak));
             } else {
+                idle_streak = 0;
                 var off: usize = 0;
                 probe.beginBatch();
                 probe_pid.beginBatch();
@@ -431,6 +458,14 @@ pub fn minifilterReaderLoop() void {
 }
 
 // ====== Tests (hermetic; no driver, no host effects) ======
+
+test "idle cadence stays short until the ring is really idle" {
+    try std.testing.expectEqual(@as(u64, 5), idleSleepMs(1));
+    try std.testing.expectEqual(@as(u64, 5), idleSleepMs(IDLE_BACKOFF_STREAK - 1));
+    try std.testing.expectEqual(@as(u64, 50), idleSleepMs(IDLE_BACKOFF_STREAK));
+    try std.testing.expectEqual(@as(u64, 50), idleSleepMs(1_000));
+    try std.testing.expect(IDLE_SLEEP_MS < IDLE_SLEEP_LONG_MS);
+}
 
 test "MINIFILTER_PORT is the single-backslash canonical name" {
     try std.testing.expectEqual(@as(u16, 0x5C), MINIFILTER_PORT[0]);
