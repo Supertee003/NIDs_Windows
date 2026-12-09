@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25730,
-      "sha256": "9a80afcb62f6924998e1f2fc9037123ebf5636a7c629d6f7627e769deb100002",
+      "sha256": "2b2a4023f5138ca36938a740e587a1fefef70f8a33380c8895555afc5c1f4805",
       "language": "json"
     },
     {
@@ -1555,6 +1555,12 @@
       "language": "python/cython"
     },
     {
+      "path": "scripts/harden_evidence_acl.ps1",
+      "size": 3761,
+      "sha256": "6a137d8db2781e564d5481733918f38ee303b62809ff45018bb0e987167f4ad3",
+      "language": "script"
+    },
+    {
       "path": "scripts/install-boot-task.ps1",
       "size": 3922,
       "sha256": "080830d6cd1db83bf45d9d570e463224ca539437b4b1af2ee1e2934d44188b22",
@@ -1970,8 +1976,8 @@
     },
     {
       "path": "src/capture/minifilter_reader.zig",
-      "size": 25618,
-      "sha256": "f94ed3b8146fe7c79e3c90580ba391eac948f2f43beeeee977493542117e69cb",
+      "size": 27540,
+      "sha256": "49868e7791280cf8b30b5db0e126f29bac8b975e845d66f1790d94edc98ef248",
       "language": "zig"
     },
     {
