@@ -14193,6 +14193,23 @@
       "limitations": "A lock file is not a hash-pinned index; hashes need a download step the host does not perform here.",
       "artifact_status": "missing",
       "artifact_status_basis": "requirements.lock is tracked in the repository; this pointer names the file without a committed path prefix, so it is recorded as missing rather than rising a false claim."
+    },
+    {
+      "id": "DRAIN-CADENCE-001-E5-20261209",
+      "head_sha": "b3a08d0",
+      "timestamp": "2026-12-09",
+      "level": "E5",
+      "flow_id": "FLOW_MAP host telemetry (minifilter ring -> pipeline ingress)",
+      "component": "src/capture/minifilter_reader.zig; D:\\AEGIS\\logs ACL",
+      "title": "Minifilter drain cadence fixed and the evidence directory made read-only for users",
+      "description": "The reader slept a fixed 50 ms after every empty pull, so the drain was capped at about 200 rows/s and both the 4 MiB and 16 MiB ring overflowed (4,870 and 41,349 drops). It now waits 5 ms while data is arriving and 50 ms only after 20 empty pulls, and interruptibleSleep honours a 5 ms request instead of rounding up to 50 ms. On this host a 5,000-file churn produced 5,500 rows with zero ring, pipeline and queue loss, and the b3a08d0 bundle is installed (aegis_nids.exe 952E7285...). Separately the D:\\AEGIS\\logs ACL granted Authenticated Users Modify; scripts/harden_evidence_acl.ps1 removed that grant and left SYSTEM/Administrators full control with Users read-only, then verified no writer ACE remained. scripts/arm-soak-20261209b.ps1 replaces the failed window's monitor so one task owns one window.",
+      "evidence_artifact": "admin-evidence/deploy-bundle-20261209-173609/deploy.json; admin-evidence/acl-hardening/; analysis/current-head/SOAK-WINDOW-20261209B.md; analysis/current-head/PATCH-DRAIN-CADENCE-001-20261209.md",
+      "files_verified": "src/capture/minifilter_reader.zig; scripts/harden_evidence_acl.ps1; scripts/arm-soak-20261209b.ps1",
+      "commands": "zig build; zig build test; scripts/deploy_runtime_bundle.ps1 -Stage ... -SourceCommit b3a08d0; scripts/harden_evidence_acl.ps1; scripts/arm-soak-20261209b.ps1",
+      "result": "PASS (build, unit suite, install, 5,500-row drain with zero loss, ACL hardened) with the 24 h window IN_PROGRESS",
+      "limitations": "No 24 h endurance proof yet; the window armed at 2026-12-09T17:41:08 must close on its own evidence.",
+      "artifact_status": "missing",
+      "artifact_status_basis": "admin-evidence/ is gitignored and exists on the host only; the in-repo records are the two analysis pages named above."
     }
   ],
   "known_gaps": [
@@ -20868,13 +20885,13 @@
     "E2_count": 218,
     "E3_count": 22,
     "E4_count": 7,
-    "E5_count": 131,
+    "E5_count": 132,
     "E6_count": 2,
     "E7_count": 5,
-    "E5_with_artifact_count": 81,
+    "E5_with_artifact_count": 82,
     "E5_with_resolvable_artifact_count": 48,
-    "E5_with_unresolvable_artifact_count": 33,
-    "unresolvable_artifact_pointer_count": 53,
+    "E5_with_unresolvable_artifact_count": 34,
+    "unresolvable_artifact_pointer_count": 54,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "0b4e784",
+  "commit": "164fe84",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -24,11 +24,13 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "soak_24h"
+      "soak_24h",
+      "evidence_debt"
     ],
     "waived": [],
     "unwaived": [
-      "soak_24h"
+      "soak_24h",
+      "evidence_debt"
     ],
     "owners": [
       "time"
@@ -38,7 +40,7 @@
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID â€” artifacts carry build source 0954086 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID â€” artifacts carry build source b3a08d0 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -50,7 +52,7 @@
         "id": "release_signature",
         "ok": true,
         "owner": "owner",
-        "detail": "release\\T20-final\\1d7c2bd\\signatures.json cryptographically signs SHA256SUMS (8B96B271F4889402...) with a ed25519 key; commit 1d7c2bd contains runtime 0954086"
+        "detail": "release\\T20-final\\164fe84\\signatures.json cryptographically signs SHA256SUMS (0D7B128C3BA64F4A...) with a ed25519 key; commit 164fe84 contains runtime b3a08d0"
       },
       {
         "id": "clean_host_e5",
@@ -62,13 +64,13 @@
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261209\\soak-20261209.json is IN_PROGRESS at 0.34/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
+        "detail": "admin-evidence\\e5-soak-20261209b\\soak-start.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
       },
       {
         "id": "evidence_debt",
-        "ok": true,
+        "ok": false,
         "owner": "none",
-        "detail": "unnamed product files 0 <= baseline 0"
+        "detail": "unnamed product files grew 0 -> 2"
       }
     ]
   },
