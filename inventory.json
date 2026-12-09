@@ -1,14 +1,14 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T09:43:30.247258+00:00",
+  "generated_at": "2026-12-09T10:33:42.550256+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 5191,
+  "total_files": 5194,
   "by_class": {
-    "canonical-docs": 788,
+    "canonical-docs": 790,
     "canonical-build": 522,
     "unclassified": 36,
-    "canonical-source": 3136,
+    "canonical-source": 3137,
     "canonical-test": 579,
     "canonical-config": 96,
     "legacy": 34
@@ -1479,6 +1479,12 @@
       "size": 2973
     },
     {
+      "path": "analysis/current-head/PATCH-DRAIN-CADENCE-001-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2038
+    },
+    {
       "path": "analysis/current-head/PATCH-ETW-ABI-001-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -2533,6 +2539,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3464
+    },
+    {
+      "path": "analysis/current-head/SOAK-FAIL-20261209-DRAIN-DEFICIT.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2727
     },
     {
       "path": "analysis/current-head/SOAK-GATE-002-20261110.md",
@@ -3660,7 +3672,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 147848
+      "size": 148049
     },
     {
       "path": "build_truth.json",
@@ -4578,7 +4590,7 @@
       "path": "docs/gates/PHASE-GATES-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 10299
+      "size": 10882
     },
     {
       "path": "docs/gates/PRODUCTION_READINESS.md",
@@ -26499,6 +26511,12 @@
       "size": 6483
     },
     {
+      "path": "scripts/harden_evidence_acl.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 3761
+    },
+    {
       "path": "scripts/install-boot-task.ps1",
       "class": "canonical-source",
       "role": "source",
@@ -27102,7 +27120,7 @@
       "path": "src/capture/minifilter_reader.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 25618
+      "size": 27540
     },
     {
       "path": "src/capture/nose_contract.zig",
@@ -29598,7 +29616,7 @@
       "path": "tests/release/test_vr_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 7931
+      "size": 8470
     },
     {
       "path": "tests/reliability/test_t15_reliability_config.py",
@@ -31161,5 +31179,5 @@
       "size": 624
     }
   ],
-  "source_commit": "0954086"
+  "source_commit": "b3a08d0"
 }

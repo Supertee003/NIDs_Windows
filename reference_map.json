@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T09:43:30.255545+00:00",
+  "generated_at": "2026-12-09T10:33:42.556795+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 5191,
+  "total_files": 5194,
   "by_role": {
-    "documentation": 773,
+    "documentation": 775,
     "build-config": 511,
     "other": 36,
     "lockfile": 6,
     "rust-build": 4,
-    "source": 2831,
+    "source": 2832,
     "architecture-decision": 13,
     "test-artifact": 579,
     "config-data": 96,
@@ -1309,6 +1309,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-DRAIN-CADENCE-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-ETW-ABI-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -2010,6 +2014,10 @@
       "role": "documentation"
     },
     "analysis/current-head/SOAK-FAIL-20261208-HOST-SLEEP.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/SOAK-FAIL-20261209-DRAIN-DEFICIT.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -17989,6 +17997,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "scripts/harden_evidence_acl.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "scripts/install-boot-task.ps1": {
       "class": "canonical-source",
       "role": "source"
@@ -21098,5 +21110,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "0954086"
+  "source_commit": "b3a08d0"
 }
