@@ -45,4 +45,12 @@ The native and web dashboards are presentation clients whose screen-to-command/A
 
 ## Not current runtime components
 
+## Retired components (kept visible so nobody re-launches them)
+
+| Component | Plane / tier | Role and runtime edge | Entrypoint / artifact | Build or launch | Contract / qualification |
+|---|---|---|---|---|---|
+| `notifier` | — | RETIRED (EVT-152): email/webhook herald. No managed runner, no service, no manifest entry; the script refuses to be started as one. Kept in the tree only so the decision stays explicit and a future revival must bring secrets plus lab proof | `scripts/aegis_notifier.py` | Do not launch; see the script header | RETIRED (EVT-152); pinned by `tests/tools/test_notifier_retired.py` |
+
+No external alert delivery is wired in this build: alerts and incidents are persisted and shown to the operator (CLI, console, Mouth log projection) and are never pushed to a third-party mail or webhook transport.
+
 Historical supervisor tables referred to mandatory Bridge, Brain IPS, notifier, standalone metrics, old core health pipes, and driver-backed block actions. Those statements do not describe this build. Use the machine maps and current completion plan for present behavior; retain old reports only as historical evidence tied to their recorded source commit.

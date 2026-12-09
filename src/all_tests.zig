@@ -11,6 +11,9 @@ comptime {
     _ = @import("tests/core/diagnostics.zig");
     // Service-cwd bundle resolution: the installed layout must win over cwd.
     _ = @import("core/runtime_paths.zig");
+    // OPS-RUNTIME-ID: the runtime identity that stamps every audit/receipt row.
+    // Its unit tests had no execution edge and were dying silently.
+    _ = @import("core/runtime_identity.zig");
     // ROOT-CAUSE-SOAK-FAIL-C01E809-20261130: the daemon's own log paths and the
     // FIM self-write predicate must run in the canonical suite.
     _ = @import("core/log_paths.zig");

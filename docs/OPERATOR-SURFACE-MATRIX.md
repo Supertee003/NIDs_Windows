@@ -43,3 +43,44 @@ All 20 registered route handlers in `tools/aegisctl/web_dashboard/app.py` at sou
 ## Census limits and open proof
 
 This matrix maps the implemented entrypoints and command edges visible in source. It does not assert that every UI state has been exercised on Windows, that optional DLLs load on the target host, or that the dashboard workflow is qualified. Census gaps are tracked in [`PHASE-1-CLOSEOUT.md`](PHASE-1-CLOSEOUT.md); Windows runtime and workflow qualification belongs to Phase 6 and remains NOT_PROVEN. The dashboard must describe detection/evidence state as such; any historical “block” wording is not evidence of a production host effect.
+
+## Screen-to-workflow disposition (Phase 1 census)
+
+The table records current source capability, not a promise that every optional surface will implement every workflow. `Not present` is an explicit census disposition; Phase 5 decides and implements the in-scope operator experience. Native UI paths refer to `aegis_dashboard/src/main.rs`; web paths refer to the route census above. CLI commands use `tools/aegisctl.py` unless stated otherwise.
+
+| Workflow | CLI / terminal dashboard | Native dashboard | Flask web console | Mouth | TypeScript policy authoring |
+|---|---|---|---|---|---|
+| Install, upgrade, rollback, uninstall | No install/upgrade workflow in CLI; `start`, `stop`, `restart` are runtime/service controls only | Not present | Not present | Not present | Not present |
+| Preflight and readiness | `readiness`, `diagnose`, `status`; report is a point-in-time check, not install qualification | Snapshot projects runtime/worker readiness; no install actions | `/api/snapshot`, `/api/status`, `/health/check`; liveness is not daemon readiness | `system.health` read-only query; failed query is `UNREACHABLE` | Not present |
+| Component status | `components`, `status` | Snapshot projects component and worker states; unknown fields remain unknown | `/api/components`, `/api/snapshot` | Core health only; no per-component view | Not present |
+| Capture/source selection | `sensor list`, authorized `sensor bind` | Adapter list/bind control through CLI; request/result message | `/api/sensor`, POST `/api/sensor/bind`; elevated POST candidate #65 | Not present | Not present |
+| Rules and policy | `rules list/show/validate/reload/mutations`; `policy list/show/verify/validate/reload` within detection-only scope | Shows loaded-rule count/rule summary; no source-mapped policy authoring or mutation action | `/rules`, `/api/snapshot`, rule mutation/reload and policy reload routes; elevated POST candidate #65 | Not present | Draft/compile/simulate/export offline; export is not proof of active runtime policy |
+| Alerts and incidents | `alerts`, `events`, `incidents list/top/show`; terminal dashboard is a projection | Latest evidence feed and aggregate counters; not a full incident-management workflow | Snapshot, `/api/incidents`, `/stream`; no separate incident mutation | Bounded log-derived alert/DEFCON presentation, explicitly diagnostic fallback | Not present |
+| Forensic search, verify, export | `forensic search/show/verify/export`, `forensics list/verify/replay` | Snapshot exposes forensic integrity status and latest evidence only; search/export not present | `/api/evidence` bounded tail and `/api/integrity`; search/export actions not present | Not present | Not present |
+| Configuration validation | `rules validate`, `policy validate/verify`; no general installer/configuration wizard | Not present | No general configuration validation route | Not present | Policy-specific typecheck/compile/simulate only |
+| Logs and troubleshooting | `diagnose`, `queue`, `metrics`, `bridge`, `brain`, `readiness`; no general log-tail command | Separate bounded runtime-log tail plus snapshot; feed failure is surfaced separately | Health endpoints and event stream; no general log-tail endpoint | Tails runtime log with a source label; fallback is not daemon truth | Not present |
+
+## State, freshness, and error disposition
+
+- CLI and Flask results are request-time point-in-time responses unless a route explicitly projects a bounded/cache-backed view. Callers must preserve unavailable/error as unknown or degraded, never as healthy.
+- Native dashboard polls its control snapshot at up to 30-second intervals, refreshes sensor state separately, and tails the log independently. Its source includes placeholders/default structs; the UI census does not prove a user can distinguish every loading, stale, permission-denied, or empty state. Phase 5 owns those UX decisions; Phase 6 owns Windows workflow evidence.
+- Mouth labels daemon health versus log-derived fallback and reports an unreachable dependency on failed query. It is not a replacement for component status, forensic search, or control.
+- The Flask page exposes route APIs. Browser security remains NOT_PROVEN under #65; advertised role/capability metadata is not browser authentication.
+- TypeScript authoring remains an offline authoring/simulation surface. It does not show or mutate the active runtime policy.
+- Keyboard/accessibility review and end-to-end workflow behavior have not been proven. They are Phase 5/6 work, not implied by this source census.
+
+## Request protection (`CSRF-ORIGIN-001`, issue #65)
+
+- Every state-changing Flask route now passes a `before_request` guard: it must carry `X-Aegis-Console: 1`, must not present a foreign `Origin`, must not present `Sec-Fetch-Site` other than `same-origin`/`none`, and must send `application/json` when it carries a body. The four console mutation calls send the marker.
+- Proven at request level: a POST without the marker returns 403 `console_header_required`; with it the request reaches the daemon, which applies its own role check.
+- The marker is a cross-site defence, not an authentication factor. No browser was driven and no cross-origin exploit was demonstrated, so the browser workflow proof stays with Phase 6.
+
+## Windows verification gaps
+
+Every row above is a source census of the current tree at build source `8396bf0`. None of it is Windows proof:
+
+- Flask routes were exercised only through the Flask test client and loopback HTTP; no browser, no elevated browser session and no accessibility run.
+- The native egui dashboard was not built or driven on Windows for this census; its state handling is read from source only.
+- Mouth, Bridge and the native adapters were not launched or observed for this census; their live lifecycle belongs to Phase 6.
+- `aegisctl` commands were catalogued from source; only the ones cited in other evidence records were executed on this host.
+- Windows qualification for every row remains NOT_PROVEN and is owned by Phase 6. Nothing in this matrix closes a phase gate.

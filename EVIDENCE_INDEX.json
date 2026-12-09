@@ -13673,7 +13673,8 @@
         "brain/cython/bridge_ipc.pyx",
         "tests/contracts/bridge_event_v2.bin",
         "tests/brain/test_bridge_ipc.py",
-        "tests/security/test_map006_runtime_truth.py"
+        "tests/security/test_map006_runtime_truth.py",
+        "shared/protocol/bridge_event_v2.md"
       ],
       "notes": "E2 cross-language unit/source proof only; current-head Windows loading and E5 remain NOT_PROVEN. Cython setup compiled bridge_ipc but final in-place build failed copying an unrelated locked cython_regex_scan extension; focused bridge tests passed after."
     },
@@ -14081,6 +14082,28 @@
         "CONTRACT-13 is an observed unfrozen contract and expressly records the open CSRF limitation.",
         "Does not claim Phase 1 completion or release readiness."
       ]
+    },
+    {
+      "id": "CSRF-ORIGIN-001-E4-20261209",
+      "head_sha": "8396bf0",
+      "timestamp": "2026-12-09",
+      "level": "E4",
+      "flow_id": "DASHBOARD-WEB-001, CONTROL-001, OPS-AUTHORITY",
+      "component": "tools/aegisctl/web_dashboard/app.py -> tests/tools/test_web_dashboard.py",
+      "title": "Loopback console mutations now require a console marker, a same-origin request and a JSON body",
+      "description": "Issue #65 stop-line finding: the four state-changing routes (/api/policy/reload, /api/rules/reload, /api/rules/mutate, /api/sensor/bind) accepted any POST that reached 127.0.0.1:5000, so a hostile page open in the same browser could drive an elevated console session. A before_request guard now refuses every non-safe method unless it carries the X-Aegis-Console: 1 marker, rejects a foreign Origin and a Sec-Fetch-Site other than same-origin/none, and requires application/json when a body is present. The console's own mutation calls send the marker. Proven live on this host: POST /api/sensor/bind without the header returns 403 console_header_required, with the header the request reaches the daemon, which then returns its own AUTH_DENIED for the non-elevated console. Focused pytest: 48 passed.",
+      "evidence_artifact": "tests/tools/test_web_dashboard.py",
+      "files_verified": [
+        "tools/aegisctl/web_dashboard/app.py",
+        "tests/tools/test_web_dashboard.py",
+        "docs/PHASE-1-CLOSEOUT.md"
+      ],
+      "commands": [
+        "python -m pytest tests/tools/test_web_dashboard.py -q  # 48 passed",
+        "curl -X POST 127.0.0.1:5000/api/sensor/bind  # 403 console_header_required"
+      ],
+      "result": "PASS",
+      "limitations": "E4, not E5: the guard is proven by request-level tests and live HTTP calls, not by a browser. No cross-origin exploit was demonstrated, and no real browser workflow was driven, so issue #65 stays open for Phase 6 browser proof. The marker is a defence against cross-site requests, not an authentication factor: an attacker who can already execute script in the console origin is out of scope."
     }
   ],
   "known_gaps": [
@@ -20755,7 +20778,7 @@
     "E1_count": 66,
     "E2_count": 216,
     "E3_count": 21,
-    "E4_count": 6,
+    "E4_count": 7,
     "E5_count": 130,
     "E6_count": 2,
     "E7_count": 5,

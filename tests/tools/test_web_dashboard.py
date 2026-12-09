@@ -535,15 +535,78 @@ def test_session_reports_the_console_own_privilege():
         assert refusal["cli"] == "aegisctl rules reload"
 
 
+# CSRF-ORIGIN-001: the console marks its own state-changing requests.
+CONSOLE = {"X-Aegis-Console": "1"}
+
+
+def test_state_changing_requests_need_the_console_header():
+    """A page that reaches loopback cannot mutate without the console marker."""
+    client = app_module.app.test_client()
+    for path, payload in (
+        ("/api/policy/reload", None),
+        ("/api/rules/reload", None),
+        ("/api/rules/mutate", {"op": "delete", "id": "R0056", "confirm": True}),
+        ("/api/sensor/bind", {"iface": "auto"}),
+    ):
+        response = client.post(path, json=payload) if payload is not None else client.post(path)
+        assert response.status_code == 403, path
+        body = response.get_json()
+        assert body["error"] == "console_header_required", path
+        assert body["ok"] is False
+
+
+def test_state_changing_requests_reject_a_foreign_origin():
+    client = app_module.app.test_client()
+    response = client.post(
+        "/api/policy/reload",
+        headers={**CONSOLE, "Origin": "http://evil.example"},
+    )
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "cross_origin_rejected"
+    # A same-origin Origin is accepted and reaches the ordinary admin gate.
+    ok = client.post(
+        "/api/policy/reload",
+        headers={**CONSOLE, "Origin": "http://localhost"},
+    )
+    assert ok.get_json()["error"] != "cross_origin_rejected"
+
+
+def test_state_changing_requests_reject_cross_site_fetch_metadata():
+    client = app_module.app.test_client()
+    response = client.post(
+        "/api/policy/reload",
+        headers={**CONSOLE, "Sec-Fetch-Site": "cross-site"},
+    )
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "cross_site_rejected"
+
+
+def test_state_changing_requests_require_a_json_body():
+    """A form post cannot reach a mutation even with the header forged."""
+    client = app_module.app.test_client()
+    response = client.post(
+        "/api/rules/mutate",
+        data="op=delete",
+        headers={**CONSOLE, "Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 403
+    assert response.get_json()["error"] == "strict_json_required"
+
+
+def test_reads_are_not_gated_by_the_mutation_guard():
+    client = app_module.app.test_client()
+    assert client.get("/api/session").status_code == 200
+
+
 def test_rules_mutation_requires_confirmation():
     client = app_module.app.test_client()
-    body = client.post("/api/rules/mutate", json={"op": "update", "id": "R0056", "rule": {"name": "x"}}).get_json()
+    body = client.post("/api/rules/mutate", json={"op": "update", "id": "R0056", "rule": {"name": "x"}}, headers=CONSOLE).get_json()
     assert body["error"] == "confirmation_required"
 
 
 def test_rules_mutation_requires_an_id():
     client = app_module.app.test_client()
-    body = client.post("/api/rules/mutate", json={"op": "delete", "confirm": True}).get_json()
+    body = client.post("/api/rules/mutate", json={"op": "delete", "confirm": True}, headers=CONSOLE).get_json()
     assert body["error"] == "missing_id"
 
 
@@ -553,6 +616,7 @@ def test_rules_mutation_refuses_without_elevation(monkeypatch):
     body = client.post(
         "/api/rules/mutate",
         json={"op": "delete", "id": "R0056", "confirm": True},
+        headers=CONSOLE,
     ).get_json()
     assert body["error"] == "elevation_required"
     assert body["cli"].startswith("aegisctl rules delete")
@@ -571,6 +635,7 @@ def test_rules_mutation_delegates_to_the_cli(monkeypatch):
     client = app_module.app.test_client()
     response = client.post(
         "/api/rules/mutate",
+        headers=CONSOLE,
         json={
             "op": "add",
             "id": "R9001",
@@ -717,10 +782,10 @@ def test_policy_reload_is_admin_gated(monkeypatch):
     monkeypatch.setattr(app_module, "_run_cli", fake_run)
     client = app_module.app.test_client()
     monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: False)
-    denied = client.post("/api/policy/reload")
+    denied = client.post("/api/policy/reload", headers=CONSOLE)
     assert denied.status_code == 403
     assert calls == []
     monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: True)
-    allowed = client.post("/api/policy/reload")
+    allowed = client.post("/api/policy/reload", headers=CONSOLE)
     assert allowed.status_code == 200
     assert calls == [["policy", "reload"]]

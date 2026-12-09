@@ -57,6 +57,71 @@ from ..contracts import (
 )
 
 app = Flask(__name__)
+
+# CSRF-ORIGIN-001 (issue #65): every state-changing request must prove it came
+# from this console, not from another page the operator happens to have open.
+# The console binds to loopback, so a hostile page can reach it; the browser
+# will not attach the custom header below to a cross-origin request without a
+# preflight the console never approves, and the Origin / Sec-Fetch-Site checks
+# reject a replay that already carries the header.
+CONSOLE_HEADER = "X-Aegis-Console"
+CONSOLE_HEADER_VALUE = "1"
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+def _host_only(value: str) -> str:
+    """Host[:port] of a URL or bare host, lower-cased."""
+    text = str(value or "").strip()
+    if not text:
+        return ""
+    if "://" in text:
+        text = text.split("://", 1)[1]
+    text = text.lstrip("/")
+    return text.split("/", 1)[0].lower()
+
+
+def _mutation_refusal() -> dict[str, Any] | None:
+    """Refuse a state-changing request that the console did not send."""
+    if request.headers.get(CONSOLE_HEADER) != CONSOLE_HEADER_VALUE:
+        return {
+            "ok": False,
+            "error": "console_header_required",
+            "message": (
+                f"state-changing console requests must carry {CONSOLE_HEADER}: "
+                f"{CONSOLE_HEADER_VALUE}; use the dashboard UI or aegisctl"
+            ),
+        }
+    origin = request.headers.get("Origin")
+    if origin and _host_only(origin) != _host_only(request.host):
+        return {
+            "ok": False,
+            "error": "cross_origin_rejected",
+            "message": f"Origin {origin!r} is not this console ({request.host})",
+        }
+    site = (request.headers.get("Sec-Fetch-Site") or "").strip().lower()
+    if site and site not in {"same-origin", "none"}:
+        return {
+            "ok": False,
+            "error": "cross_site_rejected",
+            "message": f"Sec-Fetch-Site {site!r} is not same-origin",
+        }
+    if request.content_length and not (request.content_type or "").split(";")[0].strip().lower() == "application/json":
+        return {
+            "ok": False,
+            "error": "strict_json_required",
+            "message": "state-changing console requests must send application/json",
+        }
+    return None
+
+
+@app.before_request
+def _guard_state_changing_requests():
+    if request.method in SAFE_METHODS:
+        return None
+    refusal = _mutation_refusal()
+    if refusal is None:
+        return None
+    return jsonify(refusal), 403
 app.config["JSON_SORT_KEYS"] = False
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -1137,7 +1202,7 @@ async function ruleMutation(op){
   note.textContent=op+' '+id+'…';
   let res;
   try{
-    const r=await fetch('/api/rules/mutate',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await fetch('/api/rules/mutate',{method:'POST',headers:{'Content-Type':'application/json','X-Aegis-Console':'1'},
       body:JSON.stringify({op,id,rule,confirm:true})});
     res=await r.json();
   }catch(e){note.textContent='request failed: '+e;return}
@@ -1304,7 +1369,7 @@ async function reloadPolicies(){
   const btn=$('policyReload');if(!btn||btn.disabled)return;
   btn.disabled=true;btn.textContent='Reloading…';
   try{
-    const r=await fetch('/api/policy/reload',{method:'POST'});
+    const r=await fetch('/api/policy/reload',{method:'POST',headers:{'X-Aegis-Console':'1'}});
     const body=await r.json().catch(()=>({}));
     evidenceDoc=null;await refreshEvidence();
     $('policyReloadNote').textContent=r.ok?'Policy set reloaded — verdicts re-read'
@@ -1532,7 +1597,7 @@ function renderSensor(){
 async function bindSensor(iface){
   const note=$('sensorNote');note.textContent='requesting '+iface+'…';
   try{
-    const r=await fetch('/api/sensor/bind',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({iface})});
+    const r=await fetch('/api/sensor/bind',{method:'POST',headers:{'Content-Type':'application/json','X-Aegis-Console':'1'},body:JSON.stringify({iface})});
     const doc=await r.json();
     const res=doc.result||{};
     note.textContent=r.ok?('accepted: '+(res.accepted||iface)):('refused: '+(res.error||JSON.stringify(res)));
@@ -1547,7 +1612,7 @@ $('ruleDelete').addEventListener('click',()=>ruleMutation('delete'));
 $('ruleReload').addEventListener('click',async()=>{
   const note=$('ruleNote');note.textContent='reloading rules…';
   try{
-    const r=await fetch('/api/rules/reload',{method:'POST'});
+    const r=await fetch('/api/rules/reload',{method:'POST',headers:{'X-Aegis-Console':'1'}});
     const doc=await r.json();
     const res=doc.result||{};
     note.textContent=r.ok?('reload OK (exit '+res.exit+') · '+(res.stdout||'').slice(0,180).replace(/\\s+/g,' ')):('reload refused: '+(doc.message||res.stderr||doc.error||''));
