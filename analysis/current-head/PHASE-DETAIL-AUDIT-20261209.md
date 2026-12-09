@@ -68,7 +68,7 @@ Phase 4 is PASS for the source-level invariants it does test; it cannot be
 |---|---|---|
 | Routes, roles, CSRF guard, CLI projections | `tests/tools` + `tests/runtime/test_aegisctl.py` + `test_operator_contracts.py`, 110 tests | None |
 | CLI and dashboards agree on canonical status | same suites compare against the canonical health projection | None |
-| Workflow demonstrable end-to-end | — | **No screen was viewed; #65 CSRF candidate open on elevated Flask routes** |
+| Workflow demonstrable end-to-end | `_mutation_refusal()` enforces the console header, same-origin `Origin`, non-cross-site `Sec-Fetch-Site` and strict JSON; `tests/tools/test_web_dashboard.py:578-593` pins all three refusals | **No screen was viewed.** #65 is open for the browser proof only - the source guard exists and is tested (an earlier note in this file said the guard was a candidate; that was wrong) |
 
 ## Phase 6 — verification and Windows qualification
 

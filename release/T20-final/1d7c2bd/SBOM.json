@@ -1,8 +1,8 @@
 {
-  "commit": "e19456e",
-  "generated": "2026-12-09T09:11:34.961711+00:00",
+  "commit": "1d7c2bd",
+  "generated": "2026-12-09T09:24:46.335264+00:00",
   "source_commit": "0954086",
-  "artifacts": 709,
+  "artifacts": 711,
   "artifact_paths": [
     ".github/workflows/ci.yml",
     ".github/workflows/host-regression.yml",
@@ -175,6 +175,7 @@
     "scripts/aegis_unblock.py",
     "scripts/analyze_existing.py",
     "scripts/analyze_vectors.py",
+    "scripts/arm-soak-20261209.ps1",
     "scripts/attack_demo.py",
     "scripts/boot-sequence.ps1",
     "scripts/build_all.bat",
@@ -245,6 +246,7 @@
     "scripts/project2_runtime_gate.ps1",
     "scripts/rb021_current_source_preflight.ps1",
     "scripts/read_vectors.py",
+    "scripts/redeploy-20261209.ps1",
     "scripts/release_package.ps1",
     "scripts/reload_rules_control.ps1",
     "scripts/run_22rules_kit.py",

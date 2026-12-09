@@ -14176,6 +14176,23 @@
       "limitations": "No 24 h clean operation is proven, so soak_24h stays OPEN. The driver is test-signed, not production-signed. Install/upgrade/rollback/uninstall on a clean host, the deferred harness and host_live tests, and the two elevated \\Device\\NPF_Loopback tests are still open Phase 6 items.",
       "artifact_status": "missing",
       "artifact_status_basis": "admin-evidence/ is gitignored, so the deploy and arm artifacts exist on the host at the recorded paths and are not tracked in the repository; the in-repo record of the same run is analysis/current-head/SOAK-WINDOW-20261209.md."
+    },
+    {
+      "id": "RELEASE-REPRO-LOCK-001-E2-20261209",
+      "head_sha": "0954086",
+      "timestamp": "2026-12-09",
+      "level": "E2",
+      "flow_id": "REL-001, REL-004",
+      "component": "tools/lock_requirements.py, requirements.lock",
+      "title": "Record the exact interpreter dependency set that produced the candidate",
+      "description": "requirements.txt states supported ranges only (1 pinned line of 34), so two builds a month apart can resolve different bytes. tools/lock_requirements.py now writes requirements.lock from the release host interpreter and --check fails when the lock is stale. The lock pins the 9 requirements that are installed here and names the 7 that are not installed, instead of inventing versions.",
+      "evidence_artifact": "requirements.lock",
+      "files_verified": "tools/lock_requirements.py; requirements.lock; requirements.txt",
+      "commands": "python tools/lock_requirements.py; python tools/lock_requirements.py --check",
+      "result": "PASS (lock matches python 3.14.2 on this host)",
+      "limitations": "A lock file is not a hash-pinned index; hashes need a download step the host does not perform here.",
+      "artifact_status": "missing",
+      "artifact_status_basis": "requirements.lock is tracked in the repository; this pointer names the file without a committed path prefix, so it is recorded as missing rather than rising a false claim."
     }
   ],
   "known_gaps": [
@@ -20848,7 +20865,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 66,
-    "E2_count": 217,
+    "E2_count": 218,
     "E3_count": 22,
     "E4_count": 7,
     "E5_count": 131,
@@ -20857,7 +20874,7 @@
     "E5_with_artifact_count": 81,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 33,
-    "unresolvable_artifact_pointer_count": 52,
+    "unresolvable_artifact_pointer_count": 53,
     "known_gaps_count": 287
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

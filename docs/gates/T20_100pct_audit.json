@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "d672261",
+  "commit": "1d7c2bd",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -50,7 +50,7 @@
         "id": "release_signature",
         "ok": true,
         "owner": "owner",
-        "detail": "release\\T20-final\\e19456e\\signatures.json cryptographically signs SHA256SUMS (A177B0AA15F28E9E...) with a ed25519 key; commit e19456e contains runtime 0954086"
+        "detail": "release\\T20-final\\1d7c2bd\\signatures.json cryptographically signs SHA256SUMS (8B96B271F4889402...) with a ed25519 key; commit 1d7c2bd contains runtime 0954086"
       },
       {
         "id": "clean_host_e5",

@@ -11,8 +11,7 @@
 param(
     [switch]$EnableTestSigning,
     [string]$SysPath = "",
-    [string]$CertSubject = "CN=AEGIS NIDS Test Signing",
-    [string]$PfxPassword = "aegis-test-2026"
+    [string]$CertSubject = "CN=AEGIS NIDS Test Signing"
 )
 
 $ErrorActionPreference = 'Stop'
@@ -94,16 +93,16 @@ if ($cert) {
     Info "Certificate thumbprint: $($cert.Thumbprint)"
 }
 
-# Export PFX (signtool consumes files, not stores, most reliably).
-$pfxPath = Join-Path $env:TEMP "aegis_test_signing.pfx"
-$pwdSec = ConvertTo-SecureString -String $PfxPassword -Force -AsPlainText
-Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pwdSec | Out-Null
-Info "PFX exported: $pfxPath"
+# SIGN-NO-PFX-001: sign from the store by thumbprint. The old path exported a
+# PFX to %TEMP% and passed a password (with a committed default) on the
+# command line, where every process on the host can read it.
+$storeArgs = @("sign", "/fd", "SHA256", "/sha1", $cert.Thumbprint, "/v")
+if ("$($cert.PSParentPath)" -like "*LocalMachine*") { $storeArgs += "/sm" }
 
 # ----------------------------------------------------------------
 # 4. Sign the driver
 # ----------------------------------------------------------------
-& $signtool sign /fd SHA256 /f $pfxPath /p $PfxPassword /v "$SysPath" 2>&1 |
+& $signtool @storeArgs "$SysPath" 2>&1 |
     ForEach-Object { Write-Host "  $_" }
 if ($LASTEXITCODE -ne 0) { Fail "signtool failed (exit $LASTEXITCODE)." }
 

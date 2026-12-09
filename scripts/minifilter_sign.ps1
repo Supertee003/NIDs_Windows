@@ -17,7 +17,6 @@
 param(
     [string]$SysPath = "",
     [string]$CertCN = "AEGIS Test Signer",
-    [string]$PfxPassword = "aegis-test-2026",
     [switch]$TrustCertToMachine
 )
 
@@ -123,18 +122,18 @@ if ($TrustCertToMachine -or (-not $trustedRoot)) {
 }
 
 # ----------------------------------------------------------------
-# 5. Sign (PFX in temp; cleaned up)
+# 5. Sign from the certificate store
 # ----------------------------------------------------------------
-$pfxPath = Join-Path $env:TEMP "aegis_minifilter_sign.pfx"
-$securePwd = ConvertTo-SecureString -String $PfxPassword -Force -AsPlainText
-try {
-    Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $securePwd -Force | Out-Null
-    Info "Signing $SysPath ..."
-    & $signtool sign /fd SHA256 /f $pfxPath /p $PfxPassword $SysPath
-    if ($LASTEXITCODE -ne 0) { Fail "signtool sign failed (exit $LASTEXITCODE)." }
-} finally {
-    Remove-Item $pfxPath -Force -ErrorAction SilentlyContinue
-}
+# SIGN-NO-PFX-001: this used to export a PFX to %TEMP% and pass its password
+# on the signtool command line, with that password as a default in this file.
+# A command line is readable by every process on the host, and a committed
+# default is a shared secret. signtool selects the certificate by thumbprint
+# from the store, so no PFX and no password exist at all.
+$storeArgs = @("sign", "/fd", "SHA256", "/sha1", $cert.Thumbprint)
+if ("$($cert.PSParentPath)" -like "*LocalMachine*") { $storeArgs += "/sm" }
+Info "Signing $SysPath ..."
+& $signtool @storeArgs $SysPath
+if ($LASTEXITCODE -ne 0) { Fail "signtool sign failed (exit $LASTEXITCODE)." }
 
 # ----------------------------------------------------------------
 # 6. Verify signature state
