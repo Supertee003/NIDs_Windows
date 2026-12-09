@@ -161,7 +161,12 @@ def assemble(commit: str) -> Path:
     for f in files:
         rel = f.relative_to(out).as_posix()
         sums.append("%s  %s" % (sha256(f), rel))
-    (out / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="ascii")
+    # newline="\n": a SHA256SUMS written with CRLF cannot be checked by
+    # `sha256sum -c` on any POSIX tool (it reads the CR as part of the name),
+    # so a fresh checkout could not verify the shipped bytes even though the
+    # digests were right. The digest covers the bytes, not the line ending.
+    with open(out / "SHA256SUMS", "w", encoding="ascii", newline="\n") as fh:
+        fh.write("\n".join(sums) + "\n")
 
     sig = {"policy": "configs/Rules.json (ed25519 via src/policy/policy_signing.zig)",
            "immutable": "build_manifest digests match committed records",

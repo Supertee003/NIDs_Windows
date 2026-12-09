@@ -1,6 +1,6 @@
 # Runtime Component Matrix
 
-**Current source/build truth:** `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa` (ADR-0008).
+**Current source/build truth:** `09540865d7237f7f0c2ecdf653197d5f2554bb7e` (ADR-0008).
 **Authority:** `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, `AUTHORITY_MAP.json`. This document is a human-readable view of those maps. The previous version described a different runtime and included retired components and host-effect claims; it is HISTORICAL, superseded, and must not be used as a launch or release runbook.
 
 The canonical production runtime is the Zig daemon. Product policy is detection-only / observe-only; no component can authorize a host effect in this product. Runtime state and optional operator surfaces must not be described as proof of Windows host effects. “Not proven” below means no current-source host qualification is claimed.
@@ -41,7 +41,7 @@ These are the edges explicitly declared in `FLOW_MAP.json`; they do not imply Wi
 | `WFP-STARTUP-CLEANUP-001` | WFP DriverEntry → owned provider enumeration → stale block-filter deletion | Source E2 PASS; no driver load or host change performed |
 | `MINIFILTER-TEARDOWN-001` | Callback ring writes → Filter Manager client/server port close → callback unregister/drain → ring free | Client-port API fix and source order E2; Windows lifecycle NOT_PROVEN |
 
-The native and web dashboards are presentation clients whose screen-to-command/API-to-runtime links are listed in [`OPERATOR-SURFACE-MATRIX.md`](../OPERATOR-SURFACE-MATRIX.md). The remaining Phase 1 census items are tracked in [`PHASE-1-CLOSEOUT.md`](../PHASE-1-CLOSEOUT.md): lifecycle/failure classification, exact source reachability for every optional adapter/driver, operator security mapping, Brain protocol disposition and dashboard workflow completeness. Windows runtime qualification is assigned to Phase 6; it must be listed as NOT_PROVEN here until then. Phase 1 remains OPEN.
+The native and web dashboards are presentation clients whose screen-to-command/API-to-runtime links are listed in [`OPERATOR-SURFACE-MATRIX.md`](../OPERATOR-SURFACE-MATRIX.md). The Phase 1 census items are closed in [`PHASE-1-CLOSEOUT.md`](../PHASE-1-CLOSEOUT.md) (P1 rows PASS, residual Windows proof owned by Phase 6). Windows runtime qualification is assigned to Phase 6 and stays NOT_PROVEN here until its own evidence exists. Phase 1 gate: PASS (see [`PHASE-GATES-20261209.md`](../gates/PHASE-GATES-20261209.md)).
 
 ## Not current runtime components
 
