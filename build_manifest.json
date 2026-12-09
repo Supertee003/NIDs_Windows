@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25730,
-      "sha256": "358443655dc7659eb33d8618f93da87958ab74f31233afaddd16c165b2eabbb2",
+      "sha256": "c29016cce8a88e4bb0130ac37f7763c85a94ab7bf675c2f908f75de6a951df5a",
       "language": "json"
     },
     {
@@ -1223,6 +1223,12 @@
       "size": 1703,
       "sha256": "d11693f6909ecd9b9d9393203a6c442dbdab4927d8673382369d964849813bd1",
       "language": "python/cython"
+    },
+    {
+      "path": "scripts/arm-soak-20261209.ps1",
+      "size": 2987,
+      "sha256": "671ec53e1366d0acc401060f72ebcea8d630598c247e4d0f6f7b33f62b4dd13c",
+      "language": "script"
     },
     {
       "path": "scripts/attack_demo.py",
@@ -1643,6 +1649,12 @@
       "size": 664,
       "sha256": "7ab5a412f27c0bde6add2c88df32d102ec0c3eed6a1216dc046637817aa15c7a",
       "language": "python/cython"
+    },
+    {
+      "path": "scripts/redeploy-20261209.ps1",
+      "size": 5475,
+      "sha256": "36774eed429cb1c505e565ed45bd95f372dec870cee8ed79580220cbefe7114f",
+      "language": "script"
     },
     {
       "path": "scripts/release_package.ps1",
@@ -4226,8 +4238,8 @@
     },
     {
       "path": "tools/release_candidate.py",
-      "size": 13035,
-      "sha256": "f40971c0313f13ac3a72916ed8ebfc50030778fc93ffcb90a0f57c428effa5cf",
+      "size": 13379,
+      "sha256": "86a76aeef30d42c7d29151303686b3aa3a44c63abc39b2a1e58f251ff1d93d79",
       "language": "python/cython"
     },
     {
