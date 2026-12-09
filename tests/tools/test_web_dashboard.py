@@ -568,7 +568,9 @@ def test_state_changing_requests_reject_a_foreign_origin():
         "/api/policy/reload",
         headers={**CONSOLE, "Origin": "http://localhost"},
     )
-    assert ok.get_json()["error"] != "cross_origin_rejected"
+    # A same-origin request is accepted; it may then pass or hit the ordinary
+    # admin gate, so it need not carry an "error" key at all.
+    assert ok.get_json().get("error") != "cross_origin_rejected"
 
 
 def test_state_changing_requests_reject_cross_site_fetch_metadata():

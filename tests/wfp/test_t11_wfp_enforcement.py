@@ -331,16 +331,23 @@ def test_driver_rejects_and_removes_disabled_proof_filters() -> None:
     match = source.split("static BOOLEAN AegisWfpFilterMatchesProof", 1)[1].split(
         "static BOOLEAN AegisWfpFilterMatchesRequest", 1
     )[0]
-    recover = source.split("static NTSTATUS AegisWfpRecoverProofFilter", 1)[1].split(
-        "/* Older builds installed one filter", 1
-    )[0]
+    # WFP-STALE-BLOCK-001 renamed the startup callback and changed it from
+    # "adopt enabled filters" to "delete every provider-owned block filter,
+    # enabled or disabled, and fail closed if the delete fails".
+    discard = source.split(
+        "static NTSTATUS AegisWfpDiscardStaleProofFilter", 1
+    )[1].split("static NTSTATUS AegisWfpDeleteLegacyProofFilter", 1)[0]
 
+    # Attestation still refuses a disabled or reshaped filter.
     assert "filter->flags & FWPM_FILTER_FLAG_DISABLED" in match
     assert "filter->numFilterConditions != 3" in match, (
         "attestation must reject a narrowed or widened proof filter"
     )
-    assert "filter->flags & FWPM_FILTER_FLAG_DISABLED" in recover
-    assert "FwpmFilterDeleteById0(g_WfpEngineHandle, filter->filterId)" in recover
+    # Startup deletes a stale block filter regardless of the BFE disabled flag.
+    assert "filter->action.type == FWP_ACTION_BLOCK" in discard
+    assert "FwpmFilterDeleteById0(g_WfpEngineHandle, filter->filterId)" in discard
+    assert "return status;" in discard, "a failed stale-filter delete must abort startup"
+    assert "g_ProofEntries" not in discard, "startup must not adopt a stale filter"
 
 
 def test_callout_removes_blm_callout_by_stable_key() -> None:
@@ -383,7 +390,7 @@ def test_driver_empty_proof_enumeration_is_not_a_startup_failure() -> None:
         1
     ].split("}", 1)[0]
     enum = source.split("static NTSTATUS AegisWfpEnumProofFilters", 1)[1].split(
-        "static NTSTATUS AegisWfpRecoverProofFilter", 1
+        "static NTSTATUS AegisWfpDiscardStaleProofFilter", 1
     )[0]
 
     for token in (
