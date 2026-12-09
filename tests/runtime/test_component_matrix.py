@@ -1,180 +1,118 @@
-"""
-test_component_matrix.py - Verify the COMPONENTS table in tests matches
-the documented matrix in docs/runtime/COMPONENT_MATRIX.md.
+"""Pin the current map-backed COMPONENT_MATRIX against the machine maps.
 
-This is a "documentation drift" test: if someone adds a component to the
-docs but forgets to update the test fixtures (or vice versa), this test
-will fail.
+The matrix used to be a hand-written table with its own fixture. It is now a
+human-readable view of SYSTEM_MAP.json, so this test checks the view against
+the maps and against the lifecycle census instead of an obsolete fixture.
+Documentation drift stays a failure: a component that exists in a map but not
+in the matrix (or the reverse) breaks the Phase 1 census agreement.
 """
-
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
 
-from tests.runtime.conftest import COMPONENTS
-
-# Path to the canonical matrix document.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MATRIX_DOC = REPO_ROOT / "docs" / "runtime" / "COMPONENT_MATRIX.md"
+LIFECYCLE_DOC = REPO_ROOT / "docs" / "runtime" / "COMPONENT-LIFECYCLE-CENSUS.md"
+SYSTEM_MAP = REPO_ROOT / "SYSTEM_MAP.json"
+FLOW_MAP = REPO_ROOT / "FLOW_MAP.json"
 
 
-def _strip_backticks(s: str) -> str:
-    s = s.strip()
-    if s.startswith("`") and s.endswith("`") and len(s) >= 2:
-        return s[1:-1]
-    return s
+def _load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _parse_markdown_table(text: str) -> list[dict[str, str]]:
-    r"""Naive parser for the primary-engine table in COMPONENT_MATRIX.md
-    §2.1. Returns one dict per row keyed by the lower-cased column name.
-    Strips backticks around cell values so `bridge` (with backticks) becomes
-    `bridge` (without)."""
-    rows: list[dict[str, str]] = []
-    in_table = False
+def _census_rows(text: str) -> list[dict[str, str]]:
+    """Parse the '## Current component census' table into row dicts."""
+    section = text.split("## Current component census", 1)[1].split("\n## ", 1)[0]
     headers: list[str] = []
-    for line in text.splitlines():
+    rows: list[dict[str, str]] = []
+    for line in section.splitlines():
         line = line.strip()
         if not line.startswith("|"):
-            in_table = False
             continue
-        cells = [_strip_backticks(c.strip()) for c in line.strip("|").split("|")]
-        if not in_table:
-            # First row is the header.
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if not headers:
             headers = [c.lower() for c in cells]
-            in_table = True
             continue
-        # Second row is the separator (---|---|...). Skip it.
         if all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
             continue
         rows.append(dict(zip(headers, cells)))
     return rows
 
 
+def _code_name(cell: str) -> str:
+    match = re.search(r"`([^`]+)`", cell)
+    return match.group(1) if match else cell.strip()
+
+
 class TestMatrixDocExists(unittest.TestCase):
-
     def test_matrix_doc_present(self):
-        self.assertTrue(MATRIX_DOC.exists(),
-                        f"missing {MATRIX_DOC}; runbook depends on it")
+        self.assertTrue(MATRIX_DOC.exists(), f"missing {MATRIX_DOC}")
 
 
-class TestMatrixDocHasExpectedTables(unittest.TestCase):
-
+class TestMatrixDocStructure(unittest.TestCase):
     def setUp(self):
         if not MATRIX_DOC.exists():
             self.skipTest("matrix doc not present")
         self.text = MATRIX_DOC.read_text(encoding="utf-8")
 
-    def test_has_primary_engines_section(self):
-        self.assertIn("### 2.1 Primary engines", self.text)
+    def test_has_current_census_section(self):
+        self.assertIn("## Current component census", self.text)
 
-    def test_has_kernel_drivers_section(self):
-        self.assertIn("### 2.2 Kernel drivers", self.text)
+    def test_has_declared_flow_edges_section(self):
+        self.assertIn("## Declared flow edges", self.text)
 
-    def test_has_auxiliary_services_section(self):
-        self.assertIn("### 2.3 Auxiliary services", self.text)
+    def test_has_retired_components_section(self):
+        self.assertIn("## Not current runtime components", self.text)
+        self.assertIn("RETIRED", self.text)
 
-    def test_has_startup_order_section(self):
-        self.assertIn("## 4. Startup order", self.text)
+    def test_keeps_the_detection_only_boundary(self):
+        self.assertIn("no component can authorize a host effect", self.text)
+        self.assertIn("must not be used as a launch or release runbook", self.text)
 
-    def test_has_shutdown_order_section(self):
-        self.assertIn("## 5. Shutdown order", self.text)
-
-    def test_has_failure_mode_matrix(self):
-        self.assertIn("## 6. Failure-mode matrix", self.text)
+    def test_carries_the_current_source_stamp(self):
+        sha = _load(SYSTEM_MAP)["head_sha"]
+        self.assertIn(f"`{sha}`", self.text)
 
 
-class TestPrimaryEngineRowsMatchFixture(unittest.TestCase):
-    """Every primary-engine row in the markdown matrix should be present
-    in the COMPONENTS fixture (and vice versa). This catches drift
-    between docs and test data."""
-
+class TestCensusMatchesMachineMaps(unittest.TestCase):
     def setUp(self):
         if not MATRIX_DOC.exists():
             self.skipTest("matrix doc not present")
+        self.rows = _census_rows(MATRIX_DOC.read_text(encoding="utf-8"))
+        self.system_ids = {c["id"] for c in _load(SYSTEM_MAP)["components"]}
+
+    def test_every_map_component_has_a_census_row(self):
+        doc_ids = {_code_name(r.get("component", "")) for r in self.rows}
+        missing = sorted(self.system_ids - doc_ids)
+        self.assertEqual(missing, [], f"components in SYSTEM_MAP but not the matrix: {missing}")
+
+    def test_census_has_no_component_outside_the_map(self):
+        doc_ids = {_code_name(r.get("component", "")) for r in self.rows}
+        extra = sorted(doc_ids - self.system_ids)
+        self.assertEqual(extra, [], f"components in the matrix but not SYSTEM_MAP: {extra}")
+
+    def test_declared_flow_edges_are_real_flows(self):
+        # The matrix lists the edges it depends on, not every flow in the map.
+        # What must never drift is an invented flow id or a lost main edge.
         text = MATRIX_DOC.read_text(encoding="utf-8")
-        # Slice out just §2.1 to keep the parser simple.
-        section = text.split("### 2.1", 1)[1]
-        section = section.split("### 2.2", 1)[0]
-        self.rows = _parse_markdown_table(section)
+        section = text.split("## Declared flow edges", 1)[1].split("\n## ", 1)[0]
+        listed = set(re.findall(r"`([A-Z][A-Z0-9-]+-\d{3})`", section))
+        known = {f["id"] for f in _load(FLOW_MAP)["flows"]}
+        self.assertTrue(listed, "the matrix lists no flow edges")
+        self.assertEqual(sorted(listed - known), [], "flow ids in the matrix that FLOW_MAP does not declare")
+        for required in ("DATA-001", "CONTROL-001"):
+            self.assertIn(required, listed, f"main flow {required} missing from the matrix")
 
-    def test_doc_includes_all_fixture_components(self):
-        fixture_names = {c["name"] for c in COMPONENTS}
-        doc_names = {r.get("component", "").lower() for r in self.rows}
-        # Allow `core` vs `Core` etc. (case-insensitive compare).
-        for name in fixture_names:
-            self.assertTrue(
-                any(n.lower() == name for n in doc_names),
-                f"component {name!r} in fixture but not in COMPONENT_MATRIX.md §2.1"
-            )
-
-    def test_fixture_includes_all_doc_components(self):
-        fixture_names = {c["name"].lower() for c in COMPONENTS}
-        for row in self.rows:
-            name = row.get("component", "").lower()
-            if not name:
-                continue
-            self.assertIn(name, fixture_names,
-                          f"component {name!r} in doc but not in fixture")
-
-
-class TestStartupOrderDocumented(unittest.TestCase):
-
-    def setUp(self):
-        if not MATRIX_DOC.exists():
-            self.skipTest("matrix doc not present")
-        self.text = MATRIX_DOC.read_text(encoding="utf-8")
-
-    def test_bridge_is_first_in_startup_order(self):
-        # The numbered list in §4 must list `bridge` first.
-        section = self.text.split("## 4. Startup order", 1)[1]
-        section = section.split("## 5.", 1)[0]
-        # Extract the first numbered item.
-        match = re.search(r"^\s*1\.\s+`(\w+)`", section, re.MULTILINE)
-        self.assertIsNotNone(match, "could not find first startup step")
-        self.assertEqual(match.group(1), "bridge")
-
-    def test_bridge_is_last_in_shutdown_order(self):
-        section = self.text.split("## 5. Shutdown order", 1)[1]
-        section = section.split("## 6.", 1)[0]
-        # Find the line that mentions `bridge` and verify it is the
-        # last numbered item that mentions a primary engine.
-        lines = [
-            re.search(r"`(\w+)`", line).group(1)
-            for line in section.splitlines()
-            if re.match(r"^\s*\d+\.\s+`(\w+)`", line)
-        ]
-        self.assertTrue(lines, "no shutdown steps found")
-        self.assertEqual(lines[-1], "bridge")
-
-
-class TestFailureModeMatrixDocumented(unittest.TestCase):
-
-    def setUp(self):
-        if not MATRIX_DOC.exists():
-            self.skipTest("matrix doc not present")
-        self.text = MATRIX_DOC.read_text(encoding="utf-8")
-
-    def test_required_components_marked_yes(self):
-        section = self.text.split("## 6. Failure-mode matrix", 1)[1]
-        # `bridge` row must say Required = yes.
-        for line in section.splitlines():
-            if "bridge" in line and "yes" in line.lower():
-                return
-        self.fail("bridge should be Required=yes in failure-mode matrix")
-
-    def test_optional_components_marked_no(self):
-        section = self.text.split("## 6. Failure-mode matrix", 1)[1]
-        for name in ("nose", "mouth", "aggregator"):
-            found = False
-            for line in section.splitlines():
-                if name in line and "no" in line.lower():
-                    found = True
-                    break
-            self.assertTrue(found,
-                            f"{name} should be Required=no in failure-mode matrix")
+    def test_lifecycle_census_covers_the_same_components(self):
+        self.assertTrue(LIFECYCLE_DOC.exists(), f"missing {LIFECYCLE_DOC}")
+        text = LIFECYCLE_DOC.read_text(encoding="utf-8")
+        for component_id in sorted(self.system_ids):
+            self.assertIn(f"`{component_id}`", text,
+                          f"{component_id} missing from the lifecycle census")
 
 
 if __name__ == "__main__":

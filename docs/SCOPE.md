@@ -47,7 +47,7 @@ lab evidence only; it does not describe production behavior.
 | Term | Meaning | Current value |
 |---|---|---|
 | Published release identity | Immutable `v1.1` / signed candidate `466a226` / build source `a53eda8` | SHIPPABLE, 6/6 gates PASS, `open=0` — **HISTORICAL relative to current source** |
-| Current repository build source | `8396bf01c312378a717000d891c989d40b4594ef` | **NOT REQUALIFIED / NOT SHIPPABLE**; Shield is support/load-only; `release_signature` and `soak_24h` OPEN; current-head Windows E5 NOT_PROVEN; Brain severity source fix is E2 and Brain wire remains unversioned |
+| Current repository build source | `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa` | **NOT REQUALIFIED / NOT SHIPPABLE**; Shield is support/load-only; `release_signature` and `soak_24h` OPEN; current-head Windows E5 NOT_PROVEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2; both kernel drivers compile on the project host but no load/unload is claimed |
 | Active deployed soak candidate | `a03cc3f8f059537f259283471452b2fa59eecd34` | 2026-12-08 window IN_PROGRESS; evidence applies only to this deployed bundle, not the newer repository source |
 | Product scope | Detection-only / Observe-only | unchanged by either board |
 

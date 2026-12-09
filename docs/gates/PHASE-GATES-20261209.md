@@ -49,6 +49,23 @@ No test skipped and none failed in those runs. The earlier elevated-suite
 ledger (`logs/pytest_elevated.xml`) still applies only to the source it was
 run against.
 
+A broader non-elevated run over the remaining test directories (738 passed)
+left two environment-dependent failures, both unrelated to this source:
+
+- `tests/runtime/test_harness_integration.py::test_core_reaches_running_within_startup_timeout`
+  — a daemon (pid 24884 at that run) already owned the control pipe, so the
+  fixture could not start or stop its own instance. The installed service is
+  left running because Phase 0 protects the host.
+- `tests/wfp/test_t11_wfp_enforcement.py::test_driver_rejects_and_removes_disabled_proof_filters`
+  — the WFP driver is not installed on this host, so no driver-state row
+  exists to assert. Installing it is a Phase 6 action and forbidden by Phase 0
+  while the soak window is active.
+
+These two are recorded as blocked by host state, not as passing tests.
+`tools/release_engineering.py --refresh-digests --adopt-missing` re-recorded
+709 artifact digests at `d775b4f` (adopted `src/core/runtime_identity.zig`),
+and `--verify` reports every artifact matches.
+
 ## Why Phases 6–9 cannot be closed here
 
 - **Phase 0 guardrail:** the owner's soak window for `a03cc3f` is still active;

@@ -31,6 +31,10 @@ def _load_mod():
 def _bootstrap(tmp_path, monkeypatch):
     """Tmp tree with two releasable sources, only one recorded."""
     mod = _load_mod()
+    # Isolate the collector from the host git state: the tmp tree is not a
+    # repository, so the documented "git unavailable" fallback is the only
+    # consistent input for this unit test.
+    monkeypatch.setattr(mod, "git_visible_files", lambda: None)
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     monkeypatch.setattr(mod, "MANIFEST_PATH", tmp_path / "build_manifest.json")
     (tmp_path / "src").mkdir()
