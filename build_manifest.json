@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25730,
-      "sha256": "2b2a4023f5138ca36938a740e587a1fefef70f8a33380c8895555afc5c1f4805",
+      "sha256": "ed3753c24452a236113069bc30bed9ee3cbbe23e6a65e98029b77e71d358cb64",
       "language": "json"
     },
     {
@@ -1228,6 +1228,12 @@
       "path": "scripts/arm-soak-20261209.ps1",
       "size": 2987,
       "sha256": "671ec53e1366d0acc401060f72ebcea8d630598c247e4d0f6f7b33f62b4dd13c",
+      "language": "script"
+    },
+    {
+      "path": "scripts/arm-soak-20261209b.ps1",
+      "size": 2425,
+      "sha256": "778dce23abc70fed909a552cd0f524e9e96d85c969d84cab1bb82c83ff0f864c",
       "language": "script"
     },
     {
