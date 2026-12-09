@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "1d7c2bd",
+  "commit": "0b4e784",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -62,7 +62,7 @@
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261209\\soak-20261209.json is IN_PROGRESS at 0.02/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
+        "detail": "admin-evidence\\e5-soak-20261209\\soak-20261209.json is IN_PROGRESS at 0.34/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
       },
       {
         "id": "evidence_debt",

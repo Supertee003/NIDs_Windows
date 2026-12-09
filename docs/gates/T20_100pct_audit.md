@@ -6,7 +6,7 @@
 
 - Component audit: **COMPLETE**
 - Release: **NOT SHIPPABLE** — open gates: soak_24h
-- Commit: `1d7c2bd`
+- Commit: `0b4e784`
 - Part I modules: 74/74 pass
 - Part I production failures: 0
 - Part II holds: 5/5
@@ -20,7 +20,7 @@
 | `component_audit` | PASS | none | modules 74/74, prod failures 0, part_ii 5/5, golden path declared=True |
 | `release_signature` | PASS | owner | release\T20-final\1d7c2bd\signatures.json cryptographically signs SHA256SUMS (8B96B271F4889402...) with a ed25519 key; commit 1d7c2bd contains runtime 0954086 |
 | `clean_host_e5` | PASS | owner | admin-evidence\e5-preflight-20261206\preflight-postboot.json PASS with the loader under C:\Program Files\AEGIS NIDS, bound to the pinned installer/runtime/driver hashes |
-| `soak_24h` | OPEN | time | admin-evidence\e5-soak-20261209\soak-20261209.json is IN_PROGRESS at 0.02/24.0 h; an older PASS (admin-evidence\e5-soak-20261206\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate |
+| `soak_24h` | OPEN | time | admin-evidence\e5-soak-20261209\soak-20261209.json is IN_PROGRESS at 0.34/24.0 h; an older PASS (admin-evidence\e5-soak-20261206\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate |
 | `evidence_debt` | PASS | none | unnamed product files 0 <= baseline 0 |
 
 ## Part II - specialized holds

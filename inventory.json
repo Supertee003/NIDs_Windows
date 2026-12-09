@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T09:34:54.671416+00:00",
+  "generated_at": "2026-12-09T09:43:30.247258+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 5191,
@@ -264,7 +264,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 11546
+      "size": 11229
     },
     {
       "path": "AI_CONTEXT.md",
@@ -4224,7 +4224,7 @@
       "path": "docs/AI-START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4998
+      "size": 4955
     },
     {
       "path": "docs/architecture/ADR-RUNTIME-CONVERGENCE.md",
@@ -4956,7 +4956,7 @@
       "path": "docs/PHASE-1-CLOSEOUT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4681
+      "size": 4635
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -5394,7 +5394,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4391
+      "size": 4348
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -5952,7 +5952,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 835266
+      "size": 836040
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6252,7 +6252,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 671019
+      "size": 671622
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6366,7 +6366,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16855
+      "size": 17020
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
