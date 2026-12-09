@@ -109,7 +109,24 @@ The armed 2026-12-08 window has since **FAILED** at its own 0 loss budget
 10.6 h host suspend, and every other counter stayed 0. It is void for `a03cc3f`
 and says nothing about `d775b4f`; see
 [`SOAK-FAIL-20261208-HOST-SLEEP.md`](../../analysis/current-head/SOAK-FAIL-20261208-HOST-SLEEP.md).
-So Phase 7 has its package, SBOM, digests and signature ready; only a
-clean-host install/rollback run and a window that measures the current bundle
-are missing. Phase 8 still needs a real
+So Phase 7 has its package, SBOM, digests and signature ready.
+
+## Host work executed after the failure (E5, install only)
+
+- The minifilter ring is now 16 MiB (`0954086`, `RING-HEADROOM-001`), rebuilt
+  and test-signed; the signed image is installed at
+  `C:\Windows\System32\drivers\aegis_minifilter.sys`
+  (`C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73`).
+- The `0954086` runtime bundle is installed in `C:\Program Files\AEGIS NIDS`,
+  `manifest.json` regenerated from the installed bytes, service RUNNING,
+  `degraded=false`, every loss counter 0. Evidence:
+  `admin-evidence/deploy-bundle-20261209-161411/`,
+  `admin-evidence/redeploy-20261209-161401/`.
+- A new 24 h window is armed for that bundle at `2026-12-09T16:14:27`:
+  [`SOAK-WINDOW-20261209.md`](../../analysis/current-head/SOAK-WINDOW-20261209.md).
+  `soak_24h` stays OPEN and the board stays 5/6 until that window closes on its
+  own evidence.
+- Still not done: the deferred `tests/runtime/test_harness_integration.py`
+  case, the `host_live` pair, the two elevated `\Device\NPF_Loopback` tests,
+  and install/upgrade/rollback/uninstall on a clean host. Phase 8 still needs a real
 24 h window on the signed candidate and cannot be shortened or simulated.

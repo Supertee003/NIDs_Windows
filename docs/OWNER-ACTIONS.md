@@ -4,7 +4,7 @@
 **Current records tip:** read `git rev-parse HEAD`.
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
-**Active soak record:** [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) — reports `IN_PROGRESS` for the deployed `a03cc3f` candidate; it qualifies only that bundle.
+**Active soak record:** [`SOAK-WINDOW-20261209.md`](../analysis/current-head/SOAK-WINDOW-20261209.md) — armed `2026-12-09T16:14:27` for the installed `0954086` bundle (16 MiB minifilter ring, signed tree `e19456e`); it qualifies only that bundle. The earlier `2026-12-08` window is void (host sleep, 4,870 ring drops): [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md).
 
 This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is PASS and Phases 2–5 are recorded PASS at their source levels in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md). Phase 6 is partial and Phase 7 needs the owner key. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
 
@@ -19,7 +19,7 @@ The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-
 | Phase 6 Windows qualification | PARTIAL | Compile PASS for every component; driver load/unload, install/upgrade/rollback and E5 rows need a host window after the active soak closes |
 | Phase 7 release engineering | BLOCKED | Package and digests can be prepared in the repository; signing needs the owner-held key |
 | Release engineering | OPEN | Rebuild/package/sign/qualify the final source after implementation and verification; existing signatures do not cover later source |
-| Final `soak_24h` | LAST | Run only for the final qualified candidate after code, Windows qualification, packaging and signing; use a fresh approved window and unchanged acceptance rules |
+| Final `soak_24h` | ARMED 2026-12-09T16:14:27 | The installed `0954086` bundle is measured by task `AegisSoakMonitor_20261209` every 20 minutes; host sleep is off for the window |
 
 ## Protected while the current window is active
 
