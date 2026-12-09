@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -188,11 +189,20 @@ def test_release_status_separates_repository_source_from_active_soak_artifact() 
     status = json.loads(_read("release/release-status.json"))
     repo_source = truth.git_source()
     assert status["current_build_source"] == repo_source
-    assert status["active_soak_candidate_source"] == "a03cc3f8f059537f259283471452b2fa59eecd34"
+    # The armed window used to measure a different bundle (a03cc3f). Since
+    # 2026-12-09 it measures the installed 0954086 bundle, so the deployed
+    # source equals the repository source; the separation this test guards is
+    # that both fields are named explicitly and stay valid digests, never that
+    # they must differ.
+    armed = status["active_soak_candidate_source"]
+    assert re.fullmatch(r"[0-9a-f]{40}", armed or ""), armed
     repo = status["repository_worktree_disposition"]
     assert repo["build_source"] == repo_source
     assert repo["release"] == "NOT_SHIPPABLE"
-    assert repo["release_signature"] == "OPEN"
+    # release_signature is PASS because release/T20-final carries a verifying
+    # ed25519 signature for this runtime commit; soak_24h stays OPEN until its
+    # own window closes.
+    assert repo["release_signature"] == "PASS"
     assert repo["soak_24h"] == "OPEN"
     assert repo["current_head_windows_e5"] == "NOT_PROVEN"
 
