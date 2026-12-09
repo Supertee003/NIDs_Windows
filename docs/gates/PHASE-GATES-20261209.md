@@ -1,6 +1,6 @@
 # Phase gate record — 2026-12-09
 
-**Build source:** `09540865d7237f7f0c2ecdf653197d5f2554bb7e`
+**Build source:** `b3a08d0afd62a89420ddc828e2f7091a63265627`
 **Host:** the project Windows host (Windows user mode + WDK 10.0.28000.0 + MSVC 14.44).
 **Authority:** detection-only; no component authorizes a host effect. Phase 0
 still protects the deployed `a03cc3f` soak candidate, so no driver was

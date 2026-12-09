@@ -1,6 +1,6 @@
 # Phase 1 closeout ledger
 
-**Baseline:** build source `09540865d7237f7f0c2ecdf653197d5f2554bb7e`; read live HEAD with `git rev-parse HEAD`.
+**Baseline:** build source `b3a08d0afd62a89420ddc828e2f7091a63265627`; read live HEAD with `git rev-parse HEAD`.
 **State:** `PASS` (census gate); exit gate `CLOSED` at census level on 2026-12-09.
 **Authority:** [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md) § Phase 1. This ledger decomposes that gate.
 **Phase record:** [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md).

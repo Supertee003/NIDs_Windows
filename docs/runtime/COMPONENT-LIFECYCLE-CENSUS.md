@@ -1,6 +1,6 @@
 # Component lifecycle and failure census
 
-**Baseline build source:** `09540865d7237f7f0c2ecdf653197d5f2554bb7e`
+**Baseline build source:** `b3a08d0afd62a89420ddc828e2f7091a63265627`
 **Method:** static source inspection against `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, component entrypoints and the runtime shutdown owners.
 **Evidence level:** E1. This is not proof of successful runtime execution or Windows host qualification.
 
