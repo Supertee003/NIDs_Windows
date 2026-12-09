@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-09T09:11:13.928358+00:00",
-  "head": "09540865d7237f7f0c2ecdf653197d5f2554bb7e",
+  "generated_at": "2026-12-09T09:17:09.212609+00:00",
+  "head": "3c905e727df61ed67dbdf2080d57b38a7764f28a",
   "source_commit": "09540865d7237f7f0c2ecdf653197d5f2554bb7e",
   "source_short": "0954086",
   "steps": [
@@ -11,7 +11,7 @@
         "tools/generate_truth_artifacts.py"
       ],
       "returncode": 0,
-      "stdout": "============================================================\n AEGIS Truth Artifact Generator\n inventory.json + reference_map.json\n============================================================\n\n Scanned 5181 files\n Classification:\n   canonical-source       3131\n   canonical-docs          784\n   canonical-test          578\n   canonical-build         522\n   canonical-config         96\n   unclassified             36\n   legacy                   34\n\n Wrote: D:\\NIDs_Windows\\inventory.json (865,584 bytes)\n Wrote: D:\\NIDs_Windows\\reference_map.json (691,463 bytes)\n\n Done.\n",
+      "stdout": "============================================================\n AEGIS Truth Artifact Generator\n inventory.json + reference_map.json\n============================================================\n\n Scanned 5184 files\n Classification:\n   canonical-source       3133\n   canonical-docs          785\n   canonical-test          578\n   canonical-build         522\n   canonical-config         96\n   unclassified             36\n   legacy                   34\n\n Wrote: D:\\NIDs_Windows\\inventory.json (866,037 bytes)\n Wrote: D:\\NIDs_Windows\\reference_map.json (691,808 bytes)\n\n Done.\n",
       "stderr": ""
     },
     {
@@ -28,7 +28,7 @@
       "label": "source stamp",
       "command": [],
       "returncode": 0,
-      "stdout": "source=09540865d7237f7f0c2ecdf653197d5f2554bb7e changed=inventory.json, reference_map.json, SYSTEM_MAP.json, FLOW_MAP.json, AUTHORITY_MAP.json, CONTRACT_MAP.json, EVIDENCE_INDEX.json, build_truth.json, build_manifest.json, AI_CONTEXT.md",
+      "stdout": "source=09540865d7237f7f0c2ecdf653197d5f2554bb7e changed=inventory.json, reference_map.json",
       "stderr": ""
     },
     {
@@ -40,7 +40,7 @@
         "--json"
       ],
       "returncode": 0,
-      "stdout": "{\n  \"head\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n  \"source\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n  \"source_short\": \"0954086\",\n  \"source_is_ancestor\": true,\n  \"source_paths_clean\": true,\n  \"source_worktree_clean\": true,\n  \"source_worktree_changes\": [],\n  \"valid\": true,\n  \"results\": [\n    {\n      \"file\": \"<source-ancestry>\",\n      \"type\": \"ancestry\",\n      \"expected\": \"ancestor of 0954086\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"<source-paths>\",\n      \"type\": \"source_tree\",\n      \"expected\": \"clean since source\",\n      \"actual\": \"clean\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"<source-worktree>\",\n      \"type\": \"worktree\",\n      \"expected\": \"clean working tree\",\n      \"actual\": \"clean\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"SYSTEM_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"FLOW_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"AUTHORITY_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"CONTRACT_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"EVIDENCE_INDEX.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"build_truth.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"runtime_manifest.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"build_manifest.json\",\n      \"type\": \"source_commit\",\n      \"expected\": \"0954086\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"inventory.json\",\n      \"type\": \"source_commit\",\n      \"expected\": \"0954086\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"reference_map.json\",\n      \"type\": \"source_commit\",\n      \"expected\": \"0954086\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"AI_CONTEXT.md\",\n      \"type\": \"markdown_head\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    }\n  ]\n}\n",
+      "stdout": "{\n  \"head\": \"3c905e727df61ed67dbdf2080d57b38a7764f28a\",\n  \"source\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n  \"source_short\": \"0954086\",\n  \"source_is_ancestor\": true,\n  \"source_paths_clean\": true,\n  \"source_worktree_clean\": true,\n  \"source_worktree_changes\": [],\n  \"valid\": true,\n  \"results\": [\n    {\n      \"file\": \"<source-ancestry>\",\n      \"type\": \"ancestry\",\n      \"expected\": \"ancestor of 3c905e7\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"<source-paths>\",\n      \"type\": \"source_tree\",\n      \"expected\": \"clean since source\",\n      \"actual\": \"clean\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"<source-worktree>\",\n      \"type\": \"worktree\",\n      \"expected\": \"clean working tree\",\n      \"actual\": \"clean\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"SYSTEM_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"FLOW_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"AUTHORITY_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"CONTRACT_MAP.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"EVIDENCE_INDEX.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"build_truth.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"runtime_manifest.json\",\n      \"type\": \"head_sha\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"build_manifest.json\",\n      \"type\": \"source_commit\",\n      \"expected\": \"0954086\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"inventory.json\",\n      \"type\": \"source_commit\",\n      \"expected\": \"0954086\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"reference_map.json\",\n      \"type\": \"source_commit\",\n      \"expected\": \"0954086\",\n      \"actual\": \"0954086\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    },\n    {\n      \"file\": \"AI_CONTEXT.md\",\n      \"type\": \"markdown_head\",\n      \"expected\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"actual\": \"09540865d7237f7f0c2ecdf653197d5f2554bb7e\",\n      \"status\": \"PASS\",\n      \"ok\": true\n    }\n  ]\n}\n",
       "stderr": ""
     }
   ],
@@ -99,15 +99,7 @@
   "unresolved": [],
   "stamped": [
     "inventory.json",
-    "reference_map.json",
-    "SYSTEM_MAP.json",
-    "FLOW_MAP.json",
-    "AUTHORITY_MAP.json",
-    "CONTRACT_MAP.json",
-    "EVIDENCE_INDEX.json",
-    "build_truth.json",
-    "build_manifest.json",
-    "AI_CONTEXT.md"
+    "reference_map.json"
   ],
   "machine_map_rebuild": {
     "status": "SOURCE_STAMP",
