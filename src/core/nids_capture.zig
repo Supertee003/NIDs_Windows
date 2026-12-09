@@ -16,6 +16,9 @@ const event_queue = @import("../pipeline/event_queue.zig");
 // One identity is minted at the acquisition boundary. Wall-clock time alone
 // is not unique when multiple clients send within the same millisecond.
 var g_pipe_event_id: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
+// CONTRACT-11 v2: refused wire-version/malformed documents, visible on the
+// sensor path instead of becoming a silent drop.
+var g_pipe_rejected: std.atomic.Value(u64) = std.atomic.Value(u64).init(0);
 
 fn parseIpv4(text: []const u8) ?u32 {
     var parts = std.mem.splitScalar(u8, text, '.');
@@ -30,11 +33,49 @@ fn parseIpv4(text: []const u8) ?u32 {
     return if (count == 4) value else null;
 }
 
-fn applyJsonMetadata(ev: *event.IpcEvent, payload: []const u8) void {
-    var parsed = std.json.parseFromSlice(std.json.Value, std.heap.page_allocator, payload, .{}) catch return;
+/// CONTRACT-11 v2: the Brain finding wire carries an explicit version field.
+/// A document without "v" is the legacy v1 form and is still accepted during
+/// the migration. Any other declared version, or a v2 Brain document with a
+/// missing/unknown severity, a zero rule id, or an unparsable source address,
+/// is refused before any field is applied. A refused document never mints
+/// brain provenance by accident.
+const brain_wire_version: u32 = 2;
+
+pub const Admission = enum { accepted, rejected_bad_version, rejected_malformed };
+
+fn applyJsonMetadata(ev: *event.IpcEvent, payload: []const u8) Admission {
+    var parsed = std.json.parseFromSlice(std.json.Value, std.heap.page_allocator, payload, .{}) catch return .accepted;
     defer parsed.deinit();
-    if (parsed.value != .object) return;
+    if (parsed.value != .object) return .accepted;
     const obj = parsed.value.object;
+
+    var declared_v2 = false;
+    if (obj.get("v")) |v| {
+        if (v != .integer or v.integer != @as(i64, brain_wire_version)) return .rejected_bad_version;
+        declared_v2 = true;
+    }
+    const is_brain = if (obj.get("source")) |v|
+        (v == .string and std.ascii.eqlIgnoreCase(v.string, "brain_tier2"))
+    else
+        false;
+    if (declared_v2 and is_brain) {
+        const severity_ok = if (obj.get("severity")) |v|
+            (v == .string and (std.ascii.eqlIgnoreCase(v.string, "Critical") or
+                std.ascii.eqlIgnoreCase(v.string, "High") or
+                std.ascii.eqlIgnoreCase(v.string, "Medium") or
+                std.ascii.eqlIgnoreCase(v.string, "Low")))
+        else
+            false;
+        const rule_ok = if (obj.get("rule_id")) |v|
+            (v == .integer and v.integer > 0 and v.integer <= std.math.maxInt(u32))
+        else
+            false;
+        const src_ok = if (obj.get("src_ip")) |v|
+            (v == .string and parseIpv4(v.string) != null)
+        else
+            false;
+        if (!severity_ok or !rule_ok or !src_ok) return .rejected_malformed;
+    }
 
     if (obj.get("src_ip")) |v| if (v == .string) {
         if (parseIpv4(v.string)) |ip| ev.src_ip = ip;
@@ -73,6 +114,7 @@ fn applyJsonMetadata(ev: *event.IpcEvent, payload: []const u8) void {
             ev.rule_id = @intCast(@min(v.integer, std.math.maxInt(u32)));
         }
     }
+    return .accepted;
 }
 
 // Win32 FFI
@@ -312,8 +354,14 @@ pub fn capture_packets(allocator: std.mem.Allocator, address: []const u8) void {
                 queued_event.event_id = g_pipe_event_id.fetchAdd(1, .monotonic) + 1;
                 queued_event.flags |= 0x0000_0004; // pipe-originated
                 queued_event.setPayload(payload);
-                applyJsonMetadata(&queued_event, payload);
-                if (!event_queue.pushEvent(queued_event, payload)) {
+                const admission = applyJsonMetadata(&queued_event, payload);
+                if (admission != .accepted) {
+                    // Fail closed on a refused wire version or malformed v2
+                    // Brain document. The refusal is named on stderr and
+                    // counted; it is never queued as a detection input.
+                    _ = g_pipe_rejected.fetchAdd(1, .monotonic);
+                    std.log.warn("[PIPE SENSOR] Refused payload ({s}); not queued", .{@tagName(admission)});
+                } else if (!event_queue.pushEvent(queued_event, payload)) {
                     std.log.warn("[PIPE SENSOR] Canonical event queue full; event dropped", .{});
                 } else {
                     std.log.info("[PIPE SENSOR] Canonical event queued: event_id={d}", .{queued_event.event_id});
@@ -338,7 +386,7 @@ test "applyJsonMetadata carries brain_tier2 provenance and rule identity" {
     const payload =
         \\{"src_ip":"192.168.126.10","dst_ip":"192.168.126.20","src_port":4444,"dst_port":80,"protocol":"TCP","severity":"High","source":"brain_tier2","rule_id":2107512682}
     ;
-    applyJsonMetadata(&ev, payload);
+    try std.testing.expectEqual(Admission.accepted, applyJsonMetadata(&ev, payload));
     try std.testing.expectEqual(event.EventSource.detection_brain, ev.source);
     try std.testing.expectEqual(event.EventKind.anomaly_detected, ev.kind);
     try std.testing.expectEqual(@as(u32, 2107512682), ev.rule_id);
@@ -349,9 +397,9 @@ test "applyJsonMetadata carries brain_tier2 provenance and rule identity" {
 test "applyJsonMetadata keeps default identity without brain fields" {
     var ev = event.IpcEvent.init(.packet_captured);
     ev.source = .system;
-    applyJsonMetadata(&ev,
+    try std.testing.expectEqual(Admission.accepted, applyJsonMetadata(&ev,
         \\{"src_ip":"10.0.0.1"}
-    );
+    ));
     try std.testing.expectEqual(event.EventSource.system, ev.source);
     try std.testing.expectEqual(event.EventKind.packet_captured, ev.kind);
     try std.testing.expectEqual(@as(u32, 0), ev.rule_id);
@@ -371,9 +419,47 @@ test "Brain sensor severity shared vectors decode without losing severity" {
     for (cases, 0..) |case, index| {
         const payload = case.object.get("payload").?.string;
         var ev = event.IpcEvent.init(.packet_captured);
-        applyJsonMetadata(&ev, payload);
+        try std.testing.expectEqual(Admission.accepted, applyJsonMetadata(&ev, payload));
         try std.testing.expectEqual(event.EventSource.detection_brain, ev.source);
         try std.testing.expectEqual(expected[index], ev.severity);
         try std.testing.expectEqual(@as(u32, 2107512682), ev.rule_id);
+    }
+}
+
+test "Brain wire v2 vector admits versioned findings and refuses bad input" {
+    const vector_bytes = try std.fs.cwd().readFileAlloc(
+        std.testing.allocator,
+        "shared/vectors/brain_sensor_v2.json",
+        16384,
+    );
+    defer std.testing.allocator.free(vector_bytes);
+    const parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, vector_bytes, .{});
+    defer parsed.deinit();
+    const expected = [_]event.EventSeverity{ .info, .warning, .alert, .critical };
+    const cases = parsed.value.object.get("cases").?.array.items;
+    try std.testing.expectEqual(expected.len, cases.len);
+    for (cases, 0..) |case, index| {
+        var ev = event.IpcEvent.init(.packet_captured);
+        ev.source = .system;
+        const payload = case.object.get("payload").?.string;
+        try std.testing.expectEqual(Admission.accepted, applyJsonMetadata(&ev, payload));
+        try std.testing.expectEqual(event.EventSource.detection_brain, ev.source);
+        try std.testing.expectEqual(expected[index], ev.severity);
+    }
+    const legacy = parsed.value.object.get("legacy").?.array.items;
+    for (legacy) |case| {
+        var ev = event.IpcEvent.init(.packet_captured);
+        ev.source = .system;
+        try std.testing.expectEqual(Admission.accepted, applyJsonMetadata(&ev, case.object.get("payload").?.string));
+        try std.testing.expectEqual(event.EventSource.detection_brain, ev.source);
+    }
+    const rejected = parsed.value.object.get("rejected").?.array.items;
+    for (rejected) |case| {
+        var ev = event.IpcEvent.init(.packet_captured);
+        ev.source = .system;
+        const result = applyJsonMetadata(&ev, case.object.get("payload").?.string);
+        try std.testing.expectEqualStrings(case.object.get("reason").?.string, @tagName(result));
+        try std.testing.expectEqual(event.EventSource.system, ev.source);
+        try std.testing.expectEqual(@as(u32, 0), ev.rule_id);
     }
 }

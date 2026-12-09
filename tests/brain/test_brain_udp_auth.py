@@ -126,7 +126,8 @@ def test_health_names_every_drop_reason_and_the_pipe_state():
     # distinct reasons so an operator never has to guess.
     import brain.windows_brain as wb
     doc = wb._health_response()
-    assert set(doc["drops"]) == {"bad_mac", "no_mac", "log_throttle", "log_size_cap"}
+    assert set(doc["drops"]) == {"bad_mac", "no_mac", "bad_version", "malformed",
+                               "log_throttle", "log_size_cap"}
     assert all(isinstance(v, int) and v >= 0 for v in doc["drops"].values())
     # BRAIN-LOG-ROTATE-001: the ceiling, current size and rotation count are
     # additive and separately named from the shed reasons.
@@ -140,6 +141,19 @@ def test_health_names_every_drop_reason_and_the_pipe_state():
     assert pipe["state"] in ("ok", "failing", "off")
     assert pipe["state"] == ("off" if not pipe["enabled"]
                              else ("failing" if pipe["failed"] else "ok"))
+
+
+def test_health_reports_the_negotiated_wire_version_and_traffic_split():
+    # CONTRACT-11 v2: an operator must be able to see which wire version this
+    # Brain speaks and whether legacy v1 traffic is still arriving.
+    import brain.windows_brain as wb
+    doc = wb._health_response()
+    assert doc["wire_version"] == 2
+    assert set(doc["wire_versions"]) == {"v2", "v1_legacy"}
+    assert wb.wire_version_disposition({"v": 2}) == "v2"
+    assert wb.wire_version_disposition({"v": 1}) == "v1_legacy"
+    assert wb.wire_version_disposition({}) == "v1_legacy"
+    assert wb.wire_version_disposition({"v": 99}) == "bad_version"
 
 
 def test_log_throttle_is_counted_under_its_own_reason_only():

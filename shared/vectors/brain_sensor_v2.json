@@ -1,0 +1,69 @@
+{
+  "contract": "CONTRACT-11",
+  "direction": "brain_tier2_to_zig_sensor_pipe",
+  "version": 2,
+  "compatibility": {
+    "accepted_versions": [
+      1,
+      2
+    ],
+    "legacy_without_v": "v1",
+    "unknown_version": "refuse_and_count",
+    "malformed_v2": "refuse_before_any_field"
+  },
+  "cases": [
+    {
+      "numeric_severity": 0,
+      "expected_event_severity": "info",
+      "payload": "{\"v\":2,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"Low\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "numeric_severity": 1,
+      "expected_event_severity": "warning",
+      "payload": "{\"v\":2,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"Medium\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "numeric_severity": 2,
+      "expected_event_severity": "alert",
+      "payload": "{\"v\":2,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"High\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "numeric_severity": 3,
+      "expected_event_severity": "critical",
+      "payload": "{\"v\":2,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"Critical\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    }
+  ],
+  "legacy": [
+    {
+      "note": "v1 legacy: no version field; accepted during migration",
+      "payload": "{\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"High\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    }
+  ],
+  "rejected": [
+    {
+      "reason": "rejected_bad_version",
+      "note": "unknown future version",
+      "payload": "{\"v\":3,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"High\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "reason": "rejected_bad_version",
+      "note": "version as text",
+      "payload": "{\"v\":\"2\",\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"High\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "reason": "rejected_malformed",
+      "note": "unknown severity label",
+      "payload": "{\"v\":2,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"Bogus\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "reason": "rejected_malformed",
+      "note": "zero rule id",
+      "payload": "{\"v\":2,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":0,\"severity\":\"High\",\"src_ip\":\"192.168.126.10\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    },
+    {
+      "reason": "rejected_malformed",
+      "note": "unparsable source address",
+      "payload": "{\"v\":2,\"source\":\"brain_tier2\",\"attack_type\":\"SQL injection\",\"rule_id\":2107512682,\"severity\":\"High\",\"src_ip\":\"not-an-ip\",\"dst_ip\":\"192.168.126.20\",\"src_port\":4444,\"dst_port\":80,\"protocol\":\"TCP\"}"
+    }
+  ]
+}

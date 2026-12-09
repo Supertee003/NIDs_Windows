@@ -108,7 +108,13 @@ DROPPED_COUNT   = 0
 PIPE_FAIL_COUNT = 0
 # RB-017: "dropped" alone cannot tell an operator which gate fired, so the
 # HEALTH probe could show 98% loss with no cause. Count by reason.
-DROP_REASONS = {"bad_mac": 0, "no_mac": 0, "log_throttle": 0, "log_size_cap": 0}
+DROP_REASONS = {"bad_mac": 0, "no_mac": 0, "bad_version": 0, "malformed": 0,
+                "log_throttle": 0, "log_size_cap": 0}
+# CONTRACT-11 v2: the Brain finding wire carries an explicit version field.
+# A payload without "v" is the legacy v1 form and stays accepted during the
+# migration; any other declared version is refused before parse of fields.
+BRAIN_WIRE_VERSION = 2
+WIRE_VERSIONS = {"v2": 0, "v1_legacy": 0}
 # BRAIN-LOG-ROTATE-001: the hard ceiling used to shed every append once
 # logs/anomalous.json reached ANOMALOUS_MAX_BYTES (measured 2026-12-08 on this
 # host: 128 MB, last write 2026-11-09, 48,501 shed findings, out_events 0 — the
@@ -157,6 +163,26 @@ def split_brain_envelope(raw: bytes) -> tuple[bytes | None, bytes]:
     except Exception:
         pass
     return None, raw
+
+
+def wire_version_disposition(doc) -> str:
+    """CONTRACT-11 v2 negotiation for one inbound Brain message.
+
+    Returns "v2", "v1_legacy", "bad_version" or "malformed". Never raises.
+    A missing version is legacy v1 (compatibility), an explicit non-integer
+    or unknown integer is refused (fail-closed), and a non-object document
+    cannot be a message.
+    """
+    if not isinstance(doc, dict):
+        return "malformed"
+    version = doc.get("v", 1)
+    if isinstance(version, bool) or not isinstance(version, int):
+        return "bad_version"
+    if version == BRAIN_WIRE_VERSION:
+        return "v2"
+    if version == 1:
+        return "v1_legacy"
+    return "bad_version"
 
 
 def verify_brain_mac(body: bytes, mac_hex: bytes, secret: bytes) -> bool:
@@ -710,7 +736,8 @@ def build_sensor_payload(match_name, rule_id, severity, src_ip, dst_ip="0.0.0.0"
 
     String rule IDs ("R0056", "CYTHON-001") are hashed with FNV-1a so the
     numeric rule_id matches the Zig detector's rule-id space; integers pass
-    through unchanged.
+    through unchanged. Every document declares the CONTRACT-11 wire version
+    so the Zig reader can refuse an unknown or malformed producer.
     """
     numeric_rule = rule_id
     if isinstance(rule_id, str):
@@ -725,6 +752,7 @@ def build_sensor_payload(match_name, rule_id, severity, src_ip, dst_ip="0.0.0.0"
         severity = severity_labels.get(severity, "Unknown")
 
     return {
+        "v": BRAIN_WIRE_VERSION,
         "source": "brain_tier2",
         "attack_type": match_name,
         "rule_id": numeric_rule,
@@ -854,6 +882,8 @@ def _health_response() -> dict:
         "uptime_ms":     int(time.time() * 1000 - BRAIN_START_MS),
         "last_event_ms": int((time.time() - LAST_EVENT_TS) * 1000) if LAST_EVENT_TS else 0,
         "auth":          "on" if BRAIN_AUTH_SECRET is not None else "off",
+        "wire_version":  BRAIN_WIRE_VERSION,
+        "wire_versions": dict(WIRE_VERSIONS),
         "counters": {
             "in_events":  IN_EVENT_COUNT,
             "out_events": OUT_EVENT_COUNT,
@@ -1042,7 +1072,26 @@ def main():
                 continue
 
             # Parse incoming JSON from Zig Core
-            log_entry = json.loads(raw_payload)
+            try:
+                log_entry = json.loads(raw_payload)
+            except (json.JSONDecodeError, ValueError):
+                DROPPED_COUNT += 1
+                DROP_REASONS["malformed"] += 1
+                continue
+            # CONTRACT-11 v2: negotiate the wire version before reading any
+            # field. Missing "v" is legacy v1; an unknown or non-integer
+            # version is refused and counted instead of being guessed at.
+            disposition = wire_version_disposition(log_entry)
+            if disposition == "malformed":
+                DROPPED_COUNT += 1
+                DROP_REASONS["malformed"] += 1
+                continue
+            if disposition == "bad_version":
+                DROPPED_COUNT += 1
+                DROP_REASONS["bad_version"] += 1
+                _auth_warn_once("bad-version", "dropping brain offer with unsupported wire version")
+                continue
+            WIRE_VERSIONS[disposition] += 1
             source = log_entry.get("source", "UNKNOWN")
             ts = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 

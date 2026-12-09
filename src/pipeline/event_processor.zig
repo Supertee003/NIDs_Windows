@@ -968,6 +968,9 @@ fn brainInspect(ev: *const event.IpcEvent, rule_id: u32, severity: event.EventSe
         (ev.src_ip >> 24) & 0xFF, (ev.src_ip >> 16) & 0xFF, (ev.src_ip >> 8) & 0xFF, ev.src_ip & 0xFF,
     }) catch return;
     const msg = struct {
+        // CONTRACT-11 v2: the offer declares its wire version so the Brain
+        // can negotiate instead of guessing at an unversioned document.
+        v: u32,
         source: []const u8,
         src_ip: []const u8,
         attack_type: []const u8,
@@ -975,6 +978,7 @@ fn brainInspect(ev: *const event.IpcEvent, rule_id: u32, severity: event.EventSe
         severity: []const u8,
         rule_id: u32,
     }{
+        .v = 2,
         .source = "zig_pipeline",
         .src_ip = src,
         .attack_type = @tagName(ev.kind),
