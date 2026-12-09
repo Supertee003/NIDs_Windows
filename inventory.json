@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T07:23:44.640536+00:00",
+  "generated_at": "2026-12-09T07:24:57.419477+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4742,
+  "total_files": 4743,
   "by_class": {
-    "canonical-docs": 768,
+    "canonical-docs": 769,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -673,6 +673,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5193
+    },
+    {
+      "path": "analysis/current-head/CURRENT-DISPOSITION-TRUTH-001-E1-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 996
     },
     {
       "path": "analysis/current-head/CURRENT-HEAD-CLOSEOUT-AA3B7B0-20261126.md",
@@ -5016,7 +5022,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 29946
+      "size": 30106
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5772,7 +5778,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1890856
+      "size": 1891939
     },
     {
       "path": "FLOW_MAP.json",
@@ -6162,7 +6168,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9782
+      "size": 9662
     },
     {
       "path": "pytest.ini",

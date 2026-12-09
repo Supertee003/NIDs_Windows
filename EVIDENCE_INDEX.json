@@ -21,6 +21,26 @@
   },
   "evidence": [
     {
+      "id": "CURRENT-DISPOSITION-TRUTH-001-E1-20261209",
+      "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
+      "timestamp": "2026-12-09",
+      "title": "Relabel stale project status as historical and point to live ledger",
+      "level": "E1",
+      "component": "Project plan and AI handoff",
+      "flow_id": "CURRENT-DISPOSITION-TRUTH-001",
+      "description": "Static docs review found stale records/source snapshots labeled Current/Latest in the project plan. Current status now points to live handoff and ledger; old progress notes are explicitly historical. No phase gate is promoted.",
+      "evidence_artifact": "analysis/current-head/CURRENT-DISPOSITION-TRUTH-001-E1-20261209.md",
+      "files_verified": [
+        "docs/PROJECT-COMPLETION-PLAN.md",
+        "docs/AI-START-HERE.md",
+        "docs/PHASE-1-CLOSEOUT.md",
+        "docs/OWNER-ACTIONS.md"
+      ],
+      "tests": [],
+      "result": "PASS_E1",
+      "notes": "Records-only reconciliation; Phase 1 remains OPEN, Phases 2–7 remain gated, release NOT SHIPPABLE."
+    },
+    {
       "id": "PHASE-BOUNDARY-001-E1-20261209",
       "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
       "timestamp": "2026-12-09",
@@ -20713,7 +20733,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 64,
+    "E1_count": 65,
     "E2_count": 216,
     "E3_count": 21,
     "E4_count": 6,
