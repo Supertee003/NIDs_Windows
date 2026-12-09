@@ -80,3 +80,22 @@ and `--verify` reports every artifact matches.
 
 Closing those phases needs an owner-authorized host window and the release
 key. Until then the release stays NOT SHIPPABLE.
+
+## Phase 7 preparation executed (unsigned)
+
+- `python tools/installer.py --package --output dist/aegis_setup_unsigned.exe`
+  built the installer with makensis: 6,243,273 bytes, SHA-256
+  `634d267afdfc604c3a6cbda52733b6856d445dddc2c1d79bb47f3e5d8e052122`
+  (rebuilds change the hash; the file sits under the gitignored `dist/`). It
+  is **unsigned**.
+- `python tools/release_engineering.py --sbom` wrote `sbom.spdx.json`
+  (SPDX 2.3, 709 packages) at build source `d775b4f`.
+- `python tools/final_audit.py` reports **4/6 gates**: `truth_artifacts` PASS,
+  `component_audit` PASS (modules 74/74), `clean_host_e5` PASS from the
+  2026-12-06 owner evidence (it predates this source and is not a
+  current-source proof), `evidence_debt` PASS. `release_signature` is OPEN
+  because the signed tree is `2ce2666`; `soak_24h` is OPEN at 0.0/24.0 h.
+
+So Phase 7 has its package, SBOM and digests ready; only the owner signature
+and a clean-host install/rollback run are missing. Phase 8 still needs a real
+24 h window on the signed candidate and cannot be shortened or simulated.

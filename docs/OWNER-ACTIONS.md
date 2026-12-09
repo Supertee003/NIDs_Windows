@@ -6,16 +6,18 @@
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
 **Active soak record:** [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) — reports `IN_PROGRESS` for the deployed `a03cc3f` candidate; it qualifies only that bundle.
 
-This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is currently OPEN. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
+This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is PASS and Phases 2–5 are recorded PASS at their source levels in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md). Phase 6 is partial and Phase 7 needs the owner key. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
 
-The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-001` (`6bdade2`), and `BRAIN-SEVERITY-001` (`3557b83`). WFP startup clears stale provider-owned block filters; minifilter DisconnectNotify uses `FltCloseClientPort`, while server-port cleanup stays separate. These are E2 source proofs only; no host, driver, service or soak action occurred. Issue #50 remains open for kernel qualification/signing. Phase 1 also has unversioned Brain edges and lifecycle/driver reachability census items; see [`PHASE-1-CLOSEOUT.md`](PHASE-1-CLOSEOUT.md). STOP-THE-LINE issue #65 records a source-level CSRF candidate across elevated Flask mutation routes; do not bypass the phase gate with a runtime patch. ETW native build and all driver/Windows qualification are explicit Phase 6 proof items and remain NOT_PROVEN, rather than implicit Phase 1 blockers. Current ETW routing/pacing is E2 only. Phases 2–7 remain gated by predecessor completion gates.
+The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-001` (`6bdade2`), and `BRAIN-SEVERITY-001` (`3557b83`). WFP startup clears stale provider-owned block filters; minifilter DisconnectNotify uses `FltCloseClientPort`, while server-port cleanup stays separate. These are E2 source proofs only; no host, driver, service or soak action occurred. Issue #50 remains open for signed kernel load/unload. CONTRACT-11 is now version 2 (explicit `v`, strict refusal, shared vectors) and the Phase 1 census is closed; see [`PHASE-1-CLOSEOUT.md`](PHASE-1-CLOSEOUT.md). Issue #65 keeps its browser proof open under Phase 6. Both kernel drivers and every user-mode component compile on this host, but ETW/driver load, installed-bundle and Windows E5 qualification are still NOT_PROVEN, and they are explicit Phase 6 items.
 
 ## Work proceeding now
 
 | Work | Status | Rule |
 |---|---|---|
-| Phase 1 component, flow and operator-surface census | IN PROGRESS | Reconcile code, machine maps and current guides; mark unknown edges explicitly; do not pass Phase 1 until its exit gate is proven |
-| Phases 2–7 | NOT STARTED / GATED | Begin each only after the preceding completion gate passes; record evidence at the level actually proven |
+| Phase 1 component, flow and operator-surface census | PASS | Census, lifecycle and operator matrices agree with the machine maps; residual Windows proof is owned by Phase 6 |
+| Phases 2–5 | PASS at source level | Recorded in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md); evidence stays at the level actually proven |
+| Phase 6 Windows qualification | PARTIAL | Compile PASS for every component; driver load/unload, install/upgrade/rollback and E5 rows need a host window after the active soak closes |
+| Phase 7 release engineering | BLOCKED | Package and digests can be prepared in the repository; signing needs the owner-held key |
 | Release engineering | OPEN | Rebuild/package/sign/qualify the final source after implementation and verification; existing signatures do not cover later source |
 | Final `soak_24h` | LAST | Run only for the final qualified candidate after code, Windows qualification, packaging and signing; use a fresh approved window and unchanged acceptance rules |
 
