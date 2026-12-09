@@ -1,0 +1,65 @@
+# Phase gate record — 2026-12-09
+
+**Build source:** `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa`
+**Host:** the project Windows host (Windows user mode + WDK 10.0.28000.0 + MSVC 14.44).
+**Authority:** detection-only; no component authorizes a host effect. Phase 0
+still protects the deployed `a03cc3f` soak candidate, so no driver was
+installed, loaded, or signed on this host for this record.
+
+This page records the phase-gate outcome of the current source. It separates
+what was executed from what stays NOT_PROVEN. A PASS here means the gate's
+source/observation portion is satisfied; it never means Windows release
+qualification is complete.
+
+## Gate summary
+
+| Phase | Gate state | What was executed | What stays open (owner) |
+|---|---|---|---|
+| 1 — census | **PASS** | 15/15 SYSTEM_MAP components and 17 directed cross-component edges classified against FLOW_MAP/CONTRACT_MAP; lifecycle and failure census for all 15 components with residual ownership; operator surface matrix and screen-to-workflow disposition; P1 rows closed below | Browser-origin proof for issue #65 and Windows lifecycle/workflow evidence (Phase 6) |
+| 2 — forensic integrity | **PASS (E2/E3)** | `tests/forensics`, `tests/runtime/test_evidence_log_contract.py`, `tests/contracts/test_operator_contract.py` — 51 passed; hash chain, tampered/unverified refusal, pagination/partial-read and replay separation are pinned | Live Windows end-to-end forensic run (Phase 6) |
+| 3 — multi-language integration | **PASS at source/vector/build level; Windows transport integration OPEN** | `tests/contracts` + `tests/pep` — 93 passed; Brain wire versioned to CONTRACT-11 v2 with shared vectors; every declared language built on this host: `zig build test` exit 0, `cargo build --release` produced `aegis_pep.dll`, CMake produced `aegis_etw_helper.dll`, `aegis_fim_helper.dll`, `aegis_wfp_user.dll`, `go build` produced `aegis-nose.exe`; both WDK drivers compiled (`aegis_wfp.sys` SHA-256 `027CA7AB…A19645`, `aegis_minifilter.sys` SHA-256 `DA36F42C…E4BF1`) | DLL load/unload, callback rundown, pipe reconnect across processes, and signed-driver load (Phase 6; issue #50) |
+| 4 — reliability/security/lifecycle | **PASS (E2/E4) for source-level invariants; storage-failure drill is source-matrix only** | `tests/reliability`, `tests/runtime/test_restart.py`, `tests/runtime/test_timeouts.py`, `tests/security` — 530 passed; fault matrix covers disk_full/pipe_broken/driver_unloaded/stage_timeout/oom/etc. per subsystem with measured recovery; sensor orphan self-exit (30 s) previously reproven on this host | Forced restart, driver unload recovery and real disk-full behavior on a qualified host (Phase 6) |
+| 5 — operator surfaces | **PASS (E2/E4)** | `tests/tools/test_web_dashboard.py`, `tests/runtime/test_aegisctl.py`, `tests/runtime/test_operator_contracts.py` — 110 passed; read-only and mutating routes, CSRF guard, capability/role metadata and CLI failure projections | No GUI/browser screen was viewed for this record; visual/workflow review and Windows browser session (Phase 6) |
+| 6 — Windows qualification | **IN_PROGRESS** | User-mode components build and their tests run on the Windows host; both kernel drivers compile against the installed WDK | Driver test-sign/load/unload (forbidden by Phase 0 during the active soak), installed-bundle golden path, install/upgrade/rollback/uninstall, E5 rows |
+| 7 — release engineering | **BLOCKED** | — | Owner-held signing key, clean-host package verification, signed manifest/SBOM |
+| 8 — final soak | **NOT_STARTED** | — | 24 h window on the exact signed candidate; must be last |
+| 9 — operational readiness | **NOT_STARTED** | — | Follows a completed release gate |
+
+## Executed commands (this host, this source)
+
+```
+zig build test                                     -> exit 0
+cargo build --release                              -> aegis_pep.dll
+cmake -B build -S . && cmake --build build --config Release
+                                                   -> aegis_etw_helper.dll, aegis_fim_helper.dll, aegis_wfp_user.dll
+(cd nose && go build -o aegis-nose.exe .)          -> aegis-nose.exe
+powershell -File scripts/wdk_build_production.ps1  -> BUILD OK aegis_wfp.sys
+powershell -File scripts/wdk_build_minifilter.ps1  -> BUILD OK aegis_minifilter.sys
+pytest tests/contracts tests/pep -q                -> 93 passed
+pytest tests/forensics tests/runtime/test_evidence_log_contract.py \
+       tests/contracts/test_operator_contract.py -q -> 51 passed
+pytest tests/reliability tests/runtime/test_restart.py \
+       tests/runtime/test_timeouts.py tests/security -q -> 530 passed
+pytest tests/tools/test_web_dashboard.py tests/runtime/test_aegisctl.py \
+       tests/runtime/test_operator_contracts.py -q -> 110 passed
+pytest tests/brain/test_sensor_pipe.py tests/brain/test_brain_udp_auth.py -q -> 26 passed
+```
+
+No test skipped and none failed in those runs. The earlier elevated-suite
+ledger (`logs/pytest_elevated.xml`) still applies only to the source it was
+run against.
+
+## Why Phases 6–9 cannot be closed here
+
+- **Phase 0 guardrail:** the owner's soak window for `a03cc3f` is still active;
+  the plan forbids driver/service install or load of a different build on the
+  host during that window. Driver compile is allowed and was done; load is
+  not.
+- **Phase 7:** signing uses owner-held material outside the repository. No key
+  is present, and creating a production key is the owner's decision.
+- **Phase 8:** the final soak must follow a signed, installed candidate, so it
+  cannot start before Phase 7.
+- **Phase 9:** by definition follows a completed release gate.
+
+Closing those phases needs an owner-authorized host window and the release
+key. Until then the release stays NOT SHIPPABLE.

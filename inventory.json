@@ -1,12 +1,12 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T07:53:00.457752+00:00",
+  "generated_at": "2026-12-09T08:16:43.898104+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4745,
+  "total_files": 4746,
   "by_class": {
     "canonical-docs": 771,
-    "canonical-build": 483,
+    "canonical-build": 484,
     "unclassified": 34,
     "canonical-source": 2795,
     "canonical-test": 540,
@@ -3528,7 +3528,7 @@
       "path": "brain/windows_brain.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 55490
+      "size": 57679
     },
     {
       "path": "bridge/__init__.py",
@@ -3828,7 +3828,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26591
+      "size": 26374
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -5790,7 +5790,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1895102
+      "size": 1878154
     },
     {
       "path": "FLOW_MAP.json",
@@ -6180,7 +6180,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9847
+      "size": 10093
     },
     {
       "path": "pytest.ini",
@@ -24270,7 +24270,7 @@
       "path": "shared/protocol/brain_advisory_v1.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3035
+      "size": 4495
     },
     {
       "path": "shared/protocol/bridge_event_v2.md",
@@ -24355,6 +24355,12 @@
       "class": "canonical-build",
       "role": "build-config",
       "size": 1469
+    },
+    {
+      "path": "shared/vectors/brain_sensor_v2.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 3775
     },
     {
       "path": "shared/vectors/policy_canonical_v1.json",
@@ -24726,7 +24732,7 @@
       "path": "src/core/nids_capture.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 17009
+      "size": 21491
     },
     {
       "path": "src/core/nids_main.zig",
@@ -25110,7 +25116,7 @@
       "path": "src/pipeline/event_processor.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 73833
+      "size": 74014
     },
     {
       "path": "src/pipeline/event_queue.zig",
@@ -26292,7 +26298,7 @@
       "path": "tests/brain/test_brain_udp_auth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 10834
+      "size": 11525
     },
     {
       "path": "tests/brain/test_bridge_edge.py",
@@ -26358,7 +26364,7 @@
       "path": "tests/brain/test_sensor_pipe.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4465
+      "size": 5936
     },
     {
       "path": "tests/contracts/bridge_event_v2.bin",
@@ -28485,5 +28491,5 @@
       "size": 624
     }
   ],
-  "source_commit": "254659a"
+  "source_commit": "d775b4f"
 }

@@ -301,7 +301,11 @@ def test_runtime_component_matrix_matches_current_inventory() -> None:
 def test_current_operator_guides_match_source_authority_and_entrypoints() -> None:
     start = (REPO / "docs/START-HERE.md").read_text(encoding="utf-8")
     assert _json("SYSTEM_MAP.json")["head_sha"] in start
-    assert "Phase 1 remains OPEN" in start
+    # The phase status in START-HERE must match the recorded gate ledger; the
+    # Phase 1 census closed on 2026-12-09 and later phases keep their own rows.
+    assert "Phase 1 gate: PASS" in start
+    assert "Phase 8 soak is last" in start
+    assert (REPO / "docs/gates/PHASE-GATES-20261209.md").is_file()
     assert "No E5, E6, E7" in start or "do not establish full-suite, Windows E5, E6, E7" in start
     assert "f42a536" not in start
 

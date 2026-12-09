@@ -1,6 +1,6 @@
 # Component lifecycle and failure census
 
-**Baseline build source:** `8396bf01c312378a717000d891c989d40b4594ef`
+**Baseline build source:** `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa`
 **Method:** static source inspection against `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, component entrypoints and the runtime shutdown owners.
 **Evidence level:** E1. This is not proof of successful runtime execution or Windows host qualification.
 
@@ -36,3 +36,27 @@
 ## Gate status
 
 This table closes only the initial source-symbol census for named components. P1-COMP-01 and P1-LIFE-07 remain `IN_PROGRESS` until each lifecycle edge is tied to its map/contract and every unknown receives a named downstream phase and acceptance artifact. Windows lifecycle qualification remains Phase 6 and NOT_PROVEN.
+
+## Residual proof ownership
+
+These assignments close the Phase 1 ownership census only. They do not claim the later work is already done.
+
+| Component / residual | Owner phase | Required acceptance artifact |
+|---|---|---|
+| `zig_core` SCM/service start-stop, worker join and full Windows lifecycle | Phase 6 | Current-source Windows service lifecycle record with source/binary identity and start, degraded, stop and cleanup outcomes |
+| `go_nose` child spawn, reconnect/backoff, forced termination and pipe recovery on Windows | Phase 6 | Windows integration record for child ownership, pipe disconnect/reconnect and orderly/forced exit |
+| `rust_pep` DLL load/unload and cross-language ABI vectors | Phase 3 then Phase 6 | Frozen ABI/vector evidence, then Windows DLL load/unload result |
+| `cpp_native` ETW/FIM/Registry C ABI build, callback ownership and session cleanup | Phase 3 then Phase 6 | ABI conformance/build record, then Windows session start/stop and callback cleanup record |
+| `cpp_bridge` Bridge ABI closure and standalone health-thread join/cancel behavior | Phase 3 and Phase 4; Windows support execution in Phase 6 | Frozen ABI vectors; lifecycle regression record; Windows support-binary result if retained in release scope |
+| `brain` unversioned UDP/pipe protocol and absent explicit process stop owner | Phase 3 and Phase 4; cross-process Windows proof in Phase 6 | Frozen protocol/vector contract; lifecycle/recovery record; Windows integration artifact |
+| `ts_policy` authoring/export boundary and Policy IR interoperability | Phase 3; operator workflow in Phase 5 | Cross-language canonical-byte vectors and an authoring-to-read-only-simulation workflow record |
+| `aggregator` optional console/service stop, HTTP/collector closure and Windows behavior | Phase 4 and Phase 6 | Bounded shutdown/recovery evidence; Windows service/console record if retained in scope |
+| `shield` load/probe-only disposition; no screen-verdict consumer | Phase 1 accepted support-only boundary; Windows load proof only if shipped, Phase 6 | Map/source check that no verdict consumer is wired; optional DLL qualification if included in release |
+| `dashboard` background command cancellation/join and operator workflows | Phase 4 and Phase 5; Windows workflow in Phase 6 | Worker-close lifecycle regression; workflow/data-provenance record; Windows UI artifact |
+| `web_dashboard` server shutdown, elevated POST browser protections and complete workflows | Phase 4 security (#65), Phase 5 workflows, Phase 6 browser/Windows qualification | CSRF/request regression; workflow/data-provenance record; Windows browser artifact |
+| `mouth` detached health-server thread lifecycle and presenter workflows | Phase 4 and Phase 5; Windows workflow in Phase 6 | Stop/join regression; health/fallback workflow record; Windows artifact |
+| `aegisctl` command authorization/failure projections and operator workflows | Phase 4 and Phase 5; Windows control-pipe qualification in Phase 6 | Negative authorization and error-state regression; CLI workflow record; Windows pipe artifact |
+| `wfp_kernel_driver` ABI, unload/BFE lifecycle, build/sign/load | Phase 3, Phase 4, and Phase 6 (#50) | ABI/build record; lifecycle regression; WDK signature/load/unload evidence |
+| `minifilter_driver` ABI, callback rundown, unload and signed Windows load | Phase 3, Phase 4, and Phase 6 (#50) | ABI/build record; callback-rundown regression; WDK signature/load/unload evidence |
+
+No row transfers acceptance to a different component: Phase 3 owns wire/ABI contracts, Phase 4 owns recoverable lifecycle/security behavior, Phase 5 owns operator workflows, and Phase 6 owns current-source Windows qualification. Issue #50 remains open for kernel lifecycle/signing work; issue #65 remains open for the web mutation security fix.

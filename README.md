@@ -88,7 +88,7 @@ Status source: [`release/release-status.json`](release/release-status.json).
 |---|---|---|
 | Rule catalog | 23/23 rules have `match_pattern`, `regex_pattern`, a fixture vector, and a shared rule-ID hash | rule-ID census pinned by `tests/security/test_detection_contract_pin.py`; lab attack scripts are opt-in and skipped on a fresh clone |
 | Code-path evaluable | 23/23 | Zig evaluates `match_pattern`; Python `regex_pattern` is advisory Tier-2 analytics |
-| Host-evaluable | 22/23 (historical) | Census and narrow R2003 E5 were recorded at `aa3b7b0`; both are historical relative to current source `8396bf0`, and the full detection matrix has not been re-measured |
+| Host-evaluable | 22/23 | (historical) Census and narrow R2003 E5 were recorded at `aa3b7b0`; both are historical relative to current source `8396bf0`, and the full detection matrix has not been re-measured |
 | Synthetic proof | 23/23 at fixture level | E1/E2 pins only — not a claim of detection efficacy on live traffic |
 | Live host-positive proof | L4 family only; strongest recorded result is R9006 with a 40-port positive and 10-port negative control | Historical narrow E5 at `aa3b7b0`; one lab host/interface, with loopback as a self-test binding |
 | Known gap | Full detection matrix is not qualified at current source | R2003 producer has narrow E5 at `aa3b7b0`, historical at `8396bf0`; the full matrix requires a fresh current-source measurement |

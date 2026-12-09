@@ -1,5 +1,5 @@
 {
-  "head_sha": "254659adce8b6a11ed3158c5c465d66e8b119938",
+  "head_sha": "d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "historical_source_note": "P6-DOC-TRUTH: shared/abi/pep_abi.md is a source-path ABI snapshot whose enforcement / FINAL security authority narrative predates RETIRE-HOST-EFFECT-001. ABI bytes are unchanged; current authority is AUTHORITY_MAP.json (detection-only, is_final_enforcement=false, no host-effect authority). In-file banner tracked in issue #45.",
@@ -323,13 +323,13 @@
     },
     {
       "id": "CONTRACT-11",
-      "name": "Optional Brain Advisory and Sensor Return Protocol",
+      "name": "Versioned Brain Advisory and Sensor Return Protocol",
       "file": "shared/protocol/brain_advisory_v1.md",
       "implementation": "src/pipeline/event_processor.zig; src/core/bridge_init.zig; brain/windows_brain.py; src/core/nids_capture.zig; brain/cython/sensor_pipe.pyx",
       "producer": "Zig detection pipeline emits optional UDP JSON offers; Python Brain emits optional Tier-2 finding JSON over the admin-only sensor named pipe",
       "consumer": "Python Brain loopback UDP receiver; Zig sensor-pipe adapter and canonical event queue",
-      "schema": "Two asymmetric legacy JSON message forms: loopback UDP offer with optional exact-body HMAC-SHA256; admin-only named-pipe finding return. Shared severity vector pins numeric detector severity to Low/Medium/High/Critical labels.",
-      "version": "1 documentation of observed unversioned wire; no version field on wire",
+      "schema": "Two asymmetric JSON message forms, both carrying an explicit integer \"v\" version: loopback UDP offer with optional exact-body HMAC-SHA256, and admin-only named-pipe finding return. Version 2 adds strict negotiation: absent \"v\" is legacy v1, an unknown/non-integer version is refused, and a v2 Brain document with unknown severity, out-of-range rule id or unparsable src_ip is refused before any field is applied.",
+      "version": "2 (explicit \"v\" field; v1 legacy accepted and counted)",
       "languages": [
         "Zig",
         "Python",
@@ -339,10 +339,10 @@
       "frozen": false,
       "authority": "Optional advisory and telemetry only. Brain messages do not authorize policy or host effects. Pipe write success is not queue-admission evidence.",
       "known_limits": [
-        "Permissive field parsing",
-        "No sensor-pipe acknowledgement",
-        "Pipe relies on admin-only ACL, not message authentication",
-        "UDP HMAC is optional and requires matching configured secrets"
+        "Sensor pipe has no message MAC; it relies on its admin-only ACL",
+        "No end-to-end acknowledgement or delivery confirmation in either direction",
+        "UDP HMAC is optional and requires matching configured secrets",
+        "Cross-process Windows behavior remains Phase 6 proof"
       ]
     },
     {

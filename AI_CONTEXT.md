@@ -4,7 +4,7 @@
 
 
 
-**HEAD:** `254659adce8b6a11ed3158c5c465d66e8b119938` (build source commit — ADR-0008)
+**HEAD:** `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
@@ -14,7 +14,7 @@
 
 ## Current source overlay — 2026-12-09
 
-Current source `8396bf01c312378a717000d891c989d40b4594ef` includes `ETW-ROUTED-LANE-PACING-001`: ETW process/file/registry callbacks route to semantic EventSource lanes, and the shared ETW session now paces against aggregate occupancy across all three routed lanes. Pure threshold tests cover each lane and saturating addition; `zig build test` exits 0 (E2). FIM/Registry queue occupancy is shared with their other producers, so this is aggregate lane pressure, not ETW-only occupancy. Windows ETW/driver E5 remains NOT_PROVEN; Phase 1 remains OPEN and Phases 2–7 remain gated.
+Current source `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa` includes `ETW-ROUTED-LANE-PACING-001`: ETW process/file/registry callbacks route to semantic EventSource lanes, and the shared ETW session now paces against aggregate occupancy across all three routed lanes. Pure threshold tests cover each lane and saturating addition; `zig build test` exits 0 (E2). FIM/Registry queue occupancy is shared with their other producers, so this is aggregate lane pressure, not ETW-only occupancy. Windows ETW/driver E5 remains NOT_PROVEN; Phase 1 remains OPEN and Phases 2–7 remain gated.
 
 Current build source `d59ee22ef2c4cc387f0e631652e1e193395da54c` also maps ETW Kernel-Process, Kernel-File and Kernel-Registry records into separate existing queue source quotas (`ETW-INGRESS-QUOTA-001`, E2; `zig build test` exits 0). The FFI-002 flow records this queue attribution. Windows ETW/load qualification remains NOT_PROVEN. Phase 1 remains OPEN and Phases 2–7 remain gated.
 
@@ -25,21 +25,25 @@ regressions pass at E2; no WDK build, host load, signing, E5, or soak proof is
 claimed. `SYSTEM_MAP.json` now separates the WFP and minifilter kernel drivers
 from user-mode native adapters; `CONTRACT-09/10` and their lifecycle/telemetry
 flows are current. Minifilter unload rundown and client-port API findings stay
-open under issue #50, so Phase 1 remains OPEN and release remains NOT SHIPPABLE.
+open under issue #50. The Phase 1 census gate is PASS; signed kernel load/unload remains NOT_PROVEN and release remains NOT SHIPPABLE.
 
 Previous source update (`6bdade2c92f2af447c4164eef83cf844bd6e8381`) added
 `MINIFILTER-PORT-001`: DisconnectNotify closes the client endpoint through
 `FltCloseClientPort`, and server-port cleanup remains separate. Callback
 removal/unregister precedes ring destruction; focused source/map checks are
 E2 only. WDK build, Windows load/unload, signing and full kernel E5 remain
-NOT_PROVEN. Phase 1 remains OPEN.
+NOT_PROVEN. The Phase 1 census gate is PASS; kernel load/unload stays NOT_PROVEN.
 
 Build source `61cb0a84a150203cd00d4ed8558a48f609b76b7e` adds CONTRACT-12 for the native Zig ETW helper C ABI, including x64 layout, function signatures, errors, callback ownership and TLV tags. FFI-002 now references this contract. The declaration and focused E2 map/contract checks do not prove the C helper build or Windows E5. Earlier source `3557b83b6c7c8aec504a24fb2b0083afeab3d2b1` added CONTRACT-11 for the
 observed optional Brain UDP/pipe paths and fixes a live severity representation
 mismatch: Brain produced numeric severities while Zig accepts labels. The shared
 vector now pins Low/Medium/High/Critical through Python generation and Zig
-admission (E2). The wire is still legacy-unversioned, permissive, and has no pipe
-acknowledgement; Windows pipe integration is NOT_PROVEN. Phase 1 remains OPEN.
+admission (E2). Source `d775b4f` now bumps CONTRACT-11 to v2: both directions carry
+an explicit integer `v`, absent `v` is accepted as legacy v1, an unknown version
+or a malformed v2 Brain document is refused and counted, and shared v2 vectors
+cover the accepted, legacy and rejected cases in Python and Zig. There is still
+no pipe acknowledgement; Windows cross-process integration is NOT_PROVEN. The
+Phase 1 census gate is PASS.
 
 **GENERATOR:** Manus + `tools/rebuild_truth.py` (ADR-0008 source-commit stamp)
 

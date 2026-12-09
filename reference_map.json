@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T07:53:00.464376+00:00",
+  "generated_at": "2026-12-09T08:16:43.904909+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4745,
+  "total_files": 4746,
   "by_role": {
     "documentation": 756,
-    "build-config": 472,
+    "build-config": 473,
     "other": 34,
     "lockfile": 6,
     "rust-build": 4,
@@ -16561,6 +16561,10 @@
       "class": "canonical-build",
       "role": "build-config"
     },
+    "shared/vectors/brain_sensor_v2.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
     "shared/vectors/policy_canonical_v1.json": {
       "class": "canonical-build",
       "role": "build-config"
@@ -19314,5 +19318,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "254659a"
+  "source_commit": "d775b4f"
 }

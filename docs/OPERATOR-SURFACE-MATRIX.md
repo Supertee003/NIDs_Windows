@@ -1,6 +1,6 @@
 # Operator Surface Matrix
 
-**Scope:** current source/build truth `8396bf01c312378a717000d891c989d40b4594ef`. The route inventory below was checked against `tools/aegisctl/web_dashboard/app.py` at this source. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
+**Scope:** current source/build truth `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa`. The route inventory below was checked against `tools/aegisctl/web_dashboard/app.py` at this source. This is a source-mapped census, not Windows E5 qualification. The product scope is detection-only; no surface can authorize host effects.
 
 | Surface / view | User-visible data or action | API / command path | Runtime edge and authority | Freshness / failure behavior |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 
 ## Flask endpoint census
 
-All 20 registered route handlers in `tools/aegisctl/web_dashboard/app.py` at source `8396bf0` are listed here (AST inventory cross-check, 2026-12-09). GET routes are projections or liveness/readiness checks. POST routes change local operator or runtime state and must remain capability/role gated. The web app binds to loopback; endpoint presence does not prove Windows authentication, browser security, or runtime integration.
+All 20 registered route handlers in `tools/aegisctl/web_dashboard/app.py` at source `d775b4f` are listed here (AST inventory cross-check, 2026-12-09). GET routes are projections or liveness/readiness checks. POST routes change local operator or runtime state and must remain capability/role gated. The web app binds to loopback; endpoint presence does not prove Windows authentication, browser security, or runtime integration.
 
 | Method | Route | Purpose | Authority / outcome |
 |---|---|---|---|
@@ -77,7 +77,7 @@ The table records current source capability, not a promise that every optional s
 
 ## Windows verification gaps
 
-Every row above is a source census of the current tree at build source `8396bf0`. None of it is Windows proof:
+Every row above is a source census of the current tree at build source `d775b4f`. None of it is Windows proof:
 
 - Flask routes were exercised only through the Flask test client and loopback HTTP; no browser, no elevated browser session and no accessibility run.
 - The native egui dashboard was not built or driven on Windows for this census; its state handling is read from source only.

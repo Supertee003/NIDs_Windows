@@ -1,6 +1,6 @@
 # Start here — AEGIS NIDS Windows
 
-**Current repository build source:** `8396bf01c312378a717000d891c989d40b4594ef` (ADR-0008; verify live with `python tools/truth.py verify`).
+**Current repository build source:** `d775b4f4eec1636d6c0decc07f4c8e713fd1c5aa` (ADR-0008; verify live with `python tools/truth.py verify`).
 **Records tip:** read `git rev-parse HEAD`; records-only commits can move without changing the build source.
 **Release:** **NOT SHIPPABLE**. `release_signature`, current-source Windows E5 qualification, and `soak_24h` remain open.
 **Authority:** detection-only / observe-only; no component authorizes a production host effect.
@@ -12,21 +12,21 @@ This page is an onboarding index, not evidence. Do not promote test or host resu
 1. [`AGENTS.md`](../AGENTS.md) — patch transaction, evidence, stop-line and truth rules.
 2. [`AI_CONTEXT.md`](../AI_CONTEXT.md), then `SYSTEM_MAP.json`, `FLOW_MAP.json`, `AUTHORITY_MAP.json`, `CONTRACT_MAP.json`, and `EVIDENCE_INDEX.json` — machine-readable current truth. Verify the source stamp before relying on them.
 3. [`SCOPE.md`](SCOPE.md) and [`release-status.json`](../release/release-status.json) — current product authority and release disposition.
-4. [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md) — dependency-ordered phases and completion gates. Phase 1 component census is still OPEN; do not claim later phase gates are complete.
+4. [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md) — dependency-ordered phases and completion gates, plus [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md) for the executed gate record. Phase 1 gate: PASS. Phases 2–5: PASS at their claimed source levels. Phase 6: partial. Phases 7–9: not complete.
 5. [`COMPONENT_MATRIX.md`](runtime/COMPONENT_MATRIX.md) and [`OPERATOR-SURFACE-MATRIX.md`](OPERATOR-SURFACE-MATRIX.md) — current component roles and operator view-to-runtime edges. The component matrix explicitly supersedes older launch tables.
 6. [`PRODUCTION_READINESS.md`](gates/PRODUCTION_READINESS.md), [`truth.py`](../tools/truth.py), and [`check_summary.py`](../scripts/check_summary.py) — evidence and verification rules.
 7. [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) — owner-maintained active soak record and its exact conditions. Do not replace its candidate, alter its thresholds, or change the host runtime during its window.
 
 ## Current development state
 
-- Repository build source is `8396bf0`; WFP stale-block cleanup, minifilter client-port handling, Brain severity mapping, ETW ABI declaration and ETW routed-lane quota/pacing have E2 source/contract evidence. WDK build, Windows driver/ETW lifecycle and Windows pipe integration remain NOT_PROVEN. Brain wire remains unversioned.
+- Repository build source is `d775b4f`. WFP stale-block cleanup, minifilter client-port handling, Brain severity mapping and CONTRACT-11 v2 (versioned Brain wire with refusal rules) have source/contract evidence. Both kernel drivers and every user-mode component compile on this Windows host; driver load/unload, Windows ETW lifecycle and cross-process pipe integration remain NOT_PROVEN.
 - `MOUTH-TRUTH-001` aligns Mouth, `aegisctl`, maps and the operator surface matrix. `COMPONENT-MATRIX-TRUTH-001` replaces the outdated runtime matrix and removes legacy host-enforcement claims from that current-facing document.
-- Phase 1 remains OPEN: full lifecycle/dependency/failure edges, Windows pipe/UI qualification, driver reachability and cross-surface workflow evidence are not complete.
-- Work follows the order and gate criteria in the project completion plan. Do not start Phase 2–9 slices before their predecessor gates pass. Soak is last.
+- Phase 1 gate: PASS (census). Phases 2–5 are PASS at their claimed source levels (`docs/gates/PHASE-GATES-20261209.md`). Phase 6 is partial: compile-level PASS, load/install and E5 rows open. Phase 7 is BLOCKED on owner-held signing material. Phase 8 soak is last.
+- Work follows the order and gate criteria in the project completion plan. A later Windows/host proof never moves backwards into an earlier gate: it is recorded under Phase 6 or the release board.
 
 ## Verification snapshot
 
-At records commit `616bdcb`, the following read-only checks passed against build source `81b7a3e`:
+At the Phase 1 closeout record, the following checks passed against build source `d775b4f`:
 
 - `python tools/truth.py verify` → `TRUTH_VALID`.
 - `python scripts/check_summary.py` → `SUMMARY_VALID` (434 evidence entries; historical or missing evidence pointers remain explicitly classified).

@@ -13,6 +13,13 @@
 > source teardown order removes process callbacks and unregisters the filter
 > before freeing the ring;
 > no load, unload or signing PASS is claimed here.
+>
+> Closure baseline: this page closed AEGIS-PLAN-009 at `4dd3393`; that record
+> stays historical. At build source `d775b4f` (2026-12-09) both drivers were
+> compiled on the project Windows host with WDK 10.0.28000.0 and MSVC 14.44 —
+> `aegis_wfp.sys` SHA-256 `027CA7AB245D1AA802515C6AC0C73A03E8D2E4B4E803CD598963F65E98A19645`
+> and `aegis_minifilter.sys` SHA-256 `DA36F42C309597EF3E1FAC83F1979AA5FB4D7A344D90E29139B10530639E4BF1`.
+> Compile success is not load, unload, signing or host qualification.
 
 ## 1. Canonical kernel surface
 
