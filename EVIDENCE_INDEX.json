@@ -21,6 +21,25 @@
   },
   "evidence": [
     {
+      "id": "PHASE-BOUNDARY-001-E1-20261209",
+      "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
+      "timestamp": "2026-12-09",
+      "title": "Clarify release completion and post-release phase boundary",
+      "level": "E1",
+      "component": "Project governance and AI handoff",
+      "flow_id": "PHASE-BOUNDARY-001",
+      "description": "Records-only reconciliation clarifies Phase 0 as a protective guardrail, Phase 8 as final release soak/close, and Phase 9 as post-release operations outside release completion. No phase gate is promoted.",
+      "evidence_artifact": "analysis/current-head/PHASE-BOUNDARY-001-E1-20261209.md",
+      "files_verified": [
+        "AGENTS.md",
+        "docs/AI-START-HERE.md",
+        "docs/PROJECT-COMPLETION-PLAN.md"
+      ],
+      "tests": [],
+      "result": "PASS_E1",
+      "notes": "Static docs review only. Phase 1 remains OPEN; phases 2–7 remain predecessor-gated; release NOT SHIPPABLE."
+    },
+    {
       "id": "COMPONENT-LIFECYCLE-CENSUS-001-E1-20261209",
       "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
       "timestamp": "2026-12-09",
@@ -20694,7 +20713,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 63,
+    "E1_count": 64,
     "E2_count": 216,
     "E3_count": 21,
     "E4_count": 6,

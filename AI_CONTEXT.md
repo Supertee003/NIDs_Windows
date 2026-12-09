@@ -10,7 +10,7 @@
 
 **BRANCH:** `codex/project-completion`
 
-**GENERATED:** 2026-12-08 (UTC; tools/rebuild_truth.py)
+**GENERATED:** 2026-12-09 (UTC; tools/rebuild_truth.py)
 
 ## Current source overlay — 2026-12-09
 

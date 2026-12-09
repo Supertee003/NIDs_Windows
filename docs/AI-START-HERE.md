@@ -13,7 +13,7 @@
 
 ## Canonical phase numbering
 
-Use `docs/PROJECT-COMPLETION-PLAN.md` numbering for project completion:
+Use `docs/PROJECT-COMPLETION-PLAN.md` numbering for project completion. Phase 0 is the protective guardrail for the already-running candidate and does not block repository-only work. Phases 1–7 prepare the release; Phase 8 is the final soak/release gate. Phase 9 is post-release operations and is outside the gate for declaring the release complete:
 
 | Project plan | Workstream ID | State at snapshot |
 |---|---|---|
@@ -24,7 +24,8 @@ Use `docs/PROJECT-COMPLETION-PLAN.md` numbering for project completion:
 | Phase 5 | Operator surfaces/dashboard | GATED on Phase 4 |
 | Phase 6 | Verification/Windows qualification | GATED on Phase 5 |
 | Phase 7 | Release engineering | GATED on Phase 6 |
-| Phase 8 | Final soak/release close | LAST; after all prior gates |
+| Phase 8 | Final soak/release close | Final release qualification; after Phases 1–7 |
+| Phase 9 | Post-release operational readiness | After release close; outside the release-completion gate |
 
 `AGENTS.md` previously labeled FOR/FFI/VER/REL workstreams as Phases 6–9. Those labels were inconsistent with the project plan and are superseded by the project-plan numbering; FOR/FFI/VER/REL remain workstream IDs. STOP-THE-LINE issue [#63](https://github.com/Supertee003/NIDs_Windows/issues/63) records that finding and its documentation resolution. Lifecycle state numbering had a separate source/doc conflict, tracked in [#64](https://github.com/Supertee003/NIDs_Windows/issues/64); the eight-state table now matches source, while supervisor requirements without implementation evidence are marked historical. Never advance a phase from a plan statement alone: its exit gate needs current evidence and an explicit PASS record.
 

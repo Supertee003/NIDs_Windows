@@ -314,6 +314,4 @@ Phase 5 operator surfaces/dashboard → Phase 6 verification (VER-001/002/003/00
 Earlier numbering that called FOR/FFI/VER/REL Phases 6/7/8/9 was inconsistent
 and is superseded; the workstream IDs remain valid.
 
-No phase may begin until its predecessor's Completion Gate = PASS. Phase 8
-soak is always last. Do not infer PASS from implementation, a branch name, or
-historical evidence.
+Phase 0 in the project plan is a protective operating guardrail for the already-running candidate; it does not block repository-only development. Phases 1–7 prepare, integrate, verify and release-engineer the candidate. Phase 8 soak is the final release qualification and closes the release gate. Phase 9 is post-release operational readiness and is outside the gate for declaring that release complete. No implementation phase may begin until its predecessor's Completion Gate = PASS. Do not infer PASS from implementation, a branch name, or historical evidence.

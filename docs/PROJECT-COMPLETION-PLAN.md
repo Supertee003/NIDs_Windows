@@ -58,7 +58,7 @@ The current [`FLOW_MAP.json`](../FLOW_MAP.json), [`SYSTEM_MAP.json`](../SYSTEM_M
 
 ## 4. Ordered completion phases
 
-Do not start a later phase until its exit gate passes. STOP-THE-LINE findings take priority over the schedule. The owner authorized project work; every source change still follows the vertical slice and patch transaction declared by `AGENTS.md`, while host actions remain subject to the active soak constraints.
+Do not start a later implementation phase until its predecessor exit gate passes. Phase 0 is a protective operating guardrail, not a serial development gate: repository-only work may proceed while the already-running candidate is preserved. Phases 1–7 prepare and qualify a release; Phase 8 is its final soak and release gate close. Phase 9 is post-release operational readiness and is outside the gate for declaring that release complete. STOP-THE-LINE findings take priority over the schedule. The owner authorized project work; every source change still follows the vertical slice and patch transaction declared by `AGENTS.md`, while host actions remain subject to the active soak constraints.
 
 ### Phase 0 — Protect the currently running candidate
 
@@ -156,7 +156,9 @@ Bind source commit, toolchain, dependencies, build commands, artifacts and hashe
 
 **Exit gate:** the final candidate's soak passes with the required duration and zero budget violations, its artifact hashes match the signed installed bundle, and the canonical audit reports all release gates PASS. If any condition fails, the release remains NOT SHIPPABLE and the soak is repeated after the cause is fixed.
 
-### Phase 9 — Post-release operational readiness
+### Phase 9 — Post-release operational readiness (after release completion)
+
+This phase follows a completed Phase 8 release gate. It is operational follow-through, not a prerequisite for declaring the release complete.
 
 **Goal:** hand over a maintainable product rather than a one-time build.
 

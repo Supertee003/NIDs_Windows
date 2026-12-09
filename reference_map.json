@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:28:16.440876+00:00",
+  "generated_at": "2026-12-09T07:23:14.339186+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4741,
+  "total_files": 4742,
   "by_role": {
-    "documentation": 752,
+    "documentation": 753,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -1358,6 +1358,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PAYLOAD-ENVELOPE-V3-001-20261109.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PHASE-BOUNDARY-001-E1-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-08T20:28:16.434463+00:00",
+  "generated_at": "2026-12-09T07:23:14.332087+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4741,
+  "total_files": 4742,
   "by_class": {
-    "canonical-docs": 767,
+    "canonical-docs": 768,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -264,7 +264,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 11031
+      "size": 11421
     },
     {
       "path": "AI_CONTEXT.md",
@@ -1555,6 +1555,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5767
+    },
+    {
+      "path": "analysis/current-head/PHASE-BOUNDARY-001-E1-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1557
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -4158,7 +4164,7 @@
       "path": "docs/AI-START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4358
+      "size": 4809
     },
     {
       "path": "docs/architecture/ADR-RUNTIME-CONVERGENCE.md",
@@ -5010,7 +5016,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 29387
+      "size": 29946
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5766,7 +5772,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1889873
+      "size": 1890856
     },
     {
       "path": "FLOW_MAP.json",
