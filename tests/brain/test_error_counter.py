@@ -96,11 +96,27 @@ def test_internal_failure_increments_errors_counter():
             raise AssertionError(f"brain never RUNNING:\n{tail}")
         before = health(port)
         e0, i0 = before["counters"]["errors"], before["counters"]["in_events"]
-        send_raw(port, b"[1,2]")  # valid JSON, non-dict: dies past parse
+        # CONTRACT-11 v2: a non-object body is a refused document, not an
+        # internal error. It is counted under drops.malformed and never
+        # reaches the detection path.
+        d0 = before["drops"]["malformed"]
+        send_raw(port, b"[1,2]")
+        time.sleep(1.5)
+        refused = health(port)
+        assert refused["drops"]["malformed"] == d0 + 1, refused["drops"]
+        assert refused["counters"]["errors"] == e0, refused["counters"]
+        # A well-formed, versioned document whose field type still breaks the
+        # handler must raise past the negotiation gate and count as an error.
+        broken = {"v": 2, "source": "zig_pipeline", "attack_type": "probe",
+                  "policy": {"x": 1}, "severity": "High", "rule_id": 1,
+                  "src_ip": "10.0.0.1"}
+        send_raw(port, json.dumps(broken).encode())
         time.sleep(3.0)
         after = health(port)
         assert after["counters"]["errors"] == e0 + 1, after["counters"]
-        assert after["counters"]["in_events"] == i0, after["counters"]
+        # The admitted document is a received event (it passed negotiation),
+        # so in_events moves by one even though the handler then failed.
+        assert after["counters"]["in_events"] == i0 + 1, after["counters"]
     finally:
         if proc.poll() is None:
             proc.terminate()
