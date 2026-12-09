@@ -159,3 +159,13 @@ the 4 KiB zero/hash/CRC passes — not worker parallelism.
 - Truth gates after each slice: `truth.py verify` TRUTH_VALID,
   `release_engineering.py --verify` 651/651, `pytest tests/docs tests/release`
   104 passed.
+
+## Amendment — ring headroom (2026-12-09)
+
+Item 4 above names a "4 MiB ring". The 2026-12-08 window showed that 4 MiB is
+not enough for a host-resume storm: after a 10.6 h suspend the ring refused
+4,870 records in one burst while every other counter stayed 0, and the daemon
+went DEGRADED. `AEGIS_RING_SIZE` is now 16 MiB (35,544 records), which is about
+four times the measured overflow. Pacing, the record layout and the
+`READ_EVENTS` contract are unchanged; the non-paged footprint grows by 12 MB.
+Record: `analysis/current-head/PATCH-RING-HEADROOM-001-20261209.md`.

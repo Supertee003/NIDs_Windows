@@ -4,12 +4,13 @@
 //! (drivers/minifilter/). PULL model, deliberately:
 //!
 //!   - The driver records file-create (PostCreate) and process create/exit
-//!     events into a 64 KiB kernel ring (aegis_minifilter_comm.c) inside the
-//!     file-system callbacks. It never calls FltSendMessage from a callback,
-//!     so a slow or absent reader can never stall file I/O.
+//!     events into a 16 MiB kernel ring (AEGIS_RING_SIZE in aegis_minifilter.h,
+//!     aegis_minifilter_comm.c) inside the file-system callbacks. It never
+//!     calls FltSendMessage from a callback, so a slow or absent reader can
+//!     never stall file I/O.
 //!   - This thread connects to \AegisMinifilterPort (filter communication
 //!     port) and drains the ring with bounded FilterSendMessage(READ_EVENTS)
-//!     pulls (64 KiB per pull = up to 138 fixed 472-byte records), then
+//!     pulls (256 KiB per pull = up to 554 fixed 472-byte records), then
 //!     submits each record as a canonical host event (source=.minifilter)
 //!     into the pipeline queue.
 //!   - Kernel ring overflow is NOT silent: the ring's DroppedEvents counter
@@ -187,7 +188,7 @@ const AEGIS_MSG_GET_STATS: u32 = 2;
 
 // ====== Loop pacing ======
 // EVT-230 hardening: 256 KiB pull buffer (554 records per pull; the kernel
-// ring is 4 MiB so a saturated ring drains in ~16 pulls) and a 50 ms idle
+// ring is 16 MiB so a saturated ring drains in ~64 pulls) and a 50 ms idle
 // wake (was 250 ms - the old cadence left burst capacity on the table and
 // widened the ring's overflow window). Grounded in measured queue.stats
 // data from the EVT-230 incident, not guessed.

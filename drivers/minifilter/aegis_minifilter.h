@@ -33,8 +33,19 @@
  * was this ring: 8,627 records shed in 157 s (~55/s) on a host draining
  * ~1,250 records/s, i.e. burst overflow while the reader was mid-pull, not
  * a sustained throughput deficit. 4 MiB absorbs four times the burst with
- * 4 MB non-paged memory and no other change. */
-#define AEGIS_RING_SIZE             (4 * 1024 * 1024)
+ * 4 MB non-paged memory and no other change.
+ *
+ * RING-HEADROOM-001 (2026-12-09): 4 MiB was still too small for a resume
+ * storm. In the 2026-12-08 window the host suspended for 10.6 h and, while
+ * the user-mode reader was pacing its own pipeline share at up to 5 ms per
+ * record, the resume burst delivered more than the 8,886 records the ring
+ * holds: 4,870 records were refused and counted, the ring stayed full, and
+ * the daemon went DEGRADED (0 of every other counter). 16 MiB holds 35,544
+ * records - about 4x the measured overflow - so a multi-second storm that
+ * the reader cannot drain instantly is buffered instead of dropped. Pacing,
+ * record layout and the READ_EVENTS contract are unchanged; only the
+ * non-paged pool footprint grows by 12 MB. */
+#define AEGIS_RING_SIZE             (16 * 1024 * 1024)
 
 /* C5: User->Kernel message commands */
 #define AEGIS_MSG_READ_EVENTS       1
