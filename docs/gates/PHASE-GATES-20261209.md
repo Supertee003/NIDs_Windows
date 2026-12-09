@@ -122,7 +122,14 @@ So Phase 7 has its package, SBOM, digests and signature ready.
   `degraded=false`, every loss counter 0. Evidence:
   `admin-evidence/deploy-bundle-20261209-161411/`,
   `admin-evidence/redeploy-20261209-161401/`.
-- A new 24 h window is armed for that bundle at `2026-12-09T16:14:27`:
+- **That window FAILED at `16:55:03`, 0.68 h in:** `minifilter_ring_dropped` reached
+  41,349 with `pipeline_dropped: 0`, `queue dropped_total: 0` and `shed: 0`, so the
+  entire loss is kernel-side. The reader drained ~226 rows/s while pacing itself
+  24,808 times (5 ms per record, capped by its own queue share), and the producer
+  ran slightly faster. A larger ring only delays this: 16 MiB held ~14 min. The
+  fix is a drain/ingress design decision, not another ring size: see
+  [`SOAK-FAIL-20261209-DRAIN-DEFICIT.md`](../../analysis/current-head/SOAK-FAIL-20261209-DRAIN-DEFICIT.md).
+- The window was armed for that bundle at `2026-12-09T16:14:27`:
   [`SOAK-WINDOW-20261209.md`](../../analysis/current-head/SOAK-WINDOW-20261209.md).
   `soak_24h` stays OPEN and the board stays 5/6 until that window closes on its
   own evidence.
