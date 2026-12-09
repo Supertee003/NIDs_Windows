@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25730,
-      "sha256": "93e3b2a37423d58590a5ce739f15dd72804832efadc8ee27e2610f47bc2fd916",
+      "sha256": "358443655dc7659eb33d8618f93da87958ab74f31233afaddd16c165b2eabbb2",
       "language": "json"
     },
     {
@@ -1958,8 +1958,8 @@
     },
     {
       "path": "src/capture/minifilter_reader.zig",
-      "size": 25569,
-      "sha256": "51c7b9928f7d89d31bccf76165af978a807c10fefe1dcd52b20d17f87863af72",
+      "size": 25618,
+      "sha256": "f94ed3b8146fe7c79e3c90580ba391eac948f2f43beeeee977493542117e69cb",
       "language": "zig"
     },
     {
