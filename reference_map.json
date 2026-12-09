@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T09:17:08.252753+00:00",
+  "generated_at": "2026-12-09T09:24:35.414444+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 5184,
+  "total_files": 5186,
   "by_role": {
-    "documentation": 770,
+    "documentation": 771,
     "build-config": 511,
     "other": 36,
     "lockfile": 6,
     "rust-build": 4,
     "source": 2828,
     "architecture-decision": 13,
-    "test-artifact": 578,
+    "test-artifact": 579,
     "config-data": 96,
     "step-document": 2,
     "go-source": 8,
@@ -1386,6 +1386,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PHASE-BOUNDARY-001-E1-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PHASE-DETAIL-AUDIT-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19826,6 +19830,10 @@
       "role": "test-artifact"
     },
     "tests/docs/test_doc_truth_labels.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/docs/test_phase_gate_consistency.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },

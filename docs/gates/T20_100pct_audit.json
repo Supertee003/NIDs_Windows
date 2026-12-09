@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "0954086",
+  "commit": "d672261",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -24,12 +24,10 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "truth_artifacts",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
-      "truth_artifacts",
       "soak_24h"
     ],
     "owners": [
@@ -38,9 +36,9 @@
     "gates": [
       {
         "id": "truth_artifacts",
-        "ok": false,
+        "ok": true,
         "owner": "none",
-        "detail": "TRUTH_INVALID â€” stale/mis-stamped artifacts: SYSTEM_MAP.json, FLOW_MAP.json, AUTHORITY_MAP.json, CONTRACT_MAP.json, EVIDENCE_INDEX.json, build_truth.json, runtime_manifest.json, build_manifest.json, inventory.json, reference_map.json, AI_CONTEXT.md; SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID â€” artifacts carry build source 0954086 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -52,7 +50,7 @@
         "id": "release_signature",
         "ok": true,
         "owner": "owner",
-        "detail": "release\\T20-final\\0954086\\signatures.json cryptographically signs SHA256SUMS (ACCD105679C4ECC8...) with a ed25519 key; commit 0954086 contains runtime 0954086"
+        "detail": "release\\T20-final\\e19456e\\signatures.json cryptographically signs SHA256SUMS (A177B0AA15F28E9E...) with a ed25519 key; commit e19456e contains runtime 0954086"
       },
       {
         "id": "clean_host_e5",
@@ -64,7 +62,7 @@
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261208\\soak-20261208-start.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
+        "detail": "admin-evidence\\e5-soak-20261209\\soak-20261209.json is IN_PROGRESS at 0.02/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
       },
       {
         "id": "evidence_debt",

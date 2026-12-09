@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T09:17:08.245260+00:00",
+  "generated_at": "2026-12-09T09:24:35.407590+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 5184,
+  "total_files": 5186,
   "by_class": {
-    "canonical-docs": 785,
+    "canonical-docs": 786,
     "canonical-build": 522,
     "unclassified": 36,
     "canonical-source": 3133,
-    "canonical-test": 578,
+    "canonical-test": 579,
     "canonical-config": 96,
     "legacy": 34
   },
@@ -270,7 +270,7 @@
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 70628
+      "size": 69887
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1597,6 +1597,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 1557
+    },
+    {
+      "path": "analysis/current-head/PHASE-DETAIL-AUDIT-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 8238
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -4590,13 +4596,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64346
+      "size": 64301
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1914
+      "size": 1903
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5262,7 +5268,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9159
+      "size": 9091
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5826,7 +5832,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1901201
+      "size": 1902351
     },
     {
       "path": "FLOW_MAP.json",
@@ -5934,7 +5940,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 834511
+      "size": 834946
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6216,7 +6222,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10093
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -6234,7 +6240,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 670433
+      "size": 670766
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -29259,6 +29265,12 @@
       "size": 9581
     },
     {
+      "path": "tests/docs/test_phase_gate_consistency.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2436
+    },
+    {
       "path": "tests/docs/test_stale_doc_sweep.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -30894,7 +30906,7 @@
       "path": "tools/release_candidate.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 13035
+      "size": 13379
     },
     {
       "path": "tools/release_engineering.py",
