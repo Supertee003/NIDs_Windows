@@ -452,8 +452,32 @@ def evaluate_signature(artifacts: list[dict]) -> dict:
     }
 
 
-def evaluate_clean_host(artifacts: list[dict]) -> dict:
-    """A PASS only counts if the host was installed, not hand-fixed."""
+def _same_commit(a: str | None, b: str | None) -> bool:
+    """True when two commit ids name the same commit, short or full.
+
+    Deploy artifacts record the short hash while `git log` returns the full one,
+    so comparing 12-char prefixes would read the current deploy as "nothing on
+    record".
+    """
+    left = str(a or "").strip().lower()
+    right = str(b or "").strip().lower()
+    if not re.fullmatch(r"[0-9a-f]{7,40}", left) or not re.fullmatch(r"[0-9a-f]{7,40}", right):
+        return False
+    return left.startswith(right) or right.startswith(left)
+
+
+def evaluate_clean_host(artifacts: list[dict],
+                         deploys: list[dict] | None = None,
+                         runtime_commit: str | None = None) -> dict:
+    """A PASS only counts if the host was installed, not hand-fixed.
+
+    PREFLIGHT-FRESHNESS-001: it also has to be about *these* bytes. A PASS from
+    2026-12-06 measured a bundle installed earlier; reading it as PASS for a
+    later candidate is the same defect as reusing an old soak. The preflight's
+    observed runtime hash must equal the runtime hash of a deploy artifact whose
+    `source_commit` is the current runtime commit. No deploy artifact, no
+    recorded hash, or a hash no deploy installed fails closed.
+    """
     if not artifacts:
         return {"ok": False, "detail": "no post-install preflight artifact exists"}
     passing = [a for a in artifacts if str(a.get("verdict")).upper() == "PASS"]
@@ -486,11 +510,47 @@ def evaluate_clean_host(artifacts: list[dict]) -> dict:
     ]
     if bound:
         art = bound[0]
-        return {
-            "ok": True,
-            "detail": f"{art.get('path')} PASS with the loader under {INSTALL_DIR}, "
-                      "bound to the pinned installer/runtime/driver hashes",
-        }
+        runtime_sha = str(art.get("runtime_sha256") or "").lower()
+        if not runtime_sha:
+            return {
+                "ok": False,
+                "detail": f"{art.get('path')} PASS does not record the runtime hash it measured, "
+                          "so it cannot be tied to the deployed bytes",
+            }
+        if not runtime_commit:
+            return {
+                "ok": False,
+                "detail": "the current runtime commit is unknown, so no preflight can be proven current",
+            }
+        if deploys is None:
+            return {
+                "ok": False,
+                "detail": f"{art.get('path')} PASS is structurally bound but no deploy artifact records "
+                          "which build installed those bytes",
+            }
+        matching = [
+            d for d in deploys
+            if str(d.get("runtime_sha256") or "").lower() == runtime_sha
+            and _same_commit(d.get("source_commit"), runtime_commit)
+        ]
+        if matching:
+            dep = matching[-1]
+            return {
+                "ok": True,
+                "detail": f"{art.get('path')} PASS with the loader under {INSTALL_DIR}, "
+                          f"bound to the installer/runtime/driver hashes and to deploy "
+                          f"{dep.get('path')} from source {dep.get('source_commit')[:12]} (current)",
+            }
+        same_source = [d for d in deploys
+                       if _same_commit(d.get("source_commit"), runtime_commit)]
+        detail = (
+            f"{art.get('path')} PASS measured runtime {runtime_sha[:12]}..., but the deploy from the "
+            f"current source {runtime_commit[:12]} installed "
+            + (", ".join(str(d.get("runtime_sha256") or '?')[:12] + '...' for d in same_source)
+               or "nothing on record")
+            + "; the preflight describes a different bundle"
+        )
+        return {"ok": False, "detail": detail}
     if installed_loader:
         missing_binding = any(
             not required.issubset(a.get("binding_checks") or {})
@@ -603,7 +663,8 @@ def release_gates(facts: dict) -> list[dict]:
         component.get("detail") or "component audit did not run")
 
     add_owned("release_signature", "owner", evaluate_signature(facts.get("signatures") or []))
-    add_owned("clean_host_e5", "owner", evaluate_clean_host(facts.get("preflights") or []))
+    add_owned("clean_host_e5", "owner", evaluate_clean_host(
+        facts.get("preflights") or [], facts.get("deploys"), facts.get("runtime_commit")))
     add_owned("soak_24h", "time", evaluate_soak(facts.get("soaks") or []))
     add_owned("evidence_debt", "none", evaluate_debt(facts.get("debt") or {}))
     return gates
@@ -843,11 +904,18 @@ def collect_release_facts(repo: Path = REPO) -> dict:
         if data is None:
             continue
         boot = ((data.get("checked_at_facts") or {}).get("task") or {})
+        runtime_sha = None
+        for check in (data.get("checks") or []):
+            if isinstance(check, dict) and check.get("id") == "image_hash_runtime":
+                match = re.search(r"sha256 is ([0-9a-fA-F]{64})", str(check.get("detail") or ""))
+                runtime_sha = match.group(1) if match else None
+                break
         preflights.append({
             "path": str(path.relative_to(repo)),
             "verdict": data.get("verdict"),
             "failed": data.get("failed") or [],
             "loader": boot.get("task_to_run"),
+            "runtime_sha256": runtime_sha,
             # PREFLIGHT-BINDING-001: a verdict without these checks predates the
             # hash binding and cannot prove which bytes were installed.
             "binding_checks": {
@@ -858,6 +926,23 @@ def collect_release_facts(repo: Path = REPO) -> dict:
             },
         })
     facts["preflights"] = preflights
+
+    deploys = []
+    for path in sorted((repo / "admin-evidence").glob("**/deploy*.json")):
+        data = _read_json(path)
+        if data is None:
+            continue
+        installed = data.get("installed_hashes")
+        if not isinstance(installed, dict):
+            installed = {}
+        runtime = installed.get("aegis_nids.exe")
+        deploys.append({
+            "path": str(path.relative_to(repo)),
+            "source_commit": data.get("source_commit"),
+            "runtime_sha256": (runtime or {}).get("sha256") if isinstance(runtime, dict) else None,
+            "performed_at": data.get("performed_at"),
+        })
+    facts["deploys"] = deploys
 
     soaks = []
     for path in sorted((repo / "admin-evidence").glob("**/soak-*.json")):

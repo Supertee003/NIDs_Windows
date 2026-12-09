@@ -82,6 +82,25 @@ it does not close `soak_24h`. It lives under `analysis/`, so the release gate's
 signature scan is unchanged. Record:
 `analysis/current-head/OWNER-KEY-ATTESTATION-AA3B7B0-20261128.md`.
 
+### Unrecorded key observed 2026-12-09 — not an approved anchor
+
+A new Ed25519 key was generated locally and signed `release/T20-final/1d7c2bd`,
+`9a30b50` and `164fe84`:
+
+```
+VC391xIiFu+pztlUMOTGlrpJpOu95cOu1YxI70Sf9Jo=
+```
+
+It is **not** an owner-approved anchor. It is not in the list above, and the
+rotation rule in this document says a new key must be recorded here in a commit
+that also re-signs the candidate. A board produced with
+`AEGIS_RELEASE_TRUSTED_PUBLIC_KEY=VC391…` therefore shows `release_signature`
+PASS by supplying the signing key as its own anchor; that is circular and is
+not owner approval. Under either recorded anchor the gate is OPEN for these
+trees. `analysis/current-head/BOARD-INTEGRITY-20261209.md` records the finding.
+The owner must either approve `VC391…` here or sign the current tree with a
+recorded key.
+
 ## Operator use
 
 ```powershell

@@ -1,6 +1,7 @@
 # Phase-by-phase detail audit — 2026-12-09
 
-**Build source under audit:** `0954086` (before this audit's own edits).
+**Build source under audit:** `b3a08d0` (records `5be4b51`). Rows that were read
+at an earlier source keep that source in their text.
 **Method:** read each phase's exit gate in
 [`docs/PROJECT-COMPLETION-PLAN.md`](../../docs/PROJECT-COMPLETION-PLAN.md), then
 check the artifact the gate names — file, test, binary, host record — and write
@@ -10,6 +11,25 @@ has. Nothing here upgrades a claim.
 The earlier summary said "Phases 1–5 PASS, 6 partial, 7 blocked". This audit
 found that sentence too coarse in both directions: some PASS rows have exit
 items with no test at all, and one real Phase 7 defect was found and fixed.
+
+## Status summary at `b3a08d0`
+
+| Phase | Status | Level proven | What still keeps it from a clean PASS |
+|---|---|---|---|
+| 1 Census | **PASS** (source) | E2 | Browser-origin proof (#65) and Windows lifecycle rows are Phase 6 |
+| 2 Forensic integrity | **PASS / PARTIAL** | E2/E3 | Retention is bounded; **redaction is not implemented** in any product path |
+| 3 Multi-language integration | **PASS / OPEN edges** | E2/E3 | CONTRACT-10 (minifilter ring) and CONTRACT-12 (ETW helper) are unversioned; CONTRACT-13 unfrozen |
+| 4 Reliability / security / lifecycle | **PASS / OPEN items** | E2 | #50 signed kernel load/unload and #65 browser proof are open; no secrets/dependency test by name |
+| 5 Operator surfaces | **PASS** (source) | E2 | No screen was viewed; #65 covers only the browser proof |
+| 6 Verification / Windows | **PARTIAL** | E3/E4 | No load/unload cycle, no upgrade/rollback/uninstall, no installed-bundle E5 golden path |
+| 7 Release engineering | **BLOCKED** | E1 | Current tree is signed by an unrecorded key; `release_signature` OPEN (see `BOARD-INTEGRITY-20261209.md`) |
+| 8 Final soak | **IN PROGRESS** | — | `b3a08d0` window armed 2026-12-09T17:41:08; no PASS yet |
+| 9 Operational readiness | **OPEN** | E1 | Depends on Phase 7 install/upgrade/rollback/uninstall rows |
+
+Two board inputs that looked green were not, and are recorded in
+[`BOARD-INTEGRITY-20261209.md`](BOARD-INTEGRITY-20261209.md): `clean_host_e5`
+cited a preflight for different bytes, and `release_signature` was generated
+with a locally created key that is not a recorded owner anchor.
 
 ## Phase 1 — census
 
@@ -94,10 +114,20 @@ Phase 4 is PASS for the source-level invariants it does test; it cannot be
 
 ## Phase 8 — final soak
 
-Armed at `2026-12-09T16:14:27` for the installed `0954086` bundle: baseline at
-zero, monitor task every 20 minutes, host sleep disabled, first pass
-`IN_PROGRESS`. The prior window is void (host suspend, 4,870 ring drops) and is
-recorded as such. Nothing here is a PASS.
+Two earlier windows on this host failed for a measured reason, not a flaky
+counter: the minifilter reader drained about 226 rows/s because it slept 50 ms
+after every empty pull, while the producer ran faster. The 4 MiB ring failed
+after 4 s (host suspend, 4,870 drops) and the 16 MiB ring after 14 min (41,349
+drops). `DRAIN-CADENCE-001` (`b3a08d0`) removes the ceiling: 5 ms while data is
+arriving, 50 ms only after 20 empty pulls, and `interruptibleSleep` honours a
+5 ms request.
+
+The current window is `admin-evidence/e5-soak-20261209b/`, armed at
+`2026-12-09T17:41:08` for the installed `b3a08d0` bundle (runtime `952E7285…`)
+with the gate budgets `--loss-budget 0 --shed-budget 0`. Monitor task
+`AegisSoakMonitor_20261209b` runs every 20 minutes; the last check read
+`verdict=IN_PROGRESS` with every counter delta at 0. Nothing here is a PASS.
+The two earlier windows are void and recorded as such.
 
 ## Phase 9 — operational readiness
 
@@ -116,3 +146,9 @@ uninstall rows exist.
 3. `tools/release_candidate.py`: `SHA256SUMS` is written LF, so the signed
    checksum file verifies with a standard tool from any platform.
 4. This page, so Phase 2/4/5/6/7 rows name the exit items they do not prove.
+5. `tools/final_audit.py`: `clean_host_e5` now refuses a preflight that
+   measured different bytes (`PREFLIGHT-FRESHNESS-001`, E2), so the gate is
+   OPEN for `b3a08d0` until a current preflight exists.
+6. `BOARD-INTEGRITY-20261209.md`: `release_signature` is OPEN under the recorded
+   owner anchor because the newest trees are signed by an unrecorded key; the
+   earlier PASS was a self-supplied anchor.

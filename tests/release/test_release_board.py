@@ -64,6 +64,7 @@ def facts(**over) -> dict:
                 "verdict": "PASS",
                 "failed": [],
                 "loader": f'powershell.exe -File "{INSTALL}\\scripts\\boot-sequence.ps1"',
+                "runtime_sha256": "a" * 64,
                 "binding_checks": {
                     "image_hash_runtime": True,
                     "image_hash_wfp": True,
@@ -72,6 +73,14 @@ def facts(**over) -> dict:
                 },
             }
         ],
+        "deploys": [
+            {
+                "path": "admin-evidence/deploy-1/deploy.json",
+                "source_commit": "def5678",
+                "runtime_sha256": "a" * 64,
+            }
+        ],
+        "runtime_commit": "def5678",
         "soaks": [
             {
                 "path": "admin-evidence/e5/soak-24h-1.json",
@@ -319,6 +328,60 @@ def test_a_failed_preflight_names_the_open_check() -> None:
     gate = opened["clean_host_e5"]
     assert gate["ok"] is False
     assert "boot_task_loader_installed" in gate["detail"]
+
+
+def test_a_preflight_from_another_bundle_does_not_close_the_clean_host_gate() -> None:
+    """PREFLIGHT-FRESHNESS-001: a PASS that measured different bytes is not this
+    candidate's clean install. The 2026-12-06 preflight PASSed for a bundle the
+    2026-12-09 deploy never installed, and the board still read PASS."""
+    opened = gates(
+        preflights=[{
+            "path": "admin-evidence/e5-preflight-20261206/preflight-postboot.json",
+            "verdict": "PASS",
+            "failed": [],
+            "loader": f'powershell.exe -File "{INSTALL}\\scripts\\boot-sequence.ps1"',
+            "runtime_sha256": "b" * 64,
+            "binding_checks": {
+                "image_hash_runtime": True,
+                "image_hash_wfp": True,
+                "image_hash_minifilter": True,
+                "installer_hash": True,
+            },
+        }],
+        deploys=[{
+            "path": "admin-evidence/deploy-bundle-20261209/deploy.json",
+            "source_commit": "def5678",
+            "runtime_sha256": "a" * 64,
+        }],
+    )
+    gate = opened["clean_host_e5"]
+    assert gate["ok"] is False
+    assert "describes a different bundle" in gate["detail"]
+
+
+def test_a_current_bundle_preflight_closes_the_clean_host_gate() -> None:
+    opened = gates()
+    gate = opened["clean_host_e5"]
+    assert gate["ok"] is True, gate["detail"]
+    assert "from source def5678 (current)" in gate["detail"]
+
+
+def test_a_preflight_without_a_runtime_hash_cannot_be_tied_to_the_bundle() -> None:
+    art = {
+        "path": "admin-evidence/e5/preflight-2.json",
+        "verdict": "PASS",
+        "failed": [],
+        "loader": f'powershell.exe -File "{INSTALL}\\scripts\\boot-sequence.ps1"',
+        "binding_checks": {
+            "image_hash_runtime": True,
+            "image_hash_wfp": True,
+            "image_hash_minifilter": True,
+            "installer_hash": True,
+        },
+    }
+    gate = gates(preflights=[art])["clean_host_e5"]
+    assert gate["ok"] is False
+    assert "does not record the runtime hash" in gate["detail"]
 
 
 def test_an_in_progress_window_does_not_close_the_soak_gate() -> None:

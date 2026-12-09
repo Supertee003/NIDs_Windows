@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "dde0592",
+  "commit": "5be4b51",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -24,13 +24,18 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
+      "release_signature",
+      "clean_host_e5",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
+      "release_signature",
+      "clean_host_e5",
       "soak_24h"
     ],
     "owners": [
+      "owner",
       "time"
     ],
     "gates": [
@@ -38,7 +43,7 @@
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID â€” artifacts carry build source b3a08d0 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID — artifacts carry build source b3a08d0 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -48,15 +53,15 @@
       },
       {
         "id": "release_signature",
-        "ok": true,
+        "ok": false,
         "owner": "owner",
-        "detail": "release\\T20-final\\164fe84\\signatures.json cryptographically signs SHA256SUMS (0D7B128C3BA64F4A...) with a ed25519 key; commit 164fe84 contains runtime b3a08d0"
+        "detail": "release\\T20-final\\164fe84\\signatures.json has no owner-approved trust anchor: release public key does not match the owner-approved trust anchor"
       },
       {
         "id": "clean_host_e5",
-        "ok": true,
+        "ok": false,
         "owner": "owner",
-        "detail": "admin-evidence\\e5-preflight-20261206\\preflight-postboot.json PASS with the loader under C:\\Program Files\\AEGIS NIDS, bound to the pinned installer/runtime/driver hashes"
+        "detail": "admin-evidence\\e5-preflight-20261206\\preflight-postboot.json PASS measured runtime 4b61d55ce6b3..., but the deploy from the current source b3a08d0afd62 installed 952E7285AB9E...; the preflight describes a different bundle"
       },
       {
         "id": "soak_24h",

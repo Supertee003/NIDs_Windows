@@ -14210,6 +14210,38 @@
       "limitations": "No 24 h endurance proof yet; the window armed at 2026-12-09T17:41:08 must close on its own evidence.",
       "artifact_status": "missing",
       "artifact_status_basis": "admin-evidence/ is gitignored and exists on the host only; the in-repo records are the two analysis pages named above."
+    },
+    {
+      "id": "PREFLIGHT-FRESHNESS-001-E2-20261209",
+      "head_sha": "b3a08d0",
+      "timestamp": "2026-12-09",
+      "level": "E2",
+      "flow_id": "FLOW_MAP release board (clean_host_e5 gate)",
+      "component": "tools/final_audit.py; tests/release/test_release_board.py",
+      "title": "clean_host_e5 no longer accepts a preflight that measured different bytes",
+      "description": "evaluate_clean_host accepted any PASS preflight whose loader lived under the install directory and whose binding checks were present, without checking that the preflight measured the runtime deployed now. The cited 2026-12-06 preflight recorded aegis_nids.exe 4B61D55C... while the a03cc3f, 0954086 and b3a08d0 deploys installed 1D0A233B..., 279823CB... and 952E7285..., so the gate read PASS for bytes it never saw. The gate now requires the preflight's observed runtime sha256 to equal the runtime sha256 of a deploy artifact whose source_commit is the current runtime commit; no deploy, no recorded hash, or a hash no deploy installed fails closed. Four new pins in the release-board suite.",
+      "evidence_artifact": "tools/final_audit.py",
+      "files_verified": "tools/final_audit.py; tests/release/test_release_board.py; analysis/current-head/BOARD-INTEGRITY-20261209.md",
+      "commands": "python -m pytest tests\\release\\test_release_board.py -q; python tools\\final_audit.py --check",
+      "result": "PASS (E2): 27/27 release-board tests; the gate now reports OPEN for the 2026-12-06 preflight instead of PASS",
+      "limitations": "The gate stays OPEN until a preflight measures the deployed b3a08d0 bytes and a deploy artifact records the same runtime hash and source commit. No host preflight was run during the live soak window.",
+      "artifact_status": "unrecorded"
+    },
+    {
+      "id": "RELEASE-SIGNATURE-ANCHOR-001-E1-20261209",
+      "head_sha": "b3a08d0",
+      "timestamp": "2026-12-09",
+      "level": "E1",
+      "flow_id": "FLOW_MAP release board (release_signature gate)",
+      "component": "release/T20-final/164fe84/signatures.json; docs/gates/RELEASE_TRUST_ANCHOR.md",
+      "title": "Newest release signature uses a locally generated key that is not a recorded owner anchor",
+      "description": "release/T20-final/1d7c2bd, 9a30b50 and 164fe84 are signed with public key VC391... . The anchors recorded in docs/gates/RELEASE_TRUST_ANCHOR.md are txigr... (published v1.1) and DCNPph... (current source). VC391 is not recorded there, and the anchor doc's own rotation procedure requires a new key to be recorded in a commit that also re-signs the candidate. A board generated with AEGIS_RELEASE_TRUSTED_PUBLIC_KEY=VC391 therefore reported release_signature PASS by supplying the signing key as its own anchor, which is not owner approval. Under the recorded owner anchor DCNPph..., evaluate_signature reports OPEN.",
+      "evidence_artifact": "release/T20-final/164fe84/signatures.json",
+      "files_verified": "docs/gates/RELEASE_TRUST_ANCHOR.md; release/T20-final/164fe84/signatures.json; analysis/current-head/BOARD-INTEGRITY-20261209.md",
+      "commands": "python tools\\final_audit.py --check with AEGIS_RELEASE_TRUSTED_PUBLIC_KEY=DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=; python tools\\sign_release.py --verify --dir release\\T20-final\\164fe84",
+      "result": "FINDING (E1): release_signature is OPEN under the recorded owner anchor; not a PASS",
+      "limitations": "Whether the owner approves VC391 as a new anchor is an owner decision. Recording it would be a separate commit and would not by itself make the tree owner-signed.",
+      "artifact_status": "unrecorded"
     }
   ],
   "known_gaps": [
@@ -20877,12 +20909,28 @@
       "resolution": "Two CI runs and two fresh-cache local runs on recorded source 4169839 exited 0 with 3337/3347 tests passed and 10 declared skips; the historical XdrEngine prune process death did not reproduce. Root cause is not claimed. Closed at the recorded source only; recurrence requires the full log, host memory state and exact source SHA.",
       "evidence": "SUITE-FLAKE-FRESHCACHE-001-E2-20261118: fresh-cache local reruns and two green CI runs on 4169839",
       "result": "PASS"
+    },
+    {
+      "id": "RELEASE-SIGNATURE-ANCHOR-001",
+      "status": "OPEN",
+      "severity": "P0",
+      "title": "The newest signed candidate is signed by a key that is not a recorded owner anchor",
+      "description": "release/T20-final/164fe84 (and 1d7c2bd, 9a30b50) are signed with VC391... . The recorded anchors are txigr... and DCNPph... . A board generated with VC391 as the anchor reports release_signature PASS circularly. Under the recorded owner anchor the gate is OPEN.",
+      "recorded_by": "agent",
+      "next_step": "Owner either records VC391... as an approved anchor in docs/gates/RELEASE_TRUST_ANCHOR.md, or signs the current b3a08d0 tree with the recorded DCNPph... key.",
+      "head_sha": "b3a08d0",
+      "timestamp": "2026-12-09",
+      "status_basis": "Static inspection of the signature trees and the recorded anchors on 2026-12-09.",
+      "closed_by": "",
+      "resolution": "",
+      "evidence": "RELEASE-SIGNATURE-ANCHOR-001-E1-20261209",
+      "result": ""
     }
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 66,
-    "E2_count": 218,
+    "E1_count": 67,
+    "E2_count": 219,
     "E3_count": 22,
     "E4_count": 7,
     "E5_count": 132,
@@ -20892,7 +20940,7 @@
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 34,
     "unresolvable_artifact_pointer_count": 54,
-    "known_gaps_count": 287
+    "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
 }
