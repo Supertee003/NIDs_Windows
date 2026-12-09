@@ -21,6 +21,25 @@
   },
   "evidence": [
     {
+      "id": "DASHBOARD-ROUTE-CENSUS-002-E1-20261209",
+      "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
+      "timestamp": "2026-12-09",
+      "title": "Reconcile Flask endpoint matrix to 20 source registrations",
+      "level": "E1",
+      "component": "Flask web dashboard",
+      "flow_id": "DASHBOARD-WEB-001",
+      "description": "AST inventory found 20 method/path/handler registrations; corrected the matrix count and added explicit POST /api/policy/reload row. Elevated POST CSRF candidate remains tracked by issue #65; no browser exploit/runtime proof.",
+      "evidence_artifact": "analysis/current-head/DASHBOARD-ROUTE-CENSUS-002-E1-20261209.md",
+      "files_verified": [
+        "tools/aegisctl/web_dashboard/app.py",
+        "docs/OPERATOR-SURFACE-MATRIX.md",
+        "docs/PHASE-1-CLOSEOUT.md"
+      ],
+      "tests": [],
+      "result": "PASS_E1",
+      "notes": "Static AST inspection and docs reconciliation only. Phase 1 stays open."
+    },
+    {
       "id": "CURRENT-DISPOSITION-TRUTH-001-E1-20261209",
       "head_sha": "8396bf01c312378a717000d891c989d40b4594ef",
       "timestamp": "2026-12-09",
@@ -20733,7 +20752,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 65,
+    "E1_count": 66,
     "E2_count": 216,
     "E3_count": 21,
     "E4_count": 6,

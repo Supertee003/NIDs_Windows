@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T07:24:57.419477+00:00",
+  "generated_at": "2026-12-09T07:26:25.645804+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4743,
+  "total_files": 4744,
   "by_class": {
-    "canonical-docs": 769,
+    "canonical-docs": 770,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -721,6 +721,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2568
+    },
+    {
+      "path": "analysis/current-head/DASHBOARD-ROUTE-CENSUS-002-E1-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1031
     },
     {
       "path": "analysis/current-head/DEEP-TECHNICAL-AUDIT-AA3B7B0-20261127.md",
@@ -4848,7 +4854,7 @@
       "path": "docs/OPERATOR-SURFACE-MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6639
+      "size": 6927
     },
     {
       "path": "docs/OPERATOR_COMMAND_MAP.md",
@@ -4890,7 +4896,7 @@
       "path": "docs/PHASE-1-CLOSEOUT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7763
+      "size": 7854
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -5778,7 +5784,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1891939
+      "size": 1892937
     },
     {
       "path": "FLOW_MAP.json",
@@ -5886,7 +5892,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 762179
+      "size": 762358
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6186,7 +6192,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 613079
+      "size": 613225
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

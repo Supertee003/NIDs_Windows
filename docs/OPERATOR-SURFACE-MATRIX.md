@@ -15,7 +15,7 @@
 
 ## Flask endpoint census
 
-Every registered route in `tools/aegisctl/web_dashboard/app.py` is listed here. GET routes are projections or liveness/readiness checks. POST routes change local operator or runtime state and must remain capability/role gated. The web app binds to loopback; endpoint presence does not prove Windows authentication, browser security, or runtime integration.
+All 20 registered route handlers in `tools/aegisctl/web_dashboard/app.py` at source `8396bf0` are listed here (AST inventory cross-check, 2026-12-09). GET routes are projections or liveness/readiness checks. POST routes change local operator or runtime state and must remain capability/role gated. The web app binds to loopback; endpoint presence does not prove Windows authentication, browser security, or runtime integration.
 
 | Method | Route | Purpose | Authority / outcome |
 |---|---|---|---|
@@ -24,7 +24,7 @@ Every registered route in `tools/aegisctl/web_dashboard/app.py` is listed here. 
 | GET | `/api/status` | Runtime status | Read-only control-plane projection |
 | GET | `/api/components` | Component state | Read-only; probe failures returned as unavailable |
 | GET | `/api/sensor` | Sensor binding and source state | Read-only |
-| POST | `/api/sensor/bind` | Bind selected sensor | Mutating operator action; role/capability gated |
+| POST | `/api/sensor/bind` | Bind selected sensor (`api_sensor_bind`) | Mutating operator action; role/capability gated; elevated POST CSRF candidate #65 |
 | GET | `/api/capabilities` | Advertised actions and roles | Read-only capability projection |
 | GET | `/api/session` | Session/role projection | Read-only; not an authentication proof |
 | GET | `/api/kernel` | Kernel sensor and record view | Read-only evidence projection |
@@ -32,9 +32,9 @@ Every registered route in `tools/aegisctl/web_dashboard/app.py` is listed here. 
 | GET | `/api/receipt` | Enforcement/evidence receipt view | Read-only; only verified receipt states may be presented as confirmed |
 | GET | `/api/evidence` | Event/evidence records | Read-only; bounded projection |
 | GET | `/api/integrity` | Forensic integrity view | Read-only; reports verification outcome |
-| POST | `/api/rules/mutate` | Add/update/delete rule operation | Mutating; role/capability gated and subject to detection-only scope |
-| POST | `/api/rules/reload` | Reload active rules | Mutating runtime operation; role/capability gated |
-| POST | `/api/policy/reload` | Reload policy evidence configuration | Mutating runtime operation; role/capability gated; no host effects |
+| POST | `/api/rules/mutate` | Add/update/delete rule operation (`api_rules_mutate`) | Mutating; role/capability gated; elevated POST CSRF candidate #65; subject to detection-only scope |
+| POST | `/api/rules/reload` | Reload active rules (`api_rules_reload`) | Mutating runtime operation; role/capability gated; elevated POST CSRF candidate #65 |
+| POST | `/api/policy/reload` | Reload policy evidence configuration (`api_policy_reload`) | Mutating runtime operation; role/capability gated; elevated POST CSRF candidate #65; no host effects |
 | GET | `/rules` | Rule configuration view | Read-only |
 | GET | `/stream` | Event stream | Read-only stream; client disconnect/stream failure is not evidence of health |
 | GET | `/health` | Web process liveness | Liveness only; does not imply daemon readiness |

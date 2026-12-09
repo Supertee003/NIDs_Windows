@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T07:24:57.426445+00:00",
+  "generated_at": "2026-12-09T07:26:25.652732+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 4743,
+  "total_files": 4744,
   "by_role": {
-    "documentation": 754,
+    "documentation": 755,
     "build-config": 472,
     "other": 34,
     "lockfile": 6,
@@ -802,6 +802,10 @@
       "role": "build-config"
     },
     "analysis/current-head/DASHBOARD-ELEVATED-POST-CSRF-REVIEW-E1-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/DASHBOARD-ROUTE-CENSUS-002-E1-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
