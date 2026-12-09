@@ -16,6 +16,26 @@ func TestNoseCaptureBPFAdmitsVLAN(t *testing.T) {
 	}
 }
 
+// BPF-OFFSET-001 regression: libpcap/Npcap shifts decode offsets after the
+// first `vlan` keyword. A filter that leads with `vlan` (the pre-fix
+// `vlan or ip or ip6`) therefore fails to match untagged frames on a real
+// Ethernet-link NIC — a live Wi-Fi adapter captured 0 packets and stalled
+// network detection. The untagged group must lead, and each tag must carry
+// its own inner test.
+func TestNoseCaptureBPFAdmitsUntaggedIPFirst(t *testing.T) {
+	idxIP := strings.Index(noseCaptureBPF, "(ip or ip6)")
+	idxVlan := strings.Index(noseCaptureBPF, "vlan")
+	if idxIP == -1 || idxVlan == -1 || idxIP > idxVlan {
+		t.Fatalf("noseCaptureBPF %q must lead with the untagged (ip or ip6) group before any vlan term", noseCaptureBPF)
+	}
+	if !strings.Contains(noseCaptureBPF, "vlan and (ip or ip6)") {
+		t.Fatalf("noseCaptureBPF %q must scope VLAN tags to inner IP", noseCaptureBPF)
+	}
+	if strings.HasPrefix(strings.TrimSpace(noseCaptureBPF), "vlan") {
+		t.Fatalf("noseCaptureBPF %q must not lead with vlan (offset-shift drops untagged IP)", noseCaptureBPF)
+	}
+}
+
 // LOOPBACK-BPF-001: Npcap's loopback adapter is DLT_NULL. The strict VLAN
 // filter aborts capture there before the Zig pipe is dialed, so the exact
 // loopback selector must use a DLT_NULL-compatible filter while every other

@@ -58,9 +58,22 @@ func monotonicNowNS() uint64 {
 	return uint64(elapsed)
 }
 
-// noseCaptureBPF admits untagged and 802.1Q/802.1ad tagged IP frames. A single
-// `vlan` term matches the outer tag, so QinQ frames reach the decoder too.
-const noseCaptureBPF = "vlan or ip or ip6"
+// noseCaptureBPF admits untagged and 802.1Q-tagged IP frames.
+//
+// BPF-OFFSET-001: do NOT lead with `vlan`. In libpcap/Npcap the first `vlan`
+// keyword rewrites the decode offsets for every primitive that follows it, so
+// `vlan or ip or ip6` evaluates `ip`/`ip6` at the *tagged* offset. On a real
+// Wi-Fi NIC (Ethernet link type, untagged frames) that filter matched ZERO
+// packets: `ip or ip6` captured hundreds in the same interval while
+// `vlan or ip or ip6` captured none. Nose then read nothing, the arbiter fell
+// back to the kernel (which cannot supply TCP flags at the ALE layer), and L4
+// flag rules (R9006/R9007) could never fire.
+//
+// The untagged `(ip or ip6)` group must come FIRST, before any `vlan`; each
+// `vlan` term is followed by its own inner `(ip or ip6)` at the shifted
+// offset, and two nested `vlan` terms reach QinQ inner IP. The decoder still
+// unwraps 802.1Q/802.1ad in src/capture/packet_decoder.zig.
+const noseCaptureBPF = "(ip or ip6) or (vlan and (ip or ip6)) or (vlan and vlan and (ip or ip6))"
 
 // loopbackInterface is Npcap's loopback adapter selector. Its link type is
 // DLT_NULL, not Ethernet: libpcap rejects the `vlan` primitive there
