@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T07:26:25.645804+00:00",
+  "generated_at": "2026-12-09T07:53:00.457752+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 4744,
+  "total_files": 4745,
   "by_class": {
-    "canonical-docs": 770,
+    "canonical-docs": 771,
     "canonical-build": 483,
     "unclassified": 34,
     "canonical-source": 2795,
@@ -667,6 +667,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 10359
+    },
+    {
+      "path": "analysis/current-head/CROSS-COMPONENT-REACHABILITY-CENSUS-E1-20261209.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 7940
     },
     {
       "path": "analysis/current-head/CTRL-AUTH-MODEL-001-20261203.md",
@@ -4854,7 +4860,7 @@
       "path": "docs/OPERATOR-SURFACE-MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6927
+      "size": 13037
     },
     {
       "path": "docs/OPERATOR_COMMAND_MAP.md",
@@ -4896,7 +4902,7 @@
       "path": "docs/PHASE-1-CLOSEOUT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7854
+      "size": 8289
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -5214,13 +5220,13 @@
       "path": "docs/runtime/COMPONENT-LIFECYCLE-CENSUS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9311
+      "size": 13144
     },
     {
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 8351
+      "size": 9190
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5784,7 +5790,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1892937
+      "size": 1895102
     },
     {
       "path": "FLOW_MAP.json",
@@ -5892,7 +5898,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 762358
+      "size": 762723
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6174,7 +6180,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9662
+      "size": 9847
     },
     {
       "path": "pytest.ini",
@@ -6192,7 +6198,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 613225
+      "size": 613520
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -23352,7 +23358,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 25730
+      "size": 26327
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -24402,7 +24408,7 @@
       "path": "src/all_tests.zig",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 12549
+      "size": 12745
     },
     {
       "path": "src/capture/flow_engine.zig",
@@ -27606,7 +27612,7 @@
       "path": "tests/tools/test_web_dashboard.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 30365
+      "size": 32832
     },
     {
       "path": "tests/typescript/test_06_typescript_policy.py",
@@ -27888,7 +27894,7 @@
       "path": "tools/aegisctl/web_dashboard/app.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 100876
+      "size": 103457
     },
     {
       "path": "tools/aegisctl/web_dashboard/capabilities.py",
@@ -28479,5 +28485,5 @@
       "size": 624
     }
   ],
-  "source_commit": "8396bf0"
+  "source_commit": "254659a"
 }
