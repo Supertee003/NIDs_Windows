@@ -1,13 +1,13 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "8dae222",
+  "commit": "0954086",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
   },
   "part_i": {
-    "total_modules": 66,
-    "passing": 66,
+    "total_modules": 74,
+    "passing": 74,
     "failing": [],
     "prod_failures": []
   },
@@ -24,36 +24,35 @@
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
-      "release_signature",
+      "truth_artifacts",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
-      "release_signature",
+      "truth_artifacts",
       "soak_24h"
     ],
     "owners": [
-      "owner",
       "time"
     ],
     "gates": [
       {
         "id": "truth_artifacts",
-        "ok": true,
+        "ok": false,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source a03cc3f (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_INVALID â€” stale/mis-stamped artifacts: SYSTEM_MAP.json, FLOW_MAP.json, AUTHORITY_MAP.json, CONTRACT_MAP.json, EVIDENCE_INDEX.json, build_truth.json, runtime_manifest.json, build_manifest.json, inventory.json, reference_map.json, AI_CONTEXT.md; SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
         "ok": true,
         "owner": "none",
-        "detail": "modules 66/66, prod failures 0, part_ii 5/5, golden path declared=True"
+        "detail": "modules 74/74, prod failures 0, part_ii 5/5, golden path declared=True"
       },
       {
         "id": "release_signature",
-        "ok": false,
+        "ok": true,
         "owner": "owner",
-        "detail": "release\\T20-final\\2ce2666\\signatures.json was built from 2ce2666, which does not contain the current runtime commit a03cc3f8f059537f259283471452b2fa59eecd34; the signed tree predates the shipped runtime"
+        "detail": "release\\T20-final\\0954086\\signatures.json cryptographically signs SHA256SUMS (ACCD105679C4ECC8...) with a ed25519 key; commit 0954086 contains runtime 0954086"
       },
       {
         "id": "clean_host_e5",
@@ -127,6 +126,46 @@
         "Authoritative": "non-authoritative class; governed by owning authority invariant",
         "Integrated": "CI job covers language",
         "Verified": "python/cython tests + CI job",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
+    "bridge/aegis_adapter.cpp": {
+      "file": "aegis_adapter.cpp",
+      "classification": "",
+      "status": "SUPPORT",
+      "golden_path": false,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "c-native CI build + wfp/etw host tests",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
+    "bridge/aegis_ipc.cpp": {
+      "file": "aegis_ipc.cpp",
+      "classification": "",
+      "status": "REAL",
+      "golden_path": true,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "c-native CI build + wfp/etw host tests",
         "Secure": "covered by security-scan component scan",
         "Measured": "not subject to perf measurement (non-production class)",
         "Documented": "referenced in docs",
@@ -416,6 +455,46 @@
       "missing": [],
       "pass": true
     },
+    "drivers/minifilter/aegis_minifilter.c": {
+      "file": "aegis_minifilter.c",
+      "classification": "",
+      "status": "REAL",
+      "golden_path": false,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "c-native CI build + wfp/etw host tests",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
+    "drivers/wfp_callout/aegis_wfp.c": {
+      "file": "aegis_wfp.c",
+      "classification": "",
+      "status": "REAL",
+      "golden_path": false,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "c-native CI build + wfp/etw host tests",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
     "nose/canonical.go": {
       "file": "canonical.go",
       "classification": "",
@@ -536,6 +615,26 @@
       "missing": [],
       "pass": true
     },
+    "src/capture/minifilter_reader.zig": {
+      "file": "minifilter_reader.zig",
+      "classification": "",
+      "status": "REAL",
+      "golden_path": false,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "zig test suite + fixtures",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
     "src/capture/nose_pipe_reader.zig": {
       "file": "nose_pipe_reader.zig",
       "classification": "",
@@ -596,6 +695,26 @@
       "missing": [],
       "pass": true
     },
+    "src/capture/wfp_telemetry.zig": {
+      "file": "wfp_telemetry.zig",
+      "classification": "",
+      "status": "REAL",
+      "golden_path": false,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "zig test suite + fixtures",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
     "src/contract/event_fabric.zig": {
       "file": "event_fabric.zig",
       "classification": "",
@@ -618,6 +737,26 @@
     },
     "src/core/authority_review.zig": {
       "file": "authority_review.zig",
+      "classification": "",
+      "status": "REAL",
+      "golden_path": true,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "zig test suite + fixtures",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
+    "src/core/bridge_init.zig": {
+      "file": "bridge_init.zig",
       "classification": "",
       "status": "REAL",
       "golden_path": true,
@@ -1169,6 +1308,26 @@
         "Verified": "zig test suite + fixtures",
         "Secure": "covered by security-scan component scan",
         "Measured": "perf/metrics/health coverage",
+        "Documented": "referenced in docs",
+        "Recoverable": "recovery runbook coverage",
+        "Auditable": "covered by audit runbook/control-plane audit"
+      },
+      "missing": [],
+      "pass": true
+    },
+    "src/windows/cpp_adapter.zig": {
+      "file": "cpp_adapter.zig",
+      "classification": "",
+      "status": "SUPPORT",
+      "golden_path": false,
+      "dims": {
+        "Implemented": "file on disk",
+        "Used": "declared module (runtime manifest)",
+        "Authoritative": "non-authoritative class; governed by owning authority invariant",
+        "Integrated": "CI job covers language",
+        "Verified": "zig test suite + fixtures",
+        "Secure": "covered by security-scan component scan",
+        "Measured": "not subject to perf measurement (non-production class)",
         "Documented": "referenced in docs",
         "Recoverable": "recovery runbook coverage",
         "Auditable": "covered by audit runbook/control-plane audit"

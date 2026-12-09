@@ -91,6 +91,34 @@ this window closes. The pytest files that stop the service
 (`tests/runtime/test_harness_integration.py` and the `host_live` pair) must
 wait for the close.
 
+### What was run inside the window (read-only) and what is deferred
+
+Everything that only reads the live daemon or runs in its own tmp dir was run
+while the window was open, so the window is not an excuse for silence:
+
+| Suite | Result inside the window |
+|---|---|
+| `tests/tools tests/contracts tests/forensics tests/docs tests/policy_signing` | 562 passed |
+| `tests/release tests/security` | 698 passed |
+| `tests/runtime` minus `test_harness_integration.py` | 322 passed, 23 subtests |
+| `tests/cython tests/brain brain` | 92 + 88 passed, zero skips (Cython accelerator built locally) |
+| `tests/wfp tests/integration tests/e2e tests/host_telemetry tests/ips tests/federation tests/lab tests/pep tests/typescript tests/adapters tests/vectors tests/reliability` | 190 passed, 2 errors |
+
+Deferred until the close, with the reason each one cannot run now:
+
+1. `tests/runtime/test_harness_integration.py` — stops and starts `AegisNids`
+   (and one case runs a second core against the owned pipe: it returned
+   `3221225781` / `0xC0000142` before the window, and that needs a live owner
+   without a running soak to diagnose).
+2. `tests/integration/test_e6_attack_burst.py::test_a_localhost_port_scan_is_captured_and_scored`
+   and `tests/integration/test_e6_l4_scan_detection.py::test_a_syn_scan_is_tagged_by_an_l4_rule`
+   — their fixture binds the sensor to `\Device\NPF_Loopback`, a privileged
+   control verb that the Medium-IL suite is refused (`AUTH_DENIED`,
+   `insufficient privilege`). It is not a skip by design, and running it
+   elevated mid-window would move the capture interface off the non-loopback
+   iface the checker records. Run both after the close, elevated.
+3. The `host_live` pair — same service-touching class as (1).
+
 ## Close procedure (after 24 h)
 
 ```powershell

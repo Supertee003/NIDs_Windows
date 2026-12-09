@@ -1,0 +1,12 @@
+{
+  "policy": "configs/Rules.json (ed25519 via src/policy/policy_signing.zig)",
+  "immutable": "build_manifest digests match committed records",
+  "commit": "0954086",
+  "shipped_files": 262,
+  "signature": "sldejvNKs/uin1qHnSnHzcMstgbzqYRiQBSxLd+UBRCfA13IHBMEYLpEvpC/J93c1ydcM9TGBPM4jhSduZg0Dg==",
+  "public_key": "VC391xIiFu+pztlUMOTGlrpJpOu95cOu1YxI70Sf9Jo=",
+  "algorithm": "ed25519",
+  "signed_digest": "ACCD105679C4ECC835FB2DA126C76F3ACF4E13CD51E4512CB24558D4C0B09559",
+  "signed_file": "SHA256SUMS",
+  "signed_at": "2026-12-09T16:10:52+07:00"
+}
