@@ -96,6 +96,20 @@ key. Until then the release stays NOT SHIPPABLE.
   current-source proof), `evidence_debt` PASS. `release_signature` is OPEN
   because the signed tree is `2ce2666`; `soak_24h` is OPEN at 0.0/24.0 h.
 
-So Phase 7 has its package, SBOM and digests ready; only the owner signature
-and a clean-host install/rollback run are missing. Phase 8 still needs a real
+Then the release key was generated outside the repository
+(`D:\aegis-keys\aegis-release.ed25519`, mode 600; public key
+`VC391xIiFu+pztlUMOTGlrpJpOu95cOu1YxI70Sf9Jo=`), both `tools/release_candidate.py`
+and `tools/sign_release.py` were run, and the board reached **5/6**: `release_signature`
+now PASSes on `release/T20-final/9a30b50` (306 files, `SHA256SUMS` digest
+`5B694104B29B1E9F…`, commit `9a30b50` contains runtime `d775b4f`). The anchor is
+supplied per run as `AEGIS_RELEASE_TRUSTED_PUBLIC_KEY`.
+
+The armed 2026-12-08 window has since **FAILED** at its own 0 loss budget
+(latched 2026-12-09T14:13:30): `minifilter_ring_dropped` went to 4,870 across a
+10.6 h host suspend, and every other counter stayed 0. It is void for `a03cc3f`
+and says nothing about `d775b4f`; see
+[`SOAK-FAIL-20261208-HOST-SLEEP.md`](../../analysis/current-head/SOAK-FAIL-20261208-HOST-SLEEP.md).
+So Phase 7 has its package, SBOM, digests and signature ready; only a
+clean-host install/rollback run and a window that measures the current bundle
+are missing. Phase 8 still needs a real
 24 h window on the signed candidate and cannot be shortened or simulated.
