@@ -30,8 +30,8 @@ project was at `0954086`. Fixed.
 | Event → evidence integrity through persistence and retrieval | `tests/forensics` 31 tests: graph, pagination, payload filter, source space, replay | None |
 | Malformed/tampered/truncated input fails closed | tamper and unverified-refusal cases in the same suite; `tests/runtime/test_evidence_log_contract.py` | None |
 | Records link event, source identity, policy digest, runtime generation, trace | `analyse`/verify path pinned at E2 | Live Windows run is Phase 6 |
-| Bounded storage and rotation | `src/forensic/forensic_log.zig`, `alert_log.zig` rotate; retention appears in `forensic_pipeline.zig` | **No test names rotation or retention.** `grep -rln "rotate" tests/` finds only Brain log tests |
-| Retention, export/import, privacy/redaction | `redact` appears in `src/tests/proofs/*.zig` proofs and `tools/` | **No test names `redact` or `retention` anywhere under `tests/`** |
+| Bounded storage and rotation | `forensic_log.zig` keeps `LOG_MAX_FILES = 7` and rotates at line 257; the in-memory ring is bounded and `test "ForensicRing wraps around"` proves the overwrite path at E2 | The file-sink rotation branch itself has no test; the ring wrap is the tested boundary |
+| Retention, export/import, privacy/redaction | export/import and replay are covered (`tests/forensics`, 31 tests; `test_t12_forensics_replay.py`) | **Redaction does not exist in the product path.** `grep -rn redact src/` hits only `src/tests/proofs/compliance_proof.zig` and `forensic_replay_proof.zig`; no forensic, export or CLI path applies it. Phase 2's "privacy/redaction behavior" is therefore unproven **and unimplemented** |
 
 So Phase 2 is PASS for the integrity slice, and **not proven** for the
 retention/redaction/rotation items its own exit gate lists. The gate row should
