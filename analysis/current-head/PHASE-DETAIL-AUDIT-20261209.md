@@ -95,11 +95,11 @@ Phase 4 is PASS for the source-level invariants it does test; it cannot be
 | Requirement | Evidence | Gap |
 |---|---|---|
 | Components build on this host | both drivers (WDK), Rust PEP, CMake helpers, Go nose, Zig | None |
-| Driver test-sign, install, load | done today: `C1CFA83D…` in `System32\drivers`, both services RUNNING | None |
+| Driver test-sign, install, load | installed and RUNNING on this host: `aegis_wfp.sys` `38EE33DE…`, `aegis_minifilter.sys` `5F4FDF3B…`; minifilter ring served by a reader that starts first | None for the load; unload/rundown still open below |
 | Load/unload cycle, callback rundown | not run | **Open** |
 | Install/upgrade/rollback/uninstall | install done on the live host | **Upgrade, rollback, uninstall and clean-host install open** |
 | Golden path through production ingress | `tests/e2e`, `tests/integration` at E2/E4 | **No E5 golden-path row for this bundle** |
-| E2–E5 rows per capability | — | **No capability×level table exists**; this is the phase's own missing artifact |
+| E2–E5 rows per capability | `docs/gates/VER-MATRIX-20261209.md` gives one row per declared capability with the level actually reached (minifilter telemetry and network acquisition E5, detection/correlation E4, and so on) | The table exists; several rows still lack a host proof, which is the honest state, not a missing artifact |
 
 ## Phase 7 — release engineering
 
