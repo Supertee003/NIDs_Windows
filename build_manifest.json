@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25730,
-      "sha256": "c29016cce8a88e4bb0130ac37f7763c85a94ab7bf675c2f908f75de6a951df5a",
+      "sha256": "9a80afcb62f6924998e1f2fc9037123ebf5636a7c629d6f7627e769deb100002",
       "language": "json"
     },
     {
@@ -1592,8 +1592,8 @@
     },
     {
       "path": "scripts/minifilter_sign.ps1",
-      "size": 7544,
-      "sha256": "e75746319194490a133fe2ccd9a590db62bdd00cb59ef4e4fe42e4610ad043f5",
+      "size": 7648,
+      "sha256": "e397179c1581ebbacdc08e0d9e4766a28b7788c1220f3e460e54e2729b1fb361",
       "language": "script"
     },
     {
@@ -1904,8 +1904,8 @@
     },
     {
       "path": "scripts/wfp_sign.ps1",
-      "size": 6802,
-      "sha256": "8dfee29993745206e2f28e957c4ea966b819f77c5c09e07c17eef13258ab94b5",
+      "size": 6771,
+      "sha256": "c36b346c092bf20b7237dd75e2227622ade5068c9e4c791e0f31906f9d1f8a82",
       "language": "script"
     },
     {
@@ -4210,6 +4210,12 @@
       "path": "tools/legacy/update_health_cmd.py",
       "size": 2942,
       "sha256": "46eacad85f91824d402f2281226f2bd6437a3a3571f2829bc5a115f637626bcb",
+      "language": "python/cython"
+    },
+    {
+      "path": "tools/lock_requirements.py",
+      "size": 3511,
+      "sha256": "e3a2ea20f1e419156dbc78874d8dc62582695a50e67e9afda66bc65902efd07c",
       "language": "python/cython"
     },
     {
