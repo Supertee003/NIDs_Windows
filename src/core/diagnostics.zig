@@ -111,11 +111,24 @@ pub const StderrSink = struct {
 // production host `logs/aegis-daemon-diagnostic.log` reached 40.9 GB and
 // filled the system drive, which is a product defect, not operator misuse:
 // a service that writes an unbounded file will eventually exhaust any disk.
-// FileSink now rotates at a byte cap, keeping exactly one previous file as
-// `<path>.1`. A legacy oversized file is rotated on the first write after a
-// restart, so deploying this build alone stops the growth; the stale `.1`
-// then disappears on the next rotation.
+// FileSink rotates at a byte or age cap and keeps a bounded generation chain.
+// A legacy oversized or stale file is rotated on the first write after a
+// restart, so deploying this build alone stops unbounded growth.
 pub const DEFAULT_MAX_BYTES: u64 = 64 * 1024 * 1024;
+pub const DEFAULT_MAX_AGE_S: i64 = 24 * 60 * 60;
+pub const DEFAULT_MAX_FILES: usize = 7;
+
+pub const RotationConfig = struct {
+    max_bytes: u64 = DEFAULT_MAX_BYTES,
+    max_age_s: i64 = DEFAULT_MAX_AGE_S,
+    max_files: usize = DEFAULT_MAX_FILES,
+};
+
+const ReopenFn = *const fn (path: []const u8) anyerror!std.fs.File;
+
+fn reopenDefault(path: []const u8) !std.fs.File {
+    return std.fs.cwd().createFile(path, .{ .truncate = true });
+}
 
 pub const FileSink = struct {
     file: std.fs.File,
@@ -123,23 +136,29 @@ pub const FileSink = struct {
     /// A null path disables rotation (synthetic/test sinks).
     path: ?[]u8 = null,
     size: u64 = 0,
-    max_bytes: u64 = DEFAULT_MAX_BYTES,
+    rotation: RotationConfig = .{},
+    open: bool = true,
+    reopen_fn: ReopenFn = reopenDefault,
 
     pub fn init(path: []const u8) !FileSink {
-        return initWithLimit(path, DEFAULT_MAX_BYTES);
+        return initWithConfig(path, .{});
     }
 
     pub fn initWithLimit(path: []const u8, max_bytes: u64) !FileSink {
+        return initWithConfig(path, .{ .max_bytes = max_bytes });
+    }
+
+    pub fn initWithConfig(path: []const u8, rotation: RotationConfig) !FileSink {
         const owned = try std.heap.page_allocator.dupe(u8, path);
         errdefer std.heap.page_allocator.free(owned);
         const f = try std.fs.cwd().createFile(owned, .{ .truncate = false });
         errdefer f.close();
         try f.seekFromEnd(0);
-        return .{ .file = f, .path = owned, .size = try f.getEndPos(), .max_bytes = max_bytes };
+        return .{ .file = f, .path = owned, .size = try f.getEndPos(), .rotation = rotation };
     }
 
     pub fn deinit(self: *FileSink) void {
-        self.file.close();
+        if (self.open) self.file.close();
         if (self.path) |p| {
             std.heap.page_allocator.free(p);
             self.path = null;
@@ -150,19 +169,53 @@ pub const FileSink = struct {
         return .{ .ctx = @ptrCast(self), .writeFn = writeFn };
     }
 
-    /// Move the current file to `<path>.1` and start a fresh one. The rename
-    /// replaces any previous backup, so total on-disk growth stays bounded by
-    /// two caps. Rename failures are swallowed: losing the backup is better
-    /// than dropping the diagnostic line.
+    /// Move the current file through `<path>.N` generations and start a fresh
+    /// one. The oldest generation is deleted before shifting, so retention is
+    /// bounded even when the active file is already oversized.
     fn rotate(self: *FileSink) !void {
         const p = self.path orelse return;
-        const backup = try std.fmt.allocPrint(std.heap.page_allocator, "{s}.1", .{p});
-        defer std.heap.page_allocator.free(backup);
+        if (self.rotation.max_files == 0) return error.InvalidRotationConfig;
         self.file.close();
-        std.fs.cwd().deleteFile(backup) catch {};
+        self.open = false;
+        var oldest_buf: [1024]u8 = undefined;
+        const oldest = try std.fmt.bufPrint(&oldest_buf, "{s}.{d}", .{ p, self.rotation.max_files });
+        std.fs.cwd().deleteFile(oldest) catch {};
+        var i: usize = self.rotation.max_files;
+        while (i > 1) : (i -= 1) {
+            var from_buf: [1024]u8 = undefined;
+            var to_buf: [1024]u8 = undefined;
+            const from = try std.fmt.bufPrint(&from_buf, "{s}.{d}", .{ p, i - 1 });
+            const to = try std.fmt.bufPrint(&to_buf, "{s}.{d}", .{ p, i });
+            std.fs.cwd().rename(from, to) catch {};
+        }
+        var backup_buf: [1024]u8 = undefined;
+        const backup = try std.fmt.bufPrint(&backup_buf, "{s}.1", .{p});
         std.fs.cwd().rename(p, backup) catch {};
-        self.file = try std.fs.cwd().createFile(p, .{ .truncate = true });
+        self.file = self.reopen_fn(p) catch |error_value| return error_value;
+        self.open = true;
         self.size = 0;
+    }
+
+    fn shouldRotateAt(size: u64, modified: i128, now: i128, rotation: RotationConfig) bool {
+        if (size >= rotation.max_bytes) return true;
+        if (rotation.max_age_s <= 0) return false;
+        return now >= modified and now - modified >= rotation.max_age_s;
+    }
+
+    fn shouldRotate(self: *const FileSink, incoming_len: usize) bool {
+        const p = self.path orelse return false;
+        const stat = std.fs.cwd().statFile(p) catch return false;
+        const now: i128 = std.time.timestamp();
+        const modified = @divTrunc(stat.mtime, std.time.ns_per_s);
+        return shouldRotateAt(stat.size + incoming_len, modified, now, self.rotation);
+    }
+
+    fn ensureOpen(self: *FileSink) !void {
+        if (self.open) return;
+        const p = self.path orelse return error.NoPath;
+        self.file = try self.reopen_fn(p);
+        self.open = true;
+        self.size = try self.file.getEndPos();
     }
 
     fn writeFn(ctx: *anyopaque, level: Level, msg: []const u8) !void {
@@ -170,9 +223,10 @@ pub const FileSink = struct {
         const ts = std.time.timestamp();
         var buf: [4096]u8 = undefined;
         const line = std.fmt.bufPrint(&buf, "{d} [{s}] {s}\n", .{ ts, @tagName(level), msg }) catch return error.MessageTooLong;
-        if (self.path != null and self.size + line.len > self.max_bytes) {
+        if (self.shouldRotate(line.len)) {
             try self.rotate();
         }
+        try self.ensureOpen();
         try self.file.writeAll(line);
         self.size += line.len;
     }
@@ -415,6 +469,77 @@ test "FileSink rotates a legacy oversized file on the first write" {
     try std.testing.expect(live.size <= 256);
     const backup = try tmp.dir.statFile("legacy.log.1");
     try std.testing.expectEqual(@as(u64, 1000), backup.size);
+}
+
+fn failReopen(_: []const u8) !std.fs.File {
+    return error.InjectedReopenFailure;
+}
+
+test "FileSink rotation policy triggers on age without waiting" {
+    try std.testing.expect(FileSink.shouldRotateAt(10, 100, 101, .{ .max_bytes = 1000, .max_age_s = 1 }));
+    try std.testing.expect(!FileSink.shouldRotateAt(10, 100, 100, .{ .max_bytes = 1000, .max_age_s = 1 }));
+    try std.testing.expect(FileSink.shouldRotateAt(1000, 100, 100, .{ .max_bytes = 1000, .max_age_s = 86400 }));
+}
+
+test "FileSink rotates in order and drops the oldest generation" {
+    const alloc = std.testing.allocator;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const root = try tmp.dir.realpathAlloc(alloc, ".");
+    defer alloc.free(root);
+    const path = try std.fs.path.join(alloc, &.{ root, "ordered.log" });
+    defer alloc.free(path);
+
+    const names = [_][]const u8{ "ordered.log", "ordered.log.1", "ordered.log.2", "ordered.log.3" };
+    for (names, 0..) |name, i| {
+        const f = try tmp.dir.createFile(name, .{});
+        defer f.close();
+        try f.writer().print("generation-{d}", .{i});
+    }
+
+    var fs = try FileSink.initWithConfig(path, .{ .max_bytes = 1, .max_age_s = 0, .max_files = 3 });
+    defer fs.deinit();
+    var sink = fs.sink();
+    try sink.write(.info, "new-generation");
+
+    const one = try tmp.dir.readFileAlloc(alloc, "ordered.log.1", 128);
+    defer alloc.free(one);
+    try std.testing.expectEqualStrings("generation-0", one);
+    const two = try tmp.dir.readFileAlloc(alloc, "ordered.log.2", 128);
+    defer alloc.free(two);
+    try std.testing.expectEqualStrings("generation-1", two);
+    const three = try tmp.dir.readFileAlloc(alloc, "ordered.log.3", 128);
+    defer alloc.free(three);
+    try std.testing.expectEqualStrings("generation-2", three);
+}
+
+test "FileSink reports reopen failure and recovers on the next write" {
+    const alloc = std.testing.allocator;
+    var tmp = std.testing.tmpDir(.{});
+    defer tmp.cleanup();
+    const root = try tmp.dir.realpathAlloc(alloc, ".");
+    defer alloc.free(root);
+    const path = try std.fs.path.join(alloc, &.{ root, "reopen.log" });
+    defer alloc.free(path);
+    {
+        const f = try tmp.dir.createFile("reopen.log", .{});
+        defer f.close();
+        try f.writeAll("oversized");
+    }
+
+    var fs = try FileSink.initWithConfig(path, .{ .max_bytes = 1, .max_age_s = 0, .max_files = 2 });
+    defer fs.deinit();
+    fs.reopen_fn = failReopen;
+    var sink = fs.sink();
+    try std.testing.expectError(error.InjectedReopenFailure, sink.write(.info, "first"));
+    try std.testing.expect(!fs.open);
+
+    fs.reopen_fn = reopenDefault;
+    try sink.write(.info, "recovered");
+    try std.testing.expect(fs.open);
+    const data = try tmp.dir.readFileAlloc(alloc, "reopen.log", 4096);
+    defer alloc.free(data);
+    try std.testing.expect(std.mem.indexOf(u8, data, "recovered") != null);
 }
 
 test "TeeSink writes to both branches" {
