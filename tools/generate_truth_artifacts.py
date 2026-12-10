@@ -31,7 +31,7 @@ GENERATED_SOURCE_DIRS = {"brain/cython"}
 SKIP_DIRS = {
     ".git", ".zig-cache", "zig-out", "target", "__pycache__", "build", "dist",
     "node_modules", ".pytest_cache", ".venv", "venv", ".mypy_cache", ".ruff_cache",
-    "logs", ".freebuff", ".agents",
+    "logs", ".freebuff", ".agents", ".tmp",
 }
 SKIP_ROOT_FILES = {".gitignore", ".gitattributes", "LICENSE", "LICENSE.txt"}
 
