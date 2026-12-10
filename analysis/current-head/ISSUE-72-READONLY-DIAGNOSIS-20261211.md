@@ -56,6 +56,7 @@ Repository-only deterministic tests may probe these blocking cases using isolate
 - **Windows result:** none; no host operation.
 - **Evidence level:** E1 source/document inspection only.
 - **Evidence artifacts:** cited regression report and current source files; no raw process/pipe/thread artifact was available in the reviewed record.
+- **Issue update:** [read-only diagnosis comment](https://github.com/Supertee003/NIDs_Windows/issues/72#issuecomment-7599779085); issue remains OPEN.
 - **Rollback:** revert this records-only file as one unit.
 - **Remaining risk:** shutdown may still block; exact deployed identity and blocking operation are unknown.
 - **Open blockers:** obtain an authorized, non-overlapping Windows reproduction and raw evidence; diagnose before source modifications.
