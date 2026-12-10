@@ -61,3 +61,16 @@ Repository-only deterministic tests may probe these blocking cases using isolate
 - **Remaining risk:** shutdown may still block; exact deployed identity and blocking operation are unknown.
 - **Open blockers:** obtain an authorized, non-overlapping Windows reproduction and raw evidence; diagnose before source modifications.
 - **Completion gate:** diagnosis remains **OPEN**; issue #72 must not be closed and Phase 4 remains **OPEN**.
+
+
+## Supplemental isolated Win32 API probes (2026-12-11)
+
+These bounded experiments were run after the source-only diagnosis. They used unique temporary named-pipe names and did not open `aegis_control`, contact an installed service, alter a binary, load a driver, or change soak state.
+
+- **Idle connected-client pattern:** a one-instance synchronous message pipe accepted a client that sent no request. A second open, modeling the current wake-client strategy, returned Win32 error `231` (`ERROR_PIPE_BUSY`), while the server remained blocked in synchronous `ReadFile`. This reproduces the *pipe pattern* and demonstrates that a second client cannot wake that already-connected read. It does not identify PID 3340's executable, prove that the reported run had this client state, or establish the historical timeout's root cause.
+- **Cancellation API probe:** a separate child-process harness used a unique pipe and a hard 5-second parent timeout. `CancelSynchronousIo` returned success for the server thread; the pending read completed with Win32 error `995` (`ERROR_OPERATION_ABORTED`), and the server thread exited within 1 second. This establishes only that the Win32 API can cancel the harness's synchronous read. It does not test AEGIS production code, cancellation races, handle lifetime/rights in the service path, `ConnectNamedPipe`, `FlushFileBuffers`, response delivery, or worker joins. It is a design lead, not a fix or product evidence promotion.
+- **`DisconnectNamedPipe` probe:** the cross-thread attempt did not return within the harness's 20-second bound and the harness process was stopped. No completion or cancellation semantics are inferred from that attempt; do not repeat it without a process-level hard timeout.
+
+Microsoft API documentation reviewed for this probe states that `CancelSynchronousIo` targets synchronous I/O issued by a specified thread and requires a thread handle with `THREAD_TERMINATE`; cancellation is asynchronous and completion must still be observed. `DisconnectNamedPipe` may discard unread data, while `FlushFileBuffers` waits for the client to consume written data. Therefore any production change must preserve response-drain semantics and prove safe stop races, thread-handle lifetime, cancellation completion/error handling, and cleanup with a regression seam exercising the production helper/path. The isolated probe alone is not sufficient to implement or close that slice.
+
+**Evidence disposition:** supplementary standalone Win32 API behavior only; no AEGIS product E2/E3/E5 promotion. The original diagnosis remains E1, issue #72 remains OPEN, Phase 4 remains OPEN, and release remains NOT SHIPPABLE. No source code, machine maps, host state, candidate, signing material, or owner-maintained soak/T20 record was changed.
