@@ -28,46 +28,69 @@ OUT = REPO / "docs" / "gates" / "T20_final_regression.json"
 OUT_MD = REPO / "docs" / "gates" / "T20_final_regression.md"
 
 # subsystem -> (zig targets, pytest dirs, tool runs)
+#
+# ZIG-TARGETS-001: the Zig sources live under src/<domain>/, not src/core/.
+# The pre-fix manifest listed core/*.zig, which never existed, so every Zig
+# row reported "file missing" (rc=-3) and the gate could never reflect the
+# real build. Paths below are the canonical modules.
+#
+# A bare `zig test path.zig` cannot run these files: Zig fixes the module root
+# at the root file's directory, so `@import("../contract/...")` is "outside the
+# module path" for src/pipeline/event_queue.zig. The only honest Zig gate is
+# the repo's canonical `zig build test` (src/all_tests.zig + compile-only +
+# out-of-unit), which is what CI runs. run_subsystem() therefore executes it
+# once and reuses the result; a present module passes only when the shared
+# suite passes.
 SUBSYSTEMS: dict[str, dict] = {
-    "unit":            {"zig": ["core/event_queue.zig", "core/priority_queue.zig",
-                                "core/flow_engine.zig", "core/canonical_event.zig"],
+    "unit":            {"zig": ["src/pipeline/event_queue.zig",
+                                "src/core/priority_queue.zig",
+                                "src/capture/flow_engine.zig",
+                                "src/contract/canonical_event.zig"],
                         "pytest": [], "tools": []},
-    "integration":     {"zig": ["core/dispatcher.zig", "core/event_fabric.zig",
-                                "core/runtime_spine.zig"],
+    "integration":     {"zig": ["src/policy/dispatcher.zig",
+                                "src/contract/event_fabric.zig",
+                                "src/contract/runtime_spine.zig"],
                         "pytest": ["tests/runtime"], "tools": []},
     "contracts":       {"zig": [], "pytest": ["tests/adapters",
                                               "tests/cython"], "tools": []},
-    "windows-host":    {"zig": ["core/windows_adapters.zig", "core/wfp_ioctl.zig"],
+    "windows-host":    {"zig": ["src/windows/windows_adapters.zig",
+                                "src/policy/wfp_ioctl.zig"],
                         "pytest": ["tests/host_telemetry"],
                         "tools": [(["go", "test", "./..."], "nose go test",
                                    "nose")]},
-    "driver":          {"zig": ["core/wfp_production.zig",
-                                "core/policy_signing.zig"],
+    "driver":          {"zig": ["src/policy/wfp_production.zig",
+                                "src/policy/policy_signing.zig"],
                         "pytest": ["tests/wfp", "tests/policy_signing"],
                         "tools": []},
-    "fault":           {"zig": ["core/fault_matrix.zig", "core/fault_injection.zig",
-                                "core/fault_injection_integration.zig",
-                                "core/reliability.zig"],
+    "fault":           {"zig": ["src/reliability/fault_matrix.zig",
+                                "src/reliability/fault_injection.zig",
+                                "src/tests/integration/fault_injection_integration.zig",
+                                "src/reliability/reliability.zig"],
                         "pytest": ["tests/reliability"], "tools": []},
-    "security":        {"zig": ["core/decision_trace.zig", "core/shadow_decision.zig",
-                                "core/replayable_security.zig",
-                                "core/authority_review.zig"],
+    "security":        {"zig": ["src/forensic/decision_trace.zig",
+                                "src/policy/shadow_decision.zig",
+                                "src/forensic/replayable_security.zig",
+                                "src/core/authority_review.zig"],
                         "pytest": ["tests/security", "tests/pep",
                                    "tests/policy_signing"], "tools": []},
-    "performance":     {"zig": ["core/perf_benchmark.zig",
-                                "core/performance_harness.zig",
-                                "core/performance_integration.zig",
-                                "core/performance_tuning_proof.zig"],
+    "performance":     {"zig": ["src/core/perf_benchmark.zig",
+                                "src/core/performance_harness.zig",
+                                "src/tests/integration/performance_integration.zig",
+                                "src/tests/proofs/performance_tuning_proof.zig"],
                         "pytest": [], "tools": []},
-    "tls":             {"zig": [("core/federation_tls.zig", True),
-                                "core/federation_codec.zig"],
-                        "pytest": [], "tools": []},
-    "federation":      {"zig": ["core/cluster_coord.zig",
-                                ("core/federation_bench.zig", True)],
+    # federation_tls is Rust (rust-src/lib.rs `pub mod federation_tls`), not a
+    # Zig file; it is covered by a filtered cargo test instead of a zig target.
+    "tls":             {"zig": ["src/federation/federation_codec.zig"],
+                        "pytest": [],
+                        "tools": [(["cargo", "test", "--release", "--manifest-path",
+                                    "Cargo.toml", "federation_tls"],
+                                   "rust federation_tls tests", "")]},
+    "federation":      {"zig": ["src/federation/cluster_coord.zig",
+                                "src/federation/federation_bench.zig"],
                         "pytest": ["tests/federation"], "tools": []},
-    "installer":       {"zig": ["core/release_engineering.zig",
-                                "core/release_engineering_integration.zig",
-                                "core/release_provenance.zig"],
+    "installer":       {"zig": ["src/reliability/release_engineering.zig",
+                                "src/tests/integration/release_engineering_integration.zig",
+                                "src/reliability/release_provenance.zig"],
                         "pytest": ["tests/release"],
                         "tools": [(["python", "tools/installer.py", "--generate"],
                                    "installer package", "")]},
@@ -77,13 +100,14 @@ SUBSYSTEMS: dict[str, dict] = {
     "rollback":        {"zig": [], "pytest": ["tests/release"],
                         "tools": [(["python", "tools/upgrade_rollback.py",
                                     "report", "--json"], "rollback report", "")]},
-    "replay":          {"zig": ["core/replay_engine.zig",
-                                "core/replayable_security.zig"],
+    "replay":          {"zig": ["src/forensic/replay_engine.zig",
+                                "src/forensic/replayable_security.zig"],
                         "pytest": ["tests/security"], "tools": []},
-    "ips":             {"zig": ["core/real_ips_path.zig", "core/ips_canary_order.zig",
-                                "core/policy_engine.zig"],
+    "ips":             {"zig": ["src/core/real_ips_path.zig",
+                                "src/windows/ips_canary_order.zig",
+                                "src/policy/policy_engine.zig"],
                         "pytest": ["tests/ips"], "tools": []},
-    "xdr":             {"zig": ["core/xdr_incident_fabric.zig"],
+    "xdr":             {"zig": ["src/xdr/xdr_incident_fabric.zig"],
                         "pytest": ["tests/ips", "tests/test_golden_path.py"],
                         "tools": []},
 }
@@ -97,26 +121,47 @@ def run(cmd: list[str], timeout: int = 900, cwd: str | None = None) -> tuple[int
                            cwd=str(REPO if cwd is None else REPO / cwd),
                            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
                            errors="replace")
-        return r.returncode, (r.stdout or r.stderr).strip().splitlines()[-1:][0][:160]
+        output = "\n".join(part for part in (r.stdout, r.stderr) if part)
+        lines = [line.strip() for line in output.splitlines() if line.strip()]
+        return r.returncode, (lines[-1][:160] if lines else "")
     except subprocess.TimeoutExpired:
         return -1, "TIMEOUT"
     except OSError as e:
         return -2, str(e)
 
 
+_ZIG_BUILD_TEST: dict | None = None
+
+
+def zig_build_test() -> dict:
+    """Run the canonical `zig build test` gate once and cache the result.
+
+    ZIG-TARGETS-001: individual `zig test src/<domain>/x.zig` invocations are
+    impossible here (Zig pins the module root to the root file's directory, so
+    `@import("../...")` fails with "import of file outside module path"). The
+    repo's build.zig wires src/all_tests.zig + compile-only + out-of-unit into
+    one `test` step, which is the real, CI-run Zig gate.
+    """
+    global _ZIG_BUILD_TEST
+    if _ZIG_BUILD_TEST is None:
+        rc, note = run(["zig", "build", "test"], timeout=1800)
+        _ZIG_BUILD_TEST = {"rc": rc, "note": note}
+    return _ZIG_BUILD_TEST
+
+
 def run_subsystem(name: str, spec: dict) -> dict:
     details: list[dict] = []
     for z in spec["zig"]:
-        libc = False
         if isinstance(z, tuple):
-            z, libc = z
+            z = z[0]
         zpath = REPO / z
         if not zpath.exists():
             details.append({"target": z, "type": "zig", "rc": -3,
                             "note": "file missing"})
             continue
-        rc, note = run(["zig", "test", z, "-lc"] if libc else ["zig", "test", z])
-        details.append({"target": z, "type": "zig", "rc": rc, "note": note})
+        shared = zig_build_test()
+        details.append({"target": z, "type": "zig", "rc": shared["rc"],
+                        "note": "zig build test (shared): " + shared["note"]})
     for d in spec["pytest"]:
         rc, note = run(["python", "-m", "pytest", d, "-q"])
         details.append({"target": d, "type": "pytest", "rc": rc, "note": note})
@@ -180,7 +225,9 @@ def main() -> int:
              rolling["full_suite"]))
     for name, r in results.items():
         if r["result"] == "FAIL":
-            print("  FAIL %s: %s" % (name, r["details"]))
+            failed_details = [detail for detail in r["details"]
+                              if detail["rc"] != 0]
+            print("  FAIL %s: %s" % (name, failed_details))
     return 0 if report["declaration"] == "REG NEG PASS" else 1
 
 

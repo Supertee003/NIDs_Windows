@@ -52,6 +52,9 @@ pub const AegisEventRecord = extern struct {
 };
 
 pub const RECORD_SIZE: usize = @sizeOf(AegisEventRecord);
+/// Local CONTRACT-10 schema/build label only. It is not transmitted on wire
+/// and cannot detect a same-size peer layout or semantic mismatch.
+pub const AEGIS_EVENT_RECORD_ABI_VERSION: u32 = 1;
 
 comptime {
     if (@sizeOf(AegisEventRecord) != 472) {
@@ -142,6 +145,15 @@ pub fn pathToUtf8(rec: *align(1) const AegisEventRecord, buf: []u8) []const u8 {
 pub fn recordAt(buf: []const u8, off: usize) *align(1) const AegisEventRecord {
     std.debug.assert(off + RECORD_SIZE <= buf.len);
     return @ptrCast(&buf[off]);
+}
+
+/// Reject records whose declared fixed size or bounded UTF-16 length cannot be
+/// consumed safely. CONTRACT-10 has no wire version field, so peer-version or
+/// same-size semantic mismatches cannot be detected here. Unknown event
+/// ordinals remain telemetry and use the existing file-domain fallback.
+pub fn isValidRecord(rec: *align(1) const AegisEventRecord) bool {
+    return rec.size == @as(u32, @intCast(RECORD_SIZE)) and
+        rec.name_len <= rec.path.len;
 }
 
 // ====== fltlib.dll bindings ======
@@ -378,7 +390,7 @@ pub fn minifilterReaderLoop() void {
                 while (off + RECORD_SIZE <= @as(usize, out_len)) : (off += RECORD_SIZE) {
                     const rec = recordAt(ring[0..out_len], off);
                     g_events_received += 1;
-                    if (rec.size != @as(u32, @sizeOf(AegisEventRecord))) {
+                    if (!isValidRecord(rec)) {
                         diag.warn("[MINI] malformed ring record (size={d}) - skipped", .{rec.size});
                         continue;
                     }
@@ -478,9 +490,24 @@ test "MINIFILTER_PORT is the single-backslash canonical name" {
 
 test "record layout pinned to kernel AEGIS_EVENT_RECORD" {
     try std.testing.expectEqual(@as(usize, 472), @sizeOf(AegisEventRecord));
+    try std.testing.expectEqual(@as(u32, 1), AEGIS_EVENT_RECORD_ABI_VERSION);
     try std.testing.expectEqual(@as(usize, 16), @offsetOf(AegisEventRecord, "timestamp"));
     try std.testing.expectEqual(@as(usize, 28), @offsetOf(AegisEventRecord, "name_len"));
     try std.testing.expectEqual(@as(usize, 30), @offsetOf(AegisEventRecord, "path"));
+}
+test "record validator rejects malformed fixed-layout records" {
+    var rec = std.mem.zeroes(AegisEventRecord);
+    rec.size = @intCast(RECORD_SIZE);
+    try std.testing.expect(isValidRecord(&rec));
+
+    rec.size = @intCast(RECORD_SIZE - 1);
+    try std.testing.expect(!isValidRecord(&rec));
+    rec.size = @intCast(RECORD_SIZE + 1);
+    try std.testing.expect(!isValidRecord(&rec));
+
+    rec.size = @intCast(RECORD_SIZE);
+    rec.name_len = @intCast(rec.path.len + 1);
+    try std.testing.expect(!isValidRecord(&rec));
 }
 
 test "processTypeFor maps kernel ordinals to HIDS process types" {

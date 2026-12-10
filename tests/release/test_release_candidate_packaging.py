@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import shutil
 import sys
+import pytest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -43,6 +44,66 @@ def test_cache_and_residue_names_are_excluded():
         assert name in release_candidate.COPY_IGNORE, (
             f"{name} must not reach a signed release tree"
         )
+
+def test_assemble_refuses_dirty_checkout_before_creating_candidate(monkeypatch, tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    release_root = tmp_path / "release"
+    monkeypatch.setattr(release_candidate, "REPO", repo)
+    monkeypatch.setattr(release_candidate, "RELEASE_ROOT", release_root)
+    monkeypatch.setattr(release_candidate, "git", lambda *args: " M src/main.zig")
+
+    with pytest.raises(RuntimeError, match="clean checkout"):
+        release_candidate.assemble("abc1234")
+
+    assert not (release_root / "abc1234").exists()
+
+
+def test_assemble_refuses_missing_required_nose_binary_before_creating_tree(
+    monkeypatch, tmp_path
+):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    release_root = tmp_path / "release"
+    monkeypatch.setattr(release_candidate, "REPO", repo)
+    monkeypatch.setattr(release_candidate, "RELEASE_ROOT", release_root)
+    monkeypatch.setattr(release_candidate, "git", lambda *args: "")
+
+    with pytest.raises(FileNotFoundError, match="nose/aegis-nose.exe"):
+        release_candidate.assemble("abc1234")
+
+    assert not (release_root / "abc1234").exists()
+
+
+def test_assemble_never_deletes_an_existing_candidate(monkeypatch, tmp_path):
+    release_root = tmp_path / "release"
+    candidate = release_root / "abc1234"
+    candidate.mkdir(parents=True)
+    sentinel = candidate / "signatures.json"
+    sentinel.write_text("preserve signed candidate\n", encoding="utf-8")
+    monkeypatch.setattr(release_candidate, "RELEASE_ROOT", release_root)
+    monkeypatch.setattr(
+        release_candidate, "git",
+        lambda *args: (_ for _ in ()).throw(AssertionError("must refuse first")),
+    )
+
+    with pytest.raises(FileExistsError, match="refusing to overwrite"):
+        release_candidate.assemble("abc1234")
+
+    assert sentinel.read_text(encoding="utf-8") == "preserve signed candidate\n"
+
+
+def test_verify_requires_nose_and_both_kernel_drivers(tmp_path):
+    candidate = tmp_path / "candidate"
+    candidate.mkdir()
+    (candidate / "SHA256SUMS").write_text("", encoding="ascii")
+
+    ok, errors = release_candidate.verify(candidate)
+
+    assert not ok
+    assert any("bin/aegis-nose.exe" in error for error in errors)
+    assert any("drivers/aegis_wfp.sys" in error for error in errors)
+    assert any("drivers/aegis_minifilter.sys" in error for error in errors)
 
 
 def test_copytree_keeps_runtime_files_and_drops_caches(tmp_path):

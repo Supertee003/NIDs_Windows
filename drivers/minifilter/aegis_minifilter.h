@@ -19,6 +19,11 @@
 #define AEGIS_EVT_PROC_CREATE       2
 #define AEGIS_EVT_PROC_EXIT         3
 
+/* CONTRACT-10: fixed-layout schema metadata only. The version is not
+ * transmitted; the reader can validate Size and NameLen but cannot detect a
+ * same-size peer layout or semantic mismatch. */
+#define AEGIS_EVENT_RECORD_ABI_VERSION 1u
+
 /* C5: Ring buffer.
  * EVT-230 hardening: sized for burst absorption, not demo traffic. The
  * original 64 KiB ring (139 records) overflowed on bursty hosts while the

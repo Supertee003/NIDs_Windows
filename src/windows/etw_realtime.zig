@@ -1030,13 +1030,27 @@ comptime {
     if (@sizeOf(NativeEtwEvent) != 80) {
         @compileError("NativeEtwEvent ABI drift: expected 80 bytes");
     }
+    if (@offsetOf(NativeEtwEvent, "event_id") != 0 or
+        @offsetOf(NativeEtwEvent, "provider_guid") != 4 or
+        @offsetOf(NativeEtwEvent, "keyword") != 32 or
+        @offsetOf(NativeEtwEvent, "timestamp_ns") != 40 or
+        @offsetOf(NativeEtwEvent, "process_id") != 48 or
+        @offsetOf(NativeEtwEvent, "thread_id") != 52 or
+        @offsetOf(NativeEtwEvent, "image_base") != 56 or
+        @offsetOf(NativeEtwEvent, "image_size") != 64 or
+        @offsetOf(NativeEtwEvent, "ext_data_len") != 68 or
+        @offsetOf(NativeEtwEvent, "ext_data_offset") != 72)
+    {
+        @compileError("NativeEtwEvent field offset drift from CONTRACT-12");
+    }
 }
 
 extern "aegis_etw_helper" fn aegis_etw_start(session_name: [*]const u8, providers: [*]const [16]u8, provider_count: usize) c_int;
-// Helper start contract (etw_native.c): 0 ready; any nonzero fails closed
+// Helper start contract (etw_native.c): 0 only after OpenTraceW is ready; any nonzero fails closed
 // (-1 session active, -2 alloc, -3 thread, -4 none enabled, -5 bad name,
 // -6 provider not registered, -7 registration query inconclusive,
-// -10 readiness-event creation failed). Stop returns 0 only after the trace
+// -10 readiness-event creation failed, -11 consumer open failed, -12 readiness
+// timeout, -13 readiness wait failed, -14 QPC clock unavailable). Stop returns 0 only after the trace
 // controller is stopped and the consumer thread is joined; -8 is controller
 // stop failure and -9 is consumer close/join failure. Keep Zig health truthful.
 extern "aegis_etw_helper" fn aegis_etw_stop(session_name: [*]const u8) c_int;
@@ -1058,6 +1072,13 @@ pub const EtwSessionStats = extern struct {
 comptime {
     if (@sizeOf(EtwSessionStats) != 16) {
         @compileError("EtwSessionStats ABI drift: expected 16 bytes");
+    }
+    if (@offsetOf(EtwSessionStats, "events_lost") != 0 or
+        @offsetOf(EtwSessionStats, "realtime_buffers_lost") != 4 or
+        @offsetOf(EtwSessionStats, "log_buffers_lost") != 8 or
+        @offsetOf(EtwSessionStats, "free_buffers") != 12)
+    {
+        @compileError("EtwSessionStats field offset drift from CONTRACT-12");
     }
 }
 
@@ -1090,6 +1111,7 @@ fn wrapEtwEvent(c: *anyopaque, native: *const NativeEtwEvent, ext_data: [*]const
 pub const EtwSource = struct {
     session_name: [64]u8 = [_]u8{0} ** 64,
     running: std.atomic.Value(bool) = std.atomic.Value(bool).init(false),
+    cleanup_pending: std.atomic.Value(bool) = std.atomic.Value(bool).init(false),
     events_received: u64 = 0,
     events_dropped: u64 = 0,
     callback: ?EtwCallback = null,
@@ -1106,22 +1128,26 @@ pub const EtwSource = struct {
         const name_z = std.mem.sliceTo(&self.session_name, 0);
         const rc = aegis_etw_start(name_z.ptr, providers.ptr, providers.len);
         if (rc != 0) {
+            self.cleanup_pending.store(true, .release);
             diag.err("aegis_etw_start failed: rc={d}", .{rc});
             return error.EtwStartFailed;
         }
+        self.cleanup_pending.store(false, .release);
         self.running.store(true, .release);
         diag.info("ETW session {s} started with {d} providers", .{ name_z, providers.len });
     }
 
     pub fn stop(self: *EtwSource) !void {
-        if (!self.running.load(.acquire)) return;
+        if (!self.running.load(.acquire) and !self.cleanup_pending.load(.acquire)) return;
         const name_z = std.mem.sliceTo(&self.session_name, 0);
         self.running.store(false, .release);
         const rc = aegis_etw_stop(name_z.ptr);
         if (rc != 0) {
+            self.cleanup_pending.store(true, .release);
             diag.err("aegis_etw_stop failed: rc={d}", .{rc});
             return error.EtwStopFailed;
         }
+        self.cleanup_pending.store(false, .release);
         diag.info("ETW session {s} stopped", .{name_z});
     }
 
@@ -1132,8 +1158,11 @@ pub const EtwSource = struct {
     }
 };
 
-fn testEtwCallbackContext(ctx: *anyopaque, _: *const EtwEventRecord, _: []const u8) void {
+var test_etw_seen_timestamp_ns: i64 = 0;
+
+fn testEtwCallbackContext(ctx: *anyopaque, rec: *const EtwEventRecord, _: []const u8) void {
     const source: *EtwSource = @ptrCast(@alignCast(ctx));
+    test_etw_seen_timestamp_ns = rec.timestamp_ns;
     source.events_dropped += 1;
 }
 
@@ -1143,11 +1172,13 @@ test "ETW native wrapper passes its source context to callback" {
 
     var native = std.mem.zeroes(NativeEtwEvent);
     native.event_id = 1;
+    native.timestamp_ns = 123456789;
     native.provider_guid = KERNEL_PROCESS_GUID.guid;
     wrapEtwEvent(@ptrCast(&source), &native, "", 0);
 
     try std.testing.expectEqual(@as(u64, 1), source.events_received);
     try std.testing.expectEqual(@as(u64, 1), source.events_dropped);
+    try std.testing.expectEqual(@as(i64, 123456789), test_etw_seen_timestamp_ns);
 }
 
 /// GAP-015 G4: records worth TDH-decoding. Mirrors the kept arms of the

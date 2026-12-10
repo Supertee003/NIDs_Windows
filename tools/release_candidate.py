@@ -42,6 +42,12 @@ BINARIES = [
     "zig-out/bin/aegis_pep.dll", "zig-out/bin/aegis_wfp_user.dll",
     "zig-out/bin/aegis_etw_helper.dll", "zig-out/bin/aegis_fim_helper.dll",
     "zig-out/bin/aegis_fuzz.exe",
+    # PKG-NOSE-001: the Go sensor is a canonical detection component
+    # (src/… -> nose/main.go). It used to be installed straight from the repo
+    # (installer.py STATIC_FILES) and was therefore absent from the signed
+    # candidate tree, so SHA256SUMS never attested the exact bytes that drive
+    # network acquisition. Ship it in bin/ so signing covers it.
+    "nose/aegis-nose.exe",
 ]
 # S2-05: driver images come from the WDK build outputs, the same two paths
 # tools/installer.py, scripts/package_release.ps1 and installer/aegis.nsi ship.
@@ -82,10 +88,24 @@ COPY_IGNORE = (
     ".DS_Store", "Thumbs.db",
 )
 
+# The fuzz executable is a test/support artifact; every other declared binary
+# and both driver images are required in a release candidate.
+REQUIRED_BINARY_INPUTS = tuple(
+    rel for rel in BINARIES if Path(rel).name != "aegis_fuzz.exe"
+)
+REQUIRED_INPUT_FILES = tuple(dict.fromkeys(
+    CORE_KEYS + RUNTIME_FILES + list(REQUIRED_BINARY_INPUTS) + DRIVERS
+    + ["build_manifest.json"]
+))
+REQUIRED_INPUT_DIRS = tuple(RUNTIME_DIRS)
+
 
 def git(*args: str) -> str:
     r = __import__("subprocess").run(["git", *args], capture_output=True,
                                      text=True, cwd=str(REPO))
+    if r.returncode != 0:
+        detail = (r.stderr or r.stdout).strip()
+        raise RuntimeError("git %s failed: %s" % (" ".join(args), detail))
     return r.stdout.strip()
 
 
@@ -95,6 +115,27 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: fh.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def require_clean_checkout() -> None:
+    status = git("status", "--porcelain", "--untracked-files=all")
+    if status:
+        raise RuntimeError(
+            "release candidate assembly requires a clean checkout; "
+            "working tree changes are present"
+        )
+
+
+def preflight_inputs() -> None:
+    missing_files = [rel for rel in REQUIRED_INPUT_FILES
+                     if not (REPO / rel).is_file()]
+    missing_dirs = [rel for rel in REQUIRED_INPUT_DIRS
+                    if not (REPO / rel).is_dir()]
+    if missing_files or missing_dirs:
+        missing = [*missing_files, *(rel + "/" for rel in missing_dirs)]
+        raise FileNotFoundError(
+            "release candidate required inputs missing: " + ", ".join(missing)
+        )
 
 
 def copy_tree(dst: Path, src: Path, sub: str) -> None:
@@ -112,7 +153,11 @@ def copy_tree(dst: Path, src: Path, sub: str) -> None:
 def assemble(commit: str) -> Path:
     out = RELEASE_ROOT / commit
     if out.exists():
-        shutil.rmtree(out)
+        raise FileExistsError(
+            "refusing to overwrite existing release candidate tree: %s" % out
+        )
+    require_clean_checkout()
+    preflight_inputs()
     (out / "config").mkdir(parents=True, exist_ok=True)
     (out / "scripts").mkdir(exist_ok=True)
     (out / "bin").mkdir(exist_ok=True)
@@ -251,8 +296,14 @@ def verify(tree: Path) -> tuple[bool, list[str]]:
             errors.append("missing %s" % req)
     if not (tree / "bin").exists():
         errors.append("missing bin/")
-    if not (tree / "drivers" / "aegis_wfp.sys").exists():
-        errors.append("missing drivers/aegis_wfp.sys")
+    for rel in REQUIRED_BINARY_INPUTS:
+        packaged = tree / "bin" / Path(rel).name
+        if not packaged.is_file():
+            errors.append("missing binary bin/%s" % Path(rel).name)
+    for rel in DRIVERS:
+        packaged = tree / "drivers" / Path(rel).name
+        if not packaged.is_file():
+            errors.append("missing driver drivers/%s" % Path(rel).name)
     for rel in RUNTIME_FILES:
         if not (tree / rel).exists():
             errors.append("missing runtime file %s" % rel)

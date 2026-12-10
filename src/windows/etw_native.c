@@ -14,29 +14,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdint.h>
+#define AEGIS_ETW_BUILD 1
+#include "../../shared/abi/etw_native_abi.h"
+#include "../../shared/abi/etw_native_runtime.h"
 
 #define AEGIS_ETW_BUFFER_SIZE (256 * 1024)
-
-typedef struct {
-    uint32_t event_id;
-    uint8_t provider_guid[16];
-    uint8_t version;
-    uint8_t channel;
-    uint8_t level;
-    uint8_t opcode;
-    uint16_t task;
-    uint64_t keyword;
-    int64_t timestamp_ns;
-    uint32_t process_id;
-    uint32_t thread_id;
-    uint64_t image_base;
-    uint32_t image_size;
-    uint16_t ext_data_len;
-    uint32_t ext_data_offset;
-} aegis_etw_event_t;
-
-typedef void (*aegis_etw_cb_t)(void* ctx, const aegis_etw_event_t* rec,
-                                const uint8_t* ext_data, size_t ext_len);
 
 /* QLOSS-ETW-PACE-001: session loss counters. A real-time session keeps unsent
  * records in its own buffers, so a consumer that paces itself can move loss
@@ -45,13 +27,6 @@ typedef void (*aegis_etw_cb_t)(void* ctx, const aegis_etw_event_t* rec,
  * (ControlTraceW QUERY): EventsLost is the session's discarded-record count and
  * FreeBuffers says how much room the pause still has. */
 typedef struct {
-    uint32_t events_lost;
-    uint32_t realtime_buffers_lost;
-    uint32_t log_buffers_lost;
-    uint32_t free_buffers;
-} aegis_etw_stats_t;
-
-typedef struct {
     TRACEHANDLE session_handle;
     volatile LONG64 consumer_handle;
     EVENT_TRACE_PROPERTIES* properties;
@@ -59,8 +34,10 @@ typedef struct {
     aegis_etw_cb_t callback;
     void* callback_ctx;
     volatile LONG running;
+    volatile LONG consumer_open_status;
     HANDLE consumer_thread;
     HANDLE consumer_ready_event;
+    uint64_t qpc_frequency;
     uint8_t ext_buffer[AEGIS_ETW_BUFFER_SIZE];
 } aegis_etw_session_t;
 
@@ -102,13 +79,6 @@ static int provider_is_registered(const uint8_t guid_bytes[16]) {
     fprintf(stderr, "[ETW] provider metadata query inconclusive: status=%lu\n", status);
     return -1;
 }
-
-#define AEGIS_ETW_TLV_MAGIC 0x54474541u /* "AEGT" little-endian */
-#define AEGIS_ETW_TLV_IMAGE 1
-#define AEGIS_ETW_TLV_CMDLINE 2
-#define AEGIS_ETW_TLV_FILE 3
-#define AEGIS_ETW_TLV_REGISTRY 4
-#define AEGIS_ETW_TLV_PARENT_PID 5
 
 static int append_tlv(uint16_t kind, const uint8_t* data, uint16_t len, uint16_t* used) {
     if (data == NULL || used == NULL || (size_t)*used + 4u + len > AEGIS_ETW_BUFFER_SIZE ||
@@ -241,7 +211,12 @@ static void NTAPI event_record_callback(_In_ PEVENT_RECORD rec) {
     out.opcode = rec->EventHeader.EventDescriptor.Opcode;
     out.task = rec->EventHeader.EventDescriptor.Task;
     out.keyword = rec->EventHeader.EventDescriptor.Keyword;
-    out.timestamp_ns = (int64_t)rec->EventHeader.TimeStamp.QuadPart;
+    if (!aegis_etw_qpc_to_ns((int64_t)rec->EventHeader.TimeStamp.QuadPart,
+                             g_session.qpc_frequency, &out.timestamp_ns)) {
+        fprintf(stderr, "[ETW] invalid QPC timestamp; dropping event_id=%lu\n",
+                rec->EventHeader.EventDescriptor.Id);
+        return;
+    }
     out.process_id = rec->EventHeader.ProcessId;
     out.thread_id = rec->EventHeader.ThreadId;
 
@@ -280,10 +255,14 @@ static DWORD WINAPI consumer_thread(LPVOID arg) {
         .EventRecordCallback = event_record_callback,
     }));
     if (trace == INVALID_PROCESSTRACE_HANDLE) {
+        DWORD error = GetLastError();
+        InterlockedExchange(&g_session.consumer_open_status,
+                            (LONG)(error ? error : ERROR_INVALID_HANDLE));
         InterlockedExchange64(&g_session.consumer_handle, 0);
         if (g_session.consumer_ready_event) SetEvent(g_session.consumer_ready_event);
         return 1;
     }
+    InterlockedExchange(&g_session.consumer_open_status, 0);
     InterlockedExchange64(&g_session.consumer_handle, (LONG64)trace);
     if (g_session.consumer_ready_event) SetEvent(g_session.consumer_ready_event);
     ProcessTrace(&trace, 1, NULL, NULL);
@@ -292,11 +271,51 @@ static DWORD WINAPI consumer_thread(LPVOID arg) {
     return 0;
 }
 
+static int cleanup_failed_consumer_start(int start_error) {
+    InterlockedExchange(&g_session.running, 0);
+    ULONG stop_status = ControlTraceW(g_session.session_handle, g_session.session_name,
+                                      g_session.properties, EVENT_TRACE_CONTROL_STOP);
+    if (stop_status != ERROR_SUCCESS && stop_status != ERROR_WMI_INSTANCE_NOT_FOUND) {
+        fprintf(stderr, "[ETW] cleanup after consumer start failure failed: status=%lu; retaining resources\n",
+                stop_status);
+        return start_error;
+    }
+    if (g_session.consumer_thread) {
+        DWORD wait_result = WaitForSingleObject(g_session.consumer_thread, INFINITE);
+        if (wait_result != WAIT_OBJECT_0) {
+            DWORD error = (wait_result == WAIT_FAILED) ? GetLastError() : ERROR_INVALID_DATA;
+            fprintf(stderr, "[ETW] consumer join after start failure failed: result=%lu error=%lu; retaining resources\n",
+                    wait_result, error);
+            return AEGIS_ETW_ERR_CLOSE;
+        }
+        CloseHandle(g_session.consumer_thread);
+        g_session.consumer_thread = NULL;
+    }
+    g_session.session_handle = 0;
+    if (g_session.consumer_ready_event) {
+        CloseHandle(g_session.consumer_ready_event);
+        g_session.consumer_ready_event = NULL;
+    }
+    if (g_session.properties) {
+        free(g_session.properties);
+        g_session.properties = NULL;
+    }
+    g_session.qpc_frequency = 0;
+    return start_error;
+}
+
 static int aegis_etw_start_impl(const char* session_name, const uint8_t (*providers)[16], size_t provider_count) {
-    if (g_session.session_handle != 0) {
+    if (g_session.session_handle != 0 || g_session.consumer_thread != NULL ||
+        g_session.consumer_ready_event != NULL || g_session.properties != NULL) {
         fprintf(stderr, "[ETW] start rejected: session already active\\n");
         return -1;
     }
+    LARGE_INTEGER qpc_frequency;
+    if (!QueryPerformanceFrequency(&qpc_frequency) || qpc_frequency.QuadPart <= 0) {
+        fprintf(stderr, "[ETW] QueryPerformanceFrequency failed; refusing QPC session\n");
+        return AEGIS_ETW_ERR_QPC_CLOCK;
+    }
+    g_session.qpc_frequency = (uint64_t)qpc_frequency.QuadPart;
     /* ETW-STR-046: checked conversion. An unchecked MultiByteToWideChar
      * can truncate without NUL-terminating (or best-fit map invalid
      * UTF-8), handing StartTraceW a garbage session name. The Zig caller
@@ -407,6 +426,7 @@ static int aegis_etw_start_impl(const char* session_name, const uint8_t (*provid
         fprintf(stderr, "[ETW] CreateEventW failed: error=%lu\n", error);
         return -10;
     }
+    InterlockedExchange(&g_session.consumer_open_status, INT32_MIN);
     g_session.consumer_thread = CreateThread(NULL, 0, consumer_thread, NULL, 0, NULL);
     if (!g_session.consumer_thread) {
         fprintf(stderr, "[ETW] CreateThread failed: error=%lu\\n", GetLastError());
@@ -426,6 +446,19 @@ static int aegis_etw_start_impl(const char* session_name, const uint8_t (*provid
             g_session.consumer_ready_event = NULL;
         }
         return -3;
+    }
+    DWORD wait_result = WaitForSingleObject(g_session.consumer_ready_event,
+                                            AEGIS_ETW_READY_TIMEOUT_MS);
+    int wait_status = (wait_result == WAIT_OBJECT_0) ? AEGIS_ETW_WAIT_SIGNALED :
+                      (wait_result == WAIT_TIMEOUT) ? AEGIS_ETW_WAIT_TIMEOUT :
+                      AEGIS_ETW_WAIT_FAILED;
+    LONG open_status = InterlockedCompareExchange(&g_session.consumer_open_status, 0, 0);
+    int ready_error = aegis_etw_classify_consumer_ready(wait_status, (int)open_status);
+    if (ready_error != 0) {
+        DWORD wait_error = wait_result == WAIT_FAILED ? GetLastError() : 0;
+        fprintf(stderr, "[ETW] consumer readiness failed: result=%lu open_status=%ld error=%lu\n",
+                wait_result, (long)open_status, wait_error);
+        return cleanup_failed_consumer_start(ready_error);
     }
     return 0;
 }
@@ -453,19 +486,20 @@ static int aegis_etw_stop_impl(const char* session_name) {
         if (status != ERROR_SUCCESS && status != ERROR_WMI_INSTANCE_NOT_FOUND) {
             fprintf(stderr, "[ETW] ControlTrace stop failed: status=%lu; retaining session resources\\n", status);
             if (g_session.consumer_thread && g_session.consumer_ready_event) {
-                DWORD ready_result = WaitForSingleObject(g_session.consumer_ready_event, INFINITE);
+                DWORD ready_result = WaitForSingleObject(g_session.consumer_ready_event,
+                                                         AEGIS_ETW_READY_TIMEOUT_MS);
                 if (ready_result != WAIT_OBJECT_0) {
                     DWORD error = (ready_result == WAIT_FAILED) ? GetLastError() : ERROR_INVALID_DATA;
                     fprintf(stderr, "[ETW] consumer readiness wait failed: result=%lu error=%lu\\n",
                             ready_result, error);
-                    return -9;
+                    return aegis_etw_classify_stop(0, 0);
                 }
                 LONG64 trace_value = InterlockedExchange64(&g_session.consumer_handle, 0);
                 if (trace_value != 0) {
                     ULONG close_status = CloseTrace((PROCESSTRACE_HANDLE)trace_value);
                     if (close_status != ERROR_SUCCESS && close_status != ERROR_CTX_CLOSE_PENDING) {
                         fprintf(stderr, "[ETW] CloseTrace after stop failure failed: status=%lu\\n", close_status);
-                        return -9;
+                        return aegis_etw_classify_stop(0, 0);
                     }
                 }
                 DWORD wait_result = WaitForSingleObject(g_session.consumer_thread, INFINITE);
@@ -473,12 +507,12 @@ static int aegis_etw_stop_impl(const char* session_name) {
                     DWORD error = (wait_result == WAIT_FAILED) ? GetLastError() : ERROR_INVALID_DATA;
                     fprintf(stderr, "[ETW] consumer join after stop failure failed: result=%lu error=%lu\\n",
                             wait_result, error);
-                    return -9;
+                    return aegis_etw_classify_stop(0, 0);
                 }
                 CloseHandle(g_session.consumer_thread);
                 g_session.consumer_thread = NULL;
             }
-            return -8;
+            return aegis_etw_classify_stop(0, 1);
         }
         g_session.session_handle = 0;
     }
@@ -490,7 +524,7 @@ static int aegis_etw_stop_impl(const char* session_name) {
             DWORD error = (wait_result == WAIT_FAILED) ? GetLastError() : ERROR_INVALID_DATA;
             fprintf(stderr, "[ETW] consumer join failed: result=%lu error=%lu; retaining resources\\n",
                     wait_result, error);
-            return -9;
+            return aegis_etw_classify_stop(1, 0);
         }
         CloseHandle(g_session.consumer_thread);
         g_session.consumer_thread = NULL;
@@ -503,7 +537,8 @@ static int aegis_etw_stop_impl(const char* session_name) {
         free(g_session.properties);
         g_session.properties = NULL;
     }
-    return 0;
+    g_session.qpc_frequency = 0;
+    return aegis_etw_classify_stop(1, 1);
 }
 
 int aegis_etw_stop(const char* session_name) {
