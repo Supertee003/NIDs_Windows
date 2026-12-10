@@ -1,6 +1,6 @@
 # Runtime Component Matrix
 
-**Current source/build truth:** `b3a08d0afd62a89420ddc828e2f7091a63265627` (ADR-0008).
+**Current source/build truth:** `36b9339f8a27b00633543ff62ff0a67140c2c936` (ADR-0008).
 **Authority:** `SYSTEM_MAP.json`, `FLOW_MAP.json`, `CONTRACT_MAP.json`, `AUTHORITY_MAP.json`. This document is a human-readable view of those maps. The previous version described a different runtime and included retired components and host-effect claims; it is HISTORICAL, superseded, and must not be used as a launch or release runbook.
 
 The canonical production runtime is the Zig daemon. Product policy is detection-only / observe-only; no component can authorize a host effect in this product. Runtime state and optional operator surfaces must not be described as proof of Windows host effects. “Not proven” below means no current-source host qualification is claimed.
@@ -53,4 +53,4 @@ The native and web dashboards are presentation clients whose screen-to-command/A
 
 No external alert delivery is wired in this build: alerts and incidents are persisted and shown to the operator (CLI, console, Mouth log projection) and are never pushed to a third-party mail or webhook transport.
 
-Historical supervisor tables referred to mandatory Bridge, Brain IPS, notifier, standalone metrics, old core health pipes, and driver-backed block actions. Those statements do not describe this build. Use the machine maps and current completion plan for present behavior; retain old reports only as historical evidence tied to their recorded source commit.
+The current-head Phase 1 census closeout is recorded in [`PHASE-1-CLOSEOUT-20261210.md`](../../analysis/current-head/PHASE-1-CLOSEOUT-20261210.md), and the Phase 2 integrity/privacy closeout is recorded in [`PHASE-2-CLOSEOUT-20261210.md`](../../analysis/current-head/PHASE-2-CLOSEOUT-20261210.md); these prove census and source-level forensic boundaries only, not Windows E5 or file-sink rotation. Historical supervisor tables referred to mandatory Bridge, Brain IPS, notifier, standalone metrics, old core health pipes, and driver-backed block actions. Those statements do not describe this build. Use the machine maps and current completion plan for present behavior; retain old reports only as historical evidence tied to their recorded source commit.

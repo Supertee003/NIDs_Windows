@@ -1,12 +1,12 @@
 # Owner action card — current work and protected host state
 
-**Current repository build source:** `b3a08d0afd62a89420ddc828e2f7091a63265627` (verify with `python tools/truth.py verify`).
+**Current repository build source:** `36b9339f8a27b00633543ff62ff0a67140c2c936` (verify with `python tools/truth.py verify`).
 **Current records tip:** read `git rev-parse HEAD`.
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
 **Active soak record:** [`SOAK-WINDOW-20261209.md`](../analysis/current-head/SOAK-WINDOW-20261209.md) — armed `2026-12-09T16:14:27` for the installed `0954086` bundle (16 MiB minifilter ring, signed tree `e19456e`); it qualifies only that bundle. The earlier `2026-12-08` window is void (host sleep, 4,870 ring drops): [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md).
 
-This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is PASS and Phases 2–5 are recorded PASS at their source levels in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md). Phase 6 is partial and Phase 7 needs the owner key. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
+This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is PASS at current-head census level. Phase 2 has a current-head integrity/privacy PASS but remains OPEN pending file-sink rotation proof; see [`PHASE-2-CLOSEOUT-20261210.md`](../analysis/current-head/PHASE-2-CLOSEOUT-20261210.md). Phases 3–5 are recorded PASS only at their historical source levels in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md). Phase 6 is partial and Phase 7 needs the owner key. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
 
 The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-001` (`6bdade2`), and `BRAIN-SEVERITY-001` (`3557b83`). WFP startup clears stale provider-owned block filters; minifilter DisconnectNotify uses `FltCloseClientPort`, while server-port cleanup stays separate. These are E2 source proofs only; no host, driver, service or soak action occurred. Issue #50 remains open for signed kernel load/unload. CONTRACT-11 is now version 2 (explicit `v`, strict refusal, shared vectors) and the Phase 1 census is closed; see [`PHASE-1-CLOSEOUT.md`](PHASE-1-CLOSEOUT.md). Issue #65 keeps its browser proof open under Phase 6. Both kernel drivers and every user-mode component compile on this host, but ETW/driver load, installed-bundle and Windows E5 qualification are still NOT_PROVEN, and they are explicit Phase 6 items.
 
@@ -15,7 +15,8 @@ The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-
 | Work | Status | Rule |
 |---|---|---|
 | Phase 1 component, flow and operator-surface census | PASS | Census, lifecycle and operator matrices agree with the machine maps; residual Windows proof is owned by Phase 6 |
-| Phases 2–5 | PASS at source level | Recorded in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md); evidence stays at the level actually proven |
+| Phase 2 | PARTIAL / OPEN | Integrity and privacy slice pass at E2/E3; file-sink rotation proof remains open in the current-head closeout |
+| Phases 3–5 | Historical PASS only | Recorded in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md); not promoted to current source |
 | Phase 6 Windows qualification | PARTIAL | Compile PASS for every component; driver load/unload, install/upgrade/rollback and E5 rows need a host window after the active soak closes |
 | Phase 7 release engineering | BLOCKED | Package and digests can be prepared in the repository; signing needs the owner-held key |
 | Release engineering | OPEN | Rebuild/package/sign/qualify the final source after implementation and verification; existing signatures do not cover later source |
