@@ -21,10 +21,19 @@ function Info($msg)    { Write-Host "[build] $msg" }
 function Warn($msg)    { Write-Host "[build] WARN: $msg" -ForegroundColor Yellow }
 function Fail($msg)    { Write-Host "[build] FAIL: $msg" -ForegroundColor Red; $script:failCount++ }
 
+function Get-ProgramFilesRoot {
+    foreach ($candidate in @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:ProgramW6432)) {
+        if ($candidate -and (Test-Path $candidate)) { return $candidate }
+    }
+    throw "Neither ProgramFiles(x86), ProgramFiles, nor ProgramW6432 is set to an existing directory. Cannot locate Visual Studio or Windows Kits."
+}
+
+$programFilesRoot = Get-ProgramFilesRoot
+
 # ----------------------------------------------------------------
 # 1. Locate Visual Studio (cl.exe + link.exe) via vswhere
 # ----------------------------------------------------------------
-$vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+$vswhere = Join-Path $programFilesRoot "Microsoft Visual Studio\Installer\vswhere.exe"
 $vsRoot = $null
 if (Test-Path $vswhere) {
     $vsRoot = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
@@ -58,7 +67,7 @@ if (-not $vsRoot) {
 # WDK installs versions like "10.0.22621.0" under Include\<ver> and
 # Lib\<ver>. Filter to real versioned dirs (skip "wdf", "netfx", etc.)
 # and pick the newest one that actually contains ntoskrnl.lib.
-$kitsRoot = Join-Path ${env:ProgramFiles(x86)} "Windows Kits\10"
+$kitsRoot = Join-Path $programFilesRoot "Windows Kits\10"
 $kmDirs = Get-ChildItem -Directory (Join-Path $kitsRoot "Include") -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -match '^10\.0\.\d+' } |
     Sort-Object Name -Descending
