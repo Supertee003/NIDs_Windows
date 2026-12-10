@@ -1,7 +1,11 @@
-# Soak window 2026-12-09 — armed record (build source `0954086`)
+# Soak window 2026-12-09 — superseded record (build source `0954086`)
 
-**Status: IN_PROGRESS.** Nothing in this file is a PASS. The gate `soak_24h`
-stays OPEN until a real 24 h window closes clean against this bundle.
+**Status: VOID / TERMINATED BY OWNER AUTHORIZATION.** Nothing in this file is a
+PASS. The gate `soak_24h` stays OPEN for current source `86b4d2a`.
+
+Closure record: [`SOAK-VOID-20261211.md`](SOAK-VOID-20261211.md). The original
+deployment, baseline, monitor output and counter evidence below are preserved
+as historical records and qualify only the named `0954086` bundle.
 
 ## Why a new window
 

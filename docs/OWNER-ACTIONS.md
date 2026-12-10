@@ -4,7 +4,7 @@
 **Current records tip:** read `git rev-parse HEAD`.
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
-**Active soak record:** [`SOAK-WINDOW-20261209.md`](../analysis/current-head/SOAK-WINDOW-20261209.md) — armed `2026-12-09T16:14:27` for the installed `0954086` bundle (16 MiB minifilter ring, signed tree `e19456e`); it qualifies only that bundle. The earlier `2026-12-08` window is void (host sleep, 4,870 ring drops): [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md).
+**Previous soak record:** [`SOAK-WINDOW-20261209.md`](../analysis/current-head/SOAK-WINDOW-20261209.md) — terminated/voided by owner authorization on 2026-12-11; it qualified only the installed `0954086` bundle. Closure and preservation record: [`SOAK-VOID-20261211.md`](../analysis/current-head/SOAK-VOID-20261211.md). The earlier `2026-12-08` window is also void (host sleep, 4,870 ring drops): [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md).
 
 This is a status and boundary card, not evidence. The owner has authorized repository development. Continue the dependency-ordered work in [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md); Phase 1 is PASS at current-head census level. Phase 2 repository proof is PASS at E2/E3; Windows file-sink qualification remains open under Phase 6; see [`PHASE-2-CLOSEOUT-20261210.md`](../analysis/current-head/PHASE-2-CLOSEOUT-20261210.md). Phases 3–5 are recorded PASS only at their historical source levels in [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md). Phase 6 is partial and Phase 7 needs the owner key. Do not wait for another owner decision to make repository changes that are within the approved detection-only scope and phase gates.
 
@@ -20,13 +20,13 @@ The current source includes `WFP-STALE-BLOCK-001` (`5801f55`), `MINIFILTER-PORT-
 | Phase 6 Windows qualification | PARTIAL | Compile PASS for every component; driver load/unload, install/upgrade/rollback and E5 rows need a host window after the active soak closes |
 | Phase 7 release engineering | BLOCKED | Package and digests can be prepared in the repository; signing needs the owner-held key |
 | Release engineering | OPEN | Rebuild/package/sign/qualify the final source after implementation and verification; existing signatures do not cover later source |
-| Final `soak_24h` | ARMED 2026-12-09T16:14:27 | The installed `0954086` bundle is measured by task `AegisSoakMonitor_20261209` every 20 minutes; host sleep is off for the window |
+| Final `soak_24h` | OPEN — no current-source window armed | The previous `0954086` window was voided; a new exact signed candidate must pass Phase 6 and Phase 7 before the final 24-hour window |
 
-## Protected while the current window is active
+## Protected while a qualification or soak window is active
 
-- Do not restart or replace the deployed runtime, reload drivers, change services, install binaries, alter scheduled tasks, or perform other host actions that could affect the armed window.
+- Do not restart or replace a deployed runtime, reload drivers, change services, install binaries, alter scheduled tasks, or perform other host actions that could affect the active qualification or soak window.
 - Do not edit the owner-maintained [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) or `docs/gates/T20_100pct_audit.json` / `.md` unless the owner explicitly asks for those records to be changed.
-- Preserve the exact window verdict, counter rules, artifact paths and restore result. A window result applies only to its named deployment; it does not qualify the newer repository source.
+- Preserve the exact window verdict, counter rules, artifact paths and restore result. A window result applies only to its named deployment; it does not qualify a newer repository source.
 
 Repository-only work, tests that do not touch the host, documentation, machine maps and evidence bookkeeping may continue under the project plan. The active soak is not a reason to freeze unrelated approved repository work.
 
