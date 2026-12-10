@@ -1,8 +1,8 @@
 # Flask dashboard HTTP and command boundary
 
 **Contract ID:** `CONTRACT-13`
-**Status:** observed, unfrozen boundary contract; not a browser security approval
-**Source/build truth:** `8396bf01c312378a717000d891c989d40b4594ef`
+**Status:** source-frozen boundary contract; not a browser or Windows security approval
+**Source/build truth:** current repository source snapshot; refresh the source identity with the truth tooling
 **Implementation:** `tools/aegisctl/web_dashboard/app.py`, `tools/aegisctl/web_dashboard/capabilities.py`, `tools/aegisctl/client.py`
 **Route inventory:** [`../OPERATOR-SURFACE-MATRIX.md`](../OPERATOR-SURFACE-MATRIX.md)
 **Related security finding:** [issue #65](https://github.com/Supertee003/NIDs_Windows/issues/65)
@@ -23,10 +23,10 @@ The web dashboard is a presentation/control client. `aegisctl` and the Zig contr
 - POST `/api/policy/reload`, `/api/rules/reload`, and `/api/rules/mutate` dispatch selected `aegisctl` subprocesses. `_run_cli` returns `ok`, exit code, command label, bounded stdout/stderr; exceptions return an error object.
 - POST `/api/sensor/bind` submits `sensor.bind` through `AegisClient` and reports the daemon result.
 - `_admin_gate` checks whether the dashboard process token is elevated. Runtime requests sent through the pipe are subject to the daemon's active authorization rules. Process elevation is not browser-origin authentication.
+- Every state-changing request is rejected unless it carries `X-Aegis-Console: 1`, has a same-origin `Origin` when supplied, has `Sec-Fetch-Site` equal to `same-origin` or `none` when supplied, and uses `application/json` for a body-bearing request. These are request-provenance guards, not user authentication.
+- Read projections include a generation timestamp and preserve control-plane source/availability; missing or degraded control data is rendered as diagnostic/degraded rather than READY. Daemon-owned version, subsystem errors, queue/drop counters, and forensic integrity remain distinct fields and are not synthesized by the web layer.
 - The CLI subprocess result is limited to the last 4,000 stdout and 2,000 stderr characters. A successful subprocess is only the command's return status; route-specific postconditions must be read from the runtime when they matter.
 
-## Security limitation
+## Security and qualification limits
 
-Static review found no Origin/Referer validation, CSRF token, `Sec-Fetch-Site` guard, or strict JSON content-type guard on all state-changing POST routes. In particular, policy/rule reload routes execute without parsing a request body. This is an open CSRF candidate, not a proven exploit. See issue #65 and the E1 source review. No browser or host exploit was run.
-
-**Do not interpret this contract as security-complete.** The mitigation and request/browser regression are required downstream work after the Phase 1 gate; Windows workflow qualification remains a Phase 6 item.
+The request-provenance guard and route regression tests cover the Flask boundary at repository E2. The custom header is not authentication, the dashboard remains loopback-only, and no browser exploit or interactive browser workflow has been run. Windows DLL/driver/runtime qualification remains a Phase 6 E5 item; issue #65 remains open for browser proof rather than being silently promoted by Flask test-client coverage.

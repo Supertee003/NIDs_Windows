@@ -4,13 +4,13 @@
 
 
 
-**HEAD:** `b3a08d0afd62a89420ddc828e2f7091a63265627` (build source commit — ADR-0008)
+**HEAD:** `86b4d2aa32c8efbd4937a07b3d46e4c29029eb86` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
 **BRANCH:** `codex/project-completion`
 
-**GENERATED:** 2026-12-09 (UTC; tools/rebuild_truth.py)
+**GENERATED:** 2026-12-10 (UTC; tools/rebuild_truth.py)
 
 ## Current source overlay — 2026-12-09
 

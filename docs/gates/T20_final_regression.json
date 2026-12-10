@@ -1,7 +1,7 @@
 {
   "ticket": "T20 AC1",
   "step": 60,
-  "generated": "2026-09-08T07:16:13.201558+00:00",
+  "generated": "2026-12-10T19:12:51.555509+00:00",
   "subsystems": {
     "unit": {
       "result": "PASS",
@@ -9,59 +9,59 @@
       "failures": 0,
       "details": [
         {
-          "target": "core/event_queue.zig",
+          "target": "src/pipeline/event_queue.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 36 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/priority_queue.zig",
+          "target": "src/core/priority_queue.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 46 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/flow_engine.zig",
+          "target": "src/capture/flow_engine.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 20 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/canonical_event.zig",
+          "target": "src/contract/canonical_event.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 28 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         }
       ]
     },
     "integration": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 4,
-      "failures": 0,
+      "failures": 1,
       "details": [
         {
-          "target": "core/dispatcher.zig",
+          "target": "src/policy/dispatcher.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 289 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/event_fabric.zig",
+          "target": "src/contract/event_fabric.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 98 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/runtime_spine.zig",
+          "target": "src/contract/runtime_spine.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 26 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/runtime",
           "type": "pytest",
-          "rc": 0,
-          "note": "239 passed, 9 skipped, 9 subtests passed in 18.26s"
+          "rc": 1,
+          "note": "1 failed, 323 passed, 27 subtests passed in 210.86s (0:03:30)"
         }
       ]
     },
@@ -74,13 +74,13 @@
           "target": "tests/adapters",
           "type": "pytest",
           "rc": 0,
-          "note": "10 passed in 0.03s"
+          "note": "10 passed in 0.10s"
         },
         {
           "target": "tests/cython",
           "type": "pytest",
           "rc": 0,
-          "note": "20 passed in 0.20s"
+          "note": "20 passed in 0.33s"
         }
       ]
     },
@@ -90,22 +90,22 @@
       "failures": 0,
       "details": [
         {
-          "target": "core/windows_adapters.zig",
+          "target": "src/windows/windows_adapters.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 100 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/wfp_ioctl.zig",
+          "target": "src/policy/wfp_ioctl.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 13 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/host_telemetry",
           "type": "pytest",
           "rc": 0,
-          "note": "9 passed in 0.28s"
+          "note": "14 passed in 0.64s"
         },
         {
           "target": "nose go test",
@@ -116,33 +116,33 @@
       ]
     },
     "driver": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 4,
-      "failures": 0,
+      "failures": 1,
       "details": [
         {
-          "target": "core/wfp_production.zig",
+          "target": "src/policy/wfp_production.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 15 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/policy_signing.zig",
+          "target": "src/policy/policy_signing.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 36 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/wfp",
           "type": "pytest",
-          "rc": 0,
-          "note": "7 passed in 0.59s"
+          "rc": 1,
+          "note": ".......................................................                  [100%]"
         },
         {
           "target": "tests/policy_signing",
           "type": "pytest",
           "rc": 0,
-          "note": "10 passed in 0.07s"
+          "note": "16 passed in 0.22s"
         }
       ]
     },
@@ -152,83 +152,83 @@
       "failures": 0,
       "details": [
         {
-          "target": "core/fault_matrix.zig",
+          "target": "src/reliability/fault_matrix.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 12 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/fault_injection.zig",
+          "target": "src/reliability/fault_injection.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 22 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/fault_injection_integration.zig",
+          "target": "src/tests/integration/fault_injection_integration.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 23 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/reliability.zig",
+          "target": "src/reliability/reliability.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 13 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/reliability",
           "type": "pytest",
           "rc": 0,
-          "note": "11 passed in 0.03s"
+          "note": "11 passed in 0.08s"
         }
       ]
     },
     "security": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 7,
-      "failures": 0,
+      "failures": 1,
       "details": [
         {
-          "target": "core/decision_trace.zig",
+          "target": "src/forensic/decision_trace.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 7 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/shadow_decision.zig",
+          "target": "src/policy/shadow_decision.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 9 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/replayable_security.zig",
+          "target": "src/forensic/replayable_security.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 8 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/authority_review.zig",
+          "target": "src/core/authority_review.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 8 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/security",
           "type": "pytest",
-          "rc": 0,
-          "note": "28 passed in 0.05s"
+          "rc": 1,
+          "note": ".........................................................                [100%]"
         },
         {
           "target": "tests/pep",
           "type": "pytest",
           "rc": 0,
-          "note": "9 passed in 0.36s"
+          "note": "11 passed in 0.50s"
         },
         {
           "target": "tests/policy_signing",
           "type": "pytest",
           "rc": 0,
-          "note": "10 passed in 0.06s"
+          "note": "16 passed in 0.10s"
         }
       ]
     },
@@ -238,28 +238,28 @@
       "failures": 0,
       "details": [
         {
-          "target": "core/perf_benchmark.zig",
+          "target": "src/core/perf_benchmark.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 160 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/performance_harness.zig",
+          "target": "src/core/performance_harness.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 19 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/performance_integration.zig",
+          "target": "src/tests/integration/performance_integration.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 20 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/performance_tuning_proof.zig",
+          "target": "src/tests/proofs/performance_tuning_proof.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 33 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         }
       ]
     },
@@ -269,16 +269,16 @@
       "failures": 0,
       "details": [
         {
-          "target": "core/federation_tls.zig",
+          "target": "src/federation/federation_codec.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 133 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/federation_codec.zig",
-          "type": "zig",
+          "target": "rust federation_tls tests",
+          "type": "tool",
           "rc": 0,
-          "note": "All 70 tests passed."
+          "note": "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s"
         }
       ]
     },
@@ -288,72 +288,72 @@
       "failures": 0,
       "details": [
         {
-          "target": "core/cluster_coord.zig",
+          "target": "src/federation/cluster_coord.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 33 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/federation_bench.zig",
+          "target": "src/federation/federation_bench.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 119 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/federation",
           "type": "pytest",
           "rc": 0,
-          "note": "17 passed in 0.04s"
+          "note": "16 passed in 0.07s"
         }
       ]
     },
     "installer": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 5,
-      "failures": 0,
+      "failures": 2,
       "details": [
         {
-          "target": "core/release_engineering.zig",
+          "target": "src/reliability/release_engineering.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 16 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/release_engineering_integration.zig",
+          "target": "src/tests/integration/release_engineering_integration.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 17 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/release_provenance.zig",
+          "target": "src/reliability/release_provenance.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 10 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/release",
           "type": "pytest",
-          "rc": 0,
-          "note": "16 passed in 0.61s"
+          "rc": 1,
+          "note": "......................                                                   [100%]"
         },
         {
           "target": "installer package",
           "type": "tool",
-          "rc": 0,
-          "note": "NSIS script generated from build_manifest.json: installer\\aegis.nsi"
+          "rc": 1,
+          "note": "ERROR: refusing to generate an installer from stale native helpers; run: cmake --build build --config Release && python tools\\stage_helpers.py --stage"
         }
       ]
     },
     "upgrade": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 2,
-      "failures": 0,
+      "failures": 1,
       "details": [
         {
           "target": "tests/release",
           "type": "pytest",
-          "rc": 0,
-          "note": "16 passed in 0.62s"
+          "rc": 1,
+          "note": "......................                                                   [100%]"
         },
         {
           "target": "config snapshot",
@@ -364,15 +364,15 @@
       ]
     },
     "rollback": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 2,
-      "failures": 0,
+      "failures": 1,
       "details": [
         {
           "target": "tests/release",
           "type": "pytest",
-          "rc": 0,
-          "note": "16 passed in 0.62s"
+          "rc": 1,
+          "note": "......................                                                   [100%]"
         },
         {
           "target": "rollback report",
@@ -383,27 +383,27 @@
       ]
     },
     "replay": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 3,
-      "failures": 0,
+      "failures": 1,
       "details": [
         {
-          "target": "core/replay_engine.zig",
+          "target": "src/forensic/replay_engine.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 203 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/replayable_security.zig",
+          "target": "src/forensic/replayable_security.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 8 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/security",
           "type": "pytest",
-          "rc": 0,
-          "note": "28 passed in 0.04s"
+          "rc": 1,
+          "note": ".........................................................                [100%]"
         }
       ]
     },
@@ -413,61 +413,61 @@
       "failures": 0,
       "details": [
         {
-          "target": "core/real_ips_path.zig",
+          "target": "src/core/real_ips_path.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 14 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/ips_canary_order.zig",
+          "target": "src/windows/ips_canary_order.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 18 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
-          "target": "core/policy_engine.zig",
+          "target": "src/policy/policy_engine.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 148 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/ips",
           "type": "pytest",
           "rc": 0,
-          "note": "17 passed in 0.03s"
+          "note": "18 passed in 0.05s"
         }
       ]
     },
     "xdr": {
-      "result": "PASS",
+      "result": "FAIL",
       "runs": 3,
-      "failures": 0,
+      "failures": 1,
       "details": [
         {
-          "target": "core/xdr_incident_fabric.zig",
+          "target": "src/xdr/xdr_incident_fabric.zig",
           "type": "zig",
           "rc": 0,
-          "note": "All 12 tests passed."
+          "note": "zig build test (shared): [ALERT] XDR: chain 1 triggered rule 3001 (score=180)"
         },
         {
           "target": "tests/ips",
           "type": "pytest",
           "rc": 0,
-          "note": "17 passed in 0.04s"
+          "note": "18 passed in 0.05s"
         },
         {
           "target": "tests/test_golden_path.py",
           "type": "pytest",
-          "rc": 0,
-          "note": "10 passed, 10 warnings in 1.64s"
+          "rc": 5,
+          "note": "no tests ran in 0.03s"
         }
       ]
     }
   },
   "tally": {
-    "pass": 16,
-    "fail": 0,
-    "full_suite": "PASS (only pre-existing unrelated test_e2e.py error)"
+    "pass": 8,
+    "fail": 8,
+    "full_suite": "FAIL"
   },
   "known_partial_subsystems": [
     "driver",
@@ -475,5 +475,5 @@
     "upgrade",
     "rollback"
   ],
-  "declaration": "REG NEG PASS"
+  "declaration": "REG NEG FAIL"
 }

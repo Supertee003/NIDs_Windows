@@ -47,7 +47,7 @@ lab evidence only; it does not describe production behavior.
 | Term | Meaning | Current value |
 |---|---|---|
 | Published release identity | Immutable `v1.1` / signed candidate `466a226` / build source `a53eda8` | SHIPPABLE, 6/6 gates PASS, `open=0` — **HISTORICAL relative to current source** |
-| Current repository build source | `b3a08d0afd62a89420ddc828e2f7091a63265627` | **NOT REQUALIFIED / NOT SHIPPABLE**; Shield is support/load-only; `release_signature` and `soak_24h` OPEN; current-head Windows E5 NOT_PROVEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2; both kernel drivers compile on the project host but no load/unload is claimed |
+| Current repository build source | `86b4d2aa32c8efbd4937a07b3d46e4c29029eb86` | **NOT REQUALIFIED / NOT SHIPPABLE**; repository file-sink rotation proof is PASS at E2/E3; Windows E5, signing and `soak_24h` remain OPEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2; both kernel drivers compile on the project host but no load/unload is claimed |
 | Active deployed soak candidate | `a03cc3f8f059537f259283471452b2fa59eecd34` | 2026-12-08 window IN_PROGRESS; evidence applies only to this deployed bundle, not the newer repository source |
 | Product scope | Detection-only / Observe-only | unchanged by either board |
 

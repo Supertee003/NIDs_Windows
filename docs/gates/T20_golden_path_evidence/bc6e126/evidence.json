@@ -1,0 +1,160 @@
+{
+  "declaration_only": true,
+  "declaration_note": "HISTORICAL T20 declaration snapshot. ZIG_GATES and several step descriptions still name removed core/* paths; this bundle is a declaration, not end-to-end verification. Current truth is EVIDENCE_INDEX.json + build_manifest.json at the current build source.",
+  "commit_sha": "bc6e126",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "python": "3.14.2",
+    "zig": "0.13.0",
+    "rustc": "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+    "go": "go version go1.25.5 windows/amd64",
+    "node": "v24.18.0"
+  },
+  "timestamp": "2026-12-09T14:22:19.470548+00:00",
+  "golden_path_steps": [
+    "real event",
+    "go/c++ acquisition",
+    "canonical_event",
+    "event_fabric",
+    "flow",
+    "detection (evidence)",
+    "verdict",
+    "correlation",
+    "threat_intel",
+    "rag (context)",
+    "brain (advisory)",
+    "policy (decision)",
+    "policy signing (ed25519)",
+    "rust pep (detection-only evidence)",
+    "wfp (windows observe-only boundary)",
+    "federation (cross-node incident)",
+    "federation TLS (mTLS transport)",
+    "forensics (immutable trace)",
+    "replay"
+  ],
+  "logs": {
+    "git_log": [
+      "bc6e126 Align the WFP test with the renamed startup callback; make the CSRF test tolerate a success body",
+      "5cab072 Refresh the phase audit's Phase 6 rows at the current host state",
+      "6ab42c3 Refresh digests after the board-integrity correction",
+      "dcae057 Correct the board: reject a stale preflight and an unrecorded signing key",
+      "5be4b51 Refresh digests at the drain-fixed stamp",
+      "5042105 Stamp the drain-fixed source across the status documents"
+    ],
+    "audit.ndjson": [
+      "{\"v\":1,\"ts\":1789114900723,\"component\":\"test_states\",\"from\":\"RUNNING\",\"to\":\"DEGRADED\",\"reason\":\"health_probe_timeout\",\"attempts\":1,\"supervisor_pid\":4896,\"uuid\":\"7e94ba6b-caea-4378-8059-6fc169cf27fd\"}",
+      "{\"v\":1,\"ts\":1789115031766,\"component\":\"test_states\",\"from\":\"RUNNING\",\"to\":\"DEGRADED\",\"reason\":\"health_probe_timeout\",\"attempts\":1,\"supervisor_pid\":276,\"uuid\":\"10d3a699-106b-4234-b400-11cdf73e290d\"}",
+      "{\"v\":1,\"ts\":1789115060148,\"component\":\"test_states\",\"from\":\"RUNNING\",\"to\":\"DEGRADED\",\"reason\":\"health_probe_timeout\",\"attempts\":1,\"supervisor_pid\":28288,\"uuid\":\"b4161e1e-2998-4d1e-ad6d-e70c7dfec092\"}"
+    ],
+    "aegis_core.ndjson": []
+  },
+  "policy_artifact": {
+    "path": "configs/Rules.json",
+    "sha256": "3e397732615b59d0fcd5075d92ab71b67816bb3d9f99274579ae1852c10d29d8",
+    "rules": 23
+  },
+  "signature_proof": {
+    "policy_signing_gate": "core/policy_signing.zig (ed25519)",
+    "trust_store": "rotation / revocation / persistent root",
+    "note": "policy authenticity proven by the ed25519 signing gate (ZIG_GATES), not by configs/schema.json validator"
+  },
+  "event_trace": {
+    "schema": "core/canonical_event.zig",
+    "sample": [
+      "{\"v\":1,\"ts\":1789114900723,\"component\":\"test_states\",\"from\":\"RUNNING\",\"to\":\"DEGRADED\",\"reason\":\"health_probe_timeout\",\"attempts\":1,\"supervisor_pid\":4896,\"uuid\":\"7e94ba6b-caea-4378-8059-6fc169cf27fd\"}",
+      "{\"v\":1,\"ts\":1789115031766,\"component\":\"test_states\",\"from\":\"RUNNING\",\"to\":\"DEGRADED\",\"reason\":\"health_probe_timeout\",\"attempts\":1,\"supervisor_pid\":276,\"uuid\":\"10d3a699-106b-4234-b400-11cdf73e290d\"}"
+    ]
+  },
+  "decision_trace": {
+    "chain": [
+      "action",
+      "pep_request",
+      "policy",
+      "verdict",
+      "evidence",
+      "correlation",
+      "event",
+      "source"
+    ],
+    "root_order": "root cause -> outcome"
+  },
+  "zig_gates": {
+    "pass": 0,
+    "fail": 12,
+    "detail": {
+      "core/canonical_event.zig": "FAIL",
+      "core/flow_engine.zig": "FAIL",
+      "core/detection_engine.zig": "FAIL",
+      "core/correlation_engine.zig": "FAIL",
+      "core/policy_engine.zig": "FAIL",
+      "core/policy_signing.zig": "FAIL",
+      "core/wfp_production.zig": "FAIL",
+      "core/forensics_engine.zig": "FAIL",
+      "core/replay_engine.zig": "FAIL",
+      "core/decision_trace.zig": "FAIL",
+      "core/replayable_security.zig": "FAIL",
+      "core/authority_review.zig": "FAIL"
+    }
+  },
+  "pytest_scopes": {
+    "pass": 3,
+    "fail": 2,
+    "detail": {
+      "forensics": "FAIL",
+      "pep": "PASS",
+      "wfp": "FAIL",
+      "policy_signing": "PASS",
+      "ips_xdr": "PASS"
+    }
+  },
+  "pep_result": {
+    "module": "shield/src/pep.rs",
+    "exists": false,
+    "pytest": "PASS"
+  },
+  "wfp_result": {
+    "driver.wfp.sys": true,
+    "driver.minifilter.sys": false,
+    "gate": "FAIL"
+  },
+  "windows_evidence": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "platform_win": true,
+    "etw_helper": true,
+    "fim_helper": true,
+    "npcap_capture": false,
+    "win32_modules": [
+      "core/wfp_ioctl.zig",
+      "core/win32_io.zig"
+    ]
+  },
+  "forensic_record": {
+    "file": "logs/runtime/audit.ndjson",
+    "exists": true,
+    "gate": "FAIL"
+  },
+  "replay_result": {
+    "module": "core/replayable_security.zig",
+    "atoms": [
+      "rules_version",
+      "policy_version",
+      "context_version"
+    ],
+    "differences": [
+      "none",
+      "verdict_changed",
+      "action_changed"
+    ],
+    "gate": "FAIL"
+  },
+  "metrics": {
+    "source": "docs/gates/T17_benchmark_results.md",
+    "exists": true,
+    "perf_gates": [
+      "perf_benchmark.zig",
+      "performance_harness.zig",
+      "federation_bench.zig"
+    ]
+  }
+}

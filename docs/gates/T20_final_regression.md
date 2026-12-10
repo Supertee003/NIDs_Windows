@@ -1,29 +1,44 @@
 # AEGIS Final Regression (T20 AC1, Step 60)
 
-> **HISTORICAL (superseded 2026-11-09, RETIRE-HOST-EFFECT-001 / issue #25):** the product is detection-only. Any enforcement authority / host-effect wording below is a historical design record, not current truth. Current authority: `AUTHORITY_MAP.json`, `analysis/current-head/RUST-FOUNDATION-STATUS-20261119.md`.
-
-- Generated: 2026-09-08T07:16:13.201558+00:00
-- Full pytest suite: **PASS (only pre-existing unrelated test_e2e.py error)**
-- Subsystems: 16 pass / 0 fail / 16 total
+- Generated: 2026-12-10T19:12:51.555509+00:00
+- Full pytest suite: **FAIL**
+- Subsystems: 8 pass / 8 fail / 16 total
 - Known partial (unaudited): driver, installer, upgrade, rollback
-- **All produced-path subsystems PASS**
+- [ ] Gap: subsystem FAIL
 
 | subsystem | result | runs | failures |
 |---|---|---|---|
 | unit | PASS | 4 | 0 |
-| integration | PASS | 4 | 0 |
+| integration | FAIL | 4 | 1 |
 | contracts | PASS | 2 | 0 |
 | windows-host | PASS | 4 | 0 |
-| driver | PASS | 4 | 0 |
+| driver | FAIL | 4 | 1 |
 | fault | PASS | 5 | 0 |
-| security | PASS | 7 | 0 |
+| security | FAIL | 7 | 1 |
 | performance | PASS | 4 | 0 |
 | tls | PASS | 2 | 0 |
 | federation | PASS | 3 | 0 |
-| installer | PASS | 5 | 0 |
-| upgrade | PASS | 2 | 0 |
-| rollback | PASS | 2 | 0 |
-| replay | PASS | 3 | 0 |
+| installer | FAIL | 5 | 2 |
+| upgrade | FAIL | 2 | 1 |
+| rollback | FAIL | 2 | 1 |
+| replay | FAIL | 3 | 1 |
 | ips | PASS | 4 | 0 |
-| xdr | PASS | 3 | 0 |
+| xdr | FAIL | 3 | 1 |
 
+Failing detail - integration:
+- pytest tests/runtime rc=1 1 failed, 323 passed, 27 subtests passed in 210.86s (0:03:30)
+Failing detail - driver:
+- pytest tests/wfp rc=1 .......................................................                  [100%]
+Failing detail - security:
+- pytest tests/security rc=1 .........................................................                [100%]
+Failing detail - installer:
+- pytest tests/release rc=1 ......................                                                   [100%]
+- tool installer package rc=1 ERROR: refusing to generate an installer from stale native helpers; run: cmake --build build --config Release && python tools\stage_helpers.py --stage
+Failing detail - upgrade:
+- pytest tests/release rc=1 ......................                                                   [100%]
+Failing detail - rollback:
+- pytest tests/release rc=1 ......................                                                   [100%]
+Failing detail - replay:
+- pytest tests/security rc=1 .........................................................                [100%]
+Failing detail - xdr:
+- pytest tests/test_golden_path.py rc=5 no tests ran in 0.03s

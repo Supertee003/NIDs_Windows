@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-09T10:50:45.363915+00:00",
+  "generated_at": "2026-12-10T19:22:02.564143+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 5415,
+  "total_files": 5435,
   "by_role": {
-    "documentation": 780,
-    "build-config": 530,
+    "documentation": 794,
+    "build-config": 531,
     "other": 37,
     "lockfile": 6,
     "rust-build": 4,
-    "source": 3005,
+    "source": 3008,
     "architecture-decision": 13,
-    "test-artifact": 598,
+    "test-artifact": 600,
     "config-data": 100,
     "step-document": 2,
     "go-source": 8,
@@ -641,6 +641,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/BOARD-INTEGRITY-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/BOOT-ID-COUNTER-EPOCH-20261203.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -810,6 +814,10 @@
       "role": "documentation"
     },
     "analysis/current-head/DASHBOARD-ROUTE-CENSUS-002-E1-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/DEEP-PROJECT-AUDIT-20261210.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -1297,6 +1305,14 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-CONTRACT-10-FIXED-RECORD-VALIDATION-002-20261211.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-CONTRACT-10-MINIFILTER-VERSION-VALIDATION-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-DASHBOARD-AUTHORITY-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1329,6 +1345,14 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-EVIDENCE-INDEX-001-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-FINAL-REGRESSION-REPORTING-001-20261211.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-KERNEL-COMPILE-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1353,7 +1377,15 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-PHASE-3-5-ETW-DASHBOARD-001-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-POLICY-IR-TRUTH-001-20261209.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-RC-FAIL-CLOSED-001-20261211.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -1393,6 +1425,18 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PHASE-1-CLOSEOUT-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PHASE-2-CLOSEOUT-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PHASE-2-FILE-SINK-ROTATION-EVIDENCE-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PHASE-BOUNDARY-001-E1-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1424,6 +1468,14 @@
     "analysis/current-head/prepatch-working-tree-safety.diff": {
       "class": "unclassified",
       "role": "other"
+    },
+    "analysis/current-head/PRO-AUDIT-PHASE-1-9-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PRO-AUDIT-REBASELINE-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
     },
     "analysis/current-head/PROCESS-CMDLINE-001-20261118.md": {
       "class": "canonical-docs",
@@ -3446,6 +3498,14 @@
       "role": "build-config"
     },
     "docs/gates/T20_golden_path_evidence/5dfc77d/evidence.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/gates/T20_golden_path_evidence/bc6e126/evidence.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "docs/gates/T20_golden_path_evidence/bc6e126/evidence.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -19137,9 +19197,17 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "shared/abi/etw_native_abi.h": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "shared/abi/etw_native_abi.md": {
       "class": "canonical-docs",
       "role": "documentation"
+    },
+    "shared/abi/etw_native_runtime.h": {
+      "class": "canonical-source",
+      "role": "source"
     },
     "shared/abi/pep_abi.md": {
       "class": "canonical-docs",
@@ -20573,6 +20641,10 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/contracts/etw_native_abi_harness.c": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tests/contracts/event_vectors/event_vectors/event_v1_001.bin": {
       "class": "canonical-test",
       "role": "test-artifact"
@@ -20873,6 +20945,10 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/release/test_final_regression_reporting.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
     "tests/release/test_fresh_deploy.py": {
       "class": "canonical-test",
       "role": "test-artifact"
@@ -20942,6 +21018,10 @@
       "role": "test-artifact"
     },
     "tests/release/test_t17_perf_ci_installer.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/release/test_truth_generator.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },
@@ -21994,5 +22074,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "b3a08d0"
+  "source_commit": "86b4d2a"
 }

@@ -2,8 +2,8 @@
 
 **PATCH-ID:** `FOR-PRIVACY-001-20261210`
 **FLOW-ID:** `FOR-001/002/003`
-**TARGET HEAD:** `ef7a868c0e749e7aaf060bd6fc7a9b1180f1c52b`
-**FINAL SOURCE HEAD:** `36b9339f8a27b00633543ff62ff0a67140c2c936`
+**TARGET HEAD:** `08f7b41612574c8b352a1f6b67302135aed3ca8b`
+**FINAL SOURCE HEAD:** `fe3595cf3286f254e6abc57973f1b70b961c2566`
 **Evidence date:** 2026-12-10
 
 ## Scope
@@ -35,15 +35,14 @@ The canonical forensic ring, hash chain, CRC verification, runtime-scoped identi
 
 ## Gate disposition
 
-**PARTIAL / NOT CLOSED.** The Phase 2 integrity slice and product-path privacy boundary now have current-source proof at E2/E3. The full Phase 2 exit gate remains open because the file-sink rotation branch is still not directly exercised by a test or current host artifact. The in-memory ring wrap and bounded retention are tested; they are not equivalent to proving on-disk rotation, reopen failure handling, and seven-file retention under the production sink.
+**PASS at repository evidence level E2/E3.** The integrity slice, product-path privacy boundary, and production diagnostic file-sink rotation branch now have current-source proof. The direct component tests cover size and age triggers, projected-size bounds, descending rename order, bounded generation retention, legacy oversized files, reopen failure, and recovery on the next write. The daemon installation route remains covered by its existing E2 test.
 
-This record therefore does not authorize Phase 3. Per the project plan, no later implementation phase is started until Phase 2's exit gate is explicitly closed.
+This disposition closes the Phase 2 repository rotation blocker. It does not promote the result to Windows E5, signed-package verification, service restart qualification, or release readiness. Phase 3 implementation remains governed by the project plan's dependency gate and must not be inferred from this repository proof alone.
 
 ## Remaining Phase 2 work
 
-1. Add a safe deterministic file-sink rotation harness or equivalent component-level test covering size/age trigger, rename ordering, reopen failure, and retention cap.
-2. Produce current-source evidence for the file-sink behavior without touching the protected active soak; a repository test is preferred before any future Phase 6 host run.
-3. Re-run the Phase 2 suite and update this disposition only when the rotation invariant is actually proven.
+1. Keep the current-source E2/E3 proof linked to future Windows qualification and run the production sink on an authorized host only after the active soak boundary permits it.
+2. Carry the exact source commit, binary digest, OS/build, and raw artifacts into the later E5 qualification record.
 
 ## Invariant
 
@@ -54,5 +53,5 @@ No forensic product path may persist raw packet payload bytes by default. Export
 - Integrity, malformed/tampered refusal, replay separation: E2/E3 repository proof.
 - Privacy boundary: E2 source/unit proof.
 - Windows file-sink runtime qualification: **NOT_PROVEN** (Phase 6 responsibility).
-- Open blocker for Phase 2: file-sink rotation test/harness.
+- Closed blocker: file-sink rotation test/harness, recorded in `analysis/current-head/PHASE-2-FILE-SINK-ROTATION-EVIDENCE-20261210.md`.
 - Release remains NOT SHIPPABLE; this patch does not affect signing, E5, soak, or Phase 9 readiness.

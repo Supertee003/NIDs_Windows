@@ -1,7 +1,7 @@
 {
-  "head_sha": "b3a08d0afd62a89420ddc828e2f7091a63265627",
+  "head_sha": "86b4d2aa32c8efbd4937a07b3d46e4c29029eb86",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-12-09",
+  "last_updated_at": "2026-12-10",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -13909,10 +13909,13 @@
       "description": "Added CONTRACT-12 with x64 layout/offsets, callable signatures, error semantics, callback lifetime, TLV tags and ownership boundaries; corrected FFI-002 references and annotated its layers. Focused ABI lifecycle and flow/map regression checks pass 27/27. This proves contract and source/map consistency only.",
       "files_verified": [
         "shared/abi/etw_native_abi.md",
+        "shared/abi/etw_native_abi.h",
+        "shared/abi/etw_native_runtime.h",
         "CONTRACT_MAP.json",
         "FLOW_MAP.json",
         "tests/security/test_map006_runtime_truth.py",
-        "tests/security/test_etw_lifecycle_contract.py"
+        "tests/security/test_etw_lifecycle_contract.py",
+        "tests/contracts/etw_native_abi_harness.c"
       ],
       "tests": [
         "python -m pytest tests/security/test_map006_runtime_truth.py tests/security/test_etw_lifecycle_contract.py -q: 27 passed",
@@ -14242,6 +14245,23 @@
       "result": "FINDING (E1): release_signature is OPEN under the recorded owner anchor; not a PASS",
       "limitations": "Whether the owner approves VC391 as a new anchor is an owner decision. Recording it would be a separate commit and would not by itself make the tree owner-signed.",
       "artifact_status": "unrecorded"
+    },
+    {
+      "id": "FOR-ROTATION-001-E2-20261210",
+      "head_sha": "fe3595cf3286f254e6abc57973f1b70b961c2566",
+      "timestamp": "2026-12-10",
+      "title": "Diagnostic FileSink rotation and reopen recovery",
+      "level": "E2",
+      "component": "src/core/diagnostics.zig::FileSink",
+      "flow_id": "FOR-001/002/003",
+      "description": "Current-source component proof covers byte and age triggers, projected-size bounds, ordered generation shifting, retention cap, legacy oversized files, reopen failure, and retry recovery.",
+      "evidence_artifact": "analysis/current-head/PHASE-2-FILE-SINK-ROTATION-EVIDENCE-20261210.md",
+      "files_verified": "src/core/diagnostics.zig; src/daemon.zig; src/all_tests.zig",
+      "tests": "zig test src/core/diagnostics.zig (12/12); zig build test (PASS); focused Phase 2 pytest (51 passed)",
+      "result": "PASS at E2; not Windows E5",
+      "notes": "Temporary directories only; protected host, active soak, service, drivers, and tracked logs were untouched.",
+      "artifact_status": "missing",
+      "artifact_status_basis": "The evidence page is a working-tree records artifact and is not present in the clean published tree until this records transaction is committed."
     }
   ],
   "known_gaps": [
@@ -20930,7 +20950,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 219,
+    "E2_count": 220,
     "E3_count": 22,
     "E4_count": 7,
     "E5_count": 132,
@@ -20939,7 +20959,7 @@
     "E5_with_artifact_count": 82,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 34,
-    "unresolvable_artifact_pointer_count": 54,
+    "unresolvable_artifact_pointer_count": 55,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

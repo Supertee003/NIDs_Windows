@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "5be4b51",
+  "commit": "7e9ae5b",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -43,7 +43,7 @@
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source b3a08d0 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID — artifacts carry build source 86b4d2a (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -55,13 +55,13 @@
         "id": "release_signature",
         "ok": false,
         "owner": "owner",
-        "detail": "release\\T20-final\\164fe84\\signatures.json has no owner-approved trust anchor: release public key does not match the owner-approved trust anchor"
+        "detail": "release\\T20-final\\164fe84\\signatures.json was built from 164fe84, which does not contain the current runtime commit 86b4d2aa32c8efbd4937a07b3d46e4c29029eb86; the signed tree predates the shipped runtime"
       },
       {
         "id": "clean_host_e5",
         "ok": false,
         "owner": "owner",
-        "detail": "admin-evidence\\e5-preflight-20261206\\preflight-postboot.json PASS measured runtime 4b61d55ce6b3..., but the deploy from the current source b3a08d0afd62 installed 952E7285AB9E...; the preflight describes a different bundle"
+        "detail": "admin-evidence\\e5-preflight-20261206\\preflight-postboot.json PASS measured runtime 4b61d55ce6b3..., but the deploy from the current source 86b4d2aa32c8 installed nothing on record; the preflight describes a different bundle"
       },
       {
         "id": "soak_24h",

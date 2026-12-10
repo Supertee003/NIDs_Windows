@@ -1,5 +1,5 @@
 {
-  "head_sha": "b3a08d0afd62a89420ddc828e2f7091a63265627",
+  "head_sha": "86b4d2aa32c8efbd4937a07b3d46e4c29029eb86",
   "created_at": "2026-09-24",
   "generator_version": "3.0",
   "historical_source_note": "P6-DOC-TRUTH: shared/abi/pep_abi.md is a source-path ABI snapshot whose enforcement / FINAL security authority narrative predates RETIRE-HOST-EFFECT-001. ABI bytes are unchanged; current authority is AUTHORITY_MAP.json (detection-only, is_final_enforcement=false, no host-effect authority). In-file banner tracked in issue #45.",
@@ -306,17 +306,18 @@
       "implementation": "drivers/minifilter/aegis_minifilter.c; drivers/minifilter/aegis_minifilter_comm.c; src/capture/minifilter_reader.zig",
       "producer": "Minifilter file/process callbacks",
       "consumer": "Zig minifilter reader",
-      "schema": "Fixed AEGIS_EVENT_RECORD fields: EventType, Size, ProcessId, ParentPid, Timestamp, Status, NameLen, Path[220]; shared 4 MiB ring and Filter Manager communication port. The record carries no explicit schema version.",
-      "version": "legacy unversioned layout; versioning and lifecycle closure remain open",
+      "schema": "Version-1 fixed AEGIS_EVENT_RECORD fields: EventType, Size, ProcessId, ParentPid, Timestamp, Status, NameLen, Path[220]; shared 16 MiB ring and Filter Manager communication port. The wire record has no per-record version field; the version-1 value is local build/schema metadata only. The reader rejects records unless Size is exactly 472 and NameLen is at most 220, but cannot detect a same-size peer layout or semantic mismatch.",
+      "version": "1.0 fixed layout; runtime validation is fail-closed for exact Size and bounded NameLen only; no peer-version negotiation; Windows lifecycle qualification remains open",
       "languages": [
         "C (WDK)",
         "Zig"
       ],
       "cross_language": true,
-      "frozen": false,
+      "frozen": true,
       "production_consumption": "OPTIONAL_HOST_TELEMETRY; host lifecycle NOT_PROVEN",
       "types": {
-        "AEGIS_EVENT_RECORD": "fixed-layout record defined in aegis_minifilter.h",
+        "AEGIS_EVENT_RECORD": "version-1 fixed-layout record defined in aegis_minifilter.h; sizeof=472, Path offset=30, NameLen offset=28",
+        "AEGIS_EVENT_RECORD_ABI_VERSION": "1 (local build/schema metadata only; not transmitted and not used to validate peer version)",
         "AEGIS_RING_BUFFER": "shared bounded ring with TotalEvents and DroppedEvents"
       },
       "authority": "Host telemetry only; no policy or host-effect authorization. Client-port close follows FltCloseClientPort; teardown is ordered after callback removal/unregister. Windows lifecycle qualification remains NOT_PROVEN under issue #50."
@@ -349,22 +350,22 @@
       "id": "CONTRACT-12",
       "name": "ETW Native Helper C ABI",
       "file": "shared/abi/etw_native_abi.md",
+      "header": "shared/abi/etw_native_abi.h",
       "implementation": "src/windows/etw_native.c; src/windows/etw_realtime.zig",
       "producer": "C ETW helper session/controller and event callback",
       "consumer": "Zig EtwSource, NativeEtwEvent callback adapter, and session statistics reader",
       "schema": "Windows x64 C ABI: 80-byte event record, 16-byte session stats, callbacks, and start/stop/query function signatures; default alignment; borrowed callback data lifetime.",
-      "version": "1 documented source layout; private unversioned helper ABI",
+      "version": "1 frozen public header ABI",
       "languages": [
         "C",
         "Zig"
       ],
       "cross_language": true,
-      "frozen": false,
+      "frozen": true,
       "authority": "Optional host telemetry and loss accounting only; no policy or host-effect authority.",
       "known_limits": [
-        "No shared public C header",
         "C compiler build not performed in the current environment",
-        "No executable cross-language ABI harness or Windows E5 qualification"
+        "No Windows DLL load or E5 runtime qualification"
       ]
     },
     {
@@ -375,19 +376,19 @@
       "producer": "Browser and Flask dashboard routes",
       "consumer": "Flask projections, aegisctl subprocess, or protected AegisClient control-pipe query",
       "schema": "Observed route methods/paths from the operator surface matrix; route-specific JSON/HTML/SSE responses; fixed argv subprocess result {ok, exit, cli, stdout, stderr} or {ok, error}; sensor.bind uses the control protocol directly.",
-      "version": "1 observed source contract; unfrozen pending browser-security remediation",
+      "version": "1 frozen source boundary contract; browser qualification separate",
       "languages": [
         "Browser JavaScript",
         "Python"
       ],
       "cross_language": true,
-      "frozen": false,
+      "frozen": true,
       "authority": "Presentation and operator dispatch only; AegisClient/CONTRACT-04 and Zig retain runtime authorization. Elevation check is not browser-origin authentication.",
       "known_limits": [
-        "No source-visible Origin/Referer, CSRF token, Sec-Fetch-Site, or strict JSON content-type guard on all mutations; tracked by issue #65",
+        "X-Aegis-Console, same-origin Origin, Sec-Fetch-Site, and strict JSON guards are provenance checks, not browser authentication",
         "Capabilities endpoint advertises command/role metadata and is not an authentication mechanism",
         "Selected local projections read log/config state separately from daemon-authoritative responses",
-        "No browser or Windows workflow qualification"
+        "No interactive browser or Windows workflow qualification; issue #65 remains open"
       ]
     }
   ],

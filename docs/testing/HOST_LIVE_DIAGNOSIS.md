@@ -81,11 +81,23 @@ reason: the rebuilt Nose exited before dialing the pipe with
 Npcap's `\Device\NPF_Loopback` is DLT_NULL; the unconditional
 `vlan or ip or ip6` BPF from `nose/capture.go:63` is rejected on that link type.
 
-Source commit `aa3b7b0161e425e54155d5767737bffcde7939b5` now selects
-`ip or ip6` for the exact loopback selector and keeps `vlan or ip or ip6` for
-every other adapter, pinned by `TestCaptureBPFForAdapterLinkType`. A second
-UAC-approved elevated owner-run swapped the rebuilt binaries, pinned the
-interface, waited for the real pipe connection and ran both tests:
+Source commit `aa3b7b0161e425e54155d5767737bffcde7939b5` selected
+`ip or ip6` for the exact loopback selector and kept `vlan or ip or ip6` for
+every other adapter, pinned by `TestCaptureBPFForAdapterLinkType`.
+
+**BPF-OFFSET-001 (later fix):** `vlan or ip or ip6` was also wrong on a real
+Ethernet-link NIC. libpcap/Npcap rewrites decode offsets after the first `vlan`
+keyword, so the following `ip`/`ip6` terms test the tagged offset and untagged
+frames match nothing. On the Wi-Fi NIC the old filter captured **0** packets in
+6 s while `ip or ip6` captured 233 and the corrected
+`(ip or ip6) or (vlan and (ip or ip6)) or (vlan and vlan and (ip or ip6))`
+captured 284. Nose therefore stalled, the arbiter fell back to
+`kernel_fallback` (WFP ALE has no TCP flags), and L4 flag rules never fired.
+After the fix `nose/capture.go` leads with the untagged group; capture stays
+`npcap_primary` and an outbound 400-port scan raised a real R9006 alert.
+
+A second UAC-approved elevated owner-run swapped the rebuilt binaries, pinned
+the interface, waited for the real pipe connection and ran both tests:
 
 | Check | Result |
 |---|---|
