@@ -39,10 +39,11 @@ is read-only; the log is append-only and immutable.
    - `verified: true` (~5s) or stop and say why: no conclusion from an
      unverified ring.
 
-6. **Share carefully (no redact command exists)**
-   - Mask the last IP octet and drop ports/payloads BY HAND before any
-     external sharing. There is no automated redactor on this host;
-     anyone promising one is selling the old design doc.
+6. **Share the redacted payload evidence**
+   - Block-payload artifacts are hash/length manifests under `logs/payloads/`;
+     raw payload bytes are not persisted by the current product path.
+   - Mask the last IP octet and drop ports before any external sharing. The
+     manifest proves payload identity and size without disclosing packet data.
 
 7. **Replay (lab/CI only)**
    - Deterministic replay is proven in `zig build test`, not by hand

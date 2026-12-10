@@ -535,12 +535,26 @@ pub fn logForward(src_ip: u32, src_port: u16, session_id: u64, payload: []const 
 }
 
 // ============================================================
-// IR-07: Full payload capture for Block events
-// Saves payload to logs/payloads/<sha256-prefix>.bin for forensic analysis
+// IR-07: Privacy-preserving payload evidence for Block events
+// Saves a redacted hash/length manifest to logs/payloads/<sha256-prefix>.manifest.json
 // ============================================================
 
-/// Capture a Block-event payload to disk for forensic analysis.
-/// Writes to logs/payloads/<first16-hex-of-sha256>.bin
+/// Format a privacy-preserving Block-event payload manifest.
+/// The raw payload is intentionally not present in the manifest.
+pub fn formatRedactedPayloadManifest(payload: []const u8, writer: anytype) void {
+    var hasher = std.crypto.hash.sha2.Sha256.init(.{});
+    hasher.update(payload);
+    var hash: [32]u8 = undefined;
+    hasher.final(&hash);
+    writer.print("{{\"schema\":\"payload_manifest_v1\",\"redacted\":true,\"sha256\":\"{s}\",\"length\":{d}}}\n", .{
+        std.fmt.bytesToHex(hash, .lower),
+        payload.len,
+    }) catch return;
+}
+
+/// Capture a Block-event payload's redacted evidence manifest to disk.
+/// Writes to logs/payloads/<first16-hex-of-sha256>.manifest.json
+/// and never persists the raw payload bytes.
 /// Returns the filename (or null on failure).
 pub fn capturePayload(payload: []const u8) ?[]const u8 {
     // Compute SHA-256
@@ -551,7 +565,7 @@ pub fn capturePayload(payload: []const u8) ?[]const u8 {
 
     // Use first 8 bytes (16 hex chars) as filename prefix
     var name_buf: [256]u8 = undefined;
-    const filename = std.fmt.bufPrint(&name_buf, log_paths.LOG_DIR ++ "\\payloads\\{x:0>4}{x:0>4}{x:0>4}{x:0>4}.bin", .{
+    const filename = std.fmt.bufPrint(&name_buf, log_paths.LOG_DIR ++ "\\payloads\\{x:0>4}{x:0>4}{x:0>4}{x:0>4}.manifest.json", .{
         std.mem.readInt(u16, hash[0..2], .big),
         std.mem.readInt(u16, hash[2..4], .big),
         std.mem.readInt(u16, hash[4..6], .big),
@@ -563,13 +577,16 @@ pub fn capturePayload(payload: []const u8) ?[]const u8 {
     // kernel-file rule and fed the R1001 loop).
     std.fs.cwd().makePath(log_paths.LOG_DIR ++ "\\payloads") catch {};
 
-    // Write payload to file (only if not already exists ΓÇö dedup by hash)
+    // Write the redacted manifest (only if not already exists — dedup by hash)
     const file = std.fs.cwd().createFile(filename, .{ .exclusive = true }) catch {
         // File already exists (same payload captured before) ΓÇö that's fine
         return filename;
     };
     defer file.close();
-    file.writeAll(payload) catch return null;
+    var manifest_buf: [256]u8 = undefined;
+    var manifest_stream = std.io.fixedBufferStream(&manifest_buf);
+    formatRedactedPayloadManifest(payload, manifest_stream.writer());
+    file.writeAll(manifest_stream.getWritten()) catch return null;
 
     return filename;
 }
@@ -617,6 +634,17 @@ test "writeJsonEscaped escapes special characters" {
     writeJsonEscaped(writer, "hello\"world\\test\n");
     const written = fbs.getWritten();
     try std.testing.expect(std.mem.eql(u8, written, "hello\\\"world\\\\test\\n"));
+}
+
+test "IR-07: payload evidence is a redacted hash manifest" {
+    var buf: [256]u8 = undefined;
+    var fbs = std.io.fixedBufferStream(&buf);
+    formatRedactedPayloadManifest("secret-packet-bytes", fbs.writer());
+    const manifest = fbs.getWritten();
+    try std.testing.expect(std.mem.indexOf(u8, manifest, "\"schema\":\"payload_manifest_v1\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, manifest, "\"redacted\":true") != null);
+    try std.testing.expect(std.mem.indexOf(u8, manifest, "\"length\":19") != null);
+    try std.testing.expect(std.mem.indexOf(u8, manifest, "secret-packet-bytes") == null);
 }
 
 test "BE-EVI-097: formatLogLine emits the v1 contract readers pin" {

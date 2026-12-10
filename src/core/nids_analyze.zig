@@ -1037,7 +1037,7 @@ pub fn inspect_packet(data: []const u8, ctx: PacketContext) !bool {
             });
             // IR-01: Write CRITICAL forensic log for BLOCK events (with fsync for durability)
             forensic_log.logBlock(rule.name, ctx.source_ip, ctx.source_port, ctx.session_id, g_ruleset_version.load(.acquire), data);
-            // IR-07: Capture full payload for forensic analysis (logs/payloads/<sha256>.bin)
+            // IR-07: Capture a privacy-preserving payload manifest; raw bytes never leave the analyzer.
             if (forensic_log.capturePayload(data)) |payload_file| {
                 std.log.info("[FORENSIC] Payload captured to {s}", .{payload_file});
             }
