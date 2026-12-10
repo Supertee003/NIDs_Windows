@@ -20959,7 +20959,7 @@
     "E5_with_artifact_count": 82,
     "E5_with_resolvable_artifact_count": 48,
     "E5_with_unresolvable_artifact_count": 34,
-    "unresolvable_artifact_pointer_count": 55,
+    "unresolvable_artifact_pointer_count": 54,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
