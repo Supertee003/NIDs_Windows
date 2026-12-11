@@ -60,15 +60,15 @@ LOADER_NAME = "boot-sequence.ps1"
 INSTALLED_IMAGE_PINS = {
     "runtime": (
         r"C:\Program Files\AEGIS NIDS\runtime\aegis_nids.exe",
-        "4B61D55CE6B301906744C0C8DE5E039A93A2525FA1AC9AF531E7894C889D3CB2",
+        "53A04449659D8E4BC9F3DFF4CDFB6AE473EEC21E4BF34E54C7D5ED87E0DB3267",
     ),
     "wfp": (
         r"C:\Windows\System32\drivers\aegis_wfp.sys",
-        "38EE33DE6650EC825BB88B7D987ADED24BC18056A8AD4E5DD31027265FF1CF84",
+        "DE6BC40B6BB36D1966B11BA325409DD62B089242CDFC3D92C0C9BEAEBA14B788",
     ),
     "minifilter": (
         r"C:\Windows\System32\drivers\aegis_minifilter.sys",
-        "C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73",
+        "9DE36CBA581A146F211BEFDC01314639FEBF6DF75960F47AD7B4A795AD889A64",
     ),
 }
 INSTALLER_NAME = "aegis_setup.exe"
@@ -330,7 +330,16 @@ def evaluate(
             plane.get("nose_connected") is True,
             f"nose_connected is {plane.get('nose_connected')}",
         )
-        go_pid = ((health.get("subsystems") or {}).get("go") or {}).get("pid")
+        subsystems = health.get("subsystems") or {}
+        if isinstance(subsystems, list):
+            # Raw control-pipe responses carry a list of per-subsystem dicts;
+            # the CLI normalizes to a name-keyed map. Accept both shapes.
+            subsystems = {
+                str(s.get("name")): s
+                for s in subsystems
+                if isinstance(s, dict) and s.get("name")
+            }
+        go_pid = ((subsystems.get("go") or {}) if isinstance(subsystems, dict) else {}).get("pid")
         add(
             "nose_sensor_pid",
             isinstance(go_pid, int) and go_pid > 0,
