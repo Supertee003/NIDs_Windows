@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "dcc3123",
+  "commit": "cf1b5a3",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -25,13 +25,11 @@
     "shippable_with_waiver": false,
     "open": [
       "release_signature",
-      "clean_host_e5",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
       "release_signature",
-      "clean_host_e5",
       "soak_24h"
     ],
     "owners": [
@@ -43,7 +41,7 @@
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source 86b4d2a (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID — artifacts carry build source bc213cc (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -55,19 +53,19 @@
         "id": "release_signature",
         "ok": false,
         "owner": "owner",
-        "detail": "release\\T20-final\\164fe84\\signatures.json was built from 164fe84, which does not contain the current runtime commit 86b4d2aa32c8efbd4937a07b3d46e4c29029eb86; the signed tree predates the shipped runtime"
+        "detail": "release\\aegis-nids-windows-6.0.0-20261211_180251\\signatures.json has no owner-approved trust anchor: no owner-approved release public key was supplied"
       },
       {
         "id": "clean_host_e5",
-        "ok": false,
+        "ok": true,
         "owner": "owner",
-        "detail": "admin-evidence\\e5-preflight-20261206\\preflight-postboot.json PASS measured runtime 4b61d55ce6b3..., but the deploy from the current source 86b4d2aa32c8 installed nothing on record; the preflight describes a different bundle"
+        "detail": "admin-evidence\\phase6-e5-20261211\\preflight\\preflight-postboot.json PASS with the loader under C:\\Program Files\\AEGIS NIDS, bound to the installer/runtime/driver hashes and to deploy admin-evidence\\phase6-e5-20261211\\window1\\deploy-bundle-20261211-164458\\deploy.json from source bc213cce3a7a (current)"
       },
       {
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261209b\\soak-start.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
+        "detail": "admin-evidence\\e5-soak-20261211\\soak-first-check.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
       },
       {
         "id": "evidence_debt",
