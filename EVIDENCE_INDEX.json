@@ -14289,6 +14289,74 @@
       ],
       "result": "PASS_E2",
       "notes": "Current source commit bc213cc. No Windows transport, runtime JSON integration, E5, E6 or E7 claim. Issue #72 remains open for shutdown diagnosis."
+    },
+    {
+      "id": "PHASE-2-CURRENT-REPOSITORY-001-E2-20261211",
+      "title": "Current-source forensic integrity repository slice",
+      "level": "E2",
+      "component": "forensics, evidence log, operator contract",
+      "flow_id": "FOR-001",
+      "description": "Current-source forensic and operator contract suite passed 51 tests covering evidence log behavior, tamper/refusal paths, pagination, replay separation and operator retrieval contracts. Windows file-sink and host persistence qualification remain Phase 6 items.",
+      "files_verified": [
+        "tests/forensics",
+        "tests/runtime/test_evidence_log_contract.py",
+        "tests/contracts/test_operator_contract.py"
+      ],
+      "tests": [
+        "python -m pytest tests/forensics tests/runtime/test_evidence_log_contract.py tests/contracts/test_operator_contract.py -q: 51 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Bound to build source bc213cc; repository proof only; no Windows E5 claim.",
+      "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "timestamp": "2026-12-11",
+      "evidence_artifact": "analysis/current-head/PATCH-REPOSITORY-PHASE-2-4-5-CURRENT-001-20261211.md"
+    },
+    {
+      "id": "PHASE-4-CURRENT-REPOSITORY-001-E2-20261211",
+      "title": "Current-source reliability and security repository slice",
+      "level": "E2",
+      "component": "reliability, lifecycle tests, security contracts",
+      "flow_id": "RELIABILITY-001",
+      "description": "Current-source reliability, restart, timeout and security suites passed 537 tests. The guide/map regression passed 24 tests after stale source references were corrected. Issue #72 shutdown/control-pipe diagnosis and Windows recovery remain open.",
+      "files_verified": [
+        "tests/reliability",
+        "tests/runtime/test_restart.py",
+        "tests/runtime/test_timeouts.py",
+        "tests/security",
+        "AGENTS.md",
+        "docs/START-HERE.md",
+        "docs/OWNER-ACTIONS.md"
+      ],
+      "tests": [
+        "python -m pytest tests/reliability tests/runtime/test_restart.py tests/runtime/test_timeouts.py tests/security -q: 537 passed",
+        "python -m pytest tests/security/test_map006_runtime_truth.py -q: 24 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Repository invariant proof only; Phase 4 overall is not promoted while issue #72 and Windows recovery evidence remain open.",
+      "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "timestamp": "2026-12-11",
+      "evidence_artifact": "analysis/current-head/PATCH-REPOSITORY-PHASE-2-4-5-CURRENT-001-20261211.md"
+    },
+    {
+      "id": "PHASE-5-CURRENT-REPOSITORY-001-E2-20261211",
+      "title": "Current-source operator and dashboard repository slice",
+      "level": "E2",
+      "component": "Flask dashboard, aegisctl, operator contracts",
+      "flow_id": "OPERATOR-001",
+      "description": "Current-source dashboard, CLI and operator contract suite passed 110 tests covering route behavior, request guards, capability/role projections and failure/degraded projections. Browser and Windows workflow proof remain open.",
+      "files_verified": [
+        "tests/tools/test_web_dashboard.py",
+        "tests/runtime/test_aegisctl.py",
+        "tests/runtime/test_operator_contracts.py"
+      ],
+      "tests": [
+        "python -m pytest tests/tools/test_web_dashboard.py tests/runtime/test_aegisctl.py tests/runtime/test_operator_contracts.py -q: 110 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Repository/API proof only; issue #65 browser proof remains open and no E5 claim is made.",
+      "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "timestamp": "2026-12-11",
+      "evidence_artifact": "analysis/current-head/PATCH-REPOSITORY-PHASE-2-4-5-CURRENT-001-20261211.md"
     }
   ],
   "known_gaps": [
@@ -20977,7 +21045,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 221,
+    "E2_count": 224,
     "E3_count": 22,
     "E4_count": 7,
     "E5_count": 132,

@@ -1,6 +1,6 @@
 # Owner action card — current work and protected host state
 
-**Current repository build source:** `86b4d2aa32c8efbd4937a07b3d46e4c29029eb86` (verify with `python tools/truth.py verify`).
+**Current repository build source:** `bc213cce3a7a033585d4d52ead690e4c8847673b` (verify with `python tools/truth.py verify`).
 **Current records tip:** read `git rev-parse HEAD`.
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE**. `release_signature`, full current-source Windows E5, and `soak_24h` remain open.
