@@ -1,16 +1,16 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-10T19:22:02.555839+00:00",
+  "generated_at": "2026-12-11T07:42:28.683613+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 5435,
+  "total_files": 5451,
   "by_class": {
-    "canonical-docs": 809,
-    "canonical-build": 542,
+    "canonical-docs": 817,
+    "canonical-build": 543,
     "unclassified": 37,
-    "canonical-source": 3313,
-    "canonical-test": 600,
-    "canonical-config": 100,
+    "canonical-source": 3317,
+    "canonical-test": 601,
+    "canonical-config": 102,
     "legacy": 34
   },
   "files": [
@@ -1089,6 +1089,12 @@
       "size": 2805
     },
     {
+      "path": "analysis/current-head/ISSUE-72-READONLY-DIAGNOSIS-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 10170
+    },
+    {
       "path": "analysis/current-head/KIDS-002-20261117.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1539,6 +1545,12 @@
       "size": 3827
     },
     {
+      "path": "analysis/current-head/PATCH-FFI004-DISPOSITION-001-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 4205
+    },
+    {
       "path": "analysis/current-head/PATCH-FINAL-REGRESSION-REPORTING-001-20261211.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1653,6 +1665,18 @@
       "size": 5767
     },
     {
+      "path": "analysis/current-head/PHASE-0-9-EVIDENCE-RECONCILIATION-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 15783
+    },
+    {
+      "path": "analysis/current-head/PHASE-1-9-COMPLETION-RUNBOOK-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 9840
+    },
+    {
       "path": "analysis/current-head/PHASE-1-CLOSEOUT-20261210.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1669,6 +1693,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2604
+    },
+    {
+      "path": "analysis/current-head/PHASE-6-PREFLIGHT-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3351
     },
     {
       "path": "analysis/current-head/PHASE-BOUNDARY-001-E1-20261209.md",
@@ -2667,6 +2697,12 @@
       "size": 3644
     },
     {
+      "path": "analysis/current-head/SOAK-VOID-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1982
+    },
+    {
       "path": "analysis/current-head/SOAK-VOID-466A226-20261121.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -2694,7 +2730,7 @@
       "path": "analysis/current-head/SOAK-WINDOW-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3944
+      "size": 4174
     },
     {
       "path": "analysis/current-head/SOAK-WINDOW-20261209B.md",
@@ -4698,13 +4734,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64557
+      "size": 64512
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2039
+      "size": 2028
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5034,7 +5070,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5750
+      "size": 5876
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -5196,7 +5232,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 31228
+      "size": 31688
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5952,13 +5988,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1911949
+      "size": 1912086
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 65492
+      "size": 65636
     },
     {
       "path": "go/aggregator/alert.go",
@@ -6060,7 +6096,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 908835
+      "size": 876238
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6339,10 +6375,16 @@
       "size": 3657
     },
     {
+      "path": "phase0_readonly_status.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 8105
+    },
+    {
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10093
+      "size": 9745
     },
     {
       "path": "pytest.ini",
@@ -6360,7 +6402,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 725542
+      "size": 703496
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6471,10 +6513,58 @@
       "size": 5546
     },
     {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/configs/policies.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 3367
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/configs/Rules.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 9141
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 2900
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/README.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 543
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/scripts/boot-sequence.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 5531
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/scripts/install-boot-task.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 3922
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/scripts/install_aegis.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 7923
+    },
+    {
+      "path": "release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/scripts/verify_release.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 5546
+    },
+    {
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 16393
+      "size": 16380
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -29106,7 +29196,7 @@
       "path": "src/forensic/policy_contract.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 13235
+      "size": 13766
     },
     {
       "path": "src/forensic/provenance.zig",
@@ -30675,6 +30765,12 @@
       "size": 12643
     },
     {
+      "path": "tests/contracts/test_policy_ir_cross_language.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2809
+    },
+    {
       "path": "tests/contracts/test_vectors_metadata_digests.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -31380,7 +31476,7 @@
       "path": "tests/security/test_map006_runtime_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 25615
+      "size": 26060
     },
     {
       "path": "tests/security/test_network_test_scope.py",
@@ -32625,5 +32721,5 @@
       "size": 624
     }
   ],
-  "source_commit": "86b4d2a"
+  "source_commit": "bc213cc"
 }

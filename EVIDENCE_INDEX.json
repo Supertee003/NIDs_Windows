@@ -1,7 +1,7 @@
 {
-  "head_sha": "86b4d2aa32c8efbd4937a07b3d46e4c29029eb86",
+  "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-12-10",
+  "last_updated_at": "2026-12-11",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -14262,6 +14262,33 @@
       "notes": "Temporary directories only; protected host, active soak, service, drivers, and tracked logs were untouched.",
       "artifact_status": "missing",
       "artifact_status_basis": "The evidence page is a working-tree records artifact and is not present in the clean published tree until this records transaction is committed."
+    },
+    {
+      "id": "FFI-004-DISPOSITION-001-E2-20261211",
+      "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "timestamp": "2026-12-11",
+      "title": "Reconcile optional TypeScript policy artifact boundary",
+      "level": "E2",
+      "component": "TypeScript policy authoring and Zig policy-plane mirror",
+      "flow_id": "POLICY-IR-OPTIONAL-001",
+      "description": "FFI-004 is explicitly retained as a legacy workstream alias for the optional JSON artifact route. Current TypeScript and Zig policy-plane enum, magic, version and rule-limit declarations are checked by source-parity tests; the artifact remains read-only and separate from the production PolicySet and Rust PEP.",
+      "evidence_artifact": "analysis/current-head/PATCH-FFI004-DISPOSITION-001-20261211.md",
+      "files_verified": [
+        "src/forensic/policy_contract.zig",
+        "src/policy/policy_plane.zig",
+        "ts_policy/src/types.ts",
+        "tests/contracts/test_policy_ir_cross_language.py",
+        "tests/security/test_map006_runtime_truth.py",
+        "FLOW_MAP.json",
+        "CONTRACT_MAP.json"
+      ],
+      "tests": [
+        "zig build test: PASS",
+        "python -m pytest tests/contracts/test_policy_ir_cross_language.py tests/security/test_map006_runtime_truth.py -q: 26 passed",
+        "cd ts_policy; npm run typecheck: PASS; npm run test:all: 82 passed"
+      ],
+      "result": "PASS_E2",
+      "notes": "Current source commit bc213cc. No Windows transport, runtime JSON integration, E5, E6 or E7 claim. Issue #72 remains open for shutdown diagnosis."
     }
   ],
   "known_gaps": [
@@ -20950,7 +20977,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 220,
+    "E2_count": 221,
     "E3_count": 22,
     "E4_count": 7,
     "E5_count": 132,

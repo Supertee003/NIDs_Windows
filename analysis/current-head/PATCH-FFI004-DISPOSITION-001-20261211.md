@@ -18,16 +18,16 @@
 
 ## Completion record
 
-**Status:** verification complete for the staged source/test slice; source commit and truth-map rebaseline pending.
+**Status:** complete as an E2 repository contract slice; Phase 3 overall remains open for Windows integration.
 
-- **Final HEAD:** pending source commit.
+- **Final HEAD:** `bc213cce3a7a033585d4d52ead690e4c8847673b` (`bc213cc`).
 - **Files changed:** see target files above; unrelated pre-existing `.tmp/`, Phase 0 status snapshot, and release bundle remain outside the transaction.
 - **Old flow → new flow:** ambiguous historical `FFI-004` tests against duplicate `POLI`/legacy enums → documented alias to `POLICY-IR-OPTIONAL-001`, with current TS/Zig declaration parity checked against `policy_plane.zig`.
 - **Invariant:** the optional JSON mirror does not feed production PolicySet/PEP and makes no host-effect claim; Phase 3 remains OPEN / NOT PROVEN.
-- **Build/test result:** `zig build test` PASS; focused Python MAP-006/parity tests PASS (26 passed after the duplicate-name guard); TypeScript `npm run typecheck` PASS and `npm run test:all` PASS (82 tests). `python tools/truth.py verify` before commit returned `TRUTH_INVALID` solely because the source worktree was dirty; final truth verification is pending the post-commit map rebuild.
+- **Build/test result:** `zig build test` PASS; focused Python MAP-006/parity tests PASS (26 passed after the duplicate-name guard); TypeScript `npm run typecheck` PASS and `npm run test:all` PASS (82 tests). `python tools/truth.py verify` PASS after the commit and truth-map rebuild.
 - **Windows result:** not performed; no host operation was in scope. Windows E5 remains NOT_PROVEN.
-- **Evidence level/artifact:** E2 source/unit evidence; this record plus the eventual `EVIDENCE_INDEX.json` entry. No production integration or Windows qualification claim.
+- **Evidence level/artifact:** E2 source/unit evidence; this record and `EVIDENCE_INDEX.json` entry `FFI-004-DISPOSITION-001-E2-20261211`. No production integration or Windows qualification claim.
 - **Rollback:** revert the FFI-004 classification/test/documentation commit; do not touch protected host or soak state.
 - **Remaining risk:** source regex parity proves explicit declaration values, not JSON encode/decode runtime behavior or production policy integration. Windows FFI/transport/E5, signing and soak gates remain open.
-- **Open blockers:** issue #73 stays OPEN until this patch is committed and its evidence/rebaseline is verified; issue #72 remains an independent prerequisite before Phase 4 shutdown code changes; Phase 3 overall and downstream gates remain open.
+- **Open blockers:** issue #72 remains an independent prerequisite before Phase 4 shutdown code changes; Phase 3 overall and downstream gates remain open for Windows transport/lifecycle qualification.
 - **Completion gate:** FFI-004 disposition subtask may close only after commit, rebaseline, truth verification and evidence-index update; Phase 3 overall remains OPEN / NOT PROVEN.
