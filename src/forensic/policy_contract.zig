@@ -1,19 +1,20 @@
-// PATCH-39 - TypeScript/Policy/Rust Integration Contracts
-// AEGIS NIDS v5.0+ -- Policy IR and Rust integration contracts
+// Legacy PATCH-39 forensic contract declarations and current receipt tests
+// AEGIS NIDS v5.0+ -- not the canonical TypeScript Policy IR schema
 //
-// Integration layers:
-//   1. TypeScript Policy IR → Zig: JSON contract (policy_ir.json)
+// Scope:
+//   1. Retired forensic PolicyIR header retained for historical tests only
 //   2. Zig → Rust Shield: FFI (advisory screening only — PEP-001)
 //   3. Policy enum contracts: must match across all languages
 
 const std = @import("std");
 
 // ============================================================================
-// Contract 1: TypeScript Policy IR → Zig (JSON contract)
+// Legacy Contract 1: retired TypeScript Policy IR layout
 // ============================================================================
 
-/// Policy IR (Intermediate Representation) as defined by TypeScript.
-/// Zig loads and validates this from policy_ir.json.
+/// Legacy forensic header retained for historical contract tests only.
+/// Current TypeScript representation B is `src/policy/policy_plane.zig`; this
+/// struct is not its JSON schema or a binary ABI.
 pub const PolicyIR = extern struct {
     version: u16,
     rule_count: u16,
@@ -22,9 +23,9 @@ pub const PolicyIR = extern struct {
     hash: u64, // SipHash of ruleset for fast comparison
 };
 
-pub const POLICY_IR_MAGIC: u32 = 0x504F4C49; // "POLI"
+pub const POLICY_IR_MAGIC: u32 = 0x504F4C49; // Legacy "POLI"; not representation B.
 
-/// Policy rule (single rule in the ruleset).
+/// Legacy packed policy rule; not the current TypeScript JSON rule shape.
 pub const PolicyRule = extern struct {
     id: u32,
     action: u8, // PolicyAction
@@ -35,7 +36,7 @@ pub const PolicyRule = extern struct {
     condition_data: [32]u8, // Packed condition data
 };
 
-/// Condition types for policy rules.
+/// Legacy forensic condition ordinals; current representation B is in policy_plane.zig.
 pub const ConditionType = enum(u8) {
     always = 0,
     src_ip = 1,
@@ -122,17 +123,17 @@ test "receipt status vocabulary maps onto the frozen wire space" {
 // Tests
 // ============================================================================
 
-test "TypeScript→Zig: PolicyIR size is reasonable" {
+test "Legacy forensic PolicyIR header size is bounded" {
     try std.testing.expect(@sizeOf(PolicyIR) > 0);
     try std.testing.expect(@sizeOf(PolicyIR) <= 64);
 }
 
-test "TypeScript→Zig: PolicyRule size is reasonable" {
+test "Legacy forensic PolicyRule record size is bounded" {
     try std.testing.expect(@sizeOf(PolicyRule) > 0);
     try std.testing.expect(@sizeOf(PolicyRule) <= 128);
 }
 
-test "TypeScript→Zig: ConditionType enum values" {
+test "Legacy forensic ConditionType enum values remain explicit" {
     try std.testing.expectEqual(@as(u8, 0), @intFromEnum(ConditionType.always));
     try std.testing.expectEqual(@as(u8, 1), @intFromEnum(ConditionType.src_ip));
     try std.testing.expectEqual(@as(u8, 2), @intFromEnum(ConditionType.dst_ip));
@@ -165,14 +166,14 @@ test "Policy enum: EnforcementStatus values match cross-language contract" {
 }
 
 // ============================================================================
-// FFI-004: TypeScript Policy Lifecycle Verification
+// Legacy workstream FFI-004: TypeScript policy artifact disposition
 // ============================================================================
-// These tests verify that TypeScript policy enum values match the Zig
-// cross-language contract. The TypeScript side is the AUTHORING layer;
-// Zig remains the DECISION authority.
+// The current boundary is the optional JSON artifact flow (POLICY-IR-OPTIONAL-001),
+// not a direct FFI. Compare authoring values against policy_plane.zig (the
+// representation-B mirror), not the legacy declarations above.
 
 /// TypeScript ConditionType values (from ts_policy/src/types.ts).
-/// These MUST match the Zig ConditionType enum in policy_contract.zig.
+/// These MUST match the current Zig mirror enum in policy_plane.zig.
 const TS_CONDITION_SRC_IP: u8 = 0;
 const TS_CONDITION_DST_IP: u8 = 1;
 const TS_CONDITION_SRC_PORT: u8 = 2;
@@ -206,7 +207,6 @@ const TS_MAX_POLICY_RULES: u16 = 256;
 
 test "FFI-004: TypeScript PolicyAction matches Zig PolicyAction" {
     // TS: ALLOW=0, ALERT=1, BLOCK=2, QUARANTINE=3, RATE_LIMIT=4, LOG_ONLY=5
-    // Zig: allow=0, alert=1, block=2, quarantine=3, rate_limit=4, log_only=5
     try std.testing.expectEqual(@as(u8, 0), TS_ACTION_ALLOW);
     try std.testing.expectEqual(@as(u8, 1), TS_ACTION_ALERT);
     try std.testing.expectEqual(@as(u8, 2), TS_ACTION_BLOCK);
@@ -214,22 +214,17 @@ test "FFI-004: TypeScript PolicyAction matches Zig PolicyAction" {
     try std.testing.expectEqual(@as(u8, 4), TS_ACTION_RATE_LIMIT);
     try std.testing.expectEqual(@as(u8, 5), TS_ACTION_LOG_ONLY);
 
-    // Verify Zig enum values match
-    try std.testing.expectEqual(@as(u8, 0), @intFromEnum(PolicyAction.allow));
-    try std.testing.expectEqual(@as(u8, 1), @intFromEnum(PolicyAction.alert));
-    try std.testing.expectEqual(@as(u8, 2), @intFromEnum(PolicyAction.block));
-    try std.testing.expectEqual(@as(u8, 3), @intFromEnum(PolicyAction.quarantine));
-    try std.testing.expectEqual(@as(u8, 4), @intFromEnum(PolicyAction.rate_limit));
-    try std.testing.expectEqual(@as(u8, 5), @intFromEnum(PolicyAction.log_only));
+    const plane = @import("../policy/policy_plane.zig");
+    try std.testing.expectEqual(TS_ACTION_ALLOW, @intFromEnum(plane.PolicyActionDef.allow));
+    try std.testing.expectEqual(TS_ACTION_ALERT, @intFromEnum(plane.PolicyActionDef.alert));
+    try std.testing.expectEqual(TS_ACTION_BLOCK, @intFromEnum(plane.PolicyActionDef.block));
+    try std.testing.expectEqual(TS_ACTION_QUARANTINE, @intFromEnum(plane.PolicyActionDef.quarantine));
+    try std.testing.expectEqual(TS_ACTION_RATE_LIMIT, @intFromEnum(plane.PolicyActionDef.rate_limit));
+    try std.testing.expectEqual(TS_ACTION_LOG_ONLY, @intFromEnum(plane.PolicyActionDef.log_only));
 }
 
 test "FFI-004: TypeScript ConditionType matches Zig ConditionType" {
-    // TS has MORE condition types than Zig (9 vs 6)
-    // TS: SRC_IP=0, DST_IP=1, SRC_PORT=2, DST_PORT=3, PROTOCOL=4, RULE_ID=5, VERDICT=6, THREAT_INTEL_SEVERITY=7, TIME_WINDOW=8
-    // Zig: always=0, src_ip=1, dst_ip=2, port=3, protocol=4, regex=5
-    //
-    // MISMATCH: Zig starts at always=0, TS starts at SRC_IP=0
-    // This is a known divergence — TS and Zig have different condition type sets
+    // Both current representation-B declarations contain these same values.
     try std.testing.expectEqual(@as(u8, 0), TS_CONDITION_SRC_IP);
     try std.testing.expectEqual(@as(u8, 1), TS_CONDITION_DST_IP);
     try std.testing.expectEqual(@as(u8, 2), TS_CONDITION_SRC_PORT);
@@ -240,51 +235,42 @@ test "FFI-004: TypeScript ConditionType matches Zig ConditionType" {
     try std.testing.expectEqual(@as(u8, 7), TS_CONDITION_THREAT_INTEL_SEVERITY);
     try std.testing.expectEqual(@as(u8, 8), TS_CONDITION_TIME_WINDOW);
 
-    // Zig ConditionType (different set)
-    try std.testing.expectEqual(@as(u8, 0), @intFromEnum(ConditionType.always));
-    try std.testing.expectEqual(@as(u8, 1), @intFromEnum(ConditionType.src_ip));
-    try std.testing.expectEqual(@as(u8, 2), @intFromEnum(ConditionType.dst_ip));
-    try std.testing.expectEqual(@as(u8, 3), @intFromEnum(ConditionType.port));
-    try std.testing.expectEqual(@as(u8, 4), @intFromEnum(ConditionType.protocol));
-    try std.testing.expectEqual(@as(u8, 5), @intFromEnum(ConditionType.regex));
+    const plane = @import("../policy/policy_plane.zig");
+    try std.testing.expectEqual(TS_CONDITION_SRC_IP, @intFromEnum(plane.ConditionType.src_ip));
+    try std.testing.expectEqual(TS_CONDITION_DST_IP, @intFromEnum(plane.ConditionType.dst_ip));
+    try std.testing.expectEqual(TS_CONDITION_SRC_PORT, @intFromEnum(plane.ConditionType.src_port));
+    try std.testing.expectEqual(TS_CONDITION_DST_PORT, @intFromEnum(plane.ConditionType.dst_port));
+    try std.testing.expectEqual(TS_CONDITION_PROTOCOL, @intFromEnum(plane.ConditionType.protocol));
+    try std.testing.expectEqual(TS_CONDITION_RULE_ID, @intFromEnum(plane.ConditionType.rule_id));
+    try std.testing.expectEqual(TS_CONDITION_VERDICT, @intFromEnum(plane.ConditionType.verdict));
+    try std.testing.expectEqual(TS_CONDITION_THREAT_INTEL_SEVERITY, @intFromEnum(plane.ConditionType.threat_intel_severity));
+    try std.testing.expectEqual(TS_CONDITION_TIME_WINDOW, @intFromEnum(plane.ConditionType.time_window));
 }
 
 test "FFI-004: TypeScript ConditionOperator values documented" {
-    // TS operators: EQUALS=0, NOT_EQUALS=1, GREATER_THAN=2, LESS_THAN=3, IN_RANGE=4, MATCHES_ANY=5
-    // Zig does not have a ConditionOperator enum (conditions are evaluated at compile time)
+    // TS operator values match the current policy-plane mirror.
     try std.testing.expectEqual(@as(u8, 0), TS_OP_EQUALS);
     try std.testing.expectEqual(@as(u8, 1), TS_OP_NOT_EQUALS);
     try std.testing.expectEqual(@as(u8, 2), TS_OP_GREATER_THAN);
     try std.testing.expectEqual(@as(u8, 3), TS_OP_LESS_THAN);
     try std.testing.expectEqual(@as(u8, 4), TS_OP_IN_RANGE);
     try std.testing.expectEqual(@as(u8, 5), TS_OP_MATCHES_ANY);
+    const plane = @import("../policy/policy_plane.zig");
+    try std.testing.expectEqual(TS_OP_EQUALS, @intFromEnum(plane.ConditionOperator.equals));
+    try std.testing.expectEqual(TS_OP_NOT_EQUALS, @intFromEnum(plane.ConditionOperator.not_equals));
+    try std.testing.expectEqual(TS_OP_GREATER_THAN, @intFromEnum(plane.ConditionOperator.greater_than));
+    try std.testing.expectEqual(TS_OP_LESS_THAN, @intFromEnum(plane.ConditionOperator.less_than));
+    try std.testing.expectEqual(TS_OP_IN_RANGE, @intFromEnum(plane.ConditionOperator.in_range));
+    try std.testing.expectEqual(TS_OP_MATCHES_ANY, @intFromEnum(plane.ConditionOperator.matches_any));
 }
 
 test "FFI-004: TypeScript magic/version matches Zig contract" {
-    // TS: POLICY_MAGIC = 0x504f4c31 ("POL1")
-    // Zig: POLICY_IR_MAGIC = 0x504F4C49 ("POLI")
-    //
-    // MISMATCH: TS uses "POL1", Zig uses "POLI"
+    // This is the optional representation-B artifact, not the legacy POLI header.
     try std.testing.expectEqual(@as(u32, 0x504f4c31), TS_POLICY_MAGIC);
     try std.testing.expectEqual(@as(u16, 1), TS_POLICY_IR_VERSION);
     try std.testing.expectEqual(@as(u16, 256), TS_MAX_POLICY_RULES);
-
-    // Zig magic
-    try std.testing.expectEqual(@as(u32, 0x504F4C49), POLICY_IR_MAGIC);
+    const plane = @import("../policy/policy_plane.zig");
+    try std.testing.expectEqual(TS_POLICY_MAGIC, plane.POLICY_MAGIC);
+    try std.testing.expectEqual(TS_POLICY_IR_VERSION, plane.POLICY_IR_VERSION);
+    try std.testing.expectEqual(@as(usize, TS_MAX_POLICY_RULES), plane.MAX_POLICY_RULES);
 }
-
-test "FFI-004: PolicyIR size is ABI-safe for JSON round-trip" {
-    // PolicyIR must be small enough for JSON serialization
-    // TS side serializes to JSON, Zig side loads from JSON
-    const ir_size = @sizeOf(PolicyIR);
-    try std.testing.expect(ir_size > 0);
-    try std.testing.expect(ir_size <= 64);
-}
-
-test "FFI-004: PolicyRule size is ABI-safe for JSON round-trip" {
-    // PolicyRule must be small enough for JSON serialization
-    const rule_size = @sizeOf(PolicyRule);
-    try std.testing.expect(rule_size > 0);
-    try std.testing.expect(rule_size <= 128);
-}
-

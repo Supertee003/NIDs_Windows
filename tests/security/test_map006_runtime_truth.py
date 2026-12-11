@@ -415,6 +415,14 @@ def test_cross_language_flow_edges_reference_their_declared_contracts() -> None:
             assert layers[step]["contract"] == contract_id
 
 
+def test_ffi004_is_dispositioned_as_optional_policy_artifact_alias() -> None:
+    flows = {item["id"]: item for item in _json("FLOW_MAP.json")["flows"]}
+    policy_flow = flows["POLICY-IR-OPTIONAL-001"]
+    assert policy_flow["legacy_workstream_ids"] == ["FFI-004"]
+    assert "not a direct FFI boundary" in policy_flow["description"]
+    assert policy_flow["status"] == "OPTIONAL_MIRROR_AND_READ_ONLY_SIMULATION_NOT_PRODUCTION_POLICY_SOURCE"
+
+
 def test_etw_native_c_abi_is_mapped_to_its_specific_contract() -> None:
     contracts = _json("CONTRACT_MAP.json")["contracts"]
     contract = next(item for item in contracts if item["id"] == "CONTRACT-12")

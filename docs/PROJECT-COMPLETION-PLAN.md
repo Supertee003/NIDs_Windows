@@ -112,6 +112,8 @@ Follow [ADR-0016](adr/0016-runtime-event-identity.md) for runtime-scoped identit
 
 **Exit gate:** all declared ABIs and transports pass cross-language vectors and Windows component integration; no mismatch, silent drop, ambiguous authority or unsupported fallback remains.
 
+**FFI-004 boundary disposition:** FFI-004 is retained as a legacy Phase 3 workstream label for the TypeScript policy artifact route. Its current flow is `POLICY-IR-OPTIONAL-001`: TypeScript exports JSON, an operator places the optional artifact, and Zig may load a read-only mirror. This is not a direct FFI, does not replace the runtime PolicySet, and does not by itself prove production policy integration or Windows E5.
+
 ### Phase 4 — Reliability, security and lifecycle closure
 
 **Goal:** make failures bounded, attributable and recoverable across the full graph.

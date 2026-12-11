@@ -1177,11 +1177,12 @@
     },
     {
       "id": "POLICY-IR-OPTIONAL-001",
+      "legacy_workstream_ids": ["FFI-004"],
       "name": "TypeScript policy artifact to optional Zig mirror and simulation",
       "type": "optional_policy_authoring",
       "plane": "PLANE-E -> PLANE-B",
       "status": "OPTIONAL_MIRROR_AND_READ_ONLY_SIMULATION_NOT_PRODUCTION_POLICY_SOURCE",
-      "description": "TypeScript compiles and exports Policy IR JSON (and may produce an Ed25519 sidecar). The operator places the artifact in the runtime config directory; Zig optionally loads and verifies it as a mirror. The runtime PolicySet remains separate; policy.simulate is read-only and the IR does not directly feed Rust PEP or the production event decision path.",
+      "description": "TypeScript compiles and exports Policy IR JSON (and may produce an Ed25519 sidecar). The operator places the artifact in the runtime config directory; Zig optionally loads and verifies it as a mirror. The runtime PolicySet remains separate; policy.simulate is read-only and the IR does not directly feed Rust PEP or the production event decision path. Legacy Phase 3 workstream FFI-004 is an alias for this optional artifact route, not a direct FFI boundary.",
       "boundary": "Pure TypeScript export -> owner-controlled config artifact -> optional Zig mirror loader/simulator",
       "contract": "CONTRACT-05",
       "layers": [
