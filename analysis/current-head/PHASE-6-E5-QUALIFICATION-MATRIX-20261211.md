@@ -8,7 +8,7 @@
 
 **Build source:** `bc213cce3a7a033585d4d52ead690e4c8847673b`
 
-**Disposition:** planning artifact only; no host mutation was performed
+**Disposition:** EXECUTED 2026-12-11 — see [`PATCH-PHASE-6-E5-WINDOWS-20261211.md`](PATCH-PHASE-6-E5-WINDOWS-20261211.md). Rows E5-01..E5-17 have current-source E5 artifacts (E5-04 with the discovered unload-ordering contract); E5-18 rollback re-execution, E5-19 uninstall/cleanup and E5-21 browser proof remain NOT_PROVEN and require separate authorized windows. Phase 7 signing and Phase 8 soak remain owner-gated.
 
 ## Purpose and boundary
 
