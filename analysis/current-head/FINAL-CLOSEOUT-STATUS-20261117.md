@@ -1,5 +1,7 @@
 # FINAL CLOSEOUT STATUS — 2026-11-17
 
+> **HISTORICAL FOR CURRENT SOURCE (STOP-THE-LINE issue #32).** This report records build source `10e19fa` and candidate `a101c4f` below. The current build-source baseline is `b955f919122fa60480f83cb5b5c1be10b557f0cd`; therefore the PASS/OPEN counts and “only release gate” wording apply only to the recorded candidate, not to the current checkout or its release readiness. Preserve this report as historical evidence; see `https://github.com/Supertee003/NIDs_Windows/issues/32` for reconciliation.
+
 **Read this before claiming the project is closed.** It states what is proven, what
 is open, and what cannot be closed from this host at all.
 

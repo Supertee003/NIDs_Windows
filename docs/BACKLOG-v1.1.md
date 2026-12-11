@@ -19,16 +19,18 @@ victim** and the Kali VM is the only attacker. There is no Win11 victim VM and
 no second host; lab work that needs enforcement runs in an approved
 maintenance window on this host with a hash-verified rollback.
 
-## 1. Open gaps (4)
+## 1. Open gaps (2)
 
 | ID | Sev | Level | What remains | Cost to close |
 |---|---|---|---|---|
-| `EVI-G2-PEP-CACHE-001-LAB` | — | E5 | PEP cache swap, direction verify, duplicate canary, unblock, base restore | lab window on this host: lab build + canary from Kali + documented block + hash-verified rollback (no second host) |
-| `CAPTURE-DUP-WIFI-001` | P3 | E5 | This Wi-Fi adapter/Npcap delivers every frame twice | try another adapter/host config (raw 802.11, Killer prioritisation); or a bounded, counted dedup keyed by `(ip.id, tcp.seq, payload hash)` that cannot drop a real retransmission |
-| `RULE-LAYER-SCOPE-001` | P3 | E1 | AC matcher applies KERNEL_PROCESS payload rules to network bytes, so TLS raises R2003 | scope the AC rule set to the event source's layer, or skip non-decoded payloads; add a pin that a TLS record cannot yield a KERNEL_PROCESS rule id |
+| `RULE-LAYER-SCOPE-001` | P3 | E1 | Source fix is present, but current-build E5 rule attribution is not proven/bound to `b955f91`; R2003 ETW process-create positive control is also unproven | verify the exact current binary hash/source commit with the required network/host payload controls and forensic attribution; record the ETW limitation or prove it |
 | `GAP-QLOSS-ISOLATION-002` | — | E2 | FIM/ETW ingress volume from the storming source is not reduced | reduce ingress at the producer (ETW `NameDelete` lane is 18.15M rows), then re-measure and run a new 24 h soak |
 
 ### Closed during the 2026-11-17 closure pass
+
+`EVI-G2-PEP-CACHE-001-LAB` is **CLOSED / superseded by the detection-only scope**. The single-host window proved the PEP refusal (`escalate reason=8`, `filter_id=0`); direction/duplicate-filter/unblock steps were not run and are not claimed. Evidence: `analysis/current-head/G2-ENFORCEMENT-RETIRED-20261117.md`.
+
+`CAPTURE-DUP-WIFI-001` is **CLOSED as not reproducible in the later E5 measurements**. The 02:39 observation remains unexplained; reopen only on a nonzero byte-identical-pair measurement in a normal capture state. Evidence: `analysis/current-head/CAPTURE-DUP-WIFI-20261117.md`.
 
 `REL-EOL-DIGEST-001` (P3/E1) is **CLOSED at E2**, not deferred: the signed
 `SHA256SUMS` digest is the CRLF form (`9F87BF36...`) while the git blob is LF
@@ -105,13 +107,15 @@ source change, no re-sign. Evidence: `ADR-0012-SINGLE-HOST-E5-20261117`; record:
    from source for a production cut; the signed tree is a release candidate
    assembled from the working tree.
 
-## 4. Known environment issue (not a code defect)
+## 4. Resolved historical environment issue (not a current blocker)
 
-`tests/release/test_native_build_and_scripts.py::test_bridge_builds_into_dist`
-fails with `LNK1104: cannot open dist\aegis_ipc.dll` while a running process
-holds the DLL. 485 other tests in `tests/release tests/tools` pass. Re-run
-after stopping the holder, or teach the test to build into an isolated output
-directory.
+The 2026-11-17 `LNK1104` on `dist\aegis_ipc.dll` was caused by a stray elevated
+`pythonw` process (PID 3168), not AEGIS. Stopping it released the DLL and the
+focused `test_native_build_and_scripts.py` suite passed 10/10. Retained evidence:
+`analysis/current-head/DIST-DLL-LOCK-001-20261117.md`. The DLL itself is a
+transient build output and is intentionally not committed or indexed as retained
+evidence. A new failure must be diagnosed from a fresh test run, not inferred
+from this historical incident.
 
 ## 5. Worktree disposition
 
@@ -131,8 +135,9 @@ release.
 1. The stale ingress comment (cheap, no runtime behaviour). `REL-EOL-DIGEST-001`,
    `CAPTURE-LOOPBACK-001`, `E5-RECHECK-STALE-IMAGE-20261101` and `KIDS-002` are
    already closed and need no v1.1 slot.
-2. `RULE-LAYER-SCOPE-001` + `CAPTURE-DUP-WIFI-001` dedup decision (both change
-   detection evidence; batch them into one build).
+2. `RULE-LAYER-SCOPE-001` current-build E5 attribution proof. Reopen capture
+   duplication only if the byte-identical-pair probe is nonzero in a normal
+   capture state; do not implement dedup speculatively.
 3. `GAP-QLOSS-ISOLATION-002` (ingress volume; the ETW `NameDelete` lane, needs a
    new soak). `ADR-0012` is closed and needs no slot.
 4. Distribution: the 6.0.0 version decision and an in-place reinstall test, then

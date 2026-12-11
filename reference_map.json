@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-11-17T11:07:22.360407+00:00",
+  "generated_at": "2026-11-17T18:27:07.836157+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2480,
+  "total_files": 2481,
   "by_role": {
-    "documentation": 451,
+    "documentation": 452,
     "build-config": 250,
     "other": 21,
     "lockfile": 6,
@@ -1053,6 +1053,10 @@
       "role": "documentation"
     },
     "analysis/current-head/TOOLS-IMPORT-001-20261114.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/TRUTH-AND-EVIDENCE-RECONCILIATION-20261118.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

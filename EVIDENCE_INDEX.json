@@ -1,7 +1,7 @@
 {
   "head_sha": "b955f919122fa60480f83cb5b5c1be10b557f0cd",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-11-17",
+  "last_updated_at": "2026-11-18",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; the 99 tracked files are retained in the operator archive and restored to the ignored admin-evidence/ directory. The 63 evidence entries that cite these paths remain historical records.",
@@ -8369,11 +8369,11 @@
       "level": "E5",
       "flow_id": "BUILD-001",
       "component": "dist/aegis_ipc.dll, tests/release/test_native_build_and_scripts.py",
-      "title": "dist/aegis_ipc.dll is locked on this host, so the bridge-build release test cannot relink it",
+      "title": "Historical DLL relink lock (resolved; retained report records the transient failure)",
       "description": "test_bridge_builds_into_dist fails reproducibly with LINK : fatal error LNK1104: cannot open file 'D:/NIDs_Windows/dist/aegis_ipc.dll'. Opening that file for write fails with Permission denied while its attributes are only Archive, so a process maps it rather than the file being read-only. Stopping the AegisNids service and re-running the test does not clear it, so the holder is not the daemon this session reinstalled. Every other test in tests/release passes (579 passed, this one failed), the test is unmodified, and the same binaries are produced by a clean zig build under zig-out, so this is host state rather than a product regression.",
-      "evidence_artifact": "analysis/current-head/FINAL-CLOSEOUT-STATUS-20261117.md",
+      "evidence_artifact": "analysis/current-head/DIST-DLL-LOCK-001-20261117.md",
       "artifacts": [
-        "dist/aegis_ipc.dll",
+        "analysis/current-head/DIST-DLL-LOCK-001-20261117.md",
         "tests/release/test_native_build_and_scripts.py"
       ],
       "commands": [
@@ -8410,6 +8410,69 @@
         "The R2003 positive control (a process created with IEX on its command line) did NOT fire; whether the ETW process payload carries the command line is a separate coverage question and is not claimed here.",
         "The stimulus was host-originated UDP over VMnet1, not an HTTP request from the Kali guest: the guest could not be driven for exec (vmrun runProgramInGuest returns 'A file was not found'), so the wire bytes came from the host side of the same captured interface.",
         "Two failed live attempts are part of the record: the check was able to fail, and did."
+      ]
+    },
+    {
+      "id": "TRUTH-BASELINE-001-E2-20261118",
+      "head_sha": "b955f919122fa60480f83cb5b5c1be10b557f0cd",
+      "timestamp": "2026-11-18",
+      "title": "Reconcile source baseline and current closure claims",
+      "level": "E2",
+      "component": "Repository truth and evidence-status governance",
+      "flow_id": "EVIDENCE-001",
+      "description": "Corrected the stale AGENTS build-source header, refreshed AI_CONTEXT branch/time metadata, reopened RULE-LAYER-SCOPE-001 pending current-build E5 attribution, aligned the backlog to two open gaps, and marked the 2026-11-17 closeout as historical for current source.",
+      "files_verified": [
+        "AGENTS.md",
+        "AI_CONTEXT.md",
+        "EVIDENCE_INDEX.json",
+        "docs/BACKLOG-v1.1.md",
+        "analysis/current-head/FINAL-CLOSEOUT-STATUS-20261117.md",
+        "analysis/current-head/TRUTH-AND-EVIDENCE-RECONCILIATION-20261118.md"
+      ],
+      "tests": [
+        "python tools/truth.py verify: TRUTH_VALID at records HEAD ef728b3; build source b955f91",
+        "python -m pytest tests/release/test_known_gap_status.py -q: 6 passed",
+        "git diff --check: passed"
+      ],
+      "result": "PASS_E2",
+      "finding": "The current evidence index now has 2 OPEN, 61 CLOSED, and 220 CLOSED_AT_RECORDED_HEAD gaps; older rule-layer E5 limitations are retained and no longer promoted to current closure.",
+      "evidence_artifact": "analysis/current-head/TRUTH-AND-EVIDENCE-RECONCILIATION-20261118.md",
+      "artifacts": [
+        "analysis/current-head/TRUTH-AND-EVIDENCE-RECONCILIATION-20261118.md"
+      ],
+      "limitations": [
+        "Documentation/evidence only; no runtime, release signature, distribution, or soak result is claimed.",
+        "RULE-LAYER-SCOPE-001 current-build E5 and QLOSS disposition remain open."
+      ]
+    },
+    {
+      "id": "EVIDENCE-PATH-001-E2-20261118",
+      "head_sha": "b955f919122fa60480f83cb5b5c1be10b557f0cd",
+      "timestamp": "2026-11-18",
+      "title": "Restore retained evidence-path integrity for historical DLL-lock record",
+      "level": "E2",
+      "component": "EVIDENCE_INDEX.json artifact path validation",
+      "flow_id": "EVIDENCE-001",
+      "description": "Replaced the non-retained dist/aegis_ipc.dll build-output pointer with the retained resolution report and test source, and corrected the backlog to show the 2026-11-17 LNK1104 incident as historical/resolved.",
+      "files_verified": [
+        "EVIDENCE_INDEX.json",
+        "docs/BACKLOG-v1.1.md",
+        "analysis/current-head/DIST-DLL-LOCK-001-20261117.md",
+        "tests/security/test_evidence_index_integrity.py",
+        "analysis/current-head/TRUTH-AND-EVIDENCE-RECONCILIATION-20261118.md"
+      ],
+      "tests": [
+        "python -m pytest tests/security/test_evidence_index_integrity.py -q: 8 passed"
+      ],
+      "result": "PASS_E2",
+      "finding": "Every retained artifact reference in the focused evidence-integrity suite resolves; the DLL remains a transient output and is not committed as evidence.",
+      "evidence_artifact": "analysis/current-head/TRUTH-AND-EVIDENCE-RECONCILIATION-20261118.md",
+      "artifacts": [
+        "analysis/current-head/TRUTH-AND-EVIDENCE-RECONCILIATION-20261118.md",
+        "analysis/current-head/DIST-DLL-LOCK-001-20261117.md"
+      ],
+      "limitations": [
+        "The original E5 environment finding is preserved as historical; this E2 record only validates the index pointer and backlog classification."
       ]
     }
   ],
@@ -14936,7 +14999,7 @@
     },
     {
       "id": "RULE-LAYER-SCOPE-001",
-      "status": "CLOSED",
+      "status": "OPEN",
       "severity": "P3",
       "level": "E1",
       "found_at": "2026-11-16",
@@ -14949,8 +15012,9 @@
       "source_fixed_head": "d77db70",
       "source_fixed_note": "Layered automata landed in source with E2 pins (RULE-LAYER-SCOPE-001-E2-20261117); the gap stays OPEN until the E5 attribution check and the post-install soak.",
       "reverified_by": "RULE-LAYER-SCOPE-001-E5-20261117b",
-      "closed_note": "Layered automata are in the installed build and the live attribution is correct: wire payloads carry only L7 ids (R9059, R0088) and never a kernel id, while R1001/R1002/R1003 still fire on host sources. The first live attempt failed with R2003 and R3003 on wire traffic, which found two real defects in the patch (startup never ran the layered reload; the network automaton still held every non-L4 rule). Both are fixed in the installed binary abf1a4ae.",
-      "remaining": "The R2003 positive control through an ETW process-create event did not fire; that is ETW payload coverage, tracked separately, and this gap does not claim it."
+      "closed_note": "HISTORICAL CLOSURE CLAIM (not accepted as current-build proof): Layered automata are in the installed build and the live attribution is correct: wire payloads carry only L7 ids (R9059, R0088) and never a kernel id, while R1001/R1002/R1003 still fire on host sources. The first live attempt failed with R2003 and R3003 on wire traffic, which found two real defects in the patch (startup never ran the layered reload; the network automaton still held every non-L4 rule). Both are fixed in the installed binary abf1a4ae.",
+      "remaining": "The R2003 positive control through an ETW process-create event did not fire; that is ETW payload coverage, tracked separately, and this gap does not claim it.",
+      "status_basis": "Reopened 2026-11-18 during STOP-THE-LINE reconciliation (#32): the E5b record is stamped at historical head 7cb04a6, does not bind the tested executable to current build source b955f919, and its own limitations say the stimulus was host-originated rather than Kali-originated and the R2003 ETW positive control did not fire. The current closeout requires current-build attribution proof; retain the prior closure note as historical only."
     },
     {
       "id": "CAPTURE-DUP-WIFI-001",
@@ -15002,7 +15066,7 @@
       "found_by": "tests/release/test_native_build_and_scripts.py",
       "title": "dist/aegis_ipc.dll is locked on this host so the bridge-build test cannot relink",
       "detail": "LNK1104 on dist/aegis_ipc.dll; a write-open is Permission denied with a normal ACL, so a process maps it. Stopping AegisNids does not clear it. 579 other release/security tests pass.",
-      "next_step": "identify the mapping process with an elevated handle query (or clear it with a reboot) and rerun the single test; the product does not read dist/, so the release itself is unaffected",
+      "next_step": "None. The stray pythonw holder was identified and stopped; the focused bridge-build test passed 10/10. Re-open only if a fresh isolated run reproduces LNK1104.",
       "reverified_by": "DIST-DLL-LOCK-001-E5-20261117",
       "closed_note": "The artifact was held by a stray elevated pythonw (PID 3168) left by an earlier automation run. Stopping it released the file and test_bridge_builds_into_dist passes; the suite that had carried this as a red is green (tests/release/test_native_build_and_scripts.py 10/10).",
       "remaining": "none"
@@ -15011,7 +15075,7 @@
   "evidence_level_summary": {
     "E0_count": 0,
     "E1_count": 24,
-    "E2_count": 125,
+    "E2_count": 127,
     "E3_count": 14,
     "E4_count": 4,
     "E5_count": 104,

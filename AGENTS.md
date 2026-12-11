@@ -1,7 +1,7 @@
 # AGENTS.md — AEGIS NIDS Windows
 ## Version 2.0 — Current-HEAD Vertical Slice Workflow
 
-**HEAD:** `2102a5edacc4b5eaca93c00207d6703a7134d0c3` (build source commit; see ADR-0008)
+**HEAD (build source):** `b955f919122fa60480f83cb5b5c1be10b557f0cd` (ADR-0008; records-only commits may advance Git HEAD without changing this source baseline).
 **Applies to:** All human + AI agents contributing to AEGIS NIDS Windows
 
 ---
