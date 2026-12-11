@@ -1,6 +1,8 @@
 # AEGIS Kernel NIDS for Windows
 
 [![Release v1.1](https://img.shields.io/badge/release-v1.1-2ea44f)](https://github.com/Supertee003/NIDs_Windows/releases/tag/v1.1)
+[![AEGIS CI](https://github.com/Supertee003/NIDs_Windows/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Supertee003/NIDs_Windows/actions/workflows/ci.yml)
+[![Host Regression](https://github.com/Supertee003/NIDs_Windows/actions/workflows/host-regression.yml/badge.svg?branch=main)](https://github.com/Supertee003/NIDs_Windows/actions/workflows/host-regression.yml)
 [![Scope: detection-only](https://img.shields.io/badge/scope-detection--only-blue)](docs/portfolio/ARCHITECTURE_EN.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
