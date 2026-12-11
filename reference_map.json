@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-11T07:42:28.696947+00:00",
+  "generated_at": "2026-12-11T09:09:57.601220+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 5451,
+  "total_files": 5456,
   "by_role": {
-    "documentation": 802,
+    "documentation": 807,
     "build-config": 532,
     "other": 37,
     "lockfile": 6,
@@ -1209,6 +1209,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/MERGE-CONSOLIDATION-20261205.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/METR-PROV-001-20261203.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1389,6 +1393,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-PHASE-6-BUILD-PREFLIGHT-001-20261211.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-POLICY-IR-TRUTH-001-20261209.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -1402,6 +1410,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-RELEASE-STATUS-TRUTH-001-20261208.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-REPOSITORY-PHASE-2-4-5-CURRENT-001-20261211.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -1450,6 +1462,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PHASE-2-FILE-SINK-ROTATION-EVIDENCE-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PHASE-6-E5-QUALIFICATION-MATRIX-20261211.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -2094,6 +2110,10 @@
       "role": "documentation"
     },
     "analysis/current-head/SOAK-GATE-002-20261110.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

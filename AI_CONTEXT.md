@@ -8,7 +8,7 @@
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
-**BRANCH:** `codex/project-completion`
+**BRANCH:** `main`
 
 **GENERATED:** 2026-12-11 (UTC; tools/rebuild_truth.py)
 

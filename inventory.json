@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-11T07:42:28.683613+00:00",
+  "generated_at": "2026-12-11T09:09:57.587979+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 5451,
+  "total_files": 5456,
   "by_class": {
-    "canonical-docs": 817,
+    "canonical-docs": 822,
     "canonical-build": 543,
     "unclassified": 37,
     "canonical-source": 3317,
@@ -270,7 +270,7 @@
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 70968
+      "size": 69887
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -1329,6 +1329,12 @@
       "size": 13503
     },
     {
+      "path": "analysis/current-head/MERGE-CONSOLIDATION-20261205.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5133
+    },
+    {
       "path": "analysis/current-head/METR-PROV-001-20261203.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1548,7 +1554,7 @@
       "path": "analysis/current-head/PATCH-FFI004-DISPOSITION-001-20261211.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4205
+      "size": 4106
     },
     {
       "path": "analysis/current-head/PATCH-FINAL-REGRESSION-REPORTING-001-20261211.md",
@@ -1599,6 +1605,12 @@
       "size": 5422
     },
     {
+      "path": "analysis/current-head/PATCH-PHASE-6-BUILD-PREFLIGHT-001-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1975
+    },
+    {
       "path": "analysis/current-head/PATCH-POLICY-IR-TRUTH-001-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1621,6 +1633,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3332
+    },
+    {
+      "path": "analysis/current-head/PATCH-REPOSITORY-PHASE-2-4-5-CURRENT-001-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2562
     },
     {
       "path": "analysis/current-head/PATCH-RING-HEADROOM-001-20261209.md",
@@ -1693,6 +1711,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2604
+    },
+    {
+      "path": "analysis/current-head/PHASE-6-E5-QUALIFICATION-MATRIX-20261211.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 10145
     },
     {
       "path": "analysis/current-head/PHASE-6-PREFLIGHT-20261211.md",
@@ -2661,6 +2685,12 @@
       "size": 5639
     },
     {
+      "path": "analysis/current-head/SOAK-MERGED-DEPLOY-20261205.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 7273
+    },
+    {
       "path": "analysis/current-head/SOAK-MONITOR-FAILCLOSED-20261203.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -3426,7 +3456,7 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 23335
+      "size": 22750
     },
     {
       "path": "brain/__init__.py",
@@ -3798,7 +3828,7 @@
       "path": "build_truth.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 5073
+      "size": 4944
     },
     {
       "path": "Cargo.lock",
@@ -4002,7 +4032,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 27325
+      "size": 26852
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -5538,7 +5568,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4824
+      "size": 4870
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -5988,13 +6018,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1912086
+      "size": 1897998
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 65636
+      "size": 64245
     },
     {
       "path": "go/aggregator/alert.go",
@@ -6096,7 +6126,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 876238
+      "size": 879149
     },
     {
       "path": "Invoke-AegisDeepAudit.ps1",
@@ -6384,7 +6414,7 @@
       "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 9966
     },
     {
       "path": "pytest.ini",
@@ -6402,7 +6432,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 703496
+      "size": 705863
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -27516,7 +27546,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26327
+      "size": 25730
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -30462,7 +30492,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 29769
+      "size": 29022
     },
     {
       "path": "tests/__init__.py",
