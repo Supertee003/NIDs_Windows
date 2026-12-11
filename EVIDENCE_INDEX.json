@@ -14357,6 +14357,34 @@
       "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
       "timestamp": "2026-12-11",
       "evidence_artifact": "analysis/current-head/PATCH-REPOSITORY-PHASE-2-4-5-CURRENT-001-20261211.md"
+    },
+    {
+      "id": "PHASE-6-BUILD-PREFLIGHT-001-E2-20261211",
+      "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "timestamp": "2026-12-11",
+      "title": "Current-source Phase 6 build preflight",
+      "level": "E2",
+      "component": "Zig runtime, Rust PEP, native DLLs, Go Nose, WDK driver build scripts",
+      "flow_id": "VER-001",
+      "description": "Current-source Zig, Rust PEP, CMake native DLLs and Go Nose builds passed. Both WDK driver build commands were blocked by Visual Studio/Windows Kits discovery in the current environment. No host qualification or driver load claim is made.",
+      "evidence_artifact": "analysis/current-head/PATCH-PHASE-6-BUILD-PREFLIGHT-001-20261211.md",
+      "files_verified": [
+        "build.zig",
+        "Cargo.toml",
+        "CMakeLists.txt",
+        "nose",
+        "scripts/wdk_build_production.ps1",
+        "scripts/wdk_build_minifilter.ps1"
+      ],
+      "tests": [
+        "zig build test: PASS",
+        "cargo build --release: PASS",
+        "cmake -B build -S .; cmake --build build --config Release: PASS",
+        "cd nose; go build -o aegis-nose.exe .: PASS",
+        "WDK builds: BLOCKED by toolchain discovery"
+      ],
+      "result": "PARTIAL_E2",
+      "notes": "Build preparation only. Driver signing, load/unload, install, sensor ingress, E5, E7 and soak remain open."
     }
   ],
   "known_gaps": [
@@ -21045,7 +21073,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 224,
+    "E2_count": 225,
     "E3_count": 22,
     "E4_count": 7,
     "E5_count": 132,
