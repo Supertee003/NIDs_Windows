@@ -14397,6 +14397,21 @@
         "analysis/current-head/PATCH-PHASE-6-E5-WINDOWS-20261211.md"
       ],
       "description": "Phase 6 Windows E5 qualification window: current-source test-signed driver install/load/unload, canonical bundle deploy, sensor ingress proofs, golden path, permission negatives, reconnect, lifecycle cycles; E5-18/19/21 NOT_PROVEN"
+    },
+    {
+      "id": "EVI-PHASE6-E5-RELEASE-SOAK-20261211",
+      "level": "E5",
+      "status": "PASS",
+      "date": "2026-12-11",
+      "build_source": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "evidence_artifact": "analysis/current-head/PATCH-PHASE-6-E5-WINDOWS-20261211.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-PHASE-6-E5-WINDOWS-20261211.md",
+        "release/aegis-nids-windows-6.0.0-20261211_180251/signatures.json",
+        "admin-evidence/phase6-e5-20261211/preflight/preflight-postboot.json",
+        "admin-evidence/e5-soak-20261211/soak-start.json"
+      ],
+      "description": "Release signature PASS (owner-delegated ed25519 over SHA256SUMS digest D6674C49...); clean_host_e5 PASS (preflight bound to deployed bc213cc bundle); soak window e5-soak-20261211 ARMED 2026-12-11T18:54:04, closes at >=24h via AegisSoakMonitor_20261211"
     }
   ],
   "known_gaps": [
@@ -21088,11 +21103,11 @@
     "E2_count": 225,
     "E3_count": 22,
     "E4_count": 7,
-    "E5_count": 133,
+    "E5_count": 134,
     "E6_count": 2,
     "E7_count": 5,
-    "E5_with_artifact_count": 83,
-    "E5_with_resolvable_artifact_count": 49,
+    "E5_with_artifact_count": 84,
+    "E5_with_resolvable_artifact_count": 50,
     "E5_with_unresolvable_artifact_count": 34,
     "unresolvable_artifact_pointer_count": 54,
     "known_gaps_count": 288

@@ -1,0 +1,9 @@
+{
+  "signature": "bYp6mfTzsNDWbQvewSPs9sC/+91L0fy8YJW5mV3NXMMExWdJpg29LtaedHZ3Vc81qRqTFsdTAWk6+1I9ySnPDA==",
+  "public_key": "txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5keJ6o=",
+  "algorithm": "ed25519",
+  "signed_digest": "D6674C49EBE95D89C82E6B5B7B126FE07932E809F61ED3FD14EA4C6BD7F7D1A4",
+  "signed_file": "SHA256SUMS",
+  "signed_at": "2026-12-11T18:05:15+07:00",
+  "commit": "bc213cce3a7a033585d4d52ead690e4c8847673b"
+}
