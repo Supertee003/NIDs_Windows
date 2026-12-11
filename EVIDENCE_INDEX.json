@@ -14366,7 +14366,7 @@
       "level": "E2",
       "component": "Zig runtime, Rust PEP, native DLLs, Go Nose, WDK driver build scripts",
       "flow_id": "VER-001",
-      "description": "Current-source Zig, Rust PEP, CMake native DLLs and Go Nose builds passed. Both WDK driver build commands were blocked by Visual Studio/Windows Kits discovery in the current environment. No host qualification or driver load claim is made.",
+      "description": "Current-source Zig, Rust PEP, CMake native DLLs, Go Nose, WFP driver, and minifilter builds passed. WDK scripts required process-local Program Files discovery variables. No signing, host qualification, or driver load claim is made.",
       "evidence_artifact": "analysis/current-head/PATCH-PHASE-6-BUILD-PREFLIGHT-001-20261211.md",
       "files_verified": [
         "build.zig",
@@ -14381,10 +14381,10 @@
         "cargo build --release: PASS",
         "cmake -B build -S .; cmake --build build --config Release: PASS",
         "cd nose; go build -o aegis-nose.exe .: PASS",
-        "WDK builds: BLOCKED by toolchain discovery"
+        "WDK production and minifilter builds: PASS; process-local discovery variables supplied"
       ],
-      "result": "PARTIAL_E2",
-      "notes": "Build preparation only. Driver signing, load/unload, install, sensor ingress, E5, E7 and soak remain open."
+      "result": "PASS_E2",
+      "notes": "Current-source build and artifact production are proven. Driver SHA-256 values are recorded in the patch artifact. Driver signing, load/unload, install, sensor ingress, E5, E7 and soak remain open."
     }
   ],
   "known_gaps": [
