@@ -791,3 +791,96 @@ def test_policy_reload_is_admin_gated(monkeypatch):
     allowed = client.post("/api/policy/reload", headers=CONSOLE)
     assert allowed.status_code == 200
     assert calls == [["policy", "reload"]]
+
+
+# REL-GATE-VIEW-001: the release gate board + soak progress panel is a
+# read-only projection of release/release-status.json and the newest
+# admin-evidence/e5-soak-*/check-*.json the owner's monitor wrote. The
+# dashboard never writes these files and never touches the running services.
+
+def test_release_gates_read_board_and_newest_soak_check(tmp_path, monkeypatch):
+    app_module._reset_snapshot_cache()
+    monkeypatch.setattr(app_module, "RELEASE_STATUS_PATH", tmp_path / "release-status.json")
+    monkeypatch.setattr(app_module, "SOAK_EVIDENCE_ROOT", tmp_path / "admin-evidence")
+    app_module._release_cache["at"] = 0.0
+    app_module._release_cache["doc"] = None
+    (tmp_path / "release-status.json").write_text(
+        json.dumps({"current_head_board": {
+            "build_source": "bc213cc",
+            "gates_passed": 5,
+            "gates_total": 6,
+            "shippable": False,
+            "release_signature": "PASS — signed",
+            "evidence_boundary": "E5-18 NOT_PROVEN",
+        }}),
+        encoding="utf-8",
+    )
+    soak_dir = tmp_path / "admin-evidence" / "e5-soak-20261211"
+    soak_dir.mkdir(parents=True)
+    old = soak_dir / "check-20261211-201552.json"
+    new = soak_dir / "check-20261211-211607.json"
+    new.write_text(json.dumps({
+        "verdict": "IN_PROGRESS",
+        "soak_start": "2026-12-11T18:54:04",
+        "checked_at": "2026-12-11T21:16:07",
+        "elapsed_hours": 2.37,
+        "required_hours": 24.0,
+        "daemon_state": "RUNNING",
+        "services": {"AegisNids": "RUNNING", "AegisAggregator": "STOPPED"},
+        "problems": [],
+    }), encoding="utf-8")
+    old.write_text(json.dumps({"elapsed_hours": 0.5}), encoding="utf-8")
+    os.utime(old, (1, 1))  # older by mtime: newest-wins must pick the other
+
+    gates = app_module._read_release_gates()
+
+    assert gates["available"] is True
+    assert gates["gates_passed"] == 5 and gates["gates_total"] == 6
+    assert [g["name"] for g in gates["gates"]] == ["release_signature", "evidence_boundary"]
+    soak = gates["soak"]
+    assert soak["available"] is True
+    assert soak["elapsed_hours"] == 2.37
+    assert soak["remaining_hours"] == 24.0 - 2.37
+    assert soak["services_running"] == 1 and soak["services_total"] == 2
+    app_module._reset_snapshot_cache()
+
+
+def test_release_gates_missing_files_degrade_honestly(tmp_path, monkeypatch):
+    app_module._reset_snapshot_cache()
+    monkeypatch.setattr(app_module, "RELEASE_STATUS_PATH", tmp_path / "absent.json")
+    monkeypatch.setattr(app_module, "SOAK_EVIDENCE_ROOT", tmp_path / "admin-evidence")
+    app_module._release_cache["at"] = 0.0
+    app_module._release_cache["doc"] = None
+
+    gates = app_module._read_release_gates()
+
+    assert gates["available"] is False  # gap shown, never guessed
+    app_module._reset_snapshot_cache()
+
+
+def test_snapshot_carries_additive_release_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("AEGIS_LOGS_DIR", str(tmp_path))
+    app_module._reset_snapshot_cache()
+    monkeypatch.setattr(app_module, "_read_release_gates", lambda: {"available": False})
+    payload = app_module.snapshot()
+    assert "release" in payload
+    assert payload["release"]["available"] is False
+    app_module._reset_snapshot_cache()
+
+
+def test_index_page_has_release_panel_with_read_only_note():
+    html = app_module.app.test_client().get("/").get_data(as_text=True)
+    assert 'id="release"' in html
+    assert "Release Gates" in html
+    assert "24h soak progress" in html
+    assert "never writes these files and never touches the running services" in html
+    # The release status file stays the single gate authority.
+    assert "release/release-status.json" in html
+
+
+def test_index_feed_resolves_rule_hashes_like_kernel_tables():
+    # Feed rows use the same hash->catalog mapping as the kernel tables
+    # (ruleNameByHash/fnv1a32), with a non-numeric raw-id fallback.
+    html = app_module.app.test_client().get("/").get_data(as_text=True)
+    assert "function feedRuleCell" in html
+    assert "feedRuleCell(i.rule_id,byHash)" in html

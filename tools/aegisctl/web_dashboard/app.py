@@ -156,6 +156,12 @@ SERVICE_ALERT_LOG = Path(r"D:\AEGIS\logs\alerts.ndjson")
 ALERT_LOG = _select_evidence_log(
     [SERVICE_ALERT_LOG, REPO_ROOT / "logs" / "alerts.ndjson"]
 )
+# REL-GATE-VIEW-001: read-only projection of the release gate board and the
+# 24h soak progress the owner's monitor writes. The dashboard never writes
+# any of these files and never touches the running services.
+RELEASE_STATUS_PATH = REPO_ROOT / "release" / "release-status.json"
+SOAK_EVIDENCE_ROOT = REPO_ROOT / "admin-evidence"
+SOAK_CHECK_GLOB = "e5-soak-*/check-*.json"
 FEED_LIMIT = 50
 FEED_SCAN_BYTES = 262_144
 # Statuses that may only be shown when a receipt validates; anything else
@@ -484,6 +490,89 @@ def _threat_posture(records: list[dict[str, Any]], health: dict[str, Any] | None
     }
 
 
+_release_cache: dict[str, Any] = {"at": 0.0, "doc": None}
+_RELEASE_TTL_S = 30.0
+
+
+def _read_newest_soak_check() -> dict[str, Any]:
+    """Newest soak check JSON the owner's monitor wrote (read-only).
+
+    admin-evidence/e5-soak-*/check-*.json, newest by mtime. The soak window
+    is owner-owned: this reads one small file and nothing else.
+    """
+    try:
+        candidates = sorted(SOAK_EVIDENCE_ROOT.glob(SOAK_CHECK_GLOB), key=lambda p: p.stat().st_mtime)
+    except OSError:
+        return {"available": False}
+    if not candidates:
+        return {"available": False}
+    path = candidates[-1]
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"available": False}
+    if not isinstance(raw, dict):
+        return {"available": False}
+    elapsed = raw.get("elapsed_hours")
+    required = raw.get("required_hours")
+    remaining: float | None = None
+    if isinstance(elapsed, (int, float)) and isinstance(required, (int, float)):
+        remaining = max(0.0, float(required) - float(elapsed))
+    services = raw.get("services") if isinstance(raw.get("services"), dict) else {}
+    running = sum(1 for v in services.values() if v == "RUNNING")
+    return {
+        "available": True,
+        "check_file": path.name,
+        "verdict": raw.get("verdict"),
+        "soak_start": raw.get("soak_start"),
+        "checked_at": raw.get("checked_at"),
+        "elapsed_hours": elapsed,
+        "required_hours": required,
+        "remaining_hours": remaining,
+        "daemon_state": raw.get("daemon_state"),
+        "services_running": running,
+        "services_total": len(services),
+        "problems": len(raw.get("problems", []) or []),
+    }
+
+
+def _read_release_gates() -> dict[str, Any]:
+    """Release gate board + soak progress projection (read-only, 30s cache).
+
+    Reads release/release-status.json (current_head_board) and the newest
+    soak check file. Degrades to available:false when either is missing —
+    the panel shows the gap instead of guessing a gate state.
+    """
+    now = time.time()
+    cached = _release_cache
+    if cached["doc"] is not None and now - cached["at"] < _RELEASE_TTL_S:
+        return cached["doc"]
+    doc: dict[str, Any] = {"available": False, "source": str(RELEASE_STATUS_PATH)}
+    try:
+        raw = json.loads(RELEASE_STATUS_PATH.read_text(encoding="utf-8"))
+        board = raw.get("current_head_board", {}) if isinstance(raw, dict) else {}
+        if isinstance(board, dict) and board:
+            doc = {
+                "available": True,
+                "source": str(RELEASE_STATUS_PATH),
+                "build_source": board.get("build_source"),
+                "shippable": board.get("shippable"),
+                "gates_passed": board.get("gates_passed"),
+                "gates_total": board.get("gates_total"),
+                "gates": [
+                    {"name": name, "detail": board.get(name)}
+                    for name in ("release_signature", "clean_host_e5", "evidence_boundary")
+                    if board.get(name) is not None
+                ],
+                "soak": _read_newest_soak_check(),
+            }
+    except (OSError, ValueError):
+        pass  # degrade honestly: available stays False
+    cached["at"] = now
+    cached["doc"] = doc
+    return doc
+
+
 def _build_snapshot() -> dict[str, Any]:
     """Return one consistent read-only snapshot for all web views."""
     health = get_health_payload()
@@ -530,6 +619,11 @@ def _build_snapshot() -> dict[str, Any]:
             "source": "local_log",
             "advisory": True,
         },
+        # REL-GATE-VIEW-001: read-only gate board projection so the operator
+        # can watch release readiness and the 24h soak from one page. Never
+        # an enforcement or shippability claim of its own — the release
+        # status file stays the single authority.
+        "release": _read_release_gates(),
         "incidents": incidents,
         "threat": _threat_posture(incidents, health),
         "rules_runtime": {
@@ -848,7 +942,7 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
   </div>
   <nav id="nav">
     <a href="#overview">Overview</a><a href="#sensor">Sensor</a><a href="#detection">Detection</a>
-    <a href="#correlation">Correlation</a><a href="#alerts">Alerts</a><a href="#kernel">Kernel</a>
+    <a href="#correlation">Correlation</a><a href="#release">Release</a><a href="#alerts">Alerts</a><a href="#kernel">Kernel</a>
     <a href="#rules">Rules</a><a href="#enforcement">Enforcement</a>
     <a href="#evidence">Forensics</a><a href="#integrity">Integrity</a><a href="#operations">Operations</a><a href="#system">System</a>
   </nav>
@@ -891,6 +985,14 @@ footer{color:var(--muted);font-size:11.5px;text-align:center;margin-top:28px;pad
     <div class="h3">Correlated incidents</div>
     <div id="xdrTable"></div>
     <div class="receipt-note">Advisory evidence correlation: host and network observations of the same entity are joined into one incident. Read-only, never a host action and never an enforcement claim.</div>
+  </div>
+
+  <div id="release" class="panel">
+    <h2>Release Gates <span class="muted small" id="releaseMeta"></span></h2>
+    <div id="releaseCards" class="cards"></div>
+    <div class="h3">24h soak progress</div>
+    <div id="soakBox"></div>
+    <div class="receipt-note">Read-only projection of <code>release/release-status.json</code> (the single gate authority) and the newest <code>admin-evidence/e5-soak-*/check-*.json</code> written by the owner's monitor. The dashboard never writes these files and never touches the running services.</div>
   </div>
 
   <div id="alerts" class="panel">
@@ -1088,8 +1190,18 @@ function feedRows(){
     return true});
 }
 
+// REL-GATE-VIEW-001: feed rows resolve raw rule hashes back to catalog
+// names client-side, same mapping the kernel tables already use.
+function feedRuleCell(id,byHash){
+  const s=String(id||'');const n=Number(id||0);
+  if(!n)return s?'<span class="pill info">'+esc(s)+'</span>':'<span class="muted">—</span>';
+  const r=byHash.get(n>>>0);
+  return r?`<span class="pill info" title="rule hash ${n}">${esc(r.rule_id)}</span> <span class="small muted">${esc(r.name||'')}</span>`
+          :`<span class="muted small" title="rule hash with no catalog match">#${esc(String(n))}</span>`;
+}
 function renderFeed(){
   const rows=feedRows();
+  const byHash=ruleNameByHash();
   $('feedCount').textContent=`${rows.length} shown`;
   const f=snap.feed||{};
   $('feedMeta').textContent=f.available?`· source ${f.path} · ${f.total_scanned} records scanned`:'';
@@ -1102,7 +1214,7 @@ function renderFeed(){
     html+=`<tr>
       <td class="small" title="${fmtTime(i.timestamp_ms)}">${fmtTime(i.timestamp_ms)}<div class="muted">${relTime(i.timestamp_ms)}</div></td>
       <td><span class="chip ${sevClass(i.severity)}">${sevLabel(i.severity)}</span></td>
-      <td>${esc(i.rule_id||'—')}</td>
+      <td class="small">${feedRuleCell(i.rule_id,byHash)}</td>
       <td class="small">${esc(i.src_ip||'—')} → ${dst}</td>
       <td><span class="pill st-${esc(i.status)} ${i.receipt_valid?'ok':''}">${esc(i.status)}</span>${i.receipt_valid?'':(i.status==='PEP_UNVERIFIED'?' <span class="muted small">unverified</span>':'')}</td>
       <td class="small muted">${detail||'—'}</td></tr>`;
@@ -1557,6 +1669,46 @@ function renderCorrelation(){
   $('xdrTable').innerHTML=html;
 }
 
+// REL-GATE-VIEW-001: read-only release gate board + soak progress.
+// release/release-status.json stays the single gate authority; this only
+// mirrors it so the operator watches readiness from one page.
+function renderRelease(){
+  const d=snap.release||{};
+  const meta=$('releaseMeta'),cards=$('releaseCards'),box=$('soakBox');
+  if(!d.available){meta.textContent='';cards.innerHTML='<div class="feed-empty">release/release-status.json not available — the gate board is not shown rather than guessed.</div>';box.innerHTML='';return}
+  meta.textContent=`· gates ${num(d.gates_passed)}/${num(d.gates_total)} · build ${esc(String(d.build_source||'').slice(0,12))} · ${d.shippable?'shippable':'not shippable'}`;
+  const gstate=n=>String(n||'').startsWith('PASS')?'ok':'warn';
+  let c='<div class="cards">';
+  c+=kpi('Gate board',`${num(d.gates_passed)} / ${num(d.gates_total)}`,Number(d.gates_passed)>=Number(d.gates_total)?'ok':'warn','current-head board from release-status.json');
+  for(const g of (d.gates||[])){
+    const det=String(g.detail||'');
+    // Short honest status for the big value; the full detail stays in the
+    // tooltip/sub-line. PARTIAL is derived, not invented: the detail text
+    // itself lists the NOT_PROVEN items.
+    const st=det.startsWith('PASS')?'PASS':(det.indexOf('NOT_PROVEN')>=0?'PARTIAL':det.split(' — ')[0].slice(0,40));
+    c+=kpi(g.name.replaceAll('_',' '),esc(st),gstate(det),`<span title="${esc(det)}">${esc(det.slice(0,140))}${det.length>140?'…':''}</span>`);
+  }
+  c+='</div>';
+  cards.innerHTML=c;
+  const soak=d.soak||{};
+  if(!soak.available){box.innerHTML='<div class="feed-empty">No soak check file yet (admin-evidence/e5-soak-*/check-*.json) — the soak may not be armed. Missing evidence is shown, not guessed.</div>';return}
+  const el=Number(soak.elapsed_hours||0),req=Number(soak.required_hours||24);
+  const pct=Math.min(100,(el/req)*100);
+  const rem=soak.remaining_hours!=null?Number(soak.remaining_hours):Math.max(0,req-el);
+  const eta=soak.checked_at?new Date(Date.parse(soak.checked_at)+rem*3600000):null;
+  const verdict=String(soak.verdict||'—');
+  const vCls=verdict==='PASS'?'ok':(verdict==='IN_PROGRESS'?'warn':'bad');
+  let h=`<div class="cards">`;
+  h+=kpi('Soak verdict',esc(verdict),vCls,`check ${esc(String(soak.check_file||''))}`);
+  h+=kpi('Elapsed',`${el.toFixed(1)} h / ${req.toFixed(0)} h`,'',rem>0?`${rem.toFixed(1)} h remaining`:'window complete');
+  h+=kpi('Daemon',esc(String(soak.daemon_state||'—')),String(soak.daemon_state)==='RUNNING'?'ok':'bad',`services ${num(soak.services_running)}/${num(soak.services_total)} RUNNING`);
+  h+=kpi('Problems',num(soak.problems),Number(soak.problems)>0?'bad':'ok','monitor-reported problems this check');
+  h+='</div>';
+  h+=`<div style="height:10px;border-radius:6px;background:#0d1722;border:1px solid var(--line);overflow:hidden;margin:8px 0 4px"><div style="height:100%;width:${pct.toFixed(1)}%;background:${pct>=100?'#34d399':'#38bdf8'}"></div></div>`;
+  h+=`<div class="small muted">${pct.toFixed(1)}% of the 24h window${eta?` · projected close ${eta.toLocaleString()}`:''} · started ${esc(String(soak.soak_start||'—'))}</div>`;
+  box.innerHTML=h;
+}
+
 async function refreshKernel(){
   try{
     const r=await fetch('/api/kernel',{cache:'no-store'});
@@ -1569,7 +1721,9 @@ async function refreshKernel(){
 let sensorDoc=null;
 function adapterLabel(a){
   const s=(a.name||'').replace(String.fromCharCode(92)+'Device'+String.fromCharCode(92)+'NPF_','');
-  return (a.description||s)+' ['+s+']';
+  // Friendly label: the description without the trailing bracketed GUID.
+  // The full raw name (GUID included) stays in the option's title tooltip.
+  return (a.description||s).replace(/\\s*\\?\\{[0-9A-Fa-f\\-]{8,}\\}\\]?\\s*$/,'')||s;
 }
 async function refreshSensor(){
   try{
@@ -1581,7 +1735,7 @@ function renderSensor(){
   if(!sensorDoc)return;
   const sel=$('sensorPick');const cur=sel.value;
   sel.innerHTML='';
-  (sensorDoc.adapters||[]).forEach(a=>{const o=document.createElement('option');o.value=a.name;o.textContent=adapterLabel(a);sel.appendChild(o)});
+  (sensorDoc.adapters||[]).forEach(a=>{const o=document.createElement('option');o.value=a.name;o.textContent=adapterLabel(a);o.title=a.name||'';sel.appendChild(o)});
   if(cur)sel.value=cur;
   const bound=sensorDoc.bound||'auto';
   // The request is not the truth: health reports the interface the sensor
@@ -1627,7 +1781,10 @@ refreshSensor();
 function render(){
   if(!snap)return;
   mode='online';
-  renderHeader();renderBanner();renderOverview();renderFeed();renderAlerts();renderKernel();renderQueue();renderCorrelation();renderRules();renderEnforcement();renderSystem();renderComponents();renderSensor();
+  renderHeader();renderBanner();renderOverview();renderFeed();renderAlerts();renderKernel();renderQueue();renderCorrelation();renderRelease();renderRules();renderEnforcement();renderSystem();renderComponents();renderSensor();
+  // Panels changed height (snapshot filled them): re-run the scroll spy so
+  // the highlighted nav link matches what the operator is actually reading.
+  syncNav();
 }
 
 async function refresh(){
@@ -1658,7 +1815,7 @@ $('policyReload')?.addEventListener('click',reloadPolicies);
 refresh();
 
 // Scroll spy: the nav reflects which panel the operator is reading.
-const NAV_IDS=['overview','sensor','detection','correlation','alerts','kernel','rules','enforcement','operations','system'];
+const NAV_IDS=['overview','sensor','detection','correlation','release','alerts','kernel','rules','enforcement','operations','system'];
 function syncNav(){
   let current=NAV_IDS[0];
   for(const id of NAV_IDS){const el=$(id);if(!el)continue;if(el.getBoundingClientRect().top<=140)current=id}

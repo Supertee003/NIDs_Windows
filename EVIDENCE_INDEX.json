@@ -14412,6 +14412,20 @@
         "admin-evidence/e5-soak-20261211/soak-start.json"
       ],
       "description": "Release signature PASS (owner-delegated ed25519 over SHA256SUMS digest D6674C49...); clean_host_e5 PASS (preflight bound to deployed bc213cc bundle); soak window e5-soak-20261211 ARMED 2026-12-11T18:54:04, closes at >=24h via AegisSoakMonitor_20261211"
+    },
+    {
+      "id": "EVI-DASHBOARD-UX-RELEASEGATES-20261211",
+      "level": "E2",
+      "status": "PASS",
+      "date": "2026-12-11",
+      "build_source": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "evidence_artifact": "analysis/current-head/PATCH-DASHBOARD-UX-RELEASEGATES-001-20261211.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-DASHBOARD-UX-RELEASEGATES-001-20261211.md",
+        "tests/tools/test_web_dashboard.py",
+        "tools/aegisctl/web_dashboard/app.py"
+      ],
+      "description": "Operator-console usability patch: read-only Release Gates panel (mirrors current_head_board + newest soak check; 30s cache, honest degrade), Detection Feed rule-hash names via the existing fnv1a32 catalog map, GUID-stripped sensor adapter labels, scroll-spy fix; 5 new tests, suite 53 passed; no host/soak write"
     }
   ],
   "known_gaps": [
@@ -21100,7 +21114,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 225,
+    "E2_count": 226,
     "E3_count": 22,
     "E4_count": 7,
     "E5_count": 134,
