@@ -14396,7 +14396,9 @@
       "artifacts": [
         "analysis/current-head/PATCH-PHASE-6-E5-WINDOWS-20261211.md"
       ],
-      "description": "Phase 6 Windows E5 qualification window: current-source test-signed driver install/load/unload, canonical bundle deploy, sensor ingress proofs, golden path, permission negatives, reconnect, lifecycle cycles; E5-18/19/21 NOT_PROVEN"
+      "description": "Phase 6 Windows E5 qualification window: current-source test-signed driver install/load/unload, canonical bundle deploy, sensor ingress proofs, golden path, permission negatives, reconnect, lifecycle cycles; E5-18/19/21 NOT_PROVEN",
+      "title": "Phase 6 Windows E5 qualification window at current source bc213cc (drivers load/unload, deploy, ingress, lifecycle)",
+      "component": "drivers/wfp_callout; drivers/minifilter; src runtime; admin-evidence/phase6-e5-20261211"
     },
     {
       "id": "EVI-PHASE6-E5-RELEASE-SOAK-20261211",
@@ -14411,7 +14413,9 @@
         "admin-evidence/phase6-e5-20261211/preflight/preflight-postboot.json",
         "admin-evidence/e5-soak-20261211/soak-start.json"
       ],
-      "description": "Release signature PASS (owner-delegated ed25519 over SHA256SUMS digest D6674C49...); clean_host_e5 PASS (preflight bound to deployed bc213cc bundle); soak window e5-soak-20261211 ARMED 2026-12-11T18:54:04, closes at >=24h via AegisSoakMonitor_20261211"
+      "description": "Release signature PASS (owner-delegated ed25519 over SHA256SUMS digest D6674C49...); clean_host_e5 PASS (preflight bound to deployed bc213cc bundle); soak window e5-soak-20261211 ARMED 2026-12-11T18:54:04, closes at >=24h via AegisSoakMonitor_20261211",
+      "title": "Release signature PASS and 24h soak armed for the deployed bc213cc bundle (board 5/6, soak_24h OPEN)",
+      "component": "release/signing; tools/host_preflight.py; admin-evidence/e5-soak-20261211"
     },
     {
       "id": "EVI-DASHBOARD-UX-RELEASEGATES-20261211",
@@ -14425,7 +14429,9 @@
         "tests/tools/test_web_dashboard.py",
         "tools/aegisctl/web_dashboard/app.py"
       ],
-      "description": "Operator-console usability patch: read-only Release Gates panel (mirrors current_head_board + newest soak check; 30s cache, honest degrade), Detection Feed rule-hash names via the existing fnv1a32 catalog map, GUID-stripped sensor adapter labels, scroll-spy fix; 5 new tests, suite 53 passed; no host/soak write"
+      "description": "Operator-console usability patch: read-only Release Gates panel (mirrors current_head_board + newest soak check; 30s cache, honest degrade), Detection Feed rule-hash names via the existing fnv1a32 catalog map, GUID-stripped sensor adapter labels, scroll-spy fix; 5 new tests, suite 53 passed; no host/soak write",
+      "title": "Operator console: read-only Release Gates panel, feed rule names, adapter labels, scroll-spy fix (E2)",
+      "component": "tools/aegisctl/web_dashboard/app.py; tests/tools/test_web_dashboard.py"
     }
   ],
   "known_gaps": [

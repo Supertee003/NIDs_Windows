@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "bc213cc",
-  "build_date": "2026-11-26T08:47:47.332482+00:00",
+  "build_date": "2026-12-11T18:23:43.599298+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -878,8 +878,8 @@
     },
     {
       "path": "nose/capture.go",
-      "size": 20652,
-      "sha256": "c8c1b6342ca2b741e66cf9604ab19fb81ff08f95bf0d92ed49a27113a7066540",
+      "size": 21493,
+      "sha256": "dcc891ce157d9a53697724b42aec4a3b0791871e2a2279671978c771f6321682",
       "language": "go"
     },
     {
@@ -896,8 +896,8 @@
     },
     {
       "path": "nose/capture_visibility_test.go",
-      "size": 2601,
-      "sha256": "0d0a7298eac1caa741390bb20884af3c2448fe61e279135342369ccacc8c63d0",
+      "size": 3662,
+      "sha256": "ca06cdd4b9f8cb92d2dc5783079ef80521be9062005276b3ffdc31c38d2293fc",
       "language": "go"
     },
     {
@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25730,
-      "sha256": "ed3753c24452a236113069bc30bed9ee3cbbe23e6a65e98029b77e71d358cb64",
+      "sha256": "8e67411cc0d7a45d270fe929aae56df20954276f1963397dc83cd51cebccea9b",
       "language": "json"
     },
     {
@@ -1892,14 +1892,14 @@
     },
     {
       "path": "scripts/wdk_build_minifilter.ps1",
-      "size": 8831,
-      "sha256": "7437528f9f60cd654d70c17d600f9dde25a46ac739cc707f2a45fd7341af7abb",
+      "size": 9218,
+      "sha256": "350b45ef33f0032e21fcf2d35f14cb2b525be493b60f1b80af3a127a83b96923",
       "language": "script"
     },
     {
       "path": "scripts/wdk_build_production.ps1",
-      "size": 13296,
-      "sha256": "3bd5b2d8d5454031f6017fe580b775ff04ef205bb5206ae1ca2eab17ce8aa27e",
+      "size": 13683,
+      "sha256": "187e7c832927800568f0aea5714a9c1d06b513c201375e34595f289492bb1e96",
       "language": "script"
     },
     {
@@ -1982,8 +1982,8 @@
     },
     {
       "path": "src/capture/minifilter_reader.zig",
-      "size": 27540,
-      "sha256": "49868e7791280cf8b30b5db0e126f29bac8b975e845d66f1790d94edc98ef248",
+      "size": 28781,
+      "sha256": "7c7e1b25998b107457ca432e0ebac880e600bb880389ea6e9ec4642dfc611a8d",
       "language": "zig"
     },
     {
@@ -2222,8 +2222,8 @@
     },
     {
       "path": "src/core/diagnostics.zig",
-      "size": 16837,
-      "sha256": "06525c389cc2b09897aeff04bdc4a07b9d2043daebc7a6789e9d8dbba7ed29c0",
+      "size": 21866,
+      "sha256": "44bb4d96560b03da1ce3125a74e1f93abf13e17df48f8b35b15b1b15f87acaff",
       "language": "zig"
     },
     {
@@ -2264,8 +2264,8 @@
     },
     {
       "path": "src/core/nids_analyze.zig",
-      "size": 104337,
-      "sha256": "e5f4ec5743b6f43602f6eccdc9222b11cd3539734788498b4aef020a7896453a",
+      "size": 104348,
+      "sha256": "df4acd236fa442620bd61b8661be28f22bdc2bcd777b6ca7971941b2d523df40",
       "language": "zig"
     },
     {
@@ -2504,8 +2504,8 @@
     },
     {
       "path": "src/forensic/forensic_log.zig",
-      "size": 29483,
-      "sha256": "570a24aa53f50d5a84a49a0c90fdc6cd5b8f962424f71f8a1b93bfc190713d3a",
+      "size": 30965,
+      "sha256": "5f1c2ece57c804908ea495673d92c4243240e268e8b5cb19016360d22a9c070c",
       "language": "zig"
     },
     {
@@ -2540,8 +2540,8 @@
     },
     {
       "path": "src/forensic/policy_contract.zig",
-      "size": 13235,
-      "sha256": "222f8a902d8794a4386ede828a617edeca943e0719f433a6b11338f0526f81f5",
+      "size": 13766,
+      "sha256": "af56c6d05e123ed343efc10252eb04048816ef2433d259f9324cd5a95f7e34e3",
       "language": "zig"
     },
     {
@@ -3638,14 +3638,14 @@
     },
     {
       "path": "src/windows/etw_native.c",
-      "size": 26237,
-      "sha256": "40e9ad5aa1ab02e730fb0fa5d4b2a19a813eea7bf79dae6a90a3cf9b2547398d",
+      "size": 29077,
+      "sha256": "e1960ded8b76d42d97b18925eea8fffda7a7d4f98b87096014fc20ffb26be444",
       "language": "c/c++"
     },
     {
       "path": "src/windows/etw_realtime.zig",
-      "size": 52794,
-      "sha256": "c895b49c8bcd6ab265269d17b26c3effe343140895f949d13f89211183e42bbf",
+      "size": 54478,
+      "sha256": "5435fc7a5e8dda5791e5de312592e3b09cb3acfc80149a8b626bfb7de59bc78a",
       "language": "zig"
     },
     {
@@ -3890,8 +3890,8 @@
     },
     {
       "path": "tools/aegisctl/web_dashboard/app.py",
-      "size": 103457,
-      "sha256": "7a4d575c750ed762ec8936b8aecae0703f285fe450b621461ab88bf3fd66f8ef",
+      "size": 112294,
+      "sha256": "0902767e1e9dfa8ced754dd35a48955162ce30d12aa12bf7fba31b046d15d3a8",
       "language": "python/cython"
     },
     {
@@ -3962,8 +3962,8 @@
     },
     {
       "path": "tools/final_regression.py",
-      "size": 10048,
-      "sha256": "0ae03f2bee0efadd274f38559a52beffb0aff9d18735c770c87670ca92b8e83d",
+      "size": 12598,
+      "sha256": "7971b3743d3b49dafd39290183925dcffd6d831da7cf2c64d6a7e0bb8283fa01",
       "language": "python/cython"
     },
     {
@@ -3980,8 +3980,8 @@
     },
     {
       "path": "tools/generate_truth_artifacts.py",
-      "size": 10480,
-      "sha256": "5b6e8cbf8e4be4f59b0464e5cba5bd485d03eb361f84ff2db0e906ba6356e78d",
+      "size": 10488,
+      "sha256": "582c389cc8edd1b91ba9c7e2b9064321a159bab56ae9176df22ed8fa11c94e5b",
       "language": "python/cython"
     },
     {
@@ -3992,8 +3992,8 @@
     },
     {
       "path": "tools/host_preflight.py",
-      "size": 16438,
-      "sha256": "bd6a0219ebd3ff1328112e247d0103168aaf8ef78c6b4863690d03715606d55f",
+      "size": 16875,
+      "sha256": "7f1910236d8a95cdc6debea3c6f7030aaff47e21d6647757efaf95b17961f5da",
       "language": "python/cython"
     },
     {
@@ -4256,8 +4256,8 @@
     },
     {
       "path": "tools/release_candidate.py",
-      "size": 13379,
-      "sha256": "86a76aeef30d42c7d29151303686b3aa3a44c63abc39b2a1e58f251ff1d93d79",
+      "size": 15516,
+      "sha256": "605e2d7ec4d6105579fd8d077d7961394a2f96fa1d27ceb9e658ae6a011e5f5f",
       "language": "python/cython"
     },
     {
