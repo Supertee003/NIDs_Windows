@@ -1,16 +1,16 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-12T03:29:27.923402+00:00",
+  "generated_at": "2026-12-12T08:46:42.660722+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 5582,
+  "total_files": 5916,
   "by_class": {
-    "canonical-docs": 828,
-    "canonical-build": 603,
-    "unclassified": 74,
-    "canonical-source": 3338,
-    "canonical-test": 601,
-    "canonical-config": 104,
+    "canonical-docs": 841,
+    "canonical-build": 721,
+    "unclassified": 132,
+    "canonical-source": 3466,
+    "canonical-test": 610,
+    "canonical-config": 112,
     "legacy": 34
   },
   "files": [
@@ -159,6 +159,24 @@
       "size": 3543
     },
     {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1205
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 429
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1044
+    },
+    {
       "path": ".github/PULL_REQUEST_TEMPLATE.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -168,7 +186,7 @@
       "path": ".github/workflows/ci.yml",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 19634
+      "size": 20226
     },
     {
       "path": ".github/workflows/drivers-wdk.yml",
@@ -210,7 +228,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 11468
+      "size": 12277
     },
     {
       "path": "AI_CONTEXT.md",
@@ -1515,6 +1533,12 @@
       "size": 3107
     },
     {
+      "path": "analysis/current-head/PATCH-HOUSEKEEPING-20261212.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2906
+    },
+    {
       "path": "analysis/current-head/PATCH-KERNEL-COMPILE-001-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1537,6 +1561,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 3480
+    },
+    {
+      "path": "analysis/current-head/PATCH-NETWORK-PARITY-SOAK-NEXT-001-20261212.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 6394
     },
     {
       "path": "analysis/current-head/PATCH-OPERATOR-ROUTES-CENSUS-001-20261209.md",
@@ -1704,7 +1734,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9626
+      "size": 9782
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -3792,7 +3822,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 148446
+      "size": 148855
     },
     {
       "path": "build_truth.json",
@@ -3823,6 +3853,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2476
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3160
     },
     {
       "path": "config/deployment_profile.example.json",
@@ -5118,7 +5154,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6532
+      "size": 6901
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -5280,7 +5316,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 32622
+      "size": 32735
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5550,7 +5586,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3792
+      "size": 3928
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5670,7 +5706,7 @@
       "path": "drivers/minifilter/aegis_minifilter_comm.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 8363
+      "size": 10342
     },
     {
       "path": "drivers/minifilter/aegis_minifilter_file.c",
@@ -6036,7 +6072,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1901098
+      "size": 1926976
     },
     {
       "path": "FLOW_MAP.json",
@@ -6144,7 +6180,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 902451
+      "size": 902447
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6234,7 +6270,7 @@
       "path": "nose/capture.go",
       "class": "canonical-source",
       "role": "source",
-      "size": 21493
+      "size": 22464
     },
     {
       "path": "nose/capture_hermetic_test.go",
@@ -6312,7 +6348,7 @@
       "path": "nose/main.go",
       "class": "canonical-source",
       "role": "source",
-      "size": 10548
+      "size": 11307
     },
     {
       "path": "nose/main_test.go",
@@ -6384,7 +6420,7 @@
       "path": "nose/talkers_live.go",
       "class": "canonical-source",
       "role": "source",
-      "size": 6699
+      "size": 7227
     },
     {
       "path": "nose/talkers_live_test.go",
@@ -6438,7 +6474,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 724835
+      "size": 724865
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6660,7 +6696,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 13044
+      "size": 13360
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -28764,7 +28800,7 @@
       "path": "src/capture/npcap_capture.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 67937
+      "size": 68748
     },
     {
       "path": "src/capture/npcap_test_live.zig",
@@ -29430,7 +29466,7 @@
       "path": "src/pipeline/packet_callback.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 10953
+      "size": 9377
     },
     {
       "path": "src/pipeline/rule_loader.zig",
@@ -31194,7 +31230,7 @@
       "path": "tests/release/test_release_board.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 18302
+      "size": 21693
     },
     {
       "path": "tests/release/test_release_candidate_packaging.py",
@@ -31908,7 +31944,7 @@
       "path": "tests/tools/test_sign_release.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 6061
+      "size": 6645
     },
     {
       "path": "tests/tools/test_soak_monitor_guard.py",
@@ -32137,6 +32173,540 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 4754
+    },
+    {
+      "path": "tmp/pytest-batch2/test_a_boot_where_a_service_ne0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-batch2/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1381
+    },
+    {
+      "path": "tmp/pytest-batch2/test_a_boot_where_every_servic0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-batch2/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1378
+    },
+    {
+      "path": "tmp/pytest-batch2/test_a_closed_gate_is_not_mark0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-batch2/test_a_future_expiry_is_accept0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-batch2/test_a_waiver_never_turns_a_ga0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-batch2/test_adopt_missing_adds_exactl0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-batch2/test_adopt_missing_adds_exactl0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-batch2/test_adopt_missing_adds_exactl0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-batch2/test_adopt_missing_is_idempote0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-batch2/test_adopt_missing_is_idempote0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-batch2/test_adopt_missing_is_idempote0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-batch2/test_an_expired_waiver_is_igno0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-batch2/test_an_unwaived_open_gate_blo0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-batch2/test_assemble_never_deletes_an0/release/abc1234/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 27
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/__init__.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 30
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16571
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4424
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2834
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16032
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15904
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 8849
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13339
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15370
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4169
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15311
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 1555
+    },
+    {
+      "path": "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5417
+    },
+    {
+      "path": "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_copytree_keeps_runtime_fi0/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-batch2/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-batch2/test_generate_nsi_annotates_dr0/drivers.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-batch2/test_generate_nsi_carries_exis0/pathguard.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-batch2/test_generate_nsi_embeds_build0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 51
+    },
+    {
+      "path": "tmp/pytest-batch2/test_generate_nsi_embeds_build0/source-stamp.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18514
+    },
+    {
+      "path": "tmp/pytest-batch2/test_generate_nsi_splices_mani0/t.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-batch2/test_generate_nsi_substitutes_0/signed.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-batch2/test_incomplete_waivers_are_ig0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 182
+    },
+    {
+      "path": "tmp/pytest-batch2/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26267
+    },
+    {
+      "path": "tmp/pytest-batch2/test_lf_checkout_verifies_as_c0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-batch2/test_main_exit_code_reflects_t0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26527
+    },
+    {
+      "path": "tmp/pytest-batch2/test_main_exit_code_reflects_t0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_missing_signature_is_an_e0/bare/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 1
+    },
+    {
+      "path": "tmp/pytest-batch2/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-batch2/test_refresh_without_flag_neve0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 256
+    },
+    {
+      "path": "tmp/pytest-batch2/test_refresh_without_flag_neve0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-batch2/test_refresh_without_flag_neve0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-batch2/test_snapshot_is_written_with_0/census-test.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 61
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-batch2/test_tampered_line_fails0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26596
+    },
+    {
+      "path": "tmp/pytest-batch2/test_tampered_line_fails0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-batch2/test_the_verdict_separates_shi0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1313
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 16
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_requires_nose_and_0/candidate/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 0
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_sums_passes_both_d0/lower/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-batch2/test_verify_sums_passes_both_d0/upper/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-batch2/test_waiver_mode_is_never_a_gr0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-board2/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-board2/test_verify_sums_passes_both_d0/SHA256SUMS-lower",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-board2/test_verify_sums_passes_both_d0/SHA256SUMS-upper",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-board3/test_verify_sums_passes_both_d0/SHA256SUMS-lower",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-board3/test_verify_sums_passes_both_d0/SHA256SUMS-upper",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-board4/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-board4/test_verify_sums_passes_both_d0/lower/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-board4/test_verify_sums_passes_both_d0/upper/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-final2/test_alert_feed_reads_local_fi0/alerts.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 294
+    },
+    {
+      "path": "tmp/pytest-final2/test_release_gates_read_board_0/release-status.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 192
+    },
+    {
+      "path": "tmp/pytest-final2/test_select_evidence_log_prefe0/new.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 4
+    },
+    {
+      "path": "tmp/pytest-final2/test_select_evidence_log_prefe0/old.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 4
+    },
+    {
+      "path": "tmp/pytest-final2/test_snapshot_carries_advisory0/fp_feedback.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 70
     },
     {
       "path": "tmp/pytest-full/test_a_config_that_is_not_an_o0/list.json",
@@ -32787,6 +33357,1434 @@
       "size": 73
     },
     {
+      "path": "tmp/pytest-gates/test_a_boot_where_a_service_ne0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-gates/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1381
+    },
+    {
+      "path": "tmp/pytest-gates/test_a_boot_where_every_servic0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-gates/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1378
+    },
+    {
+      "path": "tmp/pytest-gates/test_a_closed_gate_is_not_mark0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-gates/test_a_future_expiry_is_accept0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-gates/test_a_waiver_never_turns_a_ga0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-gates/test_adopt_missing_adds_exactl0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-gates/test_adopt_missing_adds_exactl0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-gates/test_adopt_missing_adds_exactl0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-gates/test_adopt_missing_is_idempote0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-gates/test_adopt_missing_is_idempote0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-gates/test_adopt_missing_is_idempote0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-gates/test_alert_feed_reads_local_fi0/alerts.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 294
+    },
+    {
+      "path": "tmp/pytest-gates/test_an_expired_waiver_is_igno0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-gates/test_an_unwaived_open_gate_blo0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-gates/test_assemble_never_deletes_an0/release/abc1234/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 27
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/__init__.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 30
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16571
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4424
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2834
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16032
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15904
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 8849
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13339
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15370
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4169
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15311
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 1555
+    },
+    {
+      "path": "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5417
+    },
+    {
+      "path": "tmp/pytest-gates/test_copytree_keeps_runtime_fi0/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-gates/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-gates/test_generate_nsi_embeds_build0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 51
+    },
+    {
+      "path": "tmp/pytest-gates/test_incomplete_waivers_are_ig0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 182
+    },
+    {
+      "path": "tmp/pytest-gates/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26267
+    },
+    {
+      "path": "tmp/pytest-gates/test_lf_checkout_verifies_as_c0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-gates/test_main_exit_code_reflects_t0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26527
+    },
+    {
+      "path": "tmp/pytest-gates/test_main_exit_code_reflects_t0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-gates/test_missing_signature_is_an_e0/bare/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 1
+    },
+    {
+      "path": "tmp/pytest-gates/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-gates/test_refresh_without_flag_neve0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 256
+    },
+    {
+      "path": "tmp/pytest-gates/test_refresh_without_flag_neve0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-gates/test_refresh_without_flag_neve0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-gates/test_release_gates_read_board_0/release-status.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 192
+    },
+    {
+      "path": "tmp/pytest-gates/test_select_evidence_log_prefe0/new.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 4
+    },
+    {
+      "path": "tmp/pytest-gates/test_select_evidence_log_prefe0/old.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 4
+    },
+    {
+      "path": "tmp/pytest-gates/test_snapshot_carries_advisory0/fp_feedback.ndjson",
+      "class": "unclassified",
+      "role": "other",
+      "size": 70
+    },
+    {
+      "path": "tmp/pytest-gates/test_tampered_line_fails0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26596
+    },
+    {
+      "path": "tmp/pytest-gates/test_tampered_line_fails0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-gates/test_the_verdict_separates_shi0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1313
+    },
+    {
+      "path": "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 16
+    },
+    {
+      "path": "tmp/pytest-gates/test_verify_requires_nose_and_0/candidate/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 0
+    },
+    {
+      "path": "tmp/pytest-gates/test_waiver_mode_is_never_a_gr0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-idr/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-rel/test_a_boot_where_a_service_ne0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-rel/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1381
+    },
+    {
+      "path": "tmp/pytest-rel/test_a_boot_where_every_servic0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-rel/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1378
+    },
+    {
+      "path": "tmp/pytest-rel/test_a_closed_gate_is_not_mark0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel/test_a_future_expiry_is_accept0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-rel/test_a_waiver_never_turns_a_ga0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel/test_adopt_missing_adds_exactl0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-rel/test_adopt_missing_adds_exactl0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel/test_adopt_missing_adds_exactl0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel/test_adopt_missing_is_idempote0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-rel/test_adopt_missing_is_idempote0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel/test_adopt_missing_is_idempote0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel/test_an_expired_waiver_is_igno0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-rel/test_an_unwaived_open_gate_blo0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel/test_assemble_never_deletes_an0/release/abc1234/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 27
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/__init__.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 30
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16571
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4424
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2834
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16032
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15904
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 8849
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13339
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15370
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4169
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15311
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 1555
+    },
+    {
+      "path": "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5417
+    },
+    {
+      "path": "tmp/pytest-rel/test_copytree_keeps_runtime_fi0/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-rel/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-rel/test_generate_nsi_embeds_build0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 51
+    },
+    {
+      "path": "tmp/pytest-rel/test_incomplete_waivers_are_ig0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 182
+    },
+    {
+      "path": "tmp/pytest-rel/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26267
+    },
+    {
+      "path": "tmp/pytest-rel/test_lf_checkout_verifies_as_c0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rel/test_main_exit_code_reflects_t0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26527
+    },
+    {
+      "path": "tmp/pytest-rel/test_main_exit_code_reflects_t0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rel/test_missing_signature_is_an_e0/bare/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 1
+    },
+    {
+      "path": "tmp/pytest-rel/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-rel/test_refresh_without_flag_neve0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 256
+    },
+    {
+      "path": "tmp/pytest-rel/test_refresh_without_flag_neve0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel/test_refresh_without_flag_neve0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel/test_tampered_line_fails0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26596
+    },
+    {
+      "path": "tmp/pytest-rel/test_tampered_line_fails0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rel/test_the_verdict_separates_shi0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1313
+    },
+    {
+      "path": "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 16
+    },
+    {
+      "path": "tmp/pytest-rel/test_verify_requires_nose_and_0/candidate/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 0
+    },
+    {
+      "path": "tmp/pytest-rel/test_waiver_mode_is_never_a_gr0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel2/test_generate_nsi_embeds_build0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 51
+    },
+    {
+      "path": "tmp/pytest-rel4/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-rel5/test_generate_nsi_embeds_build0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 51
+    },
+    {
+      "path": "tmp/pytest-rel5/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-rel6/test_a_boot_where_a_service_ne0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-rel6/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1381
+    },
+    {
+      "path": "tmp/pytest-rel6/test_a_boot_where_every_servic0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-rel6/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1378
+    },
+    {
+      "path": "tmp/pytest-rel6/test_a_closed_gate_is_not_mark0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel6/test_a_future_expiry_is_accept0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-rel6/test_a_waiver_never_turns_a_ga0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel6/test_adopt_missing_adds_exactl0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-rel6/test_adopt_missing_adds_exactl0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel6/test_adopt_missing_adds_exactl0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel6/test_adopt_missing_is_idempote0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-rel6/test_adopt_missing_is_idempote0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel6/test_adopt_missing_is_idempote0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel6/test_an_expired_waiver_is_igno0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-rel6/test_an_unwaived_open_gate_blo0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel6/test_assemble_never_deletes_an0/release/abc1234/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 27
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/__init__.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 30
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16571
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4424
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2834
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16032
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15904
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 8849
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13339
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15370
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4169
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15311
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 1555
+    },
+    {
+      "path": "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5417
+    },
+    {
+      "path": "tmp/pytest-rel6/test_copytree_keeps_runtime_fi0/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-rel6/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-rel6/test_generate_nsi_annotates_dr0/drivers.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rel6/test_generate_nsi_carries_exis0/pathguard.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rel6/test_generate_nsi_embeds_build0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 51
+    },
+    {
+      "path": "tmp/pytest-rel6/test_generate_nsi_embeds_build0/source-stamp.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18514
+    },
+    {
+      "path": "tmp/pytest-rel6/test_generate_nsi_splices_mani0/t.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rel6/test_generate_nsi_substitutes_0/signed.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rel6/test_incomplete_waivers_are_ig0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 182
+    },
+    {
+      "path": "tmp/pytest-rel6/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26267
+    },
+    {
+      "path": "tmp/pytest-rel6/test_lf_checkout_verifies_as_c0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rel6/test_main_exit_code_reflects_t0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26527
+    },
+    {
+      "path": "tmp/pytest-rel6/test_main_exit_code_reflects_t0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rel6/test_missing_signature_is_an_e0/bare/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 1
+    },
+    {
+      "path": "tmp/pytest-rel6/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-rel6/test_refresh_without_flag_neve0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 256
+    },
+    {
+      "path": "tmp/pytest-rel6/test_refresh_without_flag_neve0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel6/test_refresh_without_flag_neve0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rel6/test_tampered_line_fails0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26596
+    },
+    {
+      "path": "tmp/pytest-rel6/test_tampered_line_fails0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rel6/test_the_verdict_separates_shi0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1313
+    },
+    {
+      "path": "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 16
+    },
+    {
+      "path": "tmp/pytest-rel6/test_verify_requires_nose_and_0/candidate/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 0
+    },
+    {
+      "path": "tmp/pytest-rel6/test_waiver_mode_is_never_a_gr0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-scope/test_snapshot_is_written_with_0/census-test.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 61
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr/test_signing_preserves_the_ref0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr/test_signing_preserves_the_ref0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 73
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 420
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_rejects_a_tampered0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 30
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_rejects_a_tampered0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 73
+    },
+    {
+      "path": "tmp/pytest-sr3/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_signing_preserves_the_ref0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_signing_preserves_the_ref0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr3/test_snapshot_is_written_with_0/census-test.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 61
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/etw_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/fim_native.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13
+    },
+    {
+      "path": "tmp/pytest-sr3/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 73
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 420
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_rejects_a_tampered0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 30
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_rejects_a_tampered0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 441
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 73
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_sums_passes_both_d0/lower/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-sr3/test_verify_sums_passes_both_d0/upper/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
       "path": "tmp/pytest-tmp/test_alert_feed_reads_local_fi0/alerts.ndjson",
       "class": "unclassified",
       "role": "other",
@@ -32976,7 +34974,7 @@
       "path": "tools/final_audit.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 53952
+      "size": 55225
     },
     {
       "path": "tools/final_regression.py",
@@ -33282,7 +35280,7 @@
       "path": "tools/release_candidate.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 15516
+      "size": 16557
     },
     {
       "path": "tools/release_engineering.py",
@@ -33396,7 +35394,7 @@
       "path": "ts_policy/package.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1131
+      "size": 1185
     },
     {
       "path": "ts_policy/src/canonical_policy_bytes_v1.ts",
@@ -33501,11 +35499,17 @@
       "size": 4254
     },
     {
+      "path": "ts_policy/tests/zig_enum_parity.test.ts",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 3390
+    },
+    {
       "path": "ts_policy/tsconfig.json",
       "class": "canonical-build",
       "role": "build-config",
       "size": 624
     }
   ],
-  "source_commit": "bc213cc"
+  "source_commit": "cce04ce"
 }

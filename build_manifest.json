@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "product": "AEGIS NIDS",
   "version": "5.0.0",
-  "source_commit": "bc213cc",
-  "build_date": "2026-12-12T06:48:26.244251+00:00",
+  "source_commit": "cce04ce",
+  "build_date": "2026-12-12T08:46:34.546833+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "bc213cc",
+      "commit": "cce04ce",
       "source": "brain/"
     }
   ],
@@ -878,8 +878,8 @@
     },
     {
       "path": "nose/capture.go",
-      "size": 21493,
-      "sha256": "dcc891ce157d9a53697724b42aec4a3b0791871e2a2279671978c771f6321682",
+      "size": 22464,
+      "sha256": "70ebd8b6816c72a5020f42d7838854feea225533dd6268c0aa31c3223aa3385a",
       "language": "go"
     },
     {
@@ -956,8 +956,8 @@
     },
     {
       "path": "nose/main.go",
-      "size": 10548,
-      "sha256": "0d38ab5e8a8f7c16b809f8b8c87fbf75d21a25716a7053b8130cd018ecf283ec",
+      "size": 11307,
+      "sha256": "04e8e5b1f9552f03208eacbe22f9af43cd73c3bd7176eb8ed26a6f0fe14bd33a",
       "language": "go"
     },
     {
@@ -1022,8 +1022,8 @@
     },
     {
       "path": "nose/talkers_live.go",
-      "size": 6699,
-      "sha256": "8bba21b993339625803a18485e8e5acf20e80b4ba1c191337b24f94c9a1da838",
+      "size": 7227,
+      "sha256": "65b884805f59ada6452b6e8f97970e8881c423a063ddb6f395119a809a9ef4c9",
       "language": "go"
     },
     {
@@ -2012,8 +2012,8 @@
     },
     {
       "path": "src/capture/npcap_capture.zig",
-      "size": 67937,
-      "sha256": "e5b7980eee661d81c423569df46bb8e8cbb499303ab26f46d6aa6eb6357da44b",
+      "size": 68748,
+      "sha256": "71b142c9e8fb84266059ea939efd4b5dfb8abe46b0da7bd749c1159b1b49908c",
       "language": "zig"
     },
     {
@@ -2678,8 +2678,8 @@
     },
     {
       "path": "src/pipeline/packet_callback.zig",
-      "size": 10953,
-      "sha256": "03b4995bf1080eb73bfbbb472fc703bd2862102540239ef07a6d3acb62e53a8d",
+      "size": 9377,
+      "sha256": "5864a4c723244db9827621cf17544e3b4aed68d50a931203b5f60b77fcc1f05d",
       "language": "zig"
     },
     {

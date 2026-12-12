@@ -1,7 +1,7 @@
 {
-  "head_sha": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+  "head_sha": "cce04cee0b435dd46862a4861e9fba7eda6a9ecf",
   "created_at": "2026-09-24",
-  "last_updated_at": "2026-12-11",
+  "last_updated_at": "2026-12-12",
   "generator_version": "3.0",
   "artifact_retention": {
     "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -14455,6 +14455,33 @@
         "ts_policy/tests/zig_enum_parity.test.ts"
       ],
       "result": "PASS"
+    },
+    {
+      "id": "EVI-NETWORK-PARITY-SOAK-NEXT-20261212",
+      "level": "E3",
+      "status": "PASS",
+      "date": "2026-12-12",
+      "title": "Network/driver parity fixes for #50/#51/#73 and release-gate hardening for #52/#53: production packet callback wired to the tested decoder, QinQ double-tag unwrap, minifilter ring teardown race fixed, Go nose sentinel timeout + delivery-only counters, fail-closed SHA256SUMS re-verification",
+      "component": "src/pipeline/packet_callback.zig; src/capture/npcap_capture.zig; drivers/minifilter/aegis_minifilter_comm.c; nose/; ts_policy/tests/zig_enum_parity.test.ts; tools/release_candidate.py; tools/final_audit.py; tests/tools/test_sign_release.py; tests/release/test_release_board.py; .github/workflows/ci.yml",
+      "description": "PATCH-NETWORK-PARITY-SOAK-NEXT-001: production packetCallback now delegates to the fuzz-tested packet_decoder.zig (fail-closed truncation, VLAN/802.1ad unwrap, IPv6 extension walk; EVT-201 BE identity preserved) replacing the weaker inline byte-offset parser; npcap_capture.parsePacket unwraps up to two VLAN tags (802.1Q + 802.1ad QinQ); minifilter ring spinlock moved to file-scope g_RingLock with g_RingActive liveness gate so AegisRingDestroy marks inactive under lock before free and all writers/readers/stats re-validate inside the lock (#50); Go nose treats NextErrorTimeoutExpired as sentinel, counts canonical/delivered/bytesTotal only after successful SendWithPayload, adds malformed + liveTalkersReadErrors counters, bounded shutdown join (#51); ts enum parity test wired (EVT-012 historical=#73); release gate re-verifies SHA256SUMS via verify_sums (fail-closed) and evaluate_signature rejects non-64-hex digests with tamper-pinned tests (#52); CI uploads coverage for tools+brain without thresholds (#53). Verification: zig build test 3432/3432, WDK minifilter BUILD OK, go build/vet/test OK, ts 3/3, pytest 1659 passed (2 env-only daemon-pipe failures pre-existing), release_engineering --verify 716/716. Repo-only during soak window e5-soak-20261211; no host/deploy interaction; next soak window re-qualifies E5.",
+      "build_source": "bc213cce3a7a033585d4d52ead690e4c8847673b",
+      "evidence_artifact": "analysis/current-head/PATCH-NETWORK-PARITY-SOAK-NEXT-001-20261212.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-NETWORK-PARITY-SOAK-NEXT-001-20261212.md",
+        "src/pipeline/packet_callback.zig",
+        "src/capture/npcap_capture.zig",
+        "drivers/minifilter/aegis_minifilter_comm.c",
+        "nose/main.go",
+        "nose/capture.go",
+        "nose/talkers_live.go",
+        "ts_policy/tests/zig_enum_parity.test.ts",
+        "tools/release_candidate.py",
+        "tools/final_audit.py",
+        "tests/tools/test_sign_release.py",
+        "tests/release/test_release_board.py",
+        ".github/workflows/ci.yml"
+      ],
+      "result": "PASS"
     }
   ],
   "known_gaps": [
@@ -21144,7 +21171,7 @@
     "E0_count": 6,
     "E1_count": 67,
     "E2_count": 227,
-    "E3_count": 22,
+    "E3_count": 23,
     "E4_count": 7,
     "E5_count": 134,
     "E6_count": 2,
