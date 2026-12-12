@@ -47,7 +47,7 @@ lab evidence only; it does not describe production behavior.
 | Term | Meaning | Current value |
 |---|---|---|
 | Published release identity | Immutable `v1.1` / signed candidate `466a226` / build source `a53eda8` | SHIPPABLE, 6/6 gates PASS, `open=0` — **HISTORICAL relative to current source** |
-| Current repository build source | `981de9c158821541d0e1b310a4c5fb2da39a3bb3` | **NOT SHIPPABLE** until `soak_24h` closes; current-head board 5/6 PASS (truth, component audit, release_signature owner-delegated ed25519, clean_host_e5, evidence_debt); `soak_24h` OPEN on the armed `e5-soak-20261211` window; E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65) NOT_PROVEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2 |
+| Current repository build source | `52dcbaeaea990d19ddc93772a27f3a54085a8b2b` | **NOT SHIPPABLE** until `soak_24h` closes; current-head board 5/6 PASS (truth, component audit, release_signature owner-delegated ed25519, clean_host_e5, evidence_debt); `soak_24h` OPEN on the armed `e5-soak-20261211` window; E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65) NOT_PROVEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2 |
 | Active deployed soak candidate | `bc213cce3a7a033585d4d52ead690e4c8847673b` | window `e5-soak-20261211` VOIDED 2026-12-12 — host reboot 06:29:43 restarted the daemon mid-window; guard latched FAIL honestly (`runtime_sha256` 53A04449… per `soak-start.json` qualified nothing); next owner action: fresh deploy from `cce04ce` + new window |
 | Product scope | Detection-only / Observe-only | unchanged by either board |
 

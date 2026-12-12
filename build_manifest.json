@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "52dcbae",
-  "build_date": "2026-12-12T13:23:13.597098+00:00",
+  "build_date": "2026-12-12T13:45:41.836198+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -1064,8 +1064,8 @@
     },
     {
       "path": "runtime_manifest.json",
-      "size": 25730,
-      "sha256": "9e87137e3b2cac381b1b0ec43025bdc60d37f2679c4891e02fa0d483c400eb15",
+      "size": 25723,
+      "sha256": "93f90c465c0e30724bdd712b2a8eb72b905871f994f357f390dd01945851bb16",
       "language": "json"
     },
     {
@@ -3938,8 +3938,8 @@
     },
     {
       "path": "tools/create_manifest.py",
-      "size": 25011,
-      "sha256": "e7faad5e9a7e6f27a6e5ef0016d0cf8aada1a8e5ae40b62d8a10d91272b3cb65",
+      "size": 25571,
+      "sha256": "ca98cc4cd12f2744dc26b01d73e70234d372114aecc2204deac515b8a296ed43",
       "language": "python/cython"
     },
     {

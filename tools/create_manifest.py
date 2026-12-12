@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +18,17 @@ def main() -> int:
     """
     source_full = git_source()
     source_short = source_full[:7]
-    generated_at = datetime.now(timezone.utc).isoformat()
+    # GENERATOR-DETERMINISM: a wall-clock timestamp here rewrote
+    # runtime_manifest.json on every regen, silently invalidating the
+    # build_manifest drift digest whenever a generator ran after
+    # release_engineering --manifest. Stamp the source commit's own commit
+    # time instead: stable per source commit, still a real UTC timestamp.
+    try:
+        generated_at = subprocess.check_output(
+            ['git', 'show', '-s', '--format=%cI', source_full],
+            cwd=str(repo), text=True).strip()
+    except Exception:
+        generated_at = datetime.now(timezone.utc).isoformat()
 
     main_text = (repo / 'src/main.zig').read_text(encoding='utf-8', errors='ignore')
     imports = sorted(set(re.findall(r'@import\(["\']([^"\']+)["\']\)', main_text)))

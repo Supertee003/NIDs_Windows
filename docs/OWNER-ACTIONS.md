@@ -1,6 +1,6 @@
 # Owner action card — current work and protected host state
 
-**Current repository build source:** `981de9c158821541d0e1b310a4c5fb2da39a3bb3` (verify with `python tools/truth.py verify`).
+**Current repository build source:** `52dcbaeaea990d19ddc93772a27f3a54085a8b2b` (verify with `python tools/truth.py verify`).
 **Current records tip:** read `git rev-parse HEAD` (records tip `1388f88` or later).
 **Product authority:** detection-only / observe-only; no production component authorizes host effects.
 **Release:** **NOT SHIPPABLE** — board **5/6 PASS**. `release_signature` **PASS** (owner-delegated ed25519 over `release/aegis-nids-windows-6.0.0-20261211_180251/SHA256SUMS`, commit-bound to `bc213cc`); `clean_host_e5` **PASS** (Phase 6 E5 window 2026-12-11: E5-01..E5-17, see [`PATCH-PHASE-6-E5-WINDOWS-20261211.md`](../analysis/current-head/PATCH-PHASE-6-E5-WINDOWS-20261211.md)); `soak_24h` **OPEN — no armed window**: `e5-soak-20261211` was VOIDED 2026-12-12 (host reboot 06:29:43 restarted the daemon mid-window; guard latched FAIL honestly). NEXT OWNER ACTION: build + deploy a fresh bundle from `cce04ce`, then arm a new soak window with Windows maintenance/reboots suspended. NOT_PROVEN rows: E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65).

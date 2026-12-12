@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-12T13:01:51.477117+00:00",
+  "generated_at": "2026-12-12T13:42:27.331189+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 6253,
@@ -210,7 +210,7 @@
       "path": "admin-evidence/e5-soak-20261212/e5-redeploy-20261212.ps1",
       "class": "canonical-source",
       "role": "source",
-      "size": 7238
+      "size": 7375
     },
     {
       "path": "aegis_dashboard/Cargo.lock",
@@ -1746,7 +1746,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10044
+      "size": 9747
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -6198,7 +6198,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 962901
+      "size": 1022302
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6492,7 +6492,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 774271
+      "size": 822663
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -27666,7 +27666,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26327
+      "size": 26320
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -36972,7 +36972,7 @@
       "path": "tools/create_manifest.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 25011
+      "size": 25571
     },
     {
       "path": "tools/deploy_windows.py",

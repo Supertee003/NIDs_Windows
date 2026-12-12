@@ -1,6 +1,6 @@
 # Start here — AEGIS NIDS Windows
 
-**Current repository build source:** `981de9c158821541d0e1b310a4c5fb2da39a3bb3` (ADR-0008; verify live with `python tools/truth.py verify`).
+**Current repository build source:** `52dcbaeaea990d19ddc93772a27f3a54085a8b2b` (ADR-0008; verify live with `python tools/truth.py verify`).
 **Records tip:** read `git rev-parse HEAD`; records-only commits can move without changing the build source.
 **Release:** **NOT SHIPPABLE**. `release_signature`, current-source Windows E5 qualification, and `soak_24h` remain open.
 **Authority:** detection-only / observe-only; no component authorizes a production host effect.
