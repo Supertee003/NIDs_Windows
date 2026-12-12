@@ -88,10 +88,24 @@ service that is going away. No enforcement/authority surface is touched.
 ## Windows result
 
 - Reproduction on the DEPLOYED bc213cc binary: FAIL to stop in 90.2 s (above).
-- The FIX is in source `cce04ce` and is not in the deployed binary; its
-  postcondition proof (STOPPING→STOPPED inside budget, pipe released,
-  repeated stop at the SCM level) belongs to the NEXT soak window after the
-  owner deploys the new bundle. Recorded as the E5 remainder of #72.
+- **Postconditions proven on the FIXED binary (source 44d8c01, deployed
+  bundle 2026-12-13 00:46, deploy evidence
+  admin-evidence/e5-soak-20261212/deploy-bundle-20261213-004559/deploy.json,
+  proof stop-proof-20261212.json):**
+  - Round 1: `sc stop AegisNids` STOPPED in **3.1 s** (round-1 deploy binary)
+  - Round 2: STOPPED in **4.6 s**; pipe probe after stop: win32 error 2 —
+    **RELEASED** (no instance); service restarted to RUNNING both rounds
+  - Round 2 deploy (00:46) ran the FIXED supervised-wait binary
+    (aegis_nids.exe 04FF9F6C…) — daemon served, survived stop/start cycles,
+    and stayed RUNNING after the proof (first monitor pass IN_PROGRESS,
+    0 problems at 00:55).
+  - First deploy attempt (22:59) exposed a wrapper bug — the supervised
+    wait abandoned a HEALTHY server after the budget and shut the daemon
+    down at start; fixed (budget applies only once stop is requested) and
+    pinned by the healthy-server regression test.
+
+The reported failure record stands as a faithful observation of the old
+binary; the fix is proven at the SCM level on the deployed current source.
 
 ## Rollback
 

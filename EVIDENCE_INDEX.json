@@ -14520,6 +14520,25 @@
         "tools/probe_pipe_owner.py"
       ],
       "result": "PASS"
+    },
+    {
+      "id": "EVI-REDEPLOY-SOAK-ARM-20261213",
+      "level": "E5",
+      "status": "PASS",
+      "date": "2026-12-13",
+      "title": "Fresh deploy from source 44d8c01 (all #50/#51/#72 fixes) + #72 bounded-stop proven at SCM level (3.1/4.6/4.6 s, pipe released) + window e5-soak-20261212 ARMED (first pass IN_PROGRESS, 0 problems)",
+      "component": "admin-evidence/e5-soak-20261212/; scripts/deploy_runtime_bundle.ps1; drivers/minifilter (ring fix signed Valid); analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+      "description": "Two elevated redeploy rounds on 2026-12-12/13. Round 1 (22:59) deployed 52dcbaee: driver swap + bundle OK + #72 stop-proof 3.1 s/4.6 s with pipe RELEASED — but exposed a supervised-wait bug (abandoned a healthy server after the budget; daemon exited at start); fixed in source and pinned by a regression test. Round 2 (00:46) deployed 44d8c015 (exe 04FF9F6C67611086DAF068EBC96CAA61E03C243193999D0A6F0A2A18AA0DCD6B): deploy report service RUNNING degraded=False, zero loss/shed; #72 proof 4.6 s/4.6 s, pipe win32 error 2 (RELEASED) both rounds, restarted both rounds, daemon survived and kept serving. Fresh baseline captured (generation 1797097580891, counters zero) and window e5-soak-20261212 ARMED via AegisSoakMonitor_20261212 (every 20 min, self-closes at >= 24 h); first monitor pass IN_PROGRESS with 0 problems. Windows Update paused 7 days (owner-visible, reversible in Settings) after the 06:29 reboot voided the previous window. The old failure record (86b4d2a) stands as a faithful observation of the old binary.",
+      "build_source": "44d8c0156f302e0b0bc13f3b279df56510c3c1a7",
+      "evidence_artifact": "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+        "admin-evidence/e5-soak-20261212/deploy-bundle-20261213-004559/deploy.json",
+        "admin-evidence/e5-soak-20261212/stop-proof-20261212.json",
+        "admin-evidence/e5-soak-20261212/soak.baseline.json",
+        "admin-evidence/e5-soak-20261212/arm-soak-20261213.ps1"
+      ],
+      "result": "PASS"
     }
   ],
   "known_gaps": [
@@ -21211,11 +21230,11 @@
     "E2_count": 227,
     "E3_count": 24,
     "E4_count": 7,
-    "E5_count": 135,
+    "E5_count": 136,
     "E6_count": 2,
     "E7_count": 5,
-    "E5_with_artifact_count": 85,
-    "E5_with_resolvable_artifact_count": 51,
+    "E5_with_artifact_count": 86,
+    "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 34,
     "unresolvable_artifact_pointer_count": 54,
     "known_gaps_count": 288
