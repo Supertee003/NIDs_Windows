@@ -1,18 +1,18 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-12T13:42:27.347077+00:00",
+  "generated_at": "2026-12-12T17:28:26.316317+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 6253,
+  "total_files": 6313,
   "by_role": {
-    "documentation": 838,
-    "build-config": 874,
-    "other": 212,
-    "source": 3234,
+    "documentation": 840,
+    "build-config": 899,
+    "other": 220,
+    "source": 3255,
     "lockfile": 6,
     "rust-build": 4,
     "architecture-decision": 13,
-    "test-artifact": 614,
-    "config-data": 116,
+    "test-artifact": 616,
+    "config-data": 118,
     "step-document": 2,
     "go-source": 8,
     "makefile": 1,
@@ -24581,6 +24581,242 @@
       "class": "canonical-build",
       "role": "build-config"
     },
+    "tmp/pytest-rr3/test_a_boot_where_a_service_ne0/harness.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_a_boot_where_every_servic0/harness.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_a_closed_gate_is_not_mark0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_a_future_expiry_is_accept0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_a_waiver_never_turns_a_ga0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/build_manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/src/new.zig": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/src/old.zig": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_adopt_missing_is_idempote0/build_manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_adopt_missing_is_idempote0/src/new.zig": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_adopt_missing_is_idempote0/src/old.zig": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_an_expired_waiver_is_igno0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_an_unwaived_open_gate_blo0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "tmp/pytest-rr3/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_generate_nsi_annotates_dr0/drivers.nsi": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_generate_nsi_carries_exis0/pathguard.nsi": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_generate_nsi_embeds_build0/build_manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_generate_nsi_embeds_build0/source-stamp.nsi": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_generate_nsi_splices_mani0/t.nsi": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_generate_nsi_substitutes_0/signed.nsi": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_incomplete_waivers_are_ig0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_main_exit_code_reflects_t0/tree/signatures.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_refresh_restamps_componen0/build_manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_refresh_without_flag_neve0/build_manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_refresh_without_flag_neve0/src/new.zig": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_refresh_without_flag_neve0/src/old.zig": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "tmp/pytest-rr3/test_tampered_line_fails0/tree/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_tampered_line_fails0/tree/signatures.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_the_verdict_separates_shi0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
+      "class": "canonical-config",
+      "role": "config-data"
+    },
+    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
+      "class": "canonical-config",
+      "role": "config-data"
+    },
+    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "tmp/pytest-rr3/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "tmp/pytest-rr3/test_waiver_mode_is_never_a_gr0/waivers.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
     "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
       "class": "canonical-source",
       "role": "source"
@@ -25181,6 +25417,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "tools/probe_pipe_owner.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tools/rebuild_truth.py": {
       "class": "canonical-source",
       "role": "source"
@@ -25346,5 +25586,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "52dcbae"
+  "source_commit": "44d8c01"
 }

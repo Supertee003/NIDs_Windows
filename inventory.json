@@ -1,16 +1,16 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-12T13:42:27.331189+00:00",
+  "generated_at": "2026-12-12T17:28:26.300532+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 6253,
+  "total_files": 6313,
   "by_class": {
-    "canonical-docs": 853,
-    "canonical-build": 885,
-    "unclassified": 212,
-    "canonical-source": 3539,
-    "canonical-test": 614,
-    "canonical-config": 116,
+    "canonical-docs": 855,
+    "canonical-build": 910,
+    "unclassified": 220,
+    "canonical-source": 3560,
+    "canonical-test": 616,
+    "canonical-config": 118,
     "legacy": 34
   },
   "files": [
@@ -210,7 +210,7 @@
       "path": "admin-evidence/e5-soak-20261212/e5-redeploy-20261212.ps1",
       "class": "canonical-source",
       "role": "source",
-      "size": 7375
+      "size": 7445
     },
     {
       "path": "aegis_dashboard/Cargo.lock",
@@ -1470,7 +1470,7 @@
       "path": "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5820
+      "size": 5924
     },
     {
       "path": "analysis/current-head/PATCH-DASHBOARD-AUTHORITY-001-20261208.md",
@@ -1746,7 +1746,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9747
+      "size": 10046
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -3840,7 +3840,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 148855
+      "size": 149055
     },
     {
       "path": "build_truth.json",
@@ -6090,7 +6090,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1930790
+      "size": 1930924
     },
     {
       "path": "FLOW_MAP.json",
@@ -6198,7 +6198,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1022302
+      "size": 1032941
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6492,7 +6492,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 822663
+      "size": 831308
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -29508,7 +29508,7 @@
       "path": "src/platform/win32_pipe.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 27839
+      "size": 30348
     },
     {
       "path": "src/platform/win32_service.zig",
@@ -36387,6 +36387,360 @@
       "size": 187
     },
     {
+      "path": "tmp/pytest-rr3/test_a_boot_where_a_service_ne0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-rr3/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1381
+    },
+    {
+      "path": "tmp/pytest-rr3/test_a_boot_where_every_servic0/harness.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 365
+    },
+    {
+      "path": "tmp/pytest-rr3/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1378
+    },
+    {
+      "path": "tmp/pytest-rr3/test_a_closed_gate_is_not_mark0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rr3/test_a_future_expiry_is_accept0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-rr3/test_a_waiver_never_turns_a_ga0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rr3/test_adopt_missing_is_idempote0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 430
+    },
+    {
+      "path": "tmp/pytest-rr3/test_adopt_missing_is_idempote0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rr3/test_adopt_missing_is_idempote0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rr3/test_an_expired_waiver_is_igno0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 224
+    },
+    {
+      "path": "tmp/pytest-rr3/test_an_unwaived_open_gate_blo0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rr3/test_assemble_never_deletes_an0/release/abc1234/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 27
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/__init__.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 30
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16571
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4424
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2834
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 16032
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15904
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 8849
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 13339
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15370
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4169
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 15311
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 1555
+    },
+    {
+      "path": "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5417
+    },
+    {
+      "path": "tmp/pytest-rr3/test_copytree_keeps_runtime_fi0/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-rr3/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 11
+    },
+    {
+      "path": "tmp/pytest-rr3/test_generate_nsi_annotates_dr0/drivers.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rr3/test_generate_nsi_carries_exis0/pathguard.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rr3/test_generate_nsi_embeds_build0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 51
+    },
+    {
+      "path": "tmp/pytest-rr3/test_generate_nsi_embeds_build0/source-stamp.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18514
+    },
+    {
+      "path": "tmp/pytest-rr3/test_generate_nsi_splices_mani0/t.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rr3/test_generate_nsi_substitutes_0/signed.nsi",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 18862
+    },
+    {
+      "path": "tmp/pytest-rr3/test_incomplete_waivers_are_ig0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 182
+    },
+    {
+      "path": "tmp/pytest-rr3/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26267
+    },
+    {
+      "path": "tmp/pytest-rr3/test_lf_checkout_verifies_as_c0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rr3/test_main_exit_code_reflects_t0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26527
+    },
+    {
+      "path": "tmp/pytest-rr3/test_main_exit_code_reflects_t0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rr3/test_missing_signature_is_an_e0/bare/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 1
+    },
+    {
+      "path": "tmp/pytest-rr3/test_refresh_restamps_componen0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 141
+    },
+    {
+      "path": "tmp/pytest-rr3/test_refresh_without_flag_neve0/build_manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 256
+    },
+    {
+      "path": "tmp/pytest-rr3/test_refresh_without_flag_neve0/src/new.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rr3/test_refresh_without_flag_neve0/src/old.zig",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 18
+    },
+    {
+      "path": "tmp/pytest-rr3/test_tampered_line_fails0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 26596
+    },
+    {
+      "path": "tmp/pytest-rr3/test_tampered_line_fails0/tree/signatures.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 552
+    },
+    {
+      "path": "tmp/pytest-rr3/test_the_verdict_separates_shi0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json",
+      "class": "canonical-config",
+      "role": "config-data",
+      "size": 2
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1313
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 16
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_requires_nose_and_0/candidate/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 0
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_sums_passes_both_d0/lower/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-rr3/test_verify_sums_passes_both_d0/upper/SHA256SUMS",
+      "class": "unclassified",
+      "role": "other",
+      "size": 86
+    },
+    {
+      "path": "tmp/pytest-rr3/test_waiver_mode_is_never_a_gr0/waivers.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 187
+    },
+    {
       "path": "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c",
       "class": "canonical-source",
       "role": "source",
@@ -37284,7 +37638,13 @@
       "path": "tools/probe_control_pipe.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 1332
+      "size": 2912
+    },
+    {
+      "path": "tools/probe_pipe_owner.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 2912
     },
     {
       "path": "tools/rebuild_truth.py",
@@ -37533,5 +37893,5 @@
       "size": 624
     }
   ],
-  "source_commit": "52dcbae"
+  "source_commit": "44d8c01"
 }

@@ -14,7 +14,7 @@
 [CmdletBinding()]
 param(
     [string]$Stage = 'D:\aegis-tmp\stage-final-20261212-20261212-192914',
-    [string]$SourceCommit = '52dcbaeaea990d19ddc93772a27f3a54085a8b2b',
+    [string]$SourceCommit = '44d8c0156f302e0b0bc13f3b279df56510c3c1a7',
     [string]$EvidenceRoot = 'D:\NIDs_Windows\admin-evidence\e5-soak-20261212'
 )
 $ErrorActionPreference = 'Stop'
@@ -45,7 +45,7 @@ if (-not (WaitSvc 'AegisMinifilter' 'STOPPED' 60)) { throw 'AegisMinifilter did 
 $drvDst = Join-Path $env:WINDIR 'System32\drivers\aegis_minifilter.sys'
 $drvBackup = Join-Path $EvidenceRoot 'backup-drivers'
 New-Item -ItemType Directory -Force -Path $drvBackup | Out-Null
-Copy-Item $drvDst (Join-Path $drvBackup 'aegis_minifilter.sys') -Force
+if (-not (Test-Path (Join-Path $drvBackup 'aegis_minifilter.sys'))) { Copy-Item $drvDst (Join-Path $drvBackup 'aegis_minifilter.sys') -Force }
 Copy-Item (Join-Path $Stage 'aegis_minifilter.sys') $drvDst -Force
 $sig = (Get-AuthenticodeSignature $drvDst).Status
 Step ("minifilter driver swapped signature={0}" -f $sig)
