@@ -15,7 +15,20 @@ PFLT_PORT g_ClientPort = NULL;
 
 /* ================================================================
    Ring Buffer Implementation (C5)
+
+   DEEP-AUDIT-20261127 #50: the ring's spin lock used to live INSIDE the
+   ring allocation, so a callback that had passed the NULL check could
+   dereference a freed ring while unload destroyed it (UAF / race class).
+   The lock and the active flag now live at file scope: their lifetime is
+   independent of the pool allocation, and every ring touch — write,
+   read, stats, destroy — happens under g_RingLock with g_RingActive as
+   the accept/tear-down gate. Destroy marks the ring inactive under the
+   lock, so once it holds the lock no in-flight writer can still be
+   touching the ring memory.
    ================================================================ */
+static KSPIN_LOCK g_RingLock;
+static BOOLEAN g_RingLockReady = FALSE;   /* set once, DriverEntry context */
+static BOOLEAN g_RingActive = FALSE;
 
 /* Write bytes to ring with wrap-around */
 static VOID RingWriteBytes(PAEGIS_RING_BUFFER r, PUCHAR data, ULONG size)
@@ -41,6 +54,11 @@ static VOID RingReadBytes(PAEGIS_RING_BUFFER r, PUCHAR data, ULONG size)
 
 NTSTATUS AegisRingInitialize(ULONG size)
 {
+    if (!g_RingLockReady) {
+        /* DriverEntry context: single-threaded, no concurrent access yet. */
+        KeInitializeSpinLock(&g_RingLock);
+        g_RingLockReady = TRUE;
+    }
     g_EventRing = (PAEGIS_RING_BUFFER)ExAllocatePool2(
         POOL_FLAG_NON_PAGED, sizeof(AEGIS_RING_BUFFER), 'giEA');
     if (!g_EventRing)
@@ -57,17 +75,35 @@ NTSTATUS AegisRingInitialize(ULONG size)
 
     g_EventRing->Size = size;
     KeInitializeSpinLock(&g_EventRing->Lock);
+    g_RingActive = TRUE;
     DbgPrint("[AEGIS MF] Ring buffer %u bytes\n", size);
     return STATUS_SUCCESS;
 }
 
 VOID AegisRingDestroy(void)
 {
-    if (g_EventRing) {
-        if (g_EventRing->Data)
-            ExFreePoolWithTag(g_EventRing->Data, 'gdEA');
-        ExFreePoolWithTag(g_EventRing, 'giEA');
-        g_EventRing = NULL;
+    PAEGIS_RING_BUFFER ring;
+    PUCHAR data;
+    KIRQL oldIrql;
+
+    if (!g_RingLockReady)
+        return;   /* never initialized: nothing to free */
+
+    /* Take the ring out of service under the ring lock. Every writer,
+     * reader and stats caller checks g_RingActive inside that same lock,
+     * so once this critical section completes no in-flight callback can
+     * still be touching the ring memory, and none can start a new one. */
+    KeAcquireSpinLock(&g_RingLock, &oldIrql);
+    g_RingActive = FALSE;
+    ring = g_EventRing;
+    data = ring ? ring->Data : NULL;
+    g_EventRing = NULL;
+    KeReleaseSpinLock(&g_RingLock, oldIrql);
+
+    if (ring) {
+        if (data)
+            ExFreePoolWithTag(data, 'gdEA');
+        ExFreePoolWithTag(ring, 'giEA');
     }
 }
 
@@ -79,7 +115,7 @@ NTSTATUS AegisRingWriteEvent(ULONG type, ULONG pid, ULONG parentPid,
     ULONG evtSize = sizeof(AEGIS_EVENT_RECORD);
     ULONG used, freeSpace;
 
-    if (!g_EventRing)
+    if (!g_RingLockReady)
         return STATUS_NOT_FOUND;
 
     RtlZeroMemory(&evt, sizeof(evt));
@@ -97,21 +133,28 @@ NTSTATUS AegisRingWriteEvent(ULONG type, ULONG pid, ULONG parentPid,
         evt.NameLen = (USHORT)len;
     }
 
-    KeAcquireSpinLock(&g_EventRing->Lock, &oldIrql);
+    KeAcquireSpinLock(&g_RingLock, &oldIrql);
+
+    /* In-lock liveness check: a concurrent unload may have taken the ring
+     * out of service after this callback started (#50). */
+    if (!g_RingActive || !g_EventRing) {
+        KeReleaseSpinLock(&g_RingLock, oldIrql);
+        return STATUS_NOT_FOUND;
+    }
 
     used = AEGIS_RING_USED(g_EventRing);
     freeSpace = g_EventRing->Size - used - 1;
 
     if (freeSpace < evtSize) {
         g_EventRing->DroppedEvents++;
-        KeReleaseSpinLock(&g_EventRing->Lock, oldIrql);
+        KeReleaseSpinLock(&g_RingLock, oldIrql);
         return STATUS_INSUFFICIENT_RESOURCES;
     }
 
     RingWriteBytes(g_EventRing, (PUCHAR)&evt, evtSize);
     g_EventRing->TotalEvents++;
 
-    KeReleaseSpinLock(&g_EventRing->Lock, oldIrql);
+    KeReleaseSpinLock(&g_RingLock, oldIrql);
     return STATUS_SUCCESS;
 }
 
@@ -121,10 +164,15 @@ ULONG AegisRingReadEvents(PUCHAR outBuf, ULONG outSize)
     ULONG copied = 0;
     ULONG evtSize = sizeof(AEGIS_EVENT_RECORD);
 
-    if (!g_EventRing || !outBuf || outSize == 0)
+    if (!outBuf || outSize == 0)
         return 0;
 
-    KeAcquireSpinLock(&g_EventRing->Lock, &oldIrql);
+    KeAcquireSpinLock(&g_RingLock, &oldIrql);
+
+    if (!g_RingActive || !g_EventRing) {
+        KeReleaseSpinLock(&g_RingLock, oldIrql);
+        return 0;
+    }
 
     while (AEGIS_RING_USED(g_EventRing) >= evtSize &&
            (outSize - copied) >= evtSize) {
@@ -132,7 +180,7 @@ ULONG AegisRingReadEvents(PUCHAR outBuf, ULONG outSize)
         copied += evtSize;
     }
 
-    KeReleaseSpinLock(&g_EventRing->Lock, oldIrql);
+    KeReleaseSpinLock(&g_RingLock, oldIrql);
     return copied;
 }
 
@@ -140,14 +188,18 @@ VOID AegisRingGetStats(PULONG totalEvents, PULONG droppedEvents,
     PULONG usedBytes, PULONG capacity)
 {
     KIRQL oldIrql;
-    if (!g_EventRing) return;
+    if (!g_RingLockReady) return;
 
-    KeAcquireSpinLock(&g_EventRing->Lock, &oldIrql);
+    KeAcquireSpinLock(&g_RingLock, &oldIrql);
+    if (!g_RingActive || !g_EventRing) {
+        KeReleaseSpinLock(&g_RingLock, oldIrql);
+        return;
+    }
     if (totalEvents)   *totalEvents   = g_EventRing->TotalEvents;
     if (droppedEvents) *droppedEvents = g_EventRing->DroppedEvents;
     if (usedBytes)     *usedBytes     = AEGIS_RING_USED(g_EventRing);
     if (capacity)      *capacity      = g_EventRing->Size;
-    KeReleaseSpinLock(&g_EventRing->Lock, oldIrql);
+    KeReleaseSpinLock(&g_RingLock, oldIrql);
 }
 
 /* ================================================================

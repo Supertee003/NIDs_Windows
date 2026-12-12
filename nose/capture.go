@@ -33,10 +33,12 @@ import (
 
 // captureState tracks live counters (atomic so the TUI can read them).
 type captureState struct {
-	packets      uint64 // frames seen on the wire
-	canonical    uint64 // canonical events encoded
+	packets      uint64 // frames seen on the wire (read counter)
+	delivered    uint64 // frames the sink accepted (counted only after success)
+	canonical    uint64 // canonical events encoded AND delivered
 	droppedPipe  uint64 // frames the sink could not deliver
-	bytesTotal   uint64
+	malformed    uint64 // frames gopacket flagged with an error layer
+	bytesTotal   uint64 // delivered frame bytes
 	ifaceName    string
 	startedUnixN int64
 }
@@ -236,7 +238,10 @@ func runCapture(iface string, pipe string, stop <-chan struct{}) error {
 		if readErr != nil {
 			// Read timeout is expected because captureDefaultTimeout is finite;
 			// it lets us observe stop without spinning or blocking forever.
-			if strings.Contains(strings.ToLower(readErr.Error()), "timeout") {
+			// DEEP-AUDIT-20261127 #51: compare against the pcap sentinel, not a
+			// substring of the message — an unrelated error that happens to
+			// contain the word "timeout" must not spin forever.
+			if readErr == pcap.NextErrorTimeoutExpired {
 				continue
 			}
 			fmt.Fprintf(os.Stderr, "[NOSE CAPTURE] ReadPacketData failed: %v\n", readErr)
@@ -244,6 +249,12 @@ func runCapture(iface string, pipe string, stop <-chan struct{}) error {
 		}
 		packet := gopacket.NewPacket(data, handle.LinkType(), gopacket.NoCopy)
 		atomic.AddUint64(&stateAtomic.packets, 1)
+		// DEEP-AUDIT-20261127 #51: count malformed frames. The pinned fail-closed
+		// behavior (garbage still produces the default event) is unchanged; the
+		// counter makes its share visible.
+		if packet.ErrorLayer() != nil {
+			atomic.AddUint64(&stateAtomic.malformed, 1)
+		}
 		if count == 0 {
 			fmt.Fprintf(os.Stderr, "[NOSE CAPTURE] first packet captured: len=%d\n", captureInfo.CaptureLength)
 		}
@@ -251,9 +262,14 @@ func runCapture(iface string, pipe string, stop <-chan struct{}) error {
 		// Attach the bounded captured frame bytes + provenance. No verdict,
 		// no rule_id, no event_type reinterpretation: Zig decides.
 		payload, env := captureAttachment(data, captureInfo, nextCaptureSequence(), prov)
-		atomic.AddUint64(&stateAtomic.canonical, 1)
-		atomic.AddUint64(&stateAtomic.bytesTotal, uint64(captureInfo.CaptureLength))
-		_ = w.SendWithPayload(ev, env, payload)
+		// DEEP-AUDIT-20261127 #51: counter conservation — delivery counters move
+		// only after the sink accepted the frame. read = delivered + dropped
+		// (+ frames still in flight), never counted before the send result.
+		if w.SendWithPayload(ev, env, payload) {
+			atomic.AddUint64(&stateAtomic.canonical, 1)
+			atomic.AddUint64(&stateAtomic.delivered, 1)
+			atomic.AddUint64(&stateAtomic.bytesTotal, uint64(captureInfo.CaptureLength))
+		}
 		atomic.StoreUint64(&stateAtomic.droppedPipe, droppedVia(w))
 		// ORPHAN-SENSOR-125: end this sensor when no consumer can be reached
 		// for long enough that the runtime it served must be gone. Without
@@ -499,7 +515,8 @@ func captureProbeRun(iface string, duration time.Duration) error {
 	for time.Now().Before(deadline) {
 		data, _, readErr := handle.ReadPacketData()
 		if readErr != nil {
-			if strings.Contains(strings.ToLower(readErr.Error()), "timeout") {
+			// DEEP-AUDIT-20261127 #51: sentinel comparison, not substring.
+			if readErr == pcap.NextErrorTimeoutExpired {
 				timeouts++
 				continue
 			}

@@ -13,17 +13,26 @@ const queue = @import("event_queue.zig");
 
 pub const pushEvent = queue.pushEvent;
 
+// DEEP-AUDIT-20261127 #51: production now uses the same tested decoder as
+// the fuzz/unit suites (src/capture/packet_decoder.zig) — VLAN/802.1ad
+// unwrap, IPv6 extension walk, ARP, and fail-closed truncation. The inline
+// byte-offset parser this file used to carry (ethertype at byte 12 only,
+// no VLAN, no extension walk) duplicated a weaker parser on the hot path.
+const decoder = @import("../capture/packet_decoder.zig");
+
 /// Npcap packet callback — converts raw Ethernet/IP packets into IpcEvent
 /// and pushes them into the pipeline queue with full payload bytes.
 pub fn packetCallback(ctx: *anyopaque, hdr: *const npcap.pcap_pkthdr, data: []const u8) void {
     _ = ctx;
-    if (data.len < 14) return; // Too short for Ethernet header
 
-    // Parse Ethernet header (14 bytes)
-    const eth_proto: u16 = @as(u16, data[12]) << 8 | data[13];
-    const is_ipv4 = eth_proto == 0x0800;
-    const is_ipv6 = eth_proto == 0x86DD;
-    if (!is_ipv4 and !is_ipv6) return; // Only IP packets
+    // Fail-closed parse: a truncated or malformed frame never reaches the
+    // queue with half-filled fields. The decoder returns const pointers
+    // into the original buffer (zero-copy, no allocation in the hot path).
+    const dp = decoder.decode(data);
+    const is_ipv4 = dp.ether_type == .ipv4;
+    const is_ipv6 = dp.ether_type == .ipv6;
+    if (dp.decode_error != null) return; // fail-closed: refuse partial frames
+    if (!is_ipv4 and !is_ipv6) return; // Only IP events (ARP/MPLS stay wire-only)
 
     var ev = event.IpcEvent.init(.packet_captured);
     ev.source = .capture_npcap;
@@ -38,51 +47,21 @@ pub fn packetCallback(ctx: *anyopaque, hdr: *const npcap.pcap_pkthdr, data: []co
     else
         @as(u64, @intCast(@max(@as(i128, 0), std.time.nanoTimestamp())));
 
+    // EVT-201: network-integer (big-endian) convention, identical to Go
+    // nose (binary.BigEndian.Uint32). The decoder hands back the raw
+    // on-wire address bytes; read them BE. For IPv6 the first 4 bytes of
+    // the 128-bit address go into u32 — same convention as before.
+    ev.protocol = @intFromEnum(dp.ip_proto);
+    ev.src_ip = std.mem.readInt(u32, dp.src_ip[0..4], .big);
+    ev.dst_ip = std.mem.readInt(u32, dp.dst_ip[0..4], .big);
+    ev.src_port = dp.src_port;
+    ev.dst_port = dp.dst_port;
+
     var tcp_flags: u8 = 0;
-    if (is_ipv4 and data.len >= 34) {
-        // Parse IPv4 header (starts at offset 14)
-        const ip_offset: usize = 14;
-        const ihl: u8 = (data[ip_offset] & 0x0F) * 4;
-        ev.protocol = data[ip_offset + 9];
-        const src_bytes: [4]u8 = data[ip_offset + 12 .. ip_offset + 16][0..4].*;
-        const dst_bytes: [4]u8 = data[ip_offset + 16 .. ip_offset + 20][0..4].*;
-        // EVT-201: network-integer (big-endian) convention, identical to Go
-        // nose (binary.BigEndian.Uint32). The old @bitCast stored LE memory
-        // layout, which the shared projector rendered byte-reversed
-        // (192.168.126.10 displayed as 10.126.168.192) and which split
-        // flows/joins against Go-sourced events for the same host
-        // (JOIN-TRACE-119). Ingress canonicalization: every producer emits
-        // BE, so identity is single-convention end to end.
-        ev.src_ip = std.mem.readInt(u32, &src_bytes, .big);
-        ev.dst_ip = std.mem.readInt(u32, &dst_bytes, .big);
-
-        // Parse TCP/UDP ports if applicable
-        const transport_offset = ip_offset + ihl;
-        if ((ev.protocol == 6 or ev.protocol == 17) and data.len >= transport_offset + 4) {
-            ev.src_port = @as(u16, data[transport_offset]) << 8 | data[transport_offset + 1];
-            ev.dst_port = @as(u16, data[transport_offset + 2]) << 8 | data[transport_offset + 3];
-        }
-        tcp_flags = tcpFlagsAt(data, transport_offset, ev.protocol);
-    } else if (is_ipv6 and data.len >= 54) {
-        // Parse IPv6 header (starts at offset 14, fixed 40 bytes)
-        const ip6_offset: usize = 14;
-        ev.protocol = data[ip6_offset + 6];
-        const src_bytes: [16]u8 = data[ip6_offset + 8 .. ip6_offset + 24][0..16].*;
-        const dst_bytes: [16]u8 = data[ip6_offset + 24 .. ip6_offset + 40][0..16].*;
-        // For IPv6, store first 4 bytes of 128-bit address into u32 --
-        // same BE convention as IPv4 above (EVT-201).
-        ev.src_ip = std.mem.readInt(u32, src_bytes[0..4], .big);
-        ev.dst_ip = std.mem.readInt(u32, dst_bytes[0..4], .big);
-
-        // Parse TCP/UDP ports if applicable
-        const transport_offset = ip6_offset + 40;
-        if ((ev.protocol == 6 or ev.protocol == 17) and data.len >= transport_offset + 4) {
-            ev.src_port = @as(u16, data[transport_offset]) << 8 | data[transport_offset + 1];
-            ev.dst_port = @as(u16, data[transport_offset + 2]) << 8 | data[transport_offset + 3];
-        }
-        tcp_flags = tcpFlagsAt(data, transport_offset, ev.protocol);
-    } else {
-        return; // Not parseable
+    if (dp.tcp) |tcp| {
+        // data_off_flags is network order; the flags byte is the low byte
+        // (NS|CWR|ECE|URG|ACK|PSH|RST|SYN|FIN) — the decoder's TcpHdr carries it.
+        tcp_flags = @truncate(tcp.data_off_flags);
     }
 
     ev.payload_len = @intCast(@min(data.len, 65535));
@@ -93,22 +72,6 @@ pub fn packetCallback(ctx: *anyopaque, hdr: *const npcap.pcap_pkthdr, data: []co
     if (!queue.pushEventWithTcpFlags(ev, data, tcp_flags)) {
         diag.metrics.events_dropped.inc();
     }
-}
-
-/// Read the TCP flags byte at the start of the transport header. Any
-/// non-TCP protocol or truncated header yields 0 ("no flag evidence").
-fn tcpFlagsAt(data: []const u8, transport_offset: usize, protocol: u8) u8 {
-    if (protocol != 6) return 0;
-    if (transport_offset + 14 > data.len) return 0;
-    return data[transport_offset + 13];
-}
-
-test "tcpFlagsAt reads SYN and refuses non-TCP or truncated frames" {
-    var frame = [_]u8{0} ** 54; // Ethernet + IPv4 + 20-byte TCP header
-    frame[34 + 13] = 0x02; // SYN
-    try std.testing.expectEqual(@as(u8, 0x02), tcpFlagsAt(&frame, 34, 6));
-    try std.testing.expectEqual(@as(u8, 0), tcpFlagsAt(&frame, 34, 17));
-    try std.testing.expectEqual(@as(u8, 0), tcpFlagsAt(frame[0..40], 34, 6));
 }
 
 /// Npcap capture thread — runs NpcapAdapter and pushes packets into pipeline.
@@ -159,13 +122,15 @@ pub fn captureThread() void {
 }
 
 test "packetCallback parses IPv4/TCP frame (BYTE-ORDER-096)" {
-    // Ethernet(14) + IPv4(20, ihl=5, proto=TCP) + ports. Addresses are
-    // non-palindromic so a byte-order regression cannot hide: 10.0.0.5
-    // must decode to BE-network-integer 0x0A000005 -- the Go nose
+    // Ethernet(14) + IPv4(20, ihl=5, proto=TCP) + full TCP(20) + ports.
+    // Addresses are non-palindromic so a byte-order regression cannot hide:
+    // 10.0.0.5 must decode to BE-network-integer 0x0A000005 -- the Go nose
     // convention (binary.BigEndian.Uint32) and the shared projector's
     // assumption. EVT-201 fixed the old LE memory-layout values here
     // (0x0500000A), which rendered dotted IPs byte-reversed downstream.
-    var frame = [_]u8{0} ** 40;
+    // The frame is a complete, untruncated TCP frame: the wired decoder is
+    // fail-closed (a truncated transport header is refused, not parsed).
+    var frame = [_]u8{0} ** 54;
     frame[12] = 0x08;
     frame[13] = 0x00;
     frame[14] = 0x45;
@@ -180,7 +145,8 @@ test "packetCallback parses IPv4/TCP frame (BYTE-ORDER-096)" {
     frame[35] = 0xD2;
     frame[36] = 0x00;
     frame[37] = 0x50;
-    var hdr = npcap.pcap_pkthdr{ .ts_sec = 1700000000, .ts_usec = 123456, .caplen = 40, .len = 40 };
+    frame[34 + 12] = 0x50; // TCP data offset 5 (full header)
+    var hdr = npcap.pcap_pkthdr{ .ts_sec = 1700000000, .ts_usec = 123456, .caplen = 54, .len = 54 };
     packetCallback(undefined, &hdr, &frame);
     const qe = queue.popEvent() orelse return error.TestUnexpectedResult;
     try std.testing.expectEqual(event.EventKind.packet_captured, qe.ev.kind);
@@ -191,14 +157,15 @@ test "packetCallback parses IPv4/TCP frame (BYTE-ORDER-096)" {
     try std.testing.expectEqual(@as(u16, 1234), qe.ev.src_port);
     try std.testing.expectEqual(@as(u16, 80), qe.ev.dst_port);
     try std.testing.expectEqual(@as(u64, 1700000000123456000), qe.ev.timestamp_ns);
-    try std.testing.expectEqual(@as(u16, 40), qe.payload_len);
-    try std.testing.expectEqualSlices(u8, &frame, qe.payload[0..40]);
+    try std.testing.expectEqual(@as(u16, 54), qe.payload_len);
+    try std.testing.expectEqualSlices(u8, &frame, qe.payload[0..54]);
 }
 
 test "packetCallback parses IPv6 frame first-32-bits (BYTE-ORDER-096)" {
-    // Ethernet(14, ethertype IPv6) + fixed 40-byte header + ports.
-    // Only the first 4 bytes of each 128-bit address are retained.
-    var frame = [_]u8{0} ** 58;
+    // Ethernet(14, ethertype IPv6) + fixed 40-byte header + full TCP(20).
+    // Only the first 4 bytes of each 128-bit address are retained. The
+    // frame is a complete, untruncated TCP frame (fail-closed decoder).
+    var frame = [_]u8{0} ** 74;
     frame[12] = 0x86;
     frame[13] = 0xDD;
     frame[14] = 0x60;
@@ -216,7 +183,8 @@ test "packetCallback parses IPv6 frame first-32-bits (BYTE-ORDER-096)" {
     frame[55] = 0x90;
     frame[56] = 0x00;
     frame[57] = 0x50;
-    var hdr = npcap.pcap_pkthdr{ .ts_sec = 1700000000, .ts_usec = 0, .caplen = 58, .len = 58 };
+    frame[54 + 12] = 0x50; // TCP data offset 5 (full header)
+    var hdr = npcap.pcap_pkthdr{ .ts_sec = 1700000000, .ts_usec = 0, .caplen = 74, .len = 74 };
     packetCallback(undefined, &hdr, &frame);
     const qe = queue.popEvent() orelse return error.TestUnexpectedResult;
     try std.testing.expectEqual(@as(u32, 0x20010DB8), qe.ev.src_ip);

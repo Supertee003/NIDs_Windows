@@ -206,6 +206,21 @@ func main() {
 		select {
 		case <-sig:
 			close(stop)
+			// DEEP-AUDIT-20261127 #51: bounded shutdown join. close(stop) alone
+			// returned immediately while runCapture could still be blocked in
+			// ReadPacketData or a pipe send, so `defer handle.Close()` and the
+			// pipe holder cleanup might never run. Wait for the capture
+			// goroutine (bounded — the read timeout makes the loop observe the
+			// stop channel well inside this budget), then report honestly if
+			// the sensor had to be abandoned mid-frame.
+			select {
+			case err := <-captureErr:
+				if err != nil {
+					fmt.Fprintf(os.Stderr, "[AEGIS NOSE] capture stopped with error: %v\n", err)
+				}
+			case <-time.After(3 * time.Second):
+				fmt.Fprintf(os.Stderr, "[AEGIS NOSE] capture goroutine did not exit within shutdown budget\n")
+			}
 			return
 		case err := <-captureErr:
 			if err != nil {

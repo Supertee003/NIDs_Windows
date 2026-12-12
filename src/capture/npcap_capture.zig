@@ -48,6 +48,7 @@ pub const ETHERTYPE_IPV4: u16 = 0x0800;
 pub const ETHERTYPE_ARP: u16 = 0x0806;
 pub const ETHERTYPE_IPV6: u16 = 0x86DD;
 pub const ETHERTYPE_VLAN: u16 = 0x8100;
+pub const ETHERTYPE_VLAN_AD: u16 = 0x88a8; // 802.1ad provider bridge (QinQ)
 pub const ETHERTYPE_EAPOL: u16 = 0x888E; // 802.1X auth (also arrives inside LLC/SNAP on Wi-Fi)
 pub const ETHERTYPE_LLDP: u16 = 0x88CC;
 
@@ -542,7 +543,7 @@ pub const L2Class = enum {
 pub fn classifyEthernetFrame(frame: []const u8) L2Class {
     if (frame.len < 14) return .too_short;
     const et = (@as(u16, frame[12]) << 8) | @as(u16, frame[13]);
-    if (et == ETHERTYPE_VLAN) return .vlan;
+    if (et == ETHERTYPE_VLAN or et == ETHERTYPE_VLAN_AD) return .vlan;
     if (et == ETHERTYPE_IPV4) return .ipv4;
     if (et == ETHERTYPE_IPV6) return .ipv6;
     if (et == ETHERTYPE_ARP) return .arp;
@@ -692,11 +693,23 @@ pub fn parsePacket(frame: []const u8) ?PacketInfo {
 
     switch (cls) {
         .vlan => {
-            if (frame.len < 18) return info;
-            info.vlan_tagged = true;
-            info.ethertype = (@as(u16, frame[16]) << 8) | @as(u16, frame[17]);
-            info.l3_offset = 18;
-            return parseL3(&info, frame[18..]);
+            // DEEP-AUDIT-20261127 #51: unwrap up to two tags (802.1Q +
+            // 802.1ad QinQ). The old single-tag read left the inner service
+            // provider tag unhandled, so double-tagged customer frames were
+            // classified but never parsed to L3.
+            var off: usize = 14;
+            var tags: u8 = 0;
+            var et = info.ethertype; // classification already saw a tag
+            while ((et == ETHERTYPE_VLAN or et == ETHERTYPE_VLAN_AD) and tags < 2) : (tags += 1) {
+                // One tag occupies TCI(2) + inner ethertype(2).
+                if (frame.len < off + 4) return info;
+                if (tags == 0) info.vlan_tagged = true;
+                info.ethertype = (@as(u16, frame[off + 2]) << 8) | @as(u16, frame[off + 3]);
+                et = info.ethertype;
+                off += 4;
+            }
+            info.l3_offset = @intCast(off);
+            return parseL3(&info, frame[off..]);
         },
         .ipv4, .ipv6, .arp => {
             // L3 headers normally start at 14 - unless the classification

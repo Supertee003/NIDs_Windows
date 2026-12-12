@@ -26,12 +26,18 @@ import (
 	"os"
 	"sort"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/gopacket"
 	"github.com/google/gopacket/layers"
 	"github.com/google/gopacket/pcap"
 )
+
+// liveTalkersReadErrors counts non-timeout read failures in the live
+// talker feed (DEEP-AUDIT-20261127 #51: previously swallowed with a bare
+// continue, making read loss invisible).
+var liveTalkersReadErrors uint64
 
 const (
 	// talkersFreshnessNs bounds how stale a snapshot may be to count
@@ -200,6 +206,13 @@ func startLiveTalkersFeed(stop <-chan struct{}) error {
 			}
 			data, _, err := handle.ReadPacketData()
 			if err != nil {
+				// DEEP-AUDIT-20261127 #51: timeout is the expected idle path;
+				// sentinel comparison, not a substring match. Other read errors
+				// are counted, not silently swallowed.
+				if err == pcap.NextErrorTimeoutExpired {
+					continue
+				}
+				atomic.AddUint64(&liveTalkersReadErrors, 1)
 				continue
 			}
 			select {
