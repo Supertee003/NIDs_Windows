@@ -61,7 +61,7 @@ if ($LASTEXITCODE -ne 0) { throw "deploy_runtime_bundle.ps1 exited $LASTEXITCODE
 # --- 3. #72 postcondition proof on the NEW binary ---------------------------
 Step '#72 proof: bounded stop x2 + pipe release'
 $proof = [ordered]@{ source_commit = $SourceCommit; runs = @() }
-$probe = "$repo\tools\probe_control_pipe.py"
+$probe = "$repo\tools\probe_pipe_owner.py"
 foreach ($round in 1, 2) {
     $run = [ordered]@{ round = $round }
     $t0 = Get-Date
