@@ -2679,7 +2679,7 @@
         "runtime_manifest.json",
         "inventory.json",
         "reference_map.json",
-        "PHASE_0_TRUTH_REBUILD_REPORT.json",
+        "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
         ".github/workflows/ci.yml",
         "docs/runbooks/RB-020-observability-manual.md"
       ]
@@ -4718,7 +4718,7 @@
         "CONTRACT_MAP.json",
         "build_truth.json",
         "build_manifest.json",
-        "PHASE_0_TRUTH_REBUILD_REPORT.json",
+        "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
         "inventory.json",
         "reference_map.json"
       ],
@@ -4766,7 +4766,7 @@
         "tests/forensics/test_t12_forensics_replay.py",
         "tests/e2e/test_t14_windows_golden_path.py",
         "admin-evidence/map006-runtime-truth-20261031/closeout.md",
-        "PHASE_0_TRUTH_REBUILD_REPORT.json",
+        "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
         "inventory.json",
         "reference_map.json"
       ],

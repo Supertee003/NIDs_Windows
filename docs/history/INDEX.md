@@ -1,14 +1,18 @@
 # Historical / development-context documents — index
 
-These root-level handoff files are useful development history but are **not**
-source of truth for the current product:
+These handoff, audit, status and plan files are useful development history
+but are **not** source of truth for the current product. They now live under
+[`docs/historical/`](.) and are indexed here.
 
-- `AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md`
-- `AEGIS_DEVELOPMENT_HANDOFF_2026-09-18.md`
-- `AEGIS_FULL_PRODUCTION_SENSOR_HANDOFF_2026-09-27.md`
-- `AEGIS_KERNEL_NIDS_DEEP_HANDOFF_2026-09-27.md`
-- `AEGIS_KERNEL_NIDS_PRODUCTION_REANALYSIS_HANDOFF_2026-09-27.md`
-- `AEGIS_RECOVERY_HANDOFF_RETURN_TO_NORMAL_2026-09-27.md`
+- [`AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md`](AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md)
+- [`AEGIS_BACKEND_FRONTEND_STABILIZATION_PLAN_2026-09-25.md`](AEGIS_BACKEND_FRONTEND_STABILIZATION_PLAN_2026-09-25.md)
+- [`AEGIS_CURRENT_SYSTEM_AUDIT_2026-09-27.md`](AEGIS_CURRENT_SYSTEM_AUDIT_2026-09-27.md)
+- [`AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md`](AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md)
+- [`AEGIS_DEVELOPMENT_HANDOFF_ADDENDUM_2026-09-27.md`](AEGIS_DEVELOPMENT_HANDOFF_ADDENDUM_2026-09-27.md)
+- [`AEGIS_FULL_PRODUCTION_SENSOR_HANDOFF_2026-09-27.md`](AEGIS_FULL_PRODUCTION_SENSOR_HANDOFF_2026-09-27.md)
+- [`AEGIS_KERNEL_NIDS_DEEP_HANDOFF_2026-09-27.md`](AEGIS_KERNEL_NIDS_DEEP_HANDOFF_2026-09-27.md)
+- [`AEGIS_KERNEL_NIDS_PRODUCTION_REANALYSIS_HANDOFF_2026-09-27.md`](AEGIS_KERNEL_NIDS_PRODUCTION_REANALYSIS_2026-09-27.md)
+- [`AEGIS_RECOVERY_HANDOFF_RETURN_TO_NORMAL_2026-09-27.md`](AEGIS_RECOVERY_HANDOFF_RETURN_TO_NORMAL_2026-09-27.md)
 
 Authoritative current surfaces instead:
 
@@ -21,13 +25,13 @@ Authoritative current surfaces instead:
 | Verification | [`docs/portfolio/VERIFICATION_SUMMARY.md`](../portfolio/VERIFICATION_SUMMARY.md) |
 | Detection matrix | [`docs/portfolio/DETECTION_MATRIX_CURRENT.md`](../portfolio/DETECTION_MATRIX_CURRENT.md) |
 | Evidence | [`EVIDENCE_INDEX.json`](../../EVIDENCE_INDEX.json) |
+| Phase 0 rebuild report | [`analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json`](../../analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json) |
 
-## Why they were not physically moved
+## Move record
 
-`inventory.json`, `reference_map.json`, `tests/docs/test_doc_truth_labels.py` and
-the historical boundary record `analysis/current-head/FULL-BOUNDARY-001-20261109.json`
-reference these files at their current root paths. A physical move would either
-make machine-readable truth stale or rewrite a historical record. This index
-gives them an explicit historical label without either effect. A later patch may
-move them only if the maps, tests and historical pointers are updated together
-and re-verified.
+The root-level copies were moved under [`docs/historical/`](.) and
+`PHASE_0_TRUTH_REBUILD_REPORT.json` moved under
+[`analysis/current-head/`](../../analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json)
+by patch `HISTDOCS-ROOT-MOVE-001`; the machine maps, the doc-truth tests
+and pointer references were updated together and re-verified
+(`python tools/truth.py verify` TRUTH_VALID).

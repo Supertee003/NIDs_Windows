@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-11T18:20:42.905042+00:00",
+  "generated_at": "2026-12-12T03:29:27.923402+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 5583,
+  "total_files": 5582,
   "by_class": {
-    "canonical-docs": 829,
+    "canonical-docs": 828,
     "canonical-build": 603,
     "unclassified": 74,
     "canonical-source": 3338,
@@ -189,24 +189,6 @@
       "size": 1079
     },
     {
-      "path": "AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 1682
-    },
-    {
-      "path": "AEGIS_BACKEND_FRONTEND_STABILIZATION_PLAN_2026-09-25.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 6131
-    },
-    {
-      "path": "AEGIS_CURRENT_SYSTEM_AUDIT_2026-09-27.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 1043
-    },
-    {
       "path": "aegis_dashboard/Cargo.lock",
       "class": "canonical-build",
       "role": "lockfile",
@@ -223,42 +205,6 @@
       "class": "canonical-source",
       "role": "source",
       "size": 57910
-    },
-    {
-      "path": "AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 11075
-    },
-    {
-      "path": "AEGIS_DEVELOPMENT_HANDOFF_2026-09-18.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 9579
-    },
-    {
-      "path": "AEGIS_FULL_PRODUCTION_SENSOR_HANDOFF_2026-09-27.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 24735
-    },
-    {
-      "path": "AEGIS_KERNEL_NIDS_DEEP_HANDOFF_2026-09-27.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 23216
-    },
-    {
-      "path": "AEGIS_KERNEL_NIDS_PRODUCTION_REANALYSIS_HANDOFF_2026-09-27.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 23012
-    },
-    {
-      "path": "AEGIS_RECOVERY_HANDOFF_RETURN_TO_NORMAL_2026-09-27.md",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 12566
     },
     {
       "path": "AGENTS.md",
@@ -1753,6 +1699,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 11880
+    },
+    {
+      "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 9626
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -3840,7 +3792,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 143960
+      "size": 148446
     },
     {
       "path": "build_truth.json",
@@ -4875,10 +4827,16 @@
       "size": 1553
     },
     {
+      "path": "docs/historical/AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1682
+    },
+    {
       "path": "docs/historical/AEGIS_BACKEND_FRONTEND_STABILIZATION_PLAN_2026-09-25.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5893
+      "size": 6131
     },
     {
       "path": "docs/historical/AEGIS_COMPREHENSIVE_DEVELOPMENT_ANALYSIS_HANDOFF_2026-09-20.md",
@@ -4887,10 +4845,28 @@
       "size": 33219
     },
     {
+      "path": "docs/historical/AEGIS_CURRENT_SYSTEM_AUDIT_2026-09-27.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1043
+    },
+    {
+      "path": "docs/historical/AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 11075
+    },
+    {
       "path": "docs/historical/AEGIS_DEVELOPMENT_HANDOFF_2026-09-18.md",
       "class": "canonical-docs",
       "role": "documentation",
       "size": 37571
+    },
+    {
+      "path": "docs/historical/AEGIS_DEVELOPMENT_HANDOFF_ADDENDUM_2026-09-27.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 9579
     },
     {
       "path": "docs/historical/AEGIS_Development_Roadmap_To_Final.md",
@@ -4911,10 +4887,28 @@
       "size": 14911
     },
     {
+      "path": "docs/historical/AEGIS_FULL_PRODUCTION_SENSOR_HANDOFF_2026-09-27.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 24735
+    },
+    {
       "path": "docs/historical/AEGIS_KERNEL_DETECTION_SEMI_IPS_ARCHITECTURE_REPORT_2026-09-21.md",
       "class": "canonical-docs",
       "role": "documentation",
       "size": 32116
+    },
+    {
+      "path": "docs/historical/AEGIS_KERNEL_NIDS_DEEP_HANDOFF_2026-09-27.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 23216
+    },
+    {
+      "path": "docs/historical/AEGIS_KERNEL_NIDS_PRODUCTION_REANALYSIS_HANDOFF_2026-09-27.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 23012
     },
     {
       "path": "docs/historical/AEGIS_MANUS_NEW_SESSION_STARTER_2026-09-18.md",
@@ -4963,6 +4957,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 1516
+    },
+    {
+      "path": "docs/historical/AEGIS_RECOVERY_HANDOFF_RETURN_TO_NORMAL_2026-09-27.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 12566
     },
     {
       "path": "docs/historical/AEGIS_SYSTEM_ANALYSIS_BASELINE_2026-09-17.md",
@@ -5064,7 +5064,7 @@
       "path": "docs/history/INDEX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 1734
+      "size": 2455
     },
     {
       "path": "docs/KERNEL_NIDS_COMPLETION_PLAN.md",
@@ -6036,7 +6036,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1921490
+      "size": 1901098
     },
     {
       "path": "FLOW_MAP.json",
@@ -6144,13 +6144,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 880031
-    },
-    {
-      "path": "Invoke-AegisDeepAudit.ps1",
-      "class": "canonical-source",
-      "role": "source",
-      "size": 6468
+      "size": 902451
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6429,12 +6423,6 @@
       "size": 8105
     },
     {
-      "path": "PHASE_0_TRUTH_REBUILD_REPORT.json",
-      "class": "canonical-build",
-      "role": "build-config",
-      "size": 9782
-    },
-    {
       "path": "pytest.ini",
       "class": "canonical-build",
       "role": "build-config",
@@ -6444,13 +6432,13 @@
       "path": "README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 44237
+      "size": 44622
     },
     {
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 706574
+      "size": 724835
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -30942,7 +30930,7 @@
       "path": "tests/docs/test_doc_truth_labels.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 9581
+      "size": 9734
     },
     {
       "path": "tests/docs/test_phase_gate_consistency.py",
@@ -33045,6 +33033,12 @@
       "size": 32207
     },
     {
+      "path": "tools/Invoke-AegisDeepAudit.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 6468
+    },
+    {
       "path": "tools/lab_attack_window.py",
       "class": "canonical-source",
       "role": "source",
@@ -33276,7 +33270,7 @@
       "path": "tools/rebuild_truth.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 10184
+      "size": 10214
     },
     {
       "path": "tools/refresh_install_manifest.ps1",

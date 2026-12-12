@@ -81,15 +81,15 @@ def test_architecture_authority_docs_are_scoped() -> None:
 
 def test_historical_handoffs_carry_banners() -> None:
     files = [
-        "AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md",
-        "AEGIS_BACKEND_FRONTEND_STABILIZATION_PLAN_2026-09-25.md",
-        "AEGIS_CURRENT_SYSTEM_AUDIT_2026-09-27.md",
-        "AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md",
-        "AEGIS_DEVELOPMENT_HANDOFF_2026-09-18.md",
-        "AEGIS_FULL_PRODUCTION_SENSOR_HANDOFF_2026-09-27.md",
-        "AEGIS_KERNEL_NIDS_DEEP_HANDOFF_2026-09-27.md",
-        "AEGIS_KERNEL_NIDS_PRODUCTION_REANALYSIS_HANDOFF_2026-09-27.md",
-        "AEGIS_RECOVERY_HANDOFF_RETURN_TO_NORMAL_2026-09-27.md",
+        "docs/historical/AEGIS_4_PHASE_COMPLETION_STATUS_2026-09-26.md",
+        "docs/historical/AEGIS_BACKEND_FRONTEND_STABILIZATION_PLAN_2026-09-25.md",
+        "docs/historical/AEGIS_CURRENT_SYSTEM_AUDIT_2026-09-27.md",
+        "docs/historical/AEGIS_DEEP_SYSTEM_HEALTH_AUDIT_2026-09-27.md",
+        "docs/historical/AEGIS_DEVELOPMENT_HANDOFF_ADDENDUM_2026-09-27.md",
+        "docs/historical/AEGIS_FULL_PRODUCTION_SENSOR_HANDOFF_2026-09-27.md",
+        "docs/historical/AEGIS_KERNEL_NIDS_DEEP_HANDOFF_2026-09-27.md",
+        "docs/historical/AEGIS_KERNEL_NIDS_PRODUCTION_REANALYSIS_HANDOFF_2026-09-27.md",
+        "docs/historical/AEGIS_RECOVERY_HANDOFF_RETURN_TO_NORMAL_2026-09-27.md",
     ]
     for rel in files:
         assert "HISTORICAL (P6-DOC-TRUTH)" in _read(rel), rel
