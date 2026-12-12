@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "52dcbae",
-  "build_date": "2026-12-12T13:45:41.836198+00:00",
+  "build_date": "2026-12-12T13:57:44.844960+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -4244,8 +4244,14 @@
     },
     {
       "path": "tools/probe_control_pipe.py",
-      "size": 1332,
-      "sha256": "cb1ef4a5d7c460085539548aa6354472d2f9e4e9d057eb4f824c8efdd2807468",
+      "size": 2912,
+      "sha256": "cddb9b03f1f2870ceab2bdbbfb7649a2438e38e04d696138e73f4a8f0869ea77",
+      "language": "python/cython"
+    },
+    {
+      "path": "tools/probe_pipe_owner.py",
+      "size": 2912,
+      "sha256": "cddb9b03f1f2870ceab2bdbbfb7649a2438e38e04d696138e73f4a8f0869ea77",
       "language": "python/cython"
     },
     {
