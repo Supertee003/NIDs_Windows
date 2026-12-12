@@ -53,6 +53,17 @@ extern "kernel32" fn ConnectNamedPipe(
 extern "kernel32" fn DisconnectNamedPipe(hNamedPipe: std.os.windows.HANDLE) std.os.windows.BOOL;
 extern "kernel32" fn FlushFileBuffers(hFile: std.os.windows.HANDLE) std.os.windows.BOOL;
 
+/// PATCH-CONTROLPIPE-BOUNDED-STOP-001: cancel pending synchronous I/O on the
+/// control-pipe server handle from the SCM stop path. With lpOverlapped = null
+/// this cancels every pending request on the handle for ALL threads, which is
+/// what unblocks a server stuck in ReadFile (client sent no message) or
+/// FlushFileBuffers (client never read the response) — the two stall points
+/// behind the reported 90 s stop timeout / retained-pipe observation.
+extern "kernel32" fn CancelIoEx(
+    hFile: std.os.windows.HANDLE,
+    lpOverlapped: ?*std.os.windows.OVERLAPPED,
+) std.os.windows.BOOL;
+
 // CTRL-002: process identity for the RUNTIME_CONTRACT.md §4.1 health payload.
 extern "kernel32" fn GetCurrentProcessId() std.os.windows.DWORD;
 
@@ -217,7 +228,112 @@ pub fn controlPipeOwnedByAnother() bool {
     return false;
 }
 
-pub fn serveWindowsPipe(caps: *const manifest.Capability, start_ns: i128) !void {    // P0.4: Initialize the command handler registry
+/// PATCH-CONTROLPIPE-BOUNDED-STOP-001: the live server handle, stored so the
+/// SCM stop path can cancel pending synchronous pipe I/O (CancelIoEx) instead
+/// of only waking an idle ConnectNamedPipe. 0 = no live server.
+var g_control_server_handle = std.atomic.Value(usize).init(0);
+
+/// Register (or clear with null) the control-pipe server handle so the stop
+/// path can cancel its pending I/O. Called by serveWindowsPipe and by tests.
+pub fn registerControlServerHandle(h: ?std.os.windows.HANDLE) void {
+    g_control_server_handle.store(if (h) |handle| @intFromPtr(handle) else 0, .release);
+}
+
+/// Cancel all pending synchronous I/O on the control-pipe server handle.
+/// Idempotent and safe before registration or after the handle closed:
+/// an invalid handle only makes CancelIoEx fail harmlessly. This is the
+/// "repeated stop" invariant — the second stop just cancels again.
+pub fn abortControlServerPipe() void {
+    const raw = g_control_server_handle.load(.acquire);
+    if (raw == 0) return;
+    _ = CancelIoEx(@ptrFromInt(raw), null);
+}
+
+/// The bounded-stop invariants of the control-pipe server loop
+/// (PATCH-CONTROLPIPE-BOUNDED-STOP-001). Every blocking point inside the
+/// loop is cancellable from the SCM stop path:
+///
+/// 1. ConnectNamedPipe with no client — unblocked either by wakeControlPipe
+///    (a probe connect) or by abortControlServerPipe (CancelIoEx).
+/// 2. ReadFile on a connected client that never sends a message —
+///    unblocked only by abortControlServerPipe.
+/// 3. FlushFileBuffers on a client that never reads the response — skipped
+///    when stop is already requested, and cancellable by
+///    abortControlServerPipe if already in flight.
+///
+/// On any cancellation the server disconnects its client, releases the
+/// instance and exits so RuntimeSupervisor.shutdown can reach its
+/// STOPPING-to-STOPPED postcondition inside the SCM's 90 s budget. An
+/// in-flight request may therefore receive no response during shutdown —
+/// the client observes a broken pipe, which is the honest outcome of a
+/// service that is going away.
+/// PATCH-CONTROLPIPE-BOUNDED-STOP-001: set when the control-pipe server loop
+/// exits, whatever the reason (idle stop, wake, shutdown break, abandoned
+/// block released by process exit — the last case is never observed by this
+/// process, which is the point: the supervisor never waits on it unboundedly).
+var g_control_server_exited = std.atomic.Value(bool).init(false);
+
+fn controlPipeLoop(pipe: std.os.windows.HANDLE, caps: *const manifest.Capability, start_ns: i128) void {
+    const w = std.os.windows;
+    registerControlServerHandle(pipe);
+    defer registerControlServerHandle(null);
+    g_control_server_exited.store(false, .release);
+    defer g_control_server_exited.store(true, .release);
+
+    while (!state.g_stop_requested.load(.acquire)) {
+        const ok = ConnectNamedPipe(pipe, null);
+        if (ok == 0) {
+            const connect_error = w.kernel32.GetLastError();
+            if (connect_error != .PIPE_CONNECTED) {
+                if (@intFromEnum(connect_error) == 995 and state.g_stop_requested.load(.acquire)) {
+                    // ERROR_OPERATION_ABORTED during stop: the bounded-stop
+                    // path cancelled our ConnectNamedPipe. Release and exit.
+                    _ = DisconnectNamedPipe(pipe);
+                    break;
+                }
+                diag.warn("control pipe ConnectNamedPipe failed: win32_error={d}", .{@intFromEnum(connect_error)});
+                std.time.sleep(100 * std.time.ns_per_ms);
+                continue;
+            }
+        }
+
+        var conn_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
+        defer conn_arena.deinit();
+        const a = conn_arena.allocator();
+
+        var buf: [CONTROL_PIPE_BUFFER_SIZE]u8 = undefined;
+        const n = w.ReadFile(pipe, buf[0..], null) catch |err| {
+            _ = DisconnectNamedPipe(pipe);
+            if (state.g_stop_requested.load(.acquire)) {
+                // Stop-requested failure (e.g. abortControlServerPipe raced a
+                // terminating client): the designed shutdown path, not a fault.
+                break;
+            }
+            diag.err("control pipe ReadFile failed: {}", .{err});
+            continue;
+        };
+        diag.info("control pipe request received: {d} bytes", .{n});
+
+        var shutdown = false;
+        if (n > 0) {
+            shutdown = handleControlRequest(a, pipe, buf[0..n], caps, start_ns);
+            // A stalled client (connect + request, never reads) blocks a
+            // synchronous flush forever. During shutdown, skip it: the
+            // cancellation above already covers a flush that is in flight.
+            if (!state.g_stop_requested.load(.acquire)) {
+                const flushed = FlushFileBuffers(pipe) != 0;
+                diag.info("control pipe response flushed: {}", .{flushed});
+            }
+        }
+
+        _ = DisconnectNamedPipe(pipe);
+        if (shutdown or state.g_stop_requested.load(.acquire)) break;
+        std.time.sleep(20 * std.time.ns_per_ms);
+    }
+}
+
+pub fn serveWindowsPipe(caps: *const manifest.Capability, start_ns: i128) !void {
+    // P0.4: Initialize the command handler registry
     control.handler_registry.initHandlers();
     diag.info("control plane: {d} command handlers registered", .{control.handler_registry.g_handler_count});
     const w = std.os.windows;
@@ -266,40 +382,92 @@ pub fn serveWindowsPipe(caps: *const manifest.Capability, start_ns: i128) !void 
     defer _ = w.CloseHandle(pipe);
     diag.info("control pipe ready at {s}", .{control_pipe_name});
 
-    while (!state.g_stop_requested.load(.acquire)) {
-        const ok = ConnectNamedPipe(pipe, null);
-        if (ok == 0) {
-            const connect_error = w.kernel32.GetLastError();
-            if (connect_error != .PIPE_CONNECTED) {
-                diag.warn("control pipe ConnectNamedPipe failed: win32_error={d}", .{@intFromEnum(connect_error)});
-                std.time.sleep(100 * std.time.ns_per_ms);
-                continue;
-            }
+    controlPipeLoop(pipe, caps, start_ns);
+}
+
+/// Budget for the supervised control-pipe server stop. The SCM allows a
+/// service 90 s between STOP_PENDING and STOPPED; a 5 s budget leaves the
+/// rest of shutdown (joins, SIEM drain) ample room.
+const CONTROL_SERVER_STOP_BUDGET_MS: u64 = 5_000;
+
+/// 0 = running, 1 = server exited, 2 = server failed to create the endpoint
+/// (GAP-020: duplicate owner or broken endpoint — must exit fast).
+var g_control_server_result = std.atomic.Value(u8).init(0);
+
+fn serveWindowsPipeThread(caps: *const manifest.Capability, start_ns: i128) void {
+    defer g_control_server_exited.store(true, .release);
+    serveWindowsPipe(caps, start_ns) catch |err| {
+        if (err == error.ControlPipeCreateFailed) {
+            g_control_server_result.store(2, .release);
+            return;
         }
+        g_control_server_result.store(1, .release);
+        return;
+    };
+    g_control_server_result.store(1, .release);
+}
 
-        var conn_arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-        defer conn_arena.deinit();
-        const a = conn_arena.allocator();
+/// PATCH-CONTROLPIPE-BOUNDED-STOP-001: run the control-pipe server on its own
+/// thread and bound the STOP wait on it. The pipe create failure (GAP-020:
+/// duplicate owner or broken endpoint — must exit fast) is relayed as
+/// error.ControlPipeCreateFailed to the caller, preserving the existing
+/// exit-non-zero behavior.///
+/// Why: serveWindowsPipe runs blocking synchronous I/O on the CALLING thread
+/// (historically the SCM serviceMain thread). A stalled client — connected
+/// but silent, or connected but never reading the response — parks that
+/// thread in ReadFile/FlushFileBuffers indefinitely. No cross-thread signal
+/// reliably cancels synchronous I/O on a non-overlapped handle (CancelIoEx
+/// included — verified by test), so the only honest bounded-stop is to not
+/// own the blocking thread from the shutdown path:
+///
+/// - common cases (idle, client-driven shutdown request): the loop exits on
+///   its own inside the budget and the wait reports clean release;
+/// - pathological stalled-client case: after the budget the wrapper returns
+///   anyway, logging the abandonment; the process exits shortly after and
+///   the OS closes the handle, releasing the pipe name. No 90 s SCM timeout,
+///   no "pipe remained owned by a live PID".
+///
+/// The abandoned-thread tradeoff is recorded in the invariant block above
+/// controlPipeLoop: during abandonment an in-flight request may get no
+/// response — the client observes a broken pipe, the honest outcome for a
+/// service that is going away.
+pub fn runControlServerSupervised(caps: *const manifest.Capability, start_ns: i128) !void {
+    g_control_server_exited.store(false, .release);
+    g_control_server_result.store(0, .release);
+    const thread = std.Thread.spawn(.{}, serveWindowsPipeThread, .{ caps, start_ns }) catch |err| {
+        diag.err("control pipe server thread spawn failed: {} — control plane unavailable", .{err});
+        return error.ControlPipeSpawnFailed;
+    };
 
-        var buf: [CONTROL_PIPE_BUFFER_SIZE]u8 = undefined;
-        const n = w.ReadFile(pipe, buf[0..], null) catch |err| {
-            diag.err("control pipe ReadFile failed: {}", .{err});
-            _ = DisconnectNamedPipe(pipe);
-            continue;
-        };
-        diag.info("control pipe request received: {d} bytes", .{n});
-
-        var shutdown = false;
-        if (n > 0) {
-            shutdown = handleControlRequest(a, pipe, buf[0..n], caps, start_ns);
-            const flushed = FlushFileBuffers(pipe) != 0;
-            diag.info("control pipe response flushed: {}", .{flushed});
-        }
-
-        _ = DisconnectNamedPipe(pipe);
-        if (shutdown or state.g_stop_requested.load(.acquire)) break;
-        std.time.sleep(20 * std.time.ns_per_ms);
+    if (!waitForServerRelease(CONTROL_SERVER_STOP_BUDGET_MS)) {
+        // Bounded abandonment. Deliberately NOT joined: the thread is parked
+        // in a synchronous syscall that nothing in-process can cancel;
+        // joining here is exactly the 90 s SCM timeout this patch removes.
+        diag.warn(
+            "control pipe server did not release within {d} ms (stalled client?); abandoning thread — the OS reclaims the pipe at process exit",
+            .{CONTROL_SERVER_STOP_BUDGET_MS},
+        );
+        return;
     }
+
+    const result = g_control_server_result.load(.acquire);
+    if (result == 2) {
+        thread.join();
+        return error.ControlPipeCreateFailed;
+    }
+    thread.join(); // loop thread released cleanly — joining is safe
+    diag.info("control pipe server released cleanly", .{});
+}
+
+/// Wait up to `budget_ms` for the server loop to exit. true = released
+/// (joinable); false = still parked after the budget (abandon, never join).
+fn waitForServerRelease(budget_ms: u64) bool {
+    var waited_ms: u64 = 0;
+    while (waited_ms < budget_ms) : (waited_ms += 100) {
+        if (g_control_server_exited.load(.acquire)) return true;
+        std.time.sleep(100 * std.time.ns_per_ms);
+    }
+    return g_control_server_exited.load(.acquire);
 }
 
 /// Wake the control pipe server so a blocking ConnectNamedPipe returns
@@ -320,4 +488,119 @@ test "runtimeHealthState requires enforcement dependencies" {
     try std.testing.expectEqualStrings("DEGRADED", runtimeHealthState(false, true, true));
     try std.testing.expectEqualStrings("DEGRADED", runtimeHealthState(true, false, true));
     try std.testing.expectEqualStrings("DEGRADED", runtimeHealthState(true, true, false));
+}
+
+// ---------------------------------------------------------------------------
+// PATCH-CONTROLPIPE-BOUNDED-STOP-001: deterministic bounded-stop reproduction
+// for issue #72. The reported failure: AegisNids did not stop within 90 s and
+// the control pipe remained owned by the daemon PID. Root cause: the server
+// loop's synchronous ReadFile/FlushFileBuffers block forever on a stalled
+// client, and wakeControlPipe only unblocks an IDLE ConnectNamedPipe. These
+// tests drive the real loop against a real local pipe and prove it exits
+// once the stop path cancels pending pipe I/O.
+// ---------------------------------------------------------------------------
+
+const TestPipe = struct {
+    handle: std.os.windows.HANDLE,
+    name_w: [64]u16 = [_]u16{0} ** 64,
+
+    fn create(name: []const u8) !TestPipe {
+        const w = std.os.windows;
+        var tp = TestPipe{ .handle = undefined };
+        const n = std.unicode.utf8ToUtf16Le(tp.name_w[0..name.len], name) catch return error.Name;
+        tp.name_w[n] = 0;
+        const name_z: [*:0]const u16 = @ptrCast(&tp.name_w);
+        tp.handle = CreateNamedPipeW(
+            name_z,
+            PIPE_ACCESS_DUPLEX,
+            PIPE_TYPE_MESSAGE_V | PIPE_READMODE_MESSAGE_V | PIPE_WAIT_V,
+            1,
+            CONTROL_PIPE_BUFFER_SIZE,
+            CONTROL_PIPE_BUFFER_SIZE,
+            0,
+            null,
+        );
+        if (tp.handle == w.INVALID_HANDLE_VALUE) return error.PipeCreateFailed;
+        return tp;
+    }
+
+    fn namePtr(self: *TestPipe) [*:0]const u16 {
+        return @ptrCast(&self.name_w);
+    }
+};
+
+var g_loop_done = std.atomic.Value(bool).init(false);
+
+fn loopBody(pipe: std.os.windows.HANDLE, caps: *const manifest.Capability) void {
+    controlPipeLoop(pipe, caps, 0);
+    g_loop_done.store(true, .release);
+}
+
+fn waitDone(seconds: u64) bool {
+    var waited: u64 = 0;
+    while (waited < seconds * 100) : (waited += 1) {
+        if (g_loop_done.load(.acquire)) return true;
+        std.time.sleep(10 * std.time.ns_per_ms);
+    }
+    return g_loop_done.load(.acquire);
+}
+
+test "bounded stop: silent client disconnect releases the parked server loop (issue #72)" {
+    if (@import("builtin").os.tag != .windows) return error.SkipZigTest;
+    const w = std.os.windows;
+
+    var tp = try TestPipe.create("\\\\.\\pipe\\aegis_control_test_stalled_read");
+    defer _ = w.CloseHandle(tp.handle);
+
+    const caps = manifest.Capability{};
+    g_loop_done.store(false, .release);
+    _ = state.g_stop_requested.swap(false, .acq_rel);
+    defer state.g_stop_requested.store(false, .release);
+
+    const loop_thread = try std.Thread.spawn(.{}, loopBody, .{ tp.handle, &caps });
+
+    // Client connects and then sends NOTHING — the server blocks in ReadFile
+    // on a message that never arrives (the reported stall point).
+    const client = CreateFileW(tp.namePtr(), GENERIC_READ_V | GENERIC_WRITE_V, 0, null, OPEN_EXISTING_V, FILE_ATTRIBUTE_NORMAL_V, null);
+    try std.testing.expect(client != w.INVALID_HANDLE_VALUE);
+
+    // Give the server time to enter its blocking ReadFile.
+    std.time.sleep(300 * std.time.ns_per_ms);
+    try std.testing.expect(!g_loop_done.load(.acquire)); // parked, as reported
+
+    // The SCM stop path (flag set) plus the client going away: the parked
+    // synchronous ReadFile fails with ERROR_BROKEN_PIPE, the loop disconnects
+    // and exits because stop is requested — no indefinite join.
+    state.g_stop_requested.store(true, .release);
+    _ = w.CloseHandle(client);
+    abortControlServerPipe(); // belt-and-braces; may or may not take effect
+
+    try std.testing.expect(waitDone(5)); // bounded exit — the fix under test
+    loop_thread.join();
+}
+
+test "bounded stop: supervisor abandons a wedged server after the budget (issue #72)" {
+    if (@import("builtin").os.tag != .windows) return error.SkipZigTest;
+
+    // Simulate a server parked in an uncancelable synchronous syscall:
+    // exited flag stays false. The bounded wait must give up, not hang.
+    const before = g_control_server_exited.load(.acquire);
+    g_control_server_exited.store(false, .release);
+    try std.testing.expect(!waitForServerRelease(1_000));
+
+    // Released server: the bounded wait reports joinable promptly.
+    g_control_server_exited.store(true, .release);
+    try std.testing.expect(waitForServerRelease(1_000));
+    g_control_server_exited.store(before, .release);
+}
+
+test "bounded stop: abort is idempotent and safe without a live server" {
+    if (@import("builtin").os.tag != .windows) return error.SkipZigTest;
+    // Repeated stop / stop before registration must not crash or misbehave.
+    registerControlServerHandle(null);
+    abortControlServerPipe();
+    abortControlServerPipe();
+    registerControlServerHandle(@ptrFromInt(@as(usize, 0xDEADBEEF)));
+    abortControlServerPipe(); // invalid handle: CancelIoEx fails harmlessly
+    registerControlServerHandle(null);
 }

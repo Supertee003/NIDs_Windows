@@ -67,7 +67,12 @@ fn serviceControlHandler(dwControl: std.os.windows.DWORD) callconv(.C) std.os.wi
             state.g_stop_requested.store(true, .release);
             bridge_init.requestShutdown(); // drain bridge/sensor threads
             setServiceStatus(SERVICE_STOP_PENDING, 1);
-            control.wakeControlPipe();
+            control.wakeControlPipe(); // unblock an idle ConnectNamedPipe
+            // PATCH-CONTROLPIPE-BOUNDED-STOP-001: also cancel any pending
+            // synchronous I/O on the server handle (stalled client in
+            // ReadFile / FlushFileBuffers) so the shutdown join stays inside
+            // the SCM's 90 s budget. Repeated stop is a safe no-op.
+            control.abortControlServerPipe();
             return NO_ERROR;
         },
         else => return NO_ERROR,

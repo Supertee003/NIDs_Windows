@@ -975,11 +975,14 @@ pub fn runDaemon() !void {
         }
         service.setServiceStatus(SERVICE_RUNNING, 0);
 
-        // Serve control pipe on main thread. GAP-020: a create failure means
-        // no control plane (duplicate owner or broken endpoint) -- exit
-        // non-zero fast instead of running blind; the preflight above
-        // catches the common case, this covers the race.
-        control.serveWindowsPipe(&caps, start_ns) catch |err| {
+        // Serve control pipe under a bounded-stop supervisor
+        // (PATCH-CONTROLPIPE-BOUNDED-STOP-001). GAP-020: a create failure
+        // means no control plane (duplicate owner or broken endpoint) --
+        // exit non-zero fast instead of running blind; the preflight above
+        // catches the common case, this covers the race. The supervised
+        // wrapper guarantees the STOP wait is bounded even when a stalled
+        // client parks the server in synchronous pipe I/O.
+        control.runControlServerSupervised(&caps, start_ns) catch |err| {
             diag.err("control server error: {}", .{err});
             if (err == error.ControlPipeCreateFailed) std.process.exit(1);
         };
