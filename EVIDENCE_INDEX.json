@@ -14482,6 +14482,24 @@
         ".github/workflows/ci.yml"
       ],
       "result": "PASS"
+    },
+    {
+      "id": "EVI-SOAK-VOID-REBOOT-20261212",
+      "level": "E5",
+      "status": "PASS",
+      "date": "2026-12-12",
+      "title": "Soak window e5-soak-20261211 VOIDED by host reboot mid-window (06:29:43); guard latched FAIL honestly; environment event, not a software verdict",
+      "component": "admin-evidence/e5-soak-20261211/; tools/soak_monitor_guard.py; release/release-status.json; AGENTS.md",
+      "description": "SOAK-VOID-REBOOT-20261212: the host operating system rebooted at 06:29:43 (System log 6005; Win32_OperatingSystem.LastBootUpTime), restarting aegis_nids.exe at 06:30:33 (PID 20492) with all four services RUNNING and clean post-reboot counters. The soak checker honestly reported FAIL at 06:35:03 (uptime 0.07h vs elapsed 11.68h; generation change 1796984990769->1797031833418 invalidates counter deltas) and the fail-closed guard wrote the first-failure latch at 06:35:08; all subsequent checks are FAIL-latched. No raw evidence deleted/rewritten; no build installed/loaded during the window (Phase 0 respected); the daemon did not crash — the machine restarted. soak_24h is OPEN with no armed window; owner next actions: deploy fresh bundle from cce04ce and arm a new soak window with reboots suspended. Recorded from read-only host inspection plus the check/latch artifacts.",
+      "build_source": "cce04cee0b435dd46862a4861e9fba7eda6a9ecf",
+      "evidence_artifact": "analysis/current-head/SOAK-VOID-REBOOT-20261212.md",
+      "artifacts": [
+        "analysis/current-head/SOAK-VOID-REBOOT-20261212.md",
+        "admin-evidence/e5-soak-20261211/check-20261212-063503.json",
+        "admin-evidence/e5-soak-20261211/failure-20261212-063508.json",
+        "tools/soak_monitor_guard.py"
+      ],
+      "result": "PASS"
     }
   ],
   "known_gaps": [
@@ -21173,7 +21191,7 @@
     "E2_count": 227,
     "E3_count": 23,
     "E4_count": 7,
-    "E5_count": 134,
+    "E5_count": 135,
     "E6_count": 2,
     "E7_count": 5,
     "E5_with_artifact_count": 84,
