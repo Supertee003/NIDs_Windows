@@ -14,7 +14,7 @@
 [CmdletBinding()]
 param(
     [string]$Stage = 'D:\aegis-tmp\stage-final-20261212-20261212-192914',
-    [string]$SourceCommit = '981de9c158821541d0e1b310a4c5fb2da39a3bb3',
+    [string]$SourceCommit = '52dcbaeaea990d19ddc93772a27f3a54085a8b2b',
     [string]$EvidenceRoot = 'D:\NIDs_Windows\admin-evidence\e5-soak-20261212'
 )
 $ErrorActionPreference = 'Stop'
