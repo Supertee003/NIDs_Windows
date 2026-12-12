@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "cce04ce",
-  "build_date": "2026-12-12T09:07:09.705291+00:00",
+  "build_date": "2026-12-12T09:36:13.371761+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
