@@ -1,6 +1,6 @@
 # Start here — AEGIS NIDS Windows
 
-**Current repository build source:** `bc213cce3a7a033585d4d52ead690e4c8847673b` (ADR-0008; verify live with `python tools/truth.py verify`).
+**Current repository build source:** `cce04cee0b435dd46862a4861e9fba7eda6a9ecf` (ADR-0008; verify live with `python tools/truth.py verify`).
 **Records tip:** read `git rev-parse HEAD`; records-only commits can move without changing the build source.
 **Release:** **NOT SHIPPABLE**. `release_signature`, current-source Windows E5 qualification, and `soak_24h` remain open.
 **Authority:** detection-only / observe-only; no component authorizes a production host effect.
@@ -19,14 +19,14 @@ This page is an onboarding index, not evidence. Do not promote test or host resu
 
 ## Current development state
 
-- Repository build source is `bc213cc`. WFP stale-block cleanup, minifilter client-port handling, Brain severity mapping, CONTRACT-11 v2 (versioned Brain wire with refusal rules), the redacted payload-manifest boundary, and the optional policy artifact parity boundary have source/contract evidence. Both kernel drivers and every user-mode component compile on this Windows host; driver load/unload, Windows ETW lifecycle, cross-process pipe integration, and file-sink rotation remain NOT_PROVEN.
+- Repository build source is `cce04ce` (PATCH-NETWORK-PARITY-SOAK-NEXT-001; the armed soak window still qualifies the deployed bc213cc bundle only). WFP stale-block cleanup, minifilter client-port handling, Brain severity mapping, CONTRACT-11 v2 (versioned Brain wire with refusal rules), the redacted payload-manifest boundary, and the optional policy artifact parity boundary have source/contract evidence. Both kernel drivers and every user-mode component compile on this Windows host; driver load/unload, Windows ETW lifecycle, cross-process pipe integration, and file-sink rotation remain NOT_PROVEN.
 - `MOUTH-TRUTH-001` aligns Mouth, `aegisctl`, maps and the operator surface matrix. `COMPONENT-MATRIX-TRUTH-001` replaces the outdated runtime matrix and removes legacy host-enforcement claims from that current-facing document.
 - Phase 1 gate: PASS (census). Phase 2 repository proof is PASS at E2/E3; Windows file-sink qualification remains open under Phase 6; Phases 3–5 are historical source-level records only. Phase 6 is partial: compile-level PASS, load/install and E5 rows open. Phase 7 is BLOCKED on owner-held signing material. Phase 8 soak is last.
 - Work follows the order and gate criteria in the project completion plan. A later Windows/host proof never moves backwards into an earlier gate: it is recorded under Phase 6 or the release board.
 
 ## Verification snapshot
 
-At the current-head Phase 1/2 closeouts, the following checks passed against build source `bc213cc`:
+At the current-head Phase 1/2 closeouts, the following checks passed against build source `cce04ce`:
 
 - `python tools/truth.py verify` → `TRUTH_VALID`.
 - `python scripts/check_summary.py` → `SUMMARY_VALID` (462 evidence entries; historical or missing evidence pointers remain explicitly classified).
