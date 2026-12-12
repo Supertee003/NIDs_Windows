@@ -439,15 +439,27 @@ pub fn runControlServerSupervised(caps: *const manifest.Capability, start_ns: i1
         return error.ControlPipeSpawnFailed;
     };
 
-    if (!waitForServerRelease(CONTROL_SERVER_STOP_BUDGET_MS)) {
-        // Bounded abandonment. Deliberately NOT joined: the thread is parked
-        // in a synchronous syscall that nothing in-process can cancel;
-        // joining here is exactly the 90 s SCM timeout this patch removes.
-        diag.warn(
-            "control pipe server did not release within {d} ms (stalled client?); abandoning thread — the OS reclaims the pipe at process exit",
-            .{CONTROL_SERVER_STOP_BUDGET_MS},
-        );
-        return;
+    // Normal operation: a HEALTHY server never releases — it serves until
+    // shutdown. So block here until the server exits for ANY reason; only
+    // once the stop flag is set does the 5 s abandonment budget apply
+    // (first attempt of this patch returned after the budget in EVERY
+    // case, which shut the daemon down ~5 s after start).
+    while (!g_control_server_exited.load(.acquire)) {
+        if (state.g_stop_requested.load(.acquire)) {
+            if (!waitForServerRelease(CONTROL_SERVER_STOP_BUDGET_MS)) {
+                // Bounded abandonment. Deliberately NOT joined: the thread
+                // is parked in a synchronous syscall that nothing in-process
+                // can cancel; joining here is exactly the 90 s SCM timeout
+                // this patch removes.
+                diag.warn(
+                    "control pipe server did not release within {d} ms of stop (stalled client?); abandoning thread — the OS reclaims the pipe at process exit",
+                    .{CONTROL_SERVER_STOP_BUDGET_MS},
+                );
+                return;
+            }
+            break;
+        }
+        std.time.sleep(100 * std.time.ns_per_ms);
     }
 
     const result = g_control_server_result.load(.acquire);
@@ -455,7 +467,7 @@ pub fn runControlServerSupervised(caps: *const manifest.Capability, start_ns: i1
         thread.join();
         return error.ControlPipeCreateFailed;
     }
-    thread.join(); // loop thread released cleanly — joining is safe
+    thread.join(); // server exited on its own — joining is safe
     diag.info("control pipe server released cleanly", .{});
 }
 
@@ -576,6 +588,43 @@ test "bounded stop: silent client disconnect releases the parked server loop (is
     abortControlServerPipe(); // belt-and-braces; may or may not take effect
 
     try std.testing.expect(waitDone(5)); // bounded exit — the fix under test
+    loop_thread.join();
+}
+
+test "bounded stop: a healthy server is never abandoned during normal operation" {
+    if (@import("builtin").os.tag != .windows) return error.SkipZigTest;
+    const w = std.os.windows;
+
+    var tp = try TestPipe.create("\\\\.\\pipe\\aegis_control_test_healthy");
+    defer _ = w.CloseHandle(tp.handle);
+
+    const caps = manifest.Capability{};
+    g_loop_done.store(false, .release);
+    _ = state.g_stop_requested.swap(false, .acq_rel);
+    defer state.g_stop_requested.store(false, .release);
+
+    const loop_thread = try std.Thread.spawn(.{}, loopBody, .{ tp.handle, &caps });
+
+    // A healthy server parks serving clients FOREVER — it must never be
+    // treated as "wedged". Pin the first-attempt bug: the supervised wait
+    // only applies its budget once stop is requested.
+    const client = CreateFileW(tp.namePtr(), GENERIC_READ_V | GENERIC_WRITE_V, 0, null, OPEN_EXISTING_V, FILE_ATTRIBUTE_NORMAL_V, null);
+    try std.testing.expect(client != w.INVALID_HANDLE_VALUE);
+    std.time.sleep(500 * std.time.ns_per_ms);
+    try std.testing.expect(!g_loop_done.load(.acquire)); // still serving
+
+    // Client vanishes without any stop: the loop must keep SERVING (it
+    // recycles the instance), not exit.
+    _ = w.CloseHandle(client);
+    std.time.sleep(500 * std.time.ns_per_ms);
+    try std.testing.expect(!g_loop_done.load(.acquire)); // still serving
+
+    // Shut the loop down the same way the SCM does: stop flag, then a wake
+    // connect so the parked ConnectNamedPipe returns (cancel-free, reliable).
+    state.g_stop_requested.store(true, .release);
+    const waker = CreateFileW(tp.namePtr(), GENERIC_READ_V | GENERIC_WRITE_V, 0, null, OPEN_EXISTING_V, FILE_ATTRIBUTE_NORMAL_V, null);
+    if (waker != std.os.windows.INVALID_HANDLE_VALUE) _ = w.CloseHandle(waker);
+    try std.testing.expect(waitDone(5));
     loop_thread.join();
 }
 
