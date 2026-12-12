@@ -1,76 +1,41 @@
-"""One-shot diagnostic: ask the control pipe for `system.health`, print stages.
+#!/usr/bin/env python3
+"""Probe a named pipe's ownership state (read-only, no side effects).
 
-Nothing here runs at import time. The module body used to dial
-the control pipe for `system.health` and printed JSON the moment the
-tool that walked `tools/` — an inventory builder, a doc generator, `-m doctest`,
-an import-hygiene probe — opened the live daemon's pipe as a side effect.
-TOOLS-IMPORT-001 moved it behind `__main__`, which is also TEST HYGIENE rule 1
-in AGENTS.md: product modules must be importable with no socket, no serve loop,
-no banner on stdout and no `sys.exit`.
+Prints one line: RELEASED (name not found) or OWNED (instance exists, with
+the win32 error a client sees). Used by the 2026-12-12 bounded-stop proof:
+after a service stop the control pipe must be RELEASED, not owned by a
+wedged PID.
 """
-from __future__ import annotations
-
 import ctypes
-import json
-from ctypes import wintypes
+import sys
 
-PIPE = r"\\.\pipe\aegis_control"
+GENERIC_READ_WRITE = 0x80000000 | 0x40000000
+OPEN_EXISTING = 3
+INVALID_HANDLE = 0xFFFFFFFF  # matches INVALID_HANDLE_VALUE low half on Win64
+
+_MEANING = {
+    2: "CONNECT_NO_INSTANCE (released)",
+    5: "ACCESS_DENIED (owned, tighter DACL)",
+    231: "PIPE_BUSY (owned, all instances busy)",
+}
 
 
-def main() -> int:
-    k = ctypes.WinDLL("kernel32", use_last_error=True)
-    k.CreateFileW.argtypes = [
-        wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
-        wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE,
-    ]
-    k.CreateFileW.restype = wintypes.HANDLE
-    k.WriteFile.argtypes = [
-        wintypes.HANDLE, wintypes.LPCVOID, wintypes.DWORD,
-        ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID,
-    ]
-    k.WriteFile.restype = wintypes.BOOL
-    k.ReadFile.argtypes = [
-        wintypes.HANDLE, wintypes.LPVOID, wintypes.DWORD,
-        ctypes.POINTER(wintypes.DWORD), wintypes.LPVOID,
-    ]
-    k.ReadFile.restype = wintypes.BOOL
-    k.CloseHandle.argtypes = [wintypes.HANDLE]
-    k.CloseHandle.restype = wintypes.BOOL
-
-    invalid = ctypes.c_void_p(-1).value
-    h = k.CreateFileW(PIPE, 0xC0000000, 0, None, 3, 0, None)
-    if h == invalid:
-        print(json.dumps({"stage": "CreateFileW", "error": ctypes.get_last_error(), "pipe": PIPE}))
-        return 1
-    try:
-        from aegisctl.envelope import build_v2_request
-
-        request = build_v2_request("system.health", {})
-        sent = wintypes.DWORD()
-        ok = k.WriteFile(h, ctypes.create_string_buffer(request), len(request), ctypes.byref(sent), None)
-        if not ok:
-            print(json.dumps({"stage": "WriteFile", "error": ctypes.get_last_error(), "sent": sent.value}))
-            return 2
-        print(json.dumps({"stage": "WriteFile", "sent": sent.value}))
-        chunks = []
-        for _ in range(4):
-            buf = ctypes.create_string_buffer(65536)
-            got = wintypes.DWORD()
-            ok = k.ReadFile(h, buf, 65535, ctypes.byref(got), None)
-            err = ctypes.get_last_error() if not ok else 0
-            if got.value:
-                chunks.append(buf.raw[: got.value])
-            print(json.dumps({"stage": "ReadFile", "ok": bool(ok), "bytes": got.value, "error": err}))
-            if ok or err == 109:
-                break
-            if err != 234:
-                break
-        raw = b"".join(chunks)
-        print(raw.decode("utf-8", errors="replace"))
-    finally:
-        k.CloseHandle(h)
-    return 0
+def probe(name: str) -> str:
+    path = "\\\\.\\pipe\\" + name
+    handle = ctypes.windll.kernel32.CreateFileW(
+        path, GENERIC_READ_WRITE, 0, None, OPEN_EXISTING, 0, None
+    )
+    if handle not in (INVALID_HANDLE, 0):
+        ctypes.windll.kernel32.CloseHandle(handle)
+        return "OWNED (instance accepted a connect)"
+    err = ctypes.GetLastError()
+    if err == 2:
+        return "RELEASED (no instance)"
+    return "OWNED? ({})".format(_MEANING.get(err, f"win32_error {err}"))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if len(sys.argv) != 2:
+        print("usage: probe_control_pipe.py <pipe-name-without-prefix>")
+        raise SystemExit(2)
+    print(probe(sys.argv[1]))

@@ -112,45 +112,81 @@ const RuntimeSupervisor = struct {
 
     pub fn shutdown(self: *RuntimeSupervisor) void {
         self.requestStop();
-        // Join in reverse startup order. Every handle is joined exactly once.
-        if (self.registry) |thread| thread.join();
-        self.registry = null;
-        if (self.hostnet) |thread| thread.join();
-        self.hostnet = null;
-        if (self.pipe_monitor) |thread| thread.join();
-        self.pipe_monitor = null;
-        if (self.fim) |thread| thread.join();
-        self.fim = null;
-        if (self.etw) |thread| thread.join();
-        self.etw = null;
+        // PATCH-CONTROLPIPE-BOUNDED-STOP-001 (issue #72): join in reverse
+        // startup order, BOUNDED per worker. A worker parked in an
+        // uncancelable synchronous syscall (stalled pipe client, blocking
+        // device read) must not hold STOPPED hostage to the SCM's 90 s
+        // budget — reproduced live on the deployed bc213cc bundle (service
+        // still Running at 90.2 s, 18 threads parked). A worker that exits
+        // inside its budget is joined normally; a wedged one is detached
+        // with an honest WARN naming it — the OS reclaims everything at
+        // process exit, which follows immediately. Worst case
+        // 13 × WORKER_STOP_BUDGET_MS < 60 s, inside the 90 s SCM budget.
+        var abandoned: u32 = 0;
+        if (!joinBounded(&self.registry, "registry")) abandoned += 1;
+        if (!joinBounded(&self.hostnet, "hostnet")) abandoned += 1;
+        if (!joinBounded(&self.pipe_monitor, "pipe_monitor")) abandoned += 1;
+        if (!joinBounded(&self.fim, "fim")) abandoned += 1;
+        if (!joinBounded(&self.etw, "etw")) abandoned += 1;
         // The sensor we launched is a child of this runtime; end it before
         // joining the supervisor that is blocked in wait().
         nose_supervisor.terminateChild();
-        if (self.nose_supervisor) |thread| thread.join();
-        self.nose_supervisor = null;
-        if (self.nose_reader) |thread| thread.join();
-        self.nose_reader = null;
-        if (self.wfp_telemetry) |thread| thread.join();
-        if (self.lifecycle) |thread| thread.join();
-        self.wfp_telemetry = null;
-        if (self.minifilter) |thread| thread.join();
-        self.minifilter = null;
-        if (self.direct_capture) |thread| thread.join();
-        self.direct_capture = null;
-        if (self.sensor) |thread| thread.join();
-        self.sensor = null;
-        if (self.pipeline) |thread| thread.join();
-        self.pipeline = null;
-        // SIEM drain runs on the pipeline thread (same-thread discipline),
-        // so flushing here — after the pipeline joined — races nothing and
-        // persists the tail the interval flush may not have reached yet.
-        siem_mod.flush();
-        siem_mod.shutdown();
-        // STOPPED is a postcondition of the owner completing every join. The
-        // control handler publishes STOPPING while this work is pending.
+        if (!joinBounded(&self.nose_supervisor, "nose_supervisor")) abandoned += 1;
+        if (!joinBounded(&self.nose_reader, "nose_reader")) abandoned += 1;
+        if (!joinBounded(&self.wfp_telemetry, "wfp_telemetry")) abandoned += 1;
+        if (!joinBounded(&self.lifecycle, "lifecycle")) abandoned += 1;
+        if (!joinBounded(&self.minifilter, "minifilter")) abandoned += 1;
+        if (!joinBounded(&self.direct_capture, "direct_capture")) abandoned += 1;
+        if (!joinBounded(&self.sensor, "sensor")) abandoned += 1;
+        if (!joinBounded(&self.pipeline, "pipeline")) abandoned += 1;
+        if (abandoned > 0) {
+            diag.warn("shutdown abandoned {d} wedged worker(s); the OS reclaims their resources at process exit", .{abandoned});
+        }
+        // SIEM drain runs on the pipeline thread (same-thread discipline);
+        // only flush when the pipeline actually released — a wedged pipeline
+        // thread must not be raced by a drain from here.
+        if (self.pipeline == null) {
+            siem_mod.flush();
+            siem_mod.shutdown();
+        }
+        // STOPPED is the postcondition of the bounded stop budget. Workers
+        // abandoned above are parked in syscalls nothing in-process can
+        // cancel; naming them in the log is the honest record.
         runtime_sm.g_runtime.transition(.stopped);
     }
 };
+
+/// Per-worker stop budget. 13 workers × 4 s = 52 s worst case, inside the
+/// SCM's 90 s between STOP_PENDING and STOPPED.
+const WORKER_STOP_BUDGET_MS: u32 = 4_000;
+
+/// Wait up to WORKER_STOP_BUDGET_MS for a worker thread to exit. Released
+/// workers are joined (resources freed); wedged ones are detached with an
+/// honest WARN naming the worker — joining is exactly the unbounded wait
+/// issue #72 removes. Returns true when released, false when detached.
+fn joinBounded(slot: *?std.Thread, name: []const u8) bool {
+    const thread = slot.* orelse return true;
+    slot.* = null;
+    const handle = thread.getHandle();
+    const released = blk: {
+        std.os.windows.WaitForSingleObjectEx(handle, WORKER_STOP_BUDGET_MS, false) catch |err| switch (err) {
+            error.WaitTimeOut => break :blk false,
+            else => {
+                // WAIT_FAILED / unexpected: treat as unknown state; joining
+                // would be the unbounded call this patch removes. Detach.
+                break :blk false;
+            },
+        };
+        break :blk true;
+    };
+    if (released) {
+        thread.join();
+        return true;
+    }
+    diag.warn("worker '{s}' did not exit within {d} ms (parked in an uncancelable syscall?); detaching — the OS reclaims it at process exit", .{ name, WORKER_STOP_BUDGET_MS });
+    thread.detach();
+    return false;
+}
 
 /// Read AEGIS_SIEM_* environment into a forwarder config. Returns null
 /// (forwarder stays uninitialized) unless AEGIS_SIEM=1/on/true.

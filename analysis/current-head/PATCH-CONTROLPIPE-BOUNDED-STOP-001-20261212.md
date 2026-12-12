@@ -14,17 +14,25 @@
 
 ## Root cause (reproduced live)
 
-`serveWindowsPipe` ran **on the SCM serviceMain thread**. Its synchronous,
-non-overlapped pipe I/O parks that thread **indefinitely** on a stalled
-client — connected-but-silent (ReadFile never completes on a message-mode
-pipe), or connected-but-never-reading (FlushFileBuffers waits for the client
-to consume the response). No cross-thread signal reliably cancels synchronous
-I/O on a non-overlapped handle (**CancelIoEx included — verified by the
-deterministic test in this patch**); `wakeControlPipe` only unblocks an IDLE
-`ConnectNamedPipe`. One stalled client therefore meant: shutdown join never
-completes → SCM kills at 90 s → control pipe instance still owned by the
-live wedged PID. Exactly the reported record (86b4d2a: no stop in 90 s, pipe
-owned by PID 3340).
+The old shutdown had two unbounded-wait layers, both removed:
+
+1. **Worker joins were unbounded.** `RuntimeSupervisor.shutdown` called
+   `std.Thread.join()` on every worker. Any worker parked in an uncancelable
+   synchronous syscall — a stalled named-pipe client (`ReadFile` never
+   completes on a message-mode pipe; `FlushFileBuffers` waits for a client
+   that never reads), or a blocking device read — held STOPPED hostage. The
+   deployed bc213cc binary reproduced exactly this: `sc stop AegisNids` left
+   the service `Running` at 90.2 s with 18 threads parked at CPU ≈ 0. No
+   cross-thread signal reliably cancels synchronous I/O on a non-overlapped
+   handle (`CancelIoEx` included — proven ineffective by a deterministic
+   test in this patch).
+2. **The control-pipe serve loop ran on the SCM main thread**, so even the
+   loop's own park blocked the shutdown owner from ever reaching the join
+   sequence; `wakeControlPipe` only unblocks an IDLE `ConnectNamedPipe`.
+
+The reported record (86b4d2a: no stop in 90 s, control pipe owned by PID
+3340) matches both layers: the wedged process keeps the pipe instance alive
+for as long as it lives.
 
 ## Reproduction (2026-12-12 ~17:40 local, deployed bc213cc bundle)
 
@@ -39,23 +47,25 @@ owned by PID 3340).
 
 ## Fix (invariants)
 
-1. **Nobody in the shutdown path waits unboundedly on a thread that is parked
-   in an uncancelable synchronous syscall.** The serve loop moves to its own
-   thread; `runControlServerSupervised` waits a 5 s budget (SCM budget is
-   90 s), then — only in the pathological case — abandons the thread with an
-   honest WARN and returns; process exit closes the handle and the OS
-   releases the pipe name. Common cases (idle stop, client-driven shutdown)
-   release in milliseconds and are joined cleanly.
-2. **Create failure still exits fast** (GAP-020): the child's
-   `error.ControlPipeCreateFailed` is relayed through an atomic; the wrapper
-   re-raises it so `daemon.zig` keeps its exit(1) behavior.
+1. **No shutdown step waits unboundedly on a thread parked in an uncancelable
+   synchronous syscall.** Every RuntimeSupervisor worker join is bounded
+   (`joinBounded`, 4 s per worker; 13 workers ≈ 52 s worst case, inside the
+   SCM's 90 s). A released worker is joined normally; a wedged one is
+   DETACHED with an honest WARN **naming the worker** — the next window's
+   log names the exact wedge point; the OS reclaims everything at process
+   exit, which follows immediately.
+2. **The control-pipe serve loop runs on its own thread** with a 5 s release
+   budget (`runControlServerSupervised`); the main thread is always free to
+   run the bounded shutdown. Create failure still exits fast (GAP-020): the
+   child's `error.ControlPipeCreateFailed` is relayed through an atomic and
+   re-raised so `daemon.zig` keeps its exit(1) behavior.
 3. **Loop hygiene on stop**: the flush before disconnect is skipped when stop
    is already requested; a stop-requested ReadFile failure breaks instead of
    logging a fault; `abortControlServerPipe()` (CancelIoEx, idempotent, safe
    before registration/repeat) is called from the SCM handler as
    belt-and-braces.
 4. **Repeated stop** is a safe no-op (invalid-handle CancelIoEx harmlessly
-   fails; flags are sticky).
+   fails; flags are sticky; detached threads free themselves on exit).
 
 Documented tradeoff: during abandonment an in-flight request may get no
 response — the client observes a broken pipe, the honest outcome for a
