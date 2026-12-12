@@ -48,6 +48,7 @@ def facts(**over) -> dict:
                 "algorithm": "ed25519",
                 "signed_digest": "A" * 64,
                 "actual_digest": "A" * 64,
+                "per_file_verify": {"ok": True, "errors": []},
                 "commit": "abc1234",
                 "commit_time": "2026-11-16T08:00:00",
                 "signed_at": "2026-11-16T08:05:00",
@@ -111,6 +112,7 @@ def signed(path: str, commit: str, commit_time: str, signed_at: str, **over) -> 
         "algorithm": "ed25519",
         "signed_digest": "A" * 64,
         "actual_digest": "A" * 64,
+        "per_file_verify": {"ok": True, "errors": []},
         "commit": commit,
         "commit_time": commit_time,
         "signed_at": signed_at,
@@ -494,3 +496,68 @@ def test_truth_failure_opens_a_gate() -> None:
     opened = gates(truth={"ok": False, "detail": "TRUTH_STALE"})
     assert opened["truth_artifacts"]["ok"] is False
     assert "TRUTH_STALE" in opened["truth_artifacts"]["detail"]
+
+
+def test_verify_sums_passes_both_digest_spellings(tmp_path) -> None:
+    """DEEP-AUDIT-20261127 #52: the packager writes uppercase digests and the
+    `sha256sum` tool writes lowercase, each with an optional binary `*`.
+    verify_sums compares digests, not spellings."""
+    import release_candidate  # noqa: F401 — loaded via tools path below
+
+    rc = TOOL_MOD.release_candidate
+    real_dir = tmp_path / "bin"
+    real_dir.mkdir()
+    (real_dir / "aegis_nids.exe").write_bytes(b"runtime bytes")
+    real = rc.sha256(real_dir / "aegis_nids.exe")
+    for name, line in (
+        ("lower", f"{real}  bin/aegis_nids.exe\n"),
+        ("upper", f"{real.upper()} *bin/aegis_nids.exe\n"),
+    ):
+        tree = tmp_path / name
+        (tree / "bin").mkdir(parents=True)
+        tree.joinpath("SHA256SUMS").write_text(line, encoding="ascii")
+        (tree / "bin" / "aegis_nids.exe").write_bytes(b"runtime bytes")
+        ok, errors = rc.verify_sums(tree)
+        assert ok, errors
+
+
+def test_verify_sums_fails_on_a_tampered_listed_file(tmp_path) -> None:
+    """The acceptance case from the issue: a controlled tamper of a listed
+    artifact fails per-file verification while the signature over the list
+    itself would still be valid."""
+    import release_candidate
+
+    rc = release_candidate
+    tree = tmp_path / "tree"
+    (tree / "bin").mkdir(parents=True)
+    (tree / "bin" / "aegis_nids.exe").write_bytes(b"runtime bytes")
+    real = rc.sha256(tree / "bin" / "aegis_nids.exe")
+    (tree / "SHA256SUMS").write_text(f"{real}  bin/aegis_nids.exe\n", encoding="ascii")
+    ok, errors = rc.verify_sums(tree)
+    assert ok, errors
+    # Tamper: one listed file changes after signing.
+    (tree / "bin" / "aegis_nids.exe").write_bytes(b"tampered bytes")
+    ok, errors = rc.verify_sums(tree)
+    assert not ok
+    assert any("digest mismatch bin/aegis_nids.exe" in e for e in errors)
+
+
+def test_a_tampered_listed_file_opens_the_signature_gate() -> None:
+    opened = gates(signatures=[signed(
+        "release/x/signatures.json", "abc1234", "2026-11-16T08:00:00",
+        "2026-11-16T08:05:00",
+        per_file_verify={"ok": False, "errors": ["digest mismatch bin/aegis_nids.exe"]},
+    )])
+    gate = opened["release_signature"]
+    assert gate["ok"] is False
+    assert "digest mismatch bin/aegis_nids.exe" in gate["detail"]
+
+
+def test_a_record_without_per_file_verification_fails_closed() -> None:
+    opened = gates(signatures=[signed(
+        "release/x/signatures.json", "abc1234", "2026-11-16T08:00:00",
+        "2026-11-16T08:05:00", per_file_verify=None,
+    )])
+    gate = opened["release_signature"]
+    assert gate["ok"] is False
+    assert "no per-file verification result" in gate["detail"]

@@ -1692,7 +1692,8 @@
         "Shield PEP request/response sizes"
       ],
       "result": "PASS",
-      "finding": "CONTRACT DIVERGENCE: TS ConditionType (9 types, SRC_IP=0) vs Zig (6 types, always=0). TS magic POL1 vs Zig POLI."
+      "finding": "CONTRACT DIVERGENCE: TS ConditionType (9 types, SRC_IP=0) vs Zig (6 types, always=0). TS magic POL1 vs Zig POLI.",
+      "historical": true
     },
     {
       "id": "EVT-013",
@@ -11903,7 +11904,7 @@
       "status": "RESOLVED",
       "status_basis": "Real elevated host run at aa3b7b0 with two passing host_live tests and verified restore.",
       "build_source": "aa3b7b0161e425e54155d5767737bffcde7939b5",
-      "historical": false,
+      "historical": true,
       "evidence_namespace": "current-head"
     },
     {

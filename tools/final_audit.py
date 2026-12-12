@@ -343,6 +343,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 from truth import SOURCE_PATHS as RUNTIME_PATHS  # noqa: E402
+import release_candidate  # noqa: E402 — DEEP-AUDIT-20261127 #52: per-file gate
 
 
 def parse_timestamp(value) -> dt.datetime | None:
@@ -426,6 +427,15 @@ def evaluate_signature(artifacts: list[dict]) -> dict:
         return {"ok": False,
                 "detail": f"{path} signs {str(newest['signed_digest'])[:16]}... but SHA256SUMS "
                           f"hashes to {str(actual)[:16]}..."}
+    per_file = newest.get("per_file_verify")
+    if not isinstance(per_file, dict) or per_file.get("ok") is not True:
+        # DEEP-AUDIT-20261127 #52: a listed artifact tampered after signing
+        # fails the board even though the signature over the list is valid.
+        # Fail closed: a record without a per-file result is unverifiable.
+        errors = (per_file or {}).get("errors") or ["no per-file verification result"]
+        return {"ok": False,
+                "detail": f"{path} covers listed files that do not match their "
+                          f"recorded digests: {'; '.join(errors[:3])}"}
     if newest.get("commit_in_history") is not True:
         return {"ok": False,
                 "detail": f"{path} signs a tree whose commit {commit or '(unrecorded)'} "
@@ -880,6 +890,14 @@ def collect_release_facts(repo: Path = REPO) -> dict:
              "error": "SHA256SUMS is absent"}
         )
         commit = data.get("commit")
+        # DEEP-AUDIT-20261127 #52: the board also checks every file the
+        # SHA256SUMS lists, not only the digest of the list itself. A listed
+        # artifact tampered after signing must fail the release_signature
+        # gate, so the per-file result rides along on the record.
+        try:
+            sums_ok, sums_errors = release_candidate.verify_sums(sums.parent)
+        except (OSError, ValueError) as exc:
+            sums_ok, sums_errors = False, [f"SHA256SUMS unreadable: {exc}"]
         signatures.append({
             "path": str(path.relative_to(repo)),
             "signature": data.get("signature"),
@@ -887,6 +905,7 @@ def collect_release_facts(repo: Path = REPO) -> dict:
             "algorithm": data.get("algorithm"),
             "signed_digest": data.get("signed_digest"),
             "actual_digest": _sha256(sums) if sums.exists() else None,
+            "per_file_verify": {"ok": sums_ok, "errors": sums_errors[:10]},
             "commit": commit,
             "signed_at": data.get("signed_at"),
             "commit_time": _commit_time(repo, commit),

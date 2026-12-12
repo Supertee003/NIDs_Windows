@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -280,16 +281,38 @@ def rollback_doc() -> str:
 """
 
 
-def verify(tree: Path) -> tuple[bool, list[str]]:
+def verify_sums(tree: Path) -> tuple[bool, list[str]]:
+    """Per-file digest check of a release tree's SHA256SUMS (DEEP-AUDIT #52).
+
+    The release board previously verified only the detached signature over
+    the SHA256SUMS bytes — a listed artifact could be tampered after signing
+    without failing the board. Every listed file must exist and still match
+    its recorded digest.
+    """
     errors = []
     sums = (tree / "SHA256SUMS").read_text(encoding="ascii").splitlines()
     for line in sums:
-        digest, rel = line.split("  ", 1)
+        # Both digest spellings exist in this repo's release trees: lowercase
+        # `sha256sum` style and the uppercase PowerShell packager style, each
+        # with an optional binary-mode `*` before the path. Digests are hex:
+        # compare case-insensitively, never by spelling.
+        match = re.fullmatch(r"([0-9A-Fa-f]{64})[ \t]\*?(.+)", line.strip())
+        if not match:
+            errors.append("malformed SHA256SUMS line: %s" % line[:80])
+            continue
+        digest, rel = match.group(1).lower(), match.group(2).strip()
         f = tree / rel
         if not f.exists():
             errors.append("missing file %s" % rel)
         elif sha256(f) != digest:
             errors.append("digest mismatch %s" % rel)
+    return (not errors), errors
+
+
+def verify(tree: Path) -> tuple[bool, list[str]]:
+    errors = []
+    sums_ok, sums_errors = verify_sums(tree)
+    errors.extend(sums_errors)
     for req in ["SBOM.json", "signatures.json", "KNOWN_LIMITATIONS.md",
                 "ROLLBACK.md", "reports"]:
         if not (tree / req).exists():

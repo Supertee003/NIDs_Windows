@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "bc213cc",
-  "build_date": "2026-12-12T03:40:38.215044+00:00",
+  "build_date": "2026-12-12T06:48:26.244251+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -200,8 +200,8 @@
   "artifacts": [
     {
       "path": ".github/workflows/ci.yml",
-      "size": 19634,
-      "sha256": "d8ffc061f1d35b14810dab92be057616b5863448736d3f27573102d102989830",
+      "size": 20226,
+      "sha256": "3fcf475e99d6eccb5d78dd11705b17d47c12610403b8abd0d8f0e1785e740fd8",
       "language": "yaml"
     },
     {
@@ -3962,8 +3962,8 @@
     },
     {
       "path": "tools/final_audit.py",
-      "size": 53952,
-      "sha256": "8ad01114b56f7644b32220c0e020593c2916ca1ea5da4154090700b34156c288",
+      "size": 55225,
+      "sha256": "7cfb93bdaaf521acc02c9e291842fb333cf8e17f5262051e35e7e91f515c22be",
       "language": "python/cython"
     },
     {
@@ -4262,8 +4262,8 @@
     },
     {
       "path": "tools/release_candidate.py",
-      "size": 15516,
-      "sha256": "605e2d7ec4d6105579fd8d077d7961394a2f96fa1d27ceb9e658ae6a011e5f5f",
+      "size": 16557,
+      "sha256": "3dbe6278910b80c2c3e97970644eceef90c51d140508ee43004513a3a7ae3486",
       "language": "python/cython"
     },
     {
@@ -4376,8 +4376,8 @@
     },
     {
       "path": "ts_policy/package.json",
-      "size": 1131,
-      "sha256": "1c8bcb0710ebd178d5f88d3ebc3c0f33bbde346eacc0fbe0251c6a99810ec9c6",
+      "size": 1161,
+      "sha256": "e6f761e179c1af3d91d613e2ab2757031e2425b90c7deee0f7d082f16db21a6b",
       "language": "json"
     },
     {
@@ -4480,6 +4480,12 @@
       "path": "ts_policy/tests/typed_values.test.ts",
       "size": 4254,
       "sha256": "05242478a16e49f3a056e8d24279b90bbd0d24a8a593148aad224d07f02b4519",
+      "language": "typescript"
+    },
+    {
+      "path": "ts_policy/tests/zig_enum_parity.test.ts",
+      "size": 3390,
+      "sha256": "ea33d3cce4f60889cffe2037fefa0a83c080f0fa4b4856479de51061db3dce0c",
       "language": "typescript"
     },
     {

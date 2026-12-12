@@ -211,7 +211,18 @@ jobs:
       - name: Run tests
         # host_live tests need the running control daemon/brain and are
         # exercised on the operator host (E5), not on a bare hosted runner.
-        run: python -m pytest tests/ -v --ignore=tests/test_e2e.py -m "not host_live"
+        # DEEP-AUDIT-20261127 #53: pytest-cov was installed but never invoked,
+        # so "coverage" had no measurement. This reports the real number on
+        # every push (term summary + cobertura artifact); no fail-under
+        # threshold until the owner sets one from the first measurement.
+        run: python -m pytest tests/ -v --ignore=tests/test_e2e.py -m "not host_live" --cov=tools --cov=brain --cov-report=term --cov-report=xml
+      - name: Upload coverage report (reported, non-gating)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-coverage
+          path: coverage.xml
+          if-no-files-found: ignore
 
   # CI-GAPS (2026-10-19): the Tier-2 brain suite (brain/test_*.py) ran
   # nowhere in CI -- pytest's target was tests/ only, so a broken brain
