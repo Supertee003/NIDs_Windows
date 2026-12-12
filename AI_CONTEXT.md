@@ -4,7 +4,7 @@
 
 
 
-**HEAD:** `981de9c158821541d0e1b310a4c5fb2da39a3bb3` (build source commit — ADR-0008)
+**HEAD:** `52dcbaeaea990d19ddc93772a27f3a54085a8b2b` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 

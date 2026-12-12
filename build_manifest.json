@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "product": "AEGIS NIDS",
   "version": "5.0.0",
-  "source_commit": "981de9c",
-  "build_date": "2026-12-12T11:03:55.043137+00:00",
+  "source_commit": "52dcbae",
+  "build_date": "2026-12-12T13:01:47.910433+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "981de9c",
+      "commit": "52dcbae",
       "source": "brain/"
     }
   ],
@@ -2324,8 +2324,8 @@
     },
     {
       "path": "src/daemon.zig",
-      "size": 56149,
-      "sha256": "c75f465ff2eed7f7b03f6d695b9fe563f389bb8d89b3f86fc296394cfd570564",
+      "size": 58365,
+      "sha256": "89e38b4a024645ead83ca68e7871535c4b755c228aeea5e37bb7cffe8bd51ecb",
       "language": "zig"
     },
     {
@@ -4244,8 +4244,8 @@
     },
     {
       "path": "tools/probe_control_pipe.py",
-      "size": 2912,
-      "sha256": "cddb9b03f1f2870ceab2bdbbfb7649a2438e38e04d696138e73f4a8f0869ea77",
+      "size": 1332,
+      "sha256": "cb1ef4a5d7c460085539548aa6354472d2f9e4e9d057eb4f824c8efdd2807468",
       "language": "python/cython"
     },
     {
