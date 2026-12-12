@@ -14441,7 +14441,7 @@
       "date": "2026-12-12",
       "title": "Repository housekeeping: root handoff docs moved to docs/historical, truth re-stamped bc213cc, OSS community files added",
       "component": "docs/historical; tools/Invoke-AegisDeepAudit.ps1; tools/rebuild_truth.py; release/release-status.json; EVIDENCE_INDEX.json",
-      "description": "HISTDOCS-ROOT-MOVE-001 + OSS-READINESS-001: 9 root AEGIS_*.md handoff/audit docs moved under docs/historical (addendum kept distinct), Invoke-AegisDeepAudit.ps1 moved to tools/, PHASE_0_TRUTH_REBUILD_REPORT.json moved under analysis/current-head (rebuild_truth writes there); stale 86b4d2a source stamps re-stamped to bc213cc in COMPONENT_MATRIX/SCOPE/AI-START-HERE and release-status.json (gate verdicts unchanged: NOT SHIPPABLE, soak_24h OPEN); build_manifest re-recorded (release_engineering --verify 715/715); CODE_OF_CONDUCT.md and .github/ISSUE_TEMPLATE added. No SOURCE_PATHS change, no host/soak interaction.",
+      "description": "HISTDOCS-ROOT-MOVE-001 + OSS-READINESS-001: 9 root AEGIS_*.md handoff/audit docs moved under docs/historical (addendum kept distinct), Invoke-AegisDeepAudit.ps1 moved to tools/, PHASE_0_TRUTH_REBUILD_REPORT.json moved under analysis/current-head (rebuild_truth writes there); stale 86b4d2a source stamps re-stamped to bc213cc in COMPONENT_MATRIX/SCOPE/AI-START-HERE and release-status.json (gate verdicts unchanged: NOT SHIPPABLE, soak_24h OPEN); build_manifest re-recorded (release_engineering --verify 715/715); CODE_OF_CONDUCT.md and .github/ISSUE_TEMPLATE added. No SOURCE_PATHS change, no host/soak interaction. Includes the FFI-004 #73 cross-language parity test (zig_enum_parity.test.ts): TS enums mechanically compared against src/policy/policy_plane.zig ordinals.",
       "build_source": "bc213cce3a7a033585d4d52ead690e4c8847673b",
       "evidence_artifact": "analysis/current-head/PATCH-HOUSEKEEPING-20261212.md",
       "artifacts": [
@@ -14451,7 +14451,8 @@
         "release/release-status.json",
         "CODE_OF_CONDUCT.md",
         ".github/ISSUE_TEMPLATE/bug_report.md",
-        ".github/ISSUE_TEMPLATE/feature_request.md"
+        ".github/ISSUE_TEMPLATE/feature_request.md",
+        "ts_policy/tests/zig_enum_parity.test.ts"
       ],
       "result": "PASS"
     }

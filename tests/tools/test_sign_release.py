@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import final_audit  # noqa: E402
+import release_candidate  # noqa: E402 — DEEP-AUDIT #52: per-file gate result
 import sign_release  # noqa: E402
 
 pytest.importorskip("cryptography")
@@ -30,8 +31,13 @@ pytest.importorskip("cryptography")
 @pytest.fixture()
 def release_tree(tmp_path: Path) -> Path:
     tree = tmp_path / "release" / "T99-final" / "deadbee"
-    tree.mkdir(parents=True)
-    (tree / "SHA256SUMS").write_text("abc123  bin/aegis_nids.exe\n", encoding="utf-8")
+    (tree / "bin").mkdir(parents=True)
+    # A real 64-hex digest over real bytes: the #52 per-file gate checks every
+    # listed file, and this fixture must pass it legitimately.
+    payload = tree / "bin" / "aegis_nids.exe"
+    payload.write_bytes(b"aegis runtime bytes\n")
+    digest = release_candidate.sha256(payload)
+    (tree / "SHA256SUMS").write_text(f"{digest}  bin/aegis_nids.exe\n", encoding="utf-8")
     (tree / "signatures.json").write_text(
         json.dumps({"policy": "configs/Rules.json", "commit": "deadbee", "shipped_files": 1}),
         encoding="utf-8",
@@ -52,6 +58,7 @@ def _gate(tree: Path, repo: Path) -> dict:
     verified = final_audit.verify_detached_signature(
         data, sums.read_bytes(), data.get("public_key")
     )
+    sums_ok, sums_errors = release_candidate.verify_sums(tree)
     facts.append({
         "path": str((tree / "signatures.json").relative_to(repo)),
         "signature": data.get("signature"),
@@ -59,6 +66,8 @@ def _gate(tree: Path, repo: Path) -> dict:
         "algorithm": data.get("algorithm"),
         "signed_digest": data.get("signed_digest"),
         "actual_digest": final_audit._sha256(sums) if sums.exists() else None,
+        # Same per-file result collect_release_facts() attaches (#52).
+        "per_file_verify": {"ok": sums_ok, "errors": sums_errors[:10]},
         "commit": data.get("commit"),
         "signed_at": data.get("signed_at"),
         # This test is about signature bytes, not history: the tree is a tmp
