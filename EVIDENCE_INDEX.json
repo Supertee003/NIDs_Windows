@@ -1,5 +1,5 @@
 {
-  "head_sha": "cce04cee0b435dd46862a4861e9fba7eda6a9ecf",
+  "head_sha": "981de9c158821541d0e1b310a4c5fb2da39a3bb3",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-12",
   "generator_version": "3.0",
@@ -14500,6 +14500,24 @@
         "tools/soak_monitor_guard.py"
       ],
       "result": "PASS"
+    },
+    {
+      "id": "EVI-CONTROLPIPE-BOUNDED-STOP-20261212",
+      "level": "E3",
+      "status": "PASS",
+      "date": "2026-12-12",
+      "title": "Daemon 90s stop timeout root-caused and fixed: control-pipe server moved off the SCM main thread with a bounded (5s) release wait; live reproduction on the deployed bc213cc bundle",
+      "component": "src/platform/win32_pipe.zig; src/platform/win32_service.zig; src/daemon.zig; analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+      "description": "PATCH-CONTROLPIPE-BOUNDED-STOP-001 (issue #72): serveWindowsPipe ran blocking synchronous non-overlapped pipe I/O on the SCM serviceMain thread; a stalled client (connected-but-silent ReadFile, or connected-but-never-reading FlushFileBuffers) parked the thread indefinitely and no cross-thread cancel works on such handles (CancelIoEx proven ineffective by test). Reproduced LIVE on the deployed bc213cc bundle: sc stop left the service Running at 90.2s with aegis_nids.exe (PID 20492) parked and \\.\\pipe\u0007egis_control still owned by the live PID; recovered by force-kill + restart (4/4 services RUNNING). Fix: loop moves to its own thread; runControlServerSupervised waits a 5s budget then honestly abandons a wedged thread (process exit reclaims the pipe name); create-failure relay preserves GAP-020 exit(1); flush skipped on stop; repeated stop idempotent. Tests: live parked-ReadFile release, supervisor budget abandonment, idempotent abort; zig build test 3435/3435. E5 postcondition proof of the fixed binary deferred to the next soak window (not the deployed binary).",
+      "build_source": "cce04cee0b435dd46862a4861e9fba7eda6a9ecf",
+      "evidence_artifact": "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+        "src/platform/win32_pipe.zig",
+        "src/platform/win32_service.zig",
+        "src/daemon.zig"
+      ],
+      "result": "PASS"
     }
   ],
   "known_gaps": [
@@ -21189,7 +21207,7 @@
     "E0_count": 6,
     "E1_count": 67,
     "E2_count": 227,
-    "E3_count": 23,
+    "E3_count": 24,
     "E4_count": 7,
     "E5_count": 135,
     "E6_count": 2,

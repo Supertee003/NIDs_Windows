@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "product": "AEGIS NIDS",
   "version": "5.0.0",
-  "source_commit": "cce04ce",
-  "build_date": "2026-12-12T09:36:13.371761+00:00",
+  "source_commit": "981de9c",
+  "build_date": "2026-12-12T10:56:09.978376+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "cce04ce",
+      "commit": "981de9c",
       "source": "brain/"
     }
   ],
@@ -2324,8 +2324,8 @@
     },
     {
       "path": "src/daemon.zig",
-      "size": 55924,
-      "sha256": "fc3afc82296f2331dde3d7867e2e240a3e6c4f33ac28f85f05362f7213ba4e24",
+      "size": 56149,
+      "sha256": "c75f465ff2eed7f7b03f6d695b9fe563f389bb8d89b3f86fc296394cfd570564",
       "language": "zig"
     },
     {
@@ -2702,14 +2702,14 @@
     },
     {
       "path": "src/platform/win32_pipe.zig",
-      "size": 14407,
-      "sha256": "b6904bec4c3809d5d9aebdadbad3c07d95bf2e86327f224f094411f96608606a",
+      "size": 27839,
+      "sha256": "57e3077b139204b15a10ad24037871055a0441c597e4661bf78f34617af114a2",
       "language": "zig"
     },
     {
       "path": "src/platform/win32_service.zig",
-      "size": 5508,
-      "sha256": "55a45bf9a02bfba4e5ba87e04bed530965f12418b8bd24dfe8d8e0b13d9e917d",
+      "size": 5883,
+      "sha256": "b58047119c0729615bce48ce731448ba747de5bc2c0c07abcf58423a049191da",
       "language": "zig"
     },
     {

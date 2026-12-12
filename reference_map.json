@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-12T08:46:42.675069+00:00",
+  "generated_at": "2026-12-12T10:56:16.893704+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 5916,
+  "total_files": 5918,
   "by_role": {
-    "documentation": 826,
+    "documentation": 828,
     "build-config": 710,
     "other": 132,
     "lockfile": 6,
@@ -1297,6 +1297,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/PATCH-DASHBOARD-AUTHORITY-001-20261208.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -2154,6 +2158,10 @@
       "role": "documentation"
     },
     "analysis/current-head/SOAK-VOID-NO-FINALIZER-C01E809-20261128.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/SOAK-VOID-REBOOT-20261212.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -23998,5 +24006,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "cce04ce"
+  "source_commit": "981de9c"
 }

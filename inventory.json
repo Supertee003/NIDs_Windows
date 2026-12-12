@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-12T08:46:42.660722+00:00",
+  "generated_at": "2026-12-12T10:56:16.885947+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 5916,
+  "total_files": 5918,
   "by_class": {
-    "canonical-docs": 841,
+    "canonical-docs": 843,
     "canonical-build": 721,
     "unclassified": 132,
     "canonical-source": 3466,
@@ -228,7 +228,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 12277
+      "size": 12704
     },
     {
       "path": "AI_CONTEXT.md",
@@ -1461,6 +1461,12 @@
       "size": 4276
     },
     {
+      "path": "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5254
+    },
+    {
       "path": "analysis/current-head/PATCH-DASHBOARD-AUTHORITY-001-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1734,7 +1740,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9782
+      "size": 10044
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -2751,6 +2757,12 @@
       "size": 5436
     },
     {
+      "path": "analysis/current-head/SOAK-VOID-REBOOT-20261212.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3922
+    },
+    {
       "path": "analysis/current-head/SOAK-WINDOW-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -3456,7 +3468,7 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 22750
+      "size": 23335
     },
     {
       "path": "brain/__init__.py",
@@ -3828,7 +3840,7 @@
       "path": "build_truth.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4944
+      "size": 5073
     },
     {
       "path": "Cargo.lock",
@@ -4038,7 +4050,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26852
+      "size": 27325
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -4392,7 +4404,7 @@
       "path": "docs/AI-START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5324
+      "size": 5367
     },
     {
       "path": "docs/architecture/ADR-RUNTIME-CONVERGENCE.md",
@@ -4770,13 +4782,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64500
+      "size": 64580
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2044
+      "size": 2096
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -5154,7 +5166,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6901
+      "size": 6949
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -5316,7 +5328,7 @@
       "path": "docs/PROJECT-COMPLETION-PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 32735
+      "size": 33104
     },
     {
       "path": "docs/PROJECT_ANALYSIS_2026-09-14.md",
@@ -5508,7 +5520,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9489
+      "size": 9545
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5586,7 +5598,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3928
+      "size": 4022
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5622,7 +5634,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4870
+      "size": 5022
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -6072,13 +6084,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1926976
+      "size": 1930790
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64245
+      "size": 65644
     },
     {
       "path": "go/aggregator/alert.go",
@@ -6180,7 +6192,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 902447
+      "size": 962554
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6474,7 +6486,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 724865
+      "size": 773993
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6696,7 +6708,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 13360
+      "size": 13597
     },
     {
       "path": "release/T20-final/128c7f5/brain/__init__.py",
@@ -29112,7 +29124,7 @@
       "path": "src/daemon.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 55924
+      "size": 56149
     },
     {
       "path": "src/detection/anomaly_detector.zig",
@@ -29490,13 +29502,13 @@
       "path": "src/platform/win32_pipe.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 14407
+      "size": 27839
     },
     {
       "path": "src/platform/win32_service.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 5508
+      "size": 5883
     },
     {
       "path": "src/policy/action_dispatcher.zig",
@@ -30594,7 +30606,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 29022
+      "size": 29769
     },
     {
       "path": "tests/__init__.py",
@@ -35511,5 +35523,5 @@
       "size": 624
     }
   ],
-  "source_commit": "cce04ce"
+  "source_commit": "981de9c"
 }

@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "f58f3c8",
+  "commit": "981de9c",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -43,7 +43,7 @@
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source cce04ce (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID — artifacts carry build source 981de9c (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -55,13 +55,13 @@
         "id": "release_signature",
         "ok": false,
         "owner": "owner",
-        "detail": "release\\aegis-nids-windows-6.0.0-20261211_180251\\signatures.json was built from bc213cce3a7a033585d4d52ead690e4c8847673b, which does not contain the current runtime commit cce04cee0b435dd46862a4861e9fba7eda6a9ecf; the signed tree predates the shipped runtime"
+        "detail": "release\\aegis-nids-windows-6.0.0-20261211_180251\\signatures.json was built from bc213cce3a7a033585d4d52ead690e4c8847673b, which does not contain the current runtime commit 981de9c158821541d0e1b310a4c5fb2da39a3bb3; the signed tree predates the shipped runtime"
       },
       {
         "id": "clean_host_e5",
         "ok": false,
         "owner": "owner",
-        "detail": "admin-evidence\\phase6-e5-20261211\\preflight\\preflight-postboot.json PASS measured runtime 53a04449659d..., but the deploy from the current source cce04cee0b43 installed nothing on record; the preflight describes a different bundle"
+        "detail": "admin-evidence\\phase6-e5-20261211\\preflight\\preflight-postboot.json PASS measured runtime 53a04449659d..., but the deploy from the current source 981de9c15882 installed nothing on record; the preflight describes a different bundle"
       },
       {
         "id": "soak_24h",
