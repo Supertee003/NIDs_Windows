@@ -56,9 +56,10 @@
     "build_source": "44d8c0156f302e0b0bc13f3b279df56510c3c1a7",
     "release": "NOT_SHIPPABLE",
     "release_signature": "PASS",
-    "soak_24h": "OPEN",
+    "soak_24h": "PASS",
     "current_head_windows_e5": "NOT_PROVEN",
-    "phase_1_component_census": "PASS"
+    "phase_1_component_census": "PASS",
+    "soak_24h_note": "Window e5-soak-20261212 CLOSED PASS: 24.03/24.0 h, zero problems across every 20-minute monitor pass, daemon never restarted mid-window (uptime 23.9 h >= elapsed), zero loss/reject/drop categories throughout. Deployed bundle built from 44d8c01 (runtime exe SHA-256 04FF9F6C67611086DAF068EBC96CAA61E03C243193999D0A6F0A2A18AA0DCD6B). Source has since advanced to 6c570cf (LEN-RULE-100, records-only + detection addition); R9100 live visibility and the next deploy ride the next soak window."
   },
   "qualification_gates": {
     "passed": 6,

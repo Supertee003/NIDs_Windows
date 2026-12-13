@@ -14548,6 +14548,22 @@
         "configs/canary_tests.json"
       ],
       "files_verified": "zig build test exit 0 (full suite incl. LEN-RULE-100 pin); pytest tests/security+tools+contracts+brain 1042 passed; full pytest 1668 passed with 2 host-state failures (live deployed bundle is the 23-rule build; harness core-start collides with the live daemon pipe ownership during the armed window — both resolve at next deploy); CI green on a clean runner is the deciding pass."
+    },
+    {
+      "id": "EVI-SOAK-PASS-20261214",
+      "title": "Soak window e5-soak-20261212 CLOSED PASS — 24.03/24.0 h, zero problems (E5)",
+      "level": "E5",
+      "description": "The armed 24 h soak window e5-soak-20261212 closed itself PASS at 24.03/24.0 h on 2026-12-14: zero problems across every 20-minute monitor pass (AegisSoakMonitor_20261212), the daemon never restarted mid-window (uptime 23.9 h >= elapsed 23.74 h at the last pre-close check), and the loss ledger was zero in every category throughout (frames dropped/rejected/framing/midframe/capability = 0; minifilter ring/pipeline drops = 0; pipe errors = 0; monotonic event IDs with no gaps). This is the first soak window for the deployed 44d8c01 bundle (aegis_nids.exe 04FF9F6C…) after the honest VOID of e5-soak-20261211, and it closes the soak_24h gate at repository_worktree_disposition level. #72 bounded stop, #50 ring-teardown fix and #51 network-parity wiring were all live on the monitored binary. clean_host_e5 remains owner-gated: the E5 preflight record still describes the prior bundle; a fresh elevated preflight on the 04FF9F6C bundle closes it. Source advanced to 6c570cf (LEN-RULE-100) DURING the window; the deployed bundle still runs the 44d8c01 build, so the window qualifies that bundle, not the newer source.",
+      "component": "aegis_nids.exe (04FF9F6C) deployed bundle; AegisSoakMonitor_20261212; host_soak_check.py",
+      "evidence_artifact": "admin-evidence/e5-soak-20261212/soak-24h-final.json",
+      "artifacts": [
+        "tools/host_soak_check.py",
+        "admin-evidence/e5-soak-20261212/soak-24h-final.json",
+        "analysis/current-head/SOAK-VOID-REBOOT-20261212.md"
+      ],
+      "artifact_status": "missing",
+      "artifact_locator": "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
+      "artifact_status_basis": "Soak receipts are host-run artifacts under gitignored admin-evidence/ (54 prior E5 entries use the same missing+basis convention); the PASS verdict is restated in release/release-status.json soak_24h note and the patch record locator."
     }
   ],
   "known_gaps": [
@@ -21239,13 +21255,13 @@
     "E2_count": 228,
     "E3_count": 24,
     "E4_count": 7,
-    "E5_count": 136,
+    "E5_count": 137,
     "E6_count": 2,
     "E7_count": 5,
-    "E5_with_artifact_count": 86,
+    "E5_with_artifact_count": 87,
     "E5_with_resolvable_artifact_count": 52,
-    "E5_with_unresolvable_artifact_count": 34,
-    "unresolvable_artifact_pointer_count": 55,
+    "E5_with_unresolvable_artifact_count": 35,
+    "unresolvable_artifact_pointer_count": 56,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
