@@ -150,12 +150,16 @@ release/T20-final/*
 !release/T20-final/7234d7a
 release/aegis-nids-windows-*.zip
 
-# Tooling artifacts (agent skills caches, diagram scratch, stray logs).
+# Tooling artifacts (agent skills caches, diagram scratch). Point-in-time
+# reviews .analysis/security.md and .analysis/control.md stay tracked —
+# tests/docs/test_stale_doc_sweep.py pins their HISTORICAL banners.
 .agents/
 .archify/
 .freebuff/
 .manus/
-.analysis/*.log.err
+.analysis/*
+!.analysis/security.md
+!.analysis/control.md
 
 # Deployed-bundle copies on disk: only the owner-signed SHA256SUMS +
 # signatures.json of the 20261211 tree are tracked (the release gate reads
