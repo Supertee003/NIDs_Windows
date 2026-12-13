@@ -267,7 +267,10 @@ pub const CorrelationEngine = struct {
 
         if (!verdict.isThreat()) return alerts;
 
-        const now_ns = std.time.nanoTimestamp();
+        // CORR-MONO-002: the entity clock is the event's monotonic stamp,
+        // never the wall clock — replayed/forensic ordering and the
+        // sliding-window semantics must agree on one time base.
+        const now_ns: i128 = @intCast(event.monotonic_ns);
         var alert_idx: usize = 0;
 
         // Track source IP
@@ -351,6 +354,22 @@ pub const CorrelationEngine = struct {
         }
 
         var t = gop.value_ptr;
+        // CORR-WINDOW-002: the declared SLIDING_WINDOW_NS is now enforced —
+        // evidence older than the window starts a fresh window instead of
+        // accumulating forever (a stale tracker could fire repeated_threats
+        // from unrelated events hours apart).
+        if (now_ns - t.first_seen_ns > SLIDING_WINDOW_NS) {
+            t.* = .{
+                .key = key,
+                .threat_count = 1,
+                .first_seen_ns = now_ns,
+                .last_seen_ns = now_ns,
+                .max_severity = severity,
+                .distinct_targets = if (target_ip != 0) 1 else 0,
+                .last_target_ip = target_ip,
+            };
+            return null;
+        }
         t.threat_count += 1;
         t.last_seen_ns = now_ns;
         if (severity > t.max_severity) t.max_severity = severity;
@@ -396,7 +415,7 @@ pub const CorrelationEngine = struct {
         list: detection.EvidenceList,
     ) ?Incident {
         var emitted: ?Incident = null;
-        const now_ns = std.time.nanoTimestamp();
+        const now_ns: i128 = @intCast(event.monotonic_ns);
 
         for (list.slice()) |e| {
             if (!e.isThreat()) continue;

@@ -1,9 +1,9 @@
 // II16 - XDR Engine (Cross-Layer Correlation)
-// AEGIS NIDS v5.0+ â€” Correlates events across network + host + identity layers
+// AEGIS NIDS v5.0+ — Correlates events across network + host + identity layers
 //
 // Goal: detect attack chains that span layers, e.g.:
 //   "Network port scan from X" + "Host process spawn from X" + "Registry run key set"
-//   â†’ Host compromise likely.
+//   → Host compromise likely.
 //
 // Each layer emits normalized IpcEvents. XdrEngine correlates them within
 // time windows using per-source-host keys.
@@ -161,7 +161,7 @@ test "XdrEngine triggers rule 3001" {
     _ = try xdr.observe(&ev, LAYER_HOST); // +10
     _ = try xdr.observe(&ev, LAYER_HOST); // +10 + 30 (rule)
     _ = try xdr.observe(&ev, LAYER_HOST); // +10 + 30 (rule)
-    _ = try xdr.observe(&ev, LAYER_NETWORK); // +10 + 30 â†’ trigger
+    _ = try xdr.observe(&ev, LAYER_NETWORK); // +10 + 30 → trigger
     try std.testing.expect(xdr.triggered >= 1);
 }
 

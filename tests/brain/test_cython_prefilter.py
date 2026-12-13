@@ -189,10 +189,23 @@ def test_case2_event_reaches_the_prefilter_without_nameerror(tmp_path):
         # `name 'scan_nop_sled' is not defined` instead.
         assert "is not defined" not in text, text
 
+        # FLAKE-SYNC (issue #53): the stdout marker and the anomalous.json
+        # append are two sinks — the file flush can land a beat after the
+        # print. Poll the record into existence (bounded) instead of
+        # asserting in the same instant the marker showed.
         anomaly = tmp_path / "logs" / "anomalous.json"
-        assert anomaly.exists(), "detection never reached write_anomaly_log"
-        record = json.loads(anomaly.read_text(encoding="utf-8").splitlines()[-1])
-        assert record["rule_id"] == "CYTHON-003"
+        record = None
+        deadline = time.time() + 10
+        while time.time() < deadline:
+            if anomaly.exists():
+                lines = anomaly.read_text(encoding="utf-8").splitlines()
+                if lines:
+                    candidate = json.loads(lines[-1])
+                    if candidate.get("rule_id") == "CYTHON-003":
+                        record = candidate
+                        break
+            time.sleep(0.2)
+        assert record is not None, "detection never reached write_anomaly_log"
         assert record["attack_type"].startswith("Heap Spray Detected")
     finally:
         if proc.poll() is None:

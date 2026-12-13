@@ -1,5 +1,5 @@
 // II02 - File Integrity Monitor (FIM)
-// AEGIS NIDS v5.0+ â€” Recursive directory watcher using ReadDirectoryChangesW
+// AEGIS NIDS v5.0+ — Recursive directory watcher using ReadDirectoryChangesW
 // Backed by fim_native.c (the kernel-side completion routine).
 
 const std = @import("std");

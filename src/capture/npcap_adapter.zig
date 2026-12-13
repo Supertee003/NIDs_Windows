@@ -1,5 +1,5 @@
 // I06 - Npcap Adapter (Real Packet Capture)
-// AEGIS NIDS v5.0+ â€” Production Npcap binding for live packet capture
+// AEGIS NIDS v5.0+ — Production Npcap binding for live packet capture
 //
 // On Windows: links against wpcap.dll/Packet.dll, calls pcap_create/activate/next_ex
 // On Linux (test only): stubs out the API so the rest of the code compiles.
@@ -74,7 +74,7 @@ pub const CaptureConfig = struct {
 };
 
 // ============================================================================
-// PacketCallback â€” invoked per packet
+// PacketCallback — invoked per packet
 // ============================================================================
 pub const PacketCallback = *const fn (ctx: *anyopaque, hdr: *const pcap_pkthdr, data: []const u8) void;
 
@@ -90,7 +90,7 @@ fn isVirtualOrUnsupportedDescription(description: ?[*:0]const u8) bool {
 }
 
 // ============================================================================
-// NpcapAdapter â€” live capture handle
+// NpcapAdapter — live capture handle
 // ============================================================================
 // Lab capture selection (EVT-200).
 //

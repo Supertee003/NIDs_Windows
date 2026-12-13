@@ -3,14 +3,14 @@
 //! Defines the contract between Policy Engine (decision) and
 //! Policy Enforcement Point (PEP - execution).
 //!
-//! Blueprint principle: "Policy MUST NOT execute" Î“Ã‡Ã¶ it only sets
-//! PolicyAction on the event. "Enforcement MUST NOT decide" Î“Ã‡Ã¶ it
+//! Blueprint principle: "Policy MUST NOT execute" — it only sets
+//! PolicyAction on the event. "Enforcement MUST NOT decide" — it
 //! only executes what policy decided.
 //!
 //! Contract flow:
 //!   1. Detection produces DetectionResult
-//!   2. Policy Engine evaluates result + context Î“Ã¥Ã† sets policy_action
-//!   3. PEP reads policy_action Î“Ã¥Ã† executes enforcement
+//!   2. Policy Engine evaluates result + context ≡ sets policy_action
+//!   3. PEP reads policy_action ≡ executes enforcement
 //!   4. Forensics records everything
 
 const std = @import("std");
@@ -97,7 +97,7 @@ pub const PolicyContext = struct {
 };
 
 // ============================================================
-// Policy Rule (maps detection verdict Î“Ã¥Ã† policy decision)
+// Policy Rule (maps detection verdict ≡ policy decision)
 // ============================================================
 
 pub const PolicyRule = struct {
@@ -117,7 +117,7 @@ pub const PolicyRule = struct {
 // ============================================================
 // Policy Engine (AEGIS-008)
 // ============================================================
-// Evaluates detection results + context Î“Ã¥Ã† produces PolicyDecision
+// Evaluates detection results + context ≡ produces PolicyDecision
 // Does NOT execute enforcement (that's PEP's job)
 
 pub const MAX_POLICY_RULES: usize = 32;
@@ -178,7 +178,7 @@ pub const PolicyEngine = struct {
             }
         }
 
-        // No rule matched Î“Ã‡Ã¶ return default
+        // No rule matched — return default
         return self.default_action;
     }
 
@@ -210,7 +210,7 @@ pub const EnforcementResult = enum(u8) {
     success = 0,        // Action enforced successfully
     failed = 1,        // Enforcement failed
     not_implemented = 2, // Action type not yet supported
-    skipped = 3,        // Action was allow/log_only Î“Ã‡Ã¶ no enforcement needed
+    skipped = 3,        // Action was allow/log_only — no enforcement needed
 };
 
 pub const PEP = struct {
@@ -244,7 +244,7 @@ pub const PEP = struct {
                 return .success;
             },
             .block => {
-                // AEGIS-011: IPS inline blocking Î“Ã‡Ã¶ actually call WFP IOCTL
+                // AEGIS-011: IPS inline blocking — actually call WFP IOCTL
                 // through the Rust PEP path (T11: single PEP path to enforcement)
                 const pep = @import("../core/rust_pep.zig");
                 if (event.source_ip != 0) {
@@ -259,7 +259,7 @@ pub const PEP = struct {
                         return .failed;
                     }
                 }
-                // No source IP Î“Ã‡Ã¶ can't block (host event)
+                // No source IP — can't block (host event)
                 _ = self.total_enforced.fetchAdd(1, .monotonic);
                 event.enforcement_status = 1; // enforced (no IP to block)
                 return .success;

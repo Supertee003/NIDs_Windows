@@ -1,5 +1,5 @@
-// I07 - Packet Decoder (Layer 2 â†’ Layer 4)
-// AEGIS NIDS v5.0+ â€” Stateless packet decoder for Ethernet/ARP/IPv4/IPv6/UDP/TCP/ICMP
+// I07 - Packet Decoder (Layer 2 → Layer 4)
+// AEGIS NIDS v5.0+ — Stateless packet decoder for Ethernet/ARP/IPv4/IPv6/UDP/TCP/ICMP
 //
 // Returns a DecodedPacket with const pointers into the original buffer.
 // Zero-copy: no allocation in hot path.
@@ -207,7 +207,7 @@ pub fn decode(raw: []const u8) DecodedPacket {
         .ipv4 => decodeIpv4(&dp, raw, off),
         .ipv6 => decodeIpv6(&dp, raw, off),
         else => {
-            // Non-IP â€” leave decoded fields zero, no error
+            // Non-IP — leave decoded fields zero, no error
         },
     }
     return dp;

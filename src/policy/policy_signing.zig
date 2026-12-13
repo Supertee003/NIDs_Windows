@@ -276,7 +276,7 @@ test "G9: version rollback -> ROLLBACK" {
 //
 // The Trust Store wraps a small set of TrustedKey entries with the ability
 // to rotate keys, revoke them, provision new ones, and persist the
-// rollback floor across restarts. It is additive to verifyPolicy() ΓÇö
+// rollback floor across restarts. It is additive to verifyPolicy() —
 // the same VerificationResult taxonomy is returned. All state is
 // process-local (no on-disk I/O in tests) so tests can drive every
 // transition deterministically. A real deployment would wire the
@@ -346,7 +346,7 @@ pub const TrustStore = struct {
     }
 
     /// Rotate: provision `new_key` AND revoke `old_key_id` in a single
-    /// atomic step (or neither ΓÇö the call is all-or-nothing).
+    /// atomic step (or neither — the call is all-or-nothing).
     pub fn rotate(
         self: *TrustStore,
         old_key_id: u32,

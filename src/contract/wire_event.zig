@@ -34,12 +34,12 @@ pub const PayloadType = enum(u16) {
 };
 
 // ============================================================
-// Wire Header (logical struct ΓÇö NOT used for serialization)
+// Wire Header (logical struct — NOT used for serialization)
 // ============================================================
 // This is a plain Zig struct used only as a logical container.
 // All actual wire encoding/decoding goes through serializeHeader() /
 // deserializeHeader() below, which use explicit field-by-field
-// std.mem.writeInt() / std.mem.readInt() ΓÇö no @ptrCast, no @memcpy of struct.
+// std.mem.writeInt() / std.mem.readInt() — no @ptrCast, no @memcpy of struct.
 
 pub const WireHeader = struct {
     magic: u32,

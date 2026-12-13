@@ -1,5 +1,5 @@
 // I16 - Policy IR (DSL Compiler)
-// AEGIS NIDS v5.0+ â€” Policy intermediate representation
+// AEGIS NIDS v5.0+ — Policy intermediate representation
 //
 // Supports a tiny DSL with rules of the form:
 //   rule NAME {

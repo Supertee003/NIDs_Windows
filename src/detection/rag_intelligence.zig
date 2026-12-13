@@ -3,8 +3,8 @@
 //! Retrieval-Augmented Generation for threat intelligence enrichment.
 //! Enriches CanonicalEvent with context_flags from threat intel DB.
 //!
-//! Blueprint principle: "RAG Î±â•£Ã¤Î±â••Ã­Î±â•£ÃªÎ±â••Ã¤Î±â••ÂºÎ±â••ÃºÎ±â•£Ã‡Î±â••Â¢Î±â•£Ã§Î±â••Ã– Source of Truth Î±â••Ã©Î±â••Â¡Î±â••Ã§ Security Decision"
-//! RAG enriches events with context Î“Ã‡Ã¶ it does NOT override deterministic policy.
+//! Blueprint principle: "RAG ±±â••Ã­Î±â•£ÃªÎ±â••Ã¤Î±â••ÂºÎ±â••ÃºÎ±â•£Ã‡Î±â••Â¢Î±â•£çÎ±× Source of Truth Î±â••éÎ±â••Â¡Î±â••ç Security Decision"
+//! RAG enriches events with context — it does NOT override deterministic policy.
 //!
 //! Contract:
 //!   1. PolicyEngine calls RAG to enrich PolicyContext before evaluate()

@@ -1,5 +1,5 @@
 // I13 - Protocol Anomaly Detector
-// AEGIS NIDS v5.0+ â€” RFC-compliance checks for HTTP/DNS/TLS/SMB
+// AEGIS NIDS v5.0+ — RFC-compliance checks for HTTP/DNS/TLS/SMB
 //
 // Detects:
 //   - Malformed HTTP methods / oversize URIs / invalid versions

@@ -1,4 +1,4 @@
-// Fuzz entry point â€” basic Aho-Corasick + decoder fuzzers
+// Fuzz entry point — basic Aho-Corasick + decoder fuzzers
 const std = @import("std");
 const sig = @import("../detection/signature_engine.zig");
 const decoder = @import("../capture/packet_decoder.zig");

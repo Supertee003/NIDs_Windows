@@ -4,7 +4,7 @@
 //! Tier-2 Regex, Tier-3 Behavioral) can be swapped without touching
 //! the sensor or policy layers.
 //!
-//! Blueprint principle: "Detection MUST NOT call WFP" Î“Ã‡Ã¶ this interface
+//! Blueprint principle: "Detection MUST NOT call WFP" — this interface
 //! returns verdicts, it does NOT execute enforcement actions.
 
 const std = @import("std");

@@ -1,5 +1,5 @@
 // I05 - Logging & Diagnostics
-// AEGIS NIDS v5.0+ â€” Structured logging, runtime metrics, error reporting
+// AEGIS NIDS v5.0+ — Structured logging, runtime metrics, error reporting
 //
 // Goals:
 //   - Zero allocation in hot path
@@ -11,7 +11,7 @@ const std = @import("std");
 const event = @import("../contract/event.zig");
 
 // ============================================================================
-// Log levels â€” mapped 1:1 to EventSeverity
+// Log levels — mapped 1:1 to EventSeverity
 // ============================================================================
 pub const Level = enum(u8) {
     trace = 0,
@@ -30,7 +30,7 @@ pub const Level = enum(u8) {
 };
 
 // ============================================================================
-// Logger â€” global singleton
+// Logger — global singleton
 // ============================================================================
 pub const Logger = struct {
     var min_level: Level = .info;
@@ -72,7 +72,7 @@ pub const Logger = struct {
 };
 
 // ============================================================================
-// Sink â€” pluggable output destination
+// Sink — pluggable output destination
 // ============================================================================
 pub const Sink = struct {
     ctx: *anyopaque,
@@ -267,7 +267,7 @@ pub const TeeSink = struct {
 };
 
 // ============================================================================
-// Macros â€” these are the primary interface
+// Macros — these are the primary interface
 // ============================================================================
 pub fn trace(comptime fmt: []const u8, args: anytype) void {
     Logger.log(.trace, fmt, args);
@@ -292,7 +292,7 @@ pub fn alert(comptime fmt: []const u8, args: anytype) void {
 }
 
 // ============================================================================
-// Metrics counter â€” atomic, low-overhead
+// Metrics counter — atomic, low-overhead
 // ============================================================================
 pub const Counter = struct {
     value: std.atomic.Value(u64) = std.atomic.Value(u64).init(0),

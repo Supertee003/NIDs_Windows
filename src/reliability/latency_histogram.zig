@@ -1,7 +1,7 @@
 // II09 - Performance Telemetry (Latency Histogram)
-// AEGIS NIDS v5.0+ â€” HDR-style fixed-bucket latency histogram
+// AEGIS NIDS v5.0+ — HDR-style fixed-bucket latency histogram
 //
-// Tracks per-stage latency (captureâ†’detect, detectâ†’policy, policyâ†’action).
+// Tracks per-stage latency (capture→detect, detect→policy, policy→action).
 // Bucket boundaries are powers of 2 (1, 2, 4, 8, ... Âµs).
 
 const std = @import("std");

@@ -1,4 +1,4 @@
-//! control/handler_registry.zig â€” Command Dispatch Table
+//! control/handler_registry.zig — Command Dispatch Table
 //!
 //! Maps every Command to a handler function. The pipe handler calls
 //! dispatch() which resolves the command, checks authorization,
@@ -399,7 +399,7 @@ pub fn initHandlers() void {
 }
 
 // ============================================================
-// Handler implementations â€” all return ?[]const u8 (raw JSON)
+// Handler implementations — all return ?[]const u8 (raw JSON)
 // ============================================================
 
 const handlers = struct {
@@ -436,14 +436,14 @@ const handlers = struct {
     extern "kernel32" fn GetCurrentProcessId() std.os.windows.DWORD;
 
     fn status(a: std.mem.Allocator, _: std.json.Value, ctx: *HandlerContext) ?[]const u8 {
-        // P1: Pull from state machine â€” single source of truth
+        // P1: Pull from state machine — single source of truth
         const sm = @import("state_machine.zig");
         sm.g_runtime.uptime_ms = @intCast(@divTrunc(std.time.nanoTimestamp() - ctx.start_ns, std.time.ns_per_ms));
         return sm.g_runtime.statusJson(a) catch null;
     }
 
     fn health(a: std.mem.Allocator, _: std.json.Value, ctx: *HandlerContext) ?[]const u8 {
-        // P1: Pull from state machine â€” single source of truth
+        // P1: Pull from state machine — single source of truth
         const sm = @import("state_machine.zig");
         const bridge = bridge_init.status();
         const bridge_ready = bridge_init.isAllActive(bridge);

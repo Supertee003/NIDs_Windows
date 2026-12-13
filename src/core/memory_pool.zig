@@ -1,5 +1,5 @@
 // I04 - Memory Pool & Lock-Free Ring Buffers
-// AEGIS NIDS v5.0+ â€” Pre-allocated memory pools, no runtime allocation in
+// AEGIS NIDS v5.0+ — Pre-allocated memory pools, no runtime allocation in
 // hot paths. SPMC/MPSC ring buffers for cross-thread event passing.
 //
 // Hot-path rule: NEVER call `std.heap` allocators when capturing or detecting.
@@ -8,7 +8,7 @@
 const std = @import("std");
 
 // ============================================================================
-// 1. Slab Allocator â€” fixed-size object pool
+// 1. Slab Allocator — fixed-size object pool
 // ============================================================================
 pub fn SlabPool(comptime T: type, comptime N: usize) type {
     return struct {
@@ -26,7 +26,7 @@ pub fn SlabPool(comptime T: type, comptime N: usize) type {
             while (i < N) : (i += 1) {
                 self.free_list[i] = i + 1; // next free slot index
             }
-            self.free_list[N - 1] = N; // last â†’ null
+            self.free_list[N - 1] = N; // last → null
         }
 
         pub fn alloc(self: *Self) ?*T {
@@ -59,7 +59,7 @@ pub fn SlabPool(comptime T: type, comptime N: usize) type {
 
 // ============================================================================
 // 2. SPMC Ring Buffer (single-producer, multi-consumer)
-//    Used for capture â†’ detection pipeline
+//    Used for capture → detection pipeline
 // ============================================================================
 pub fn SPMCRing(comptime T: type, comptime N: comptime_int) type {
     return struct {
@@ -110,7 +110,7 @@ pub fn SPMCRing(comptime T: type, comptime N: comptime_int) type {
 
 // ============================================================================
 // 3. MPSC Ring Buffer (multi-producer, single-consumer)
-//    Used for detection â†’ policy â†’ action pipeline
+//    Used for detection → policy → action pipeline
 // ============================================================================
 pub fn MPSCRing(comptime T: type, comptime N: comptime_int) type {
     return struct {
@@ -133,7 +133,7 @@ pub fn MPSCRing(comptime T: type, comptime N: comptime_int) type {
             const h = self.head.fetchAdd(1, .acq_rel);
             const t = self.tail.load(.acquire);
             if (h -% t >= N) {
-                // queue full â†’ undo head claim and drop
+                // queue full → undo head claim and drop
                 _ = self.dropped.fetchAdd(1, .monotonic);
                 // Note: we cannot truly "undo" the head claim without ABA issues;
                 // we leave a "stolen" slot that the consumer will skip via the
@@ -152,7 +152,7 @@ pub fn MPSCRing(comptime T: type, comptime N: comptime_int) type {
             const slot = t & MASK;
             const ready = self.committed[slot].load(.acquire);
             if (ready == 0) {
-                // stolen slot â€” skip it
+                // stolen slot — skip it
                 self.tail.store(t + 1, .release);
                 return null;
             }
@@ -171,7 +171,7 @@ pub fn MPSCRing(comptime T: type, comptime N: comptime_int) type {
 }
 
 // ============================================================================
-// 4. Byte Arena â€” fixed-size byte buffer pool (for variable-length payloads)
+// 4. Byte Arena — fixed-size byte buffer pool (for variable-length payloads)
 // ============================================================================
 pub const ByteArena = struct {
     storage: []u8,

@@ -1,13 +1,19 @@
-﻿//! nose_contract.zig - AEGIS Nose Î“Ã¥Ã† Event Fabric Contract (Phase 25, AEGIS-006)
+﻿//! nose_contract.zig - AEGIS Nose ≡ Event Fabric Contract (Phase 25, AEGIS-006)
+//!
+//! STATUS (NOSE-CONTRACT-RECLASS-001, issue #53): SUPPORT/TEST module.
+//! The PRODUCTION nose lane is nose_pipe_reader.pushDecodedFrameDetailed
+//! (v2/v3 decoded frames with IPv6 sidecars); the daemon never calls
+//! submitEvent(). This module stays as the v1-only validate/enqueue userland
+//! contract and test harness — not on the golden path (runtime_spine).
 //!
 //! Defines the contract between Sensors (Nose) and the Event Fabric (Queue).
-//! Sensors MUST use this interface to submit events Î“Ã‡Ã¶ they MUST NOT
+//! Sensors MUST use this interface to submit events — they MUST NOT
 //! write directly to queues or call detection engines.
 //!
 //! Contract:
 //!   1. Sensor creates CanonicalEvent via nose_createEvent()
 //!   2. Sensor fills in detection-specific fields
-//!   3. Sensor calls nose_submitEvent() Î“Ã‡Ã¶ this validates and enqueues
+//!   3. Sensor calls nose_submitEvent() — this validates and enqueues
 //!   4. Event Fabric routes to appropriate priority queue
 //!   5. Detection layer pops from queue and processes
 //!

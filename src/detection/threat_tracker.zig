@@ -1,5 +1,5 @@
 // I15 - Atomic Threat Tracker & Incident Model
-// AEGIS NIDS v5.0+ â€” Per-flow / per-host threat aggregation with incident model
+// AEGIS NIDS v5.0+ — Per-flow / per-host threat aggregation with incident model
 //
 // Atomic = lock-free updates via atomic primitives for hot fields (score, count).
 // Incident = the final aggregated record kept until eviction or quarantine.
@@ -18,7 +18,7 @@ pub const MAX_INCIDENTS: usize = 4096;
 pub const INCIDENT_TTL_NS: i128 = 3600 * std.time.ns_per_s; // 1 hour
 
 // ============================================================================
-// Evidence â€” single piece of evidence attached to an incident
+// Evidence — single piece of evidence attached to an incident
 // ============================================================================
 pub const Evidence = struct {
     event_id: u64,
@@ -30,7 +30,7 @@ pub const Evidence = struct {
 };
 
 // ============================================================================
-// FlowThreat â€” per-flow threat metadata (lock-free hot fields)
+// FlowThreat — per-flow threat metadata (lock-free hot fields)
 // ============================================================================
 pub const FlowThreat = struct {
     flow_id: u64,
@@ -72,7 +72,7 @@ pub const FlowThreat = struct {
 };
 
 // ============================================================================
-// Incident â€” multi-evidence aggregate
+// Incident — multi-evidence aggregate
 // ============================================================================
 pub const Incident = struct {
     id: u64,
@@ -96,7 +96,7 @@ pub const IncidentState = enum(u8) {
 };
 
 // ============================================================================
-// ThreatTracker â€” top-level state
+// ThreatTracker — top-level state
 // ============================================================================
 pub const ThreatTracker = struct {
     flow_threats: std.AutoHashMap(u64, FlowThreat),
@@ -392,7 +392,7 @@ test "FlowThreat add evidence" {
     ft.addEvidence(&ev, 30);
     try std.testing.expectEqual(@as(u32, 30), ft.currentScore());
     try std.testing.expectEqual(@as(u32, 1), ft.evidence_count.load(.monotonic));
-    // Add 5 more â€” ring should wrap at 4
+    // Add 5 more — ring should wrap at 4
     var i: u32 = 0;
     while (i < 5) : (i += 1) {
         var e = event.IpcEvent.init(.signature_match);

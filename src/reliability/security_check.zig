@@ -1,5 +1,5 @@
 // II08 - Security Self-Hardening
-// AEGIS NIDS v5.0+ â€” Verifies process self-protection at startup
+// AEGIS NIDS v5.0+ — Verifies process self-protection at startup
 //
 // On Windows, checks:
 //   - DEP (Data Execution Prevention) is enabled

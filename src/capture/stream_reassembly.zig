@@ -8,7 +8,7 @@
 // capability or an L7 authority claim (AUDIT-001 / issue #40).
 //
 // Strategy:
-//   - Track sequence numbers per direction (Aâ†’B and Bâ†’A)
+//   - Track sequence numbers per direction (A→B and B→A)
 //   - Buffer out-of-order segments in a small ordered list (max 8 per flow)
 //   - Drop segments older than the current expected seq
 //   - Cap memory per flow at 1 MiB to prevent resource exhaustion
@@ -165,11 +165,11 @@ test "StreamDirection out-of-order" {
     // First segment arrives (2001..2005)
     const out1 = sd.ingest(2001, "ABCD").?;
     try std.testing.expectEqualStrings("ABCD", out1);
-    // Third segment arrives (2008..2010) â€” should be queued
+    // Third segment arrives (2008..2010) — should be queued
     const out2 = sd.ingest(2008, "GH");
     try std.testing.expect(out2 == null);
     try std.testing.expectEqual(@as(usize, 1), sd.seg_count);
-    // Second segment arrives (2005..2008) â€” should be emitted, then queued GH flushed
+    // Second segment arrives (2005..2008) — should be emitted, then queued GH flushed
     const out3 = sd.ingest(2005, "EFG").?;
     try std.testing.expectEqualStrings("EFG", out3);
     try std.testing.expectEqual(@as(usize, 0), sd.seg_count);
@@ -180,7 +180,7 @@ test "StreamDirection duplicate prefix skipped" {
     var sd = StreamDirection{};
     sd.init(3000); // next_seq = 3001
     _ = sd.ingest(3001, "ABCDE");
-    // Re-send of first 3 bytes â€” should be dropped entirely
+    // Re-send of first 3 bytes — should be dropped entirely
     const out = sd.ingest(3001, "ABC");
     try std.testing.expect(out == null);
 }

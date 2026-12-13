@@ -1,5 +1,5 @@
 // II13 - Node Registry & Discovery
-// AEGIS NIDS v5.0+ â€” Static config + dynamic discovery (mDNS-style)
+// AEGIS NIDS v5.0+ — Static config + dynamic discovery (mDNS-style)
 //
 // Maintains a list of cluster nodes, their addresses, capabilities, and
 // health status. Discovery methods:

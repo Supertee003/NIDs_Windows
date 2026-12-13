@@ -1,5 +1,5 @@
 // I09 - Protocol Parsers (HTTP/DNS/TLS-SNI/SMB/RDP/Kerberos)
-// AEGIS NIDS v5.0+ â€” L7 protocol metadata extractors
+// AEGIS NIDS v5.0+ — L7 protocol metadata extractors
 //
 // All parsers are:
 //   - Stateless (per-segment)
@@ -164,7 +164,7 @@ fn parseMethod(s: []const u8) HttpMethod {
 }
 
 // ============================================================================
-// TLS â€” ClientHello SNI extraction (RFC 6066)
+// TLS — ClientHello SNI extraction (RFC 6066)
 // ============================================================================
 pub const TlsClientHello = struct {
     version: u16,
@@ -239,7 +239,7 @@ pub fn parseTlsClientHello(buf: []const u8) ?TlsClientHello {
 }
 
 // ============================================================================
-// SMB1 negotiate (minimal â€” protocol version + dialects)
+// SMB1 negotiate (minimal — protocol version + dialects)
 // ============================================================================
 pub const SmbNegotiate = struct {
     dialects: u8,
@@ -274,7 +274,7 @@ pub fn parseSmbNegotiate(buf: []const u8) ?SmbNegotiate {
 }
 
 // ============================================================================
-// RDP â€” minimal connection request (TPKT + COTP CR)
+// RDP — minimal connection request (TPKT + COTP CR)
 // ============================================================================
 pub fn isRdpConnect(buf: []const u8) bool {
     // TPKT: version=3, reserved=0, length (BE 16)
@@ -292,13 +292,13 @@ pub fn isRdpConnect(buf: []const u8) bool {
 // ============================================================================
 pub fn isKerberosAsReq(buf: []const u8) bool {
     if (buf.len < 2) return false;
-    // ASN.1 APPLICATION tag 10 â†’ 0x6A
+    // ASN.1 APPLICATION tag 10 → 0x6A
     return buf[0] == 0x6A;
 }
 
 pub fn isKerberosAsRep(buf: []const u8) bool {
     if (buf.len < 2) return false;
-    // ASN.1 APPLICATION tag 11 â†’ 0x6B
+    // ASN.1 APPLICATION tag 11 → 0x6B
     return buf[0] == 0x6B;
 }
 

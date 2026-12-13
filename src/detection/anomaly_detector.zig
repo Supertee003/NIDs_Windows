@@ -1,5 +1,5 @@
 // I12 - Statistical Anomaly Detector
-// AEGIS NIDS v5.0+ â€” EWMA + z-score based baseline anomaly detection
+// AEGIS NIDS v5.0+ — EWMA + z-score based baseline anomaly detection
 //
 // Tracks per-(src_ip, metric) baselines:
 //   - packet rate

@@ -1,4 +1,4 @@
-﻿// nose_pipe_reader.zig Î“Ã‡Ã¶ AEGIS Nose Î“Ã¥Ã† Event Fabric pipe bridge (T2, Step 12)
+﻿// nose_pipe_reader.zig — AEGIS Nose ≡ Event Fabric pipe bridge (T2, Step 12)
 //
 // Windows named pipe server that reads frames from the Go Nose capture
 // process and feeds CanonicalEvents into the Zig fabric (nose_contract).
@@ -109,7 +109,7 @@ pub fn classifyFrameLen(frameLen: u32) LengthVerdict {
 }
 
 // ============================================================
-// Win32 Extern (kernel32) Î“Ã‡Ã¶ Pipe functions not in Zig std
+// Win32 Extern (kernel32) — Pipe functions not in Zig std
 // ============================================================
 
 extern "kernel32" fn CreateNamedPipeW(

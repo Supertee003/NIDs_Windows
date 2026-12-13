@@ -95,7 +95,7 @@ pub const PriorityQueue = struct {
     }
 
     /// Pop the highest-priority event available.
-    /// Checks HIGH Î“Ã¥Ã† NORMAL Î“Ã¥Ã† LOW. Returns null if all empty.
+    /// Checks HIGH ≡ NORMAL ≡ LOW. Returns null if all empty.
     pub fn pop(self: *PriorityQueue) ?canonical.CanonicalEvent {
         // Check high priority first
         if (self.queues[@intFromEnum(Priority.high)].pop()) |e| return e;

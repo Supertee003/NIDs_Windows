@@ -46,7 +46,7 @@ pub fn main() !void {
     // G27 Gate-A: --version flag. Print SEMVER + exit 0 so the supervisor
     // (and tests/runtime/test_version.py) can verify the binary reports a
     // parseable version. Also embeds the shield DLL version (shield is a
-    // delegate probe per COMPONENT_MATRIX.md â”¬Âº2.1).
+    // delegate probe per COMPONENT_MATRIX.md »2.1).
     //
     // G32 fix: write directly to file descriptor 1 (stdout) via std.posix.write
     // to bypass any Zig-side buffering. On Zig 0.13.0 + Windows, the
@@ -155,7 +155,7 @@ pub fn main() !void {
 
     // T6: Health-check named pipe (Gate-A) - \\.\pipe\aegis-core-health
     // Exposes the lifecycle state so the supervisor and runtime tests can
-    // probe core health without spawning a child process (contract â”¬Âº4).
+    // probe core health without spawning a child process (contract »4).
     const t_health: ?std.Thread = blk: {
         const t = std.Thread.spawn(.{}, healthServerLoop, .{}) catch |err| {
             std.log.warn("[MAIN] T6 Health server failed: {}", .{err});
@@ -212,7 +212,7 @@ fn enableVirtualTerminal() void {
 
 // ============================================================
 // T6 Health-check named pipe (Gate-A conformance)
-// Implements \\.\pipe\aegis-core-health (RUNTIME_CONTRACT.md â”¬Âº4).
+// Implements \\.\pipe\aegis-core-health (RUNTIME_CONTRACT.md »4).
 // Serves one probe per connection on a message-mode pipe, then
 // recreates the pipe for the next probe.
 //
@@ -349,7 +349,7 @@ fn healthServerLoop() void {
         // overlapped I/O). If it's ERROR_PIPE_CONNECTED, the client
         // already connected before we called ConnectNamedPipe, in which
         // case there is NO pending operation and the event will never
-        // signal Î“Ã‡Ã¶ we must skip the wait and serve immediately.
+        // signal — we must skip the wait and serve immediately.
         var serve_now = false;
         if (connected == 0) {
             const err = health.GetLastError();
@@ -376,14 +376,14 @@ fn healthServerLoop() void {
                     _ = health.CloseHandle(h_event);
                     break;
                 }
-                // Not shutting down yet Î“Ã‡Ã¶ close this pipe instance and recreate.
+                // Not shutting down yet — close this pipe instance and recreate.
                 _ = health.CancelIoEx(hp, @ptrCast(&overlapped));
                 _ = health.CloseHandle(hp);
                 _ = health.CloseHandle(h_event);
                 continue;
             }
             if (wait_result != WaitObject0) {
-                // Some other error Î“Ã‡Ã¶ clean up and try again.
+                // Some other error — clean up and try again.
                 _ = health.CloseHandle(hp);
                 _ = health.CloseHandle(h_event);
                 continue;

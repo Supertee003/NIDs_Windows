@@ -1,5 +1,5 @@
 // II03 - Registry Monitor (Trie-based Rules)
-// AEGIS NIDS v5.0+ â€” Real-time Windows registry change monitoring
+// AEGIS NIDS v5.0+ — Real-time Windows registry change monitoring
 //
 // Uses RegNotifyChangeKeyValue per-key with a worker pool. Rule matching
 // uses a path trie (no per-key allocation in hot path).
@@ -31,7 +31,7 @@ extern "kernel32" fn ResetEvent(handle: HANDLE) i32;
 extern "kernel32" fn CloseHandle(handle: HANDLE) i32;
 
 // ============================================================================
-// Path trie â€” for fast rule matching
+// Path trie — for fast rule matching
 // ============================================================================
 pub const TrieNode = struct {
     children: std.StringHashMap(*TrieNode),

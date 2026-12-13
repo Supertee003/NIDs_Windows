@@ -1,5 +1,5 @@
 // II14 - Federation Aggregator
-// AEGIS NIDS v5.0+ â€” Cross-node event aggregation & correlation
+// AEGIS NIDS v5.0+ — Cross-node event aggregation & correlation
 //
 // Subscribes to remote-node events, de-duplicates by event_id, and feeds
 // them into a "federated correlator" that detects cluster-wide patterns

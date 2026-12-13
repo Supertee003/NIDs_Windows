@@ -583,7 +583,7 @@ pub fn getBridgeEventCount() u32 {
 /// Payload safety is now determined by Tier-3 state (tier3_state.zig).
 /// See nids_analyze.zig for the Tier-3 gating check.
 /// Send JSON message to Python brain via UDP.
-/// B-10: Uses a 1000-event spool queue ΓÇö if send fails, event is queued
+/// B-10: Uses a 1000-event spool queue — if send fails, event is queued
 /// and retried by a background drain. Drops oldest if queue is full.
 /// Build the UDP brain wire bytes for a JSON body: bare body when no
 /// secret is configured, otherwise "<64 lowercase hex HMAC-SHA256>.<body>".
@@ -615,7 +615,7 @@ pub fn sendToBrain(allocator: std.mem.Allocator, comptime T: type, msg: T) void 
     // B-10: Try direct send first (G28: unwrap optional g_udp_sock)
     if (g_udp_sock) |sock| {
         _ = posix.sendto(sock, wire, 0, &g_udp_addr.any, g_udp_addr.getOsSockLen()) catch {
-            // Send failed ΓÇö add to spool queue for retry
+            // Send failed — add to spool queue for retry
             g_brain_spool_lock.lock();
             defer g_brain_spool_lock.unlock();
             if (g_brain_spool_count < BRAIN_SPOOL_MAX) {
@@ -625,7 +625,7 @@ pub fn sendToBrain(allocator: std.mem.Allocator, comptime T: type, msg: T) void 
                 g_brain_spool_head = (g_brain_spool_head + 1) % BRAIN_SPOOL_MAX;
                 g_brain_spool_count += 1;
             } else {
-                // Queue full ΓÇö drop oldest and increment counter
+                // Queue full — drop oldest and increment counter
                 _ = g_brain_dropped_events.fetchAdd(1, .monotonic);
                 std.log.warn("[BRAIN] Spool queue full, dropping event", .{});
             }

@@ -12,6 +12,22 @@
 //! eviction. It is process-local: a daemon restart resets it, which is stated
 //! in the protocol contract. No key material is involved -- an HMAC would add
 //! a key-distribution fiction on a pipe already gated by token identity.
+//!
+//! ACCEPTED THREAT BOUNDARY (REPLAY-BOUNDARY-001, issue #53 disposition):
+//!   1. RESTART WINDOW — after a daemon restart the nonce ring is empty; a
+//!      captured request can be replayed once within max_skew_ms of its
+//!      issue time. The control pipe is loopback-only and token-gated, so
+//!      this requires local execution context (an attacker who has that
+//!      already owns the host). Durable nonce state would add a WAL + fsync
+//!      to every control request for a threat that presupposes host access;
+//!      declined as a design trade-off, revisit only if the pipe ever
+//!      leaves loopback.
+//!   2. EVICTION REUSE — a nonce evicted from the 1024-entry ring can be
+//!      accepted again. Exploiting this needs > 1024 distinct validly-signed
+//!      control requests inside max_skew_ms (60 s) from the local context.
+//!   3. SCOPE — the narrow E5 proves exact in-process replay denial only;
+//!      the restart window and eviction reuse above are NOT covered by any
+//!      test and are recorded here as the honest boundary.
 
 const std = @import("std");
 

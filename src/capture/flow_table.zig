@@ -1,12 +1,12 @@
 // I08 - Flow Tracking Table
-// AEGIS NIDS v5.0+ â€” Bidirectional flow table with 60s eviction
+// AEGIS NIDS v5.0+ — Bidirectional flow table with 60s eviction
 //
 // Layout:
 //   - 4096-bucket hash table (open addressing)
 //   - LRU eviction by per-flow last_seen timestamp
 //   - Background sweeper evicts flows idle > FLOW_EVICTION_TIMEOUT_SEC
 //
-// Flow key: (src_ip, dst_ip, src_port, dst_port, proto, ip_version) â€” direction-normalized.
+// Flow key: (src_ip, dst_ip, src_port, dst_port, proto, ip_version) — direction-normalized.
 
 const std = @import("std");
 const manifest = @import("../contract/runtime_manifest.zig");

@@ -84,7 +84,7 @@ extern "kernel32" fn LocalFree(hMem: ?*anyopaque) ?*anyopaque;
 const SDDL_ADMIN_ONLY = "D:(A;;GA;;;BA)(A;;GA;;;AU)";
 const SDDL_REVISION: u32 = 1;
 
-// BP-M13: Pipe mode constants (duplicated from nids_capture.zig Î“Ã‡Ã¶ should be shared later)
+// BP-M13: Pipe mode constants (duplicated from nids_capture.zig — should be shared later)
 const PIPE_ACCESS_DUPLEX: u32 = 0x00000003;
 const PIPE_TYPE_MESSAGE: u32 = 0x00000004;
 const PIPE_READMODE_MESSAGE: u32 = 0x00000002;
@@ -100,7 +100,7 @@ const AegisSecurityAttributes = extern struct {
 };
 
 // =================================================================
-// [ BP-O1/O2: OVERLAPPED I/O Î“Ã‡Ã¶ shutdown-responsive blocking calls ]
+// [ BP-O1/O2: OVERLAPPED I/O — shutdown-responsive blocking calls ]
 // =================================================================
 // Phase 8: Replaces indefinite ConnectNamedPipe/server.accept blocking
 // with overlapped I/O + WaitForSingleObject(timeout) pattern.
@@ -231,7 +231,7 @@ const AhoCorasick = struct {
 // =================================================================
 // [ P-04: SipHash64 for rule IDs (replaces CRC32) ]
 // =================================================================
-// CRC32 has a 32-bit collision space Î“Ã‡Ã¶ trivially constructible by an attacker
+// CRC32 has a 32-bit collision space — trivially constructible by an attacker
 // who controls rule insertion. SipHash64 provides 64-bit collision resistance
 // with a random key, making intentional collisions computationally infeasible.
 
@@ -456,8 +456,8 @@ const PIPE_READ_POLL_MS: u64 = 100;
 // =================================================================
 
 // BP-F7: reload_rules_atomic should propagate errors (was silently swallowing)
-//         Old behavior: catch -> return; (success) Î“Ã¥Ã† caller thinks rules loaded
-//         New behavior: catch -> log + return err Î“Ã¥Ã† caller knows rules failed
+//         Old behavior: catch -> return; (success) ≡ caller thinks rules loaded
+//         New behavior: catch -> log + return err ≡ caller knows rules failed
 pub fn reload_rules_atomic(allocator: std.mem.Allocator) !void {
     // BP154: Prevent concurrent reloads (avoid double-free / corruption)
     if (g_rules_loading.swap(true, .acq_rel)) {
@@ -512,7 +512,7 @@ pub fn reload_rules_atomic(allocator: std.mem.Allocator) !void {
             std.log.info("[ANALYZE] Rules.json HMAC verified (IR-13 tamper-evidence)", .{});
         }
     } else |_| {
-        // No HMAC file Î“Ã‡Ã¶ skip verification (first run or not configured)
+        // No HMAC file — skip verification (first run or not configured)
     }
     std.log.info("[ANALYZE] Rule file: {d} bytes", .{content.len});
     defer allocator.free(content);
@@ -797,7 +797,7 @@ fn pushForwardedEvent(
 
 /// P-02: Inspect oversized payloads by scanning trailing window.
 /// This is a non-recursive variant that avoids re-entering the size check.
-/// Called when data.len > ANALYZE_MAX_PAYLOAD Î“Ã‡Ã¶ caller has already truncated.
+/// Called when data.len > ANALYZE_MAX_PAYLOAD — caller has already truncated.
 fn inspect_packet_oversized(data: []const u8, ctx: PacketContext) !bool {
     if (data.len < 1) return true;
     // Skip payload safety check (already done by caller)
@@ -929,7 +929,7 @@ pub fn inspect_packet(data: []const u8, ctx: PacketContext) !bool {
     // BP21: Payload size sanity check
     if (data.len < 1) return true;
     // P-02 FIX: Oversized payloads now scan trailing window instead of skipping entirely
-    // (was: return true Î“Ã‡Ã¶ attacker could hide payloads beyond 65536 bytes)
+    // (was: return true — attacker could hide payloads beyond 65536 bytes)
     if (data.len > ANALYZE_MAX_PAYLOAD) {
         std.log.warn("[ANALYZE] Payload {d} exceeds limit (max={d}) - scanning trailing window", .{data.len, ANALYZE_MAX_PAYLOAD});
         _ = g_oversized_read.fetchAdd(1, .monotonic);
@@ -1248,7 +1248,7 @@ fn pipe_listener(allocator: std.mem.Allocator) !void {
             const wait_result = win32_io.waitOverlapped(hPipe, &overlapped, io_event, IO_POLL_TIMEOUT_MS);
             switch (wait_result) {
                 .timeout => {
-                    // No client yet Î“Ã‡Ã¶ check shutdown and retry ConnectNamedPipe
+                    // No client yet — check shutdown and retry ConnectNamedPipe
                     _ = win.CloseHandle(hPipe);
                     continue;
                 },
@@ -1622,13 +1622,13 @@ fn tcp_listener(allocator: std.mem.Allocator) !void {
             .{ .fd = @intFromPtr(server.stream.handle), .events = POLLIN, .revents = 0 },
         };
         const poll_ret = WSAPoll(&poll_fds, 1, 1000);
-        if (poll_ret == 0) continue; // timeout Î“Ã‡Ã¶ check shutdown flag
+        if (poll_ret == 0) continue; // timeout — check shutdown flag
         if (poll_ret < 0) {
             std.log.warn("[TCP] WSAPoll error, retrying", .{});
             std.time.sleep(100 * std.time.ns_per_ms);
             continue;
         }
-        // Socket is readable Î“Ã‡Ã¶ accept() won't block
+        // Socket is readable — accept() won't block
         const conn = server.accept() catch |err| {
             std.log.warn("[TCP] Accept error: {}", .{err});
             continue;
@@ -1689,7 +1689,7 @@ fn tcp_listener(allocator: std.mem.Allocator) !void {
 }
 
 // =================================================================
-// [ P-11: RULES WATCHDOG Î“Ã‡Ã¶ hot-reload on Rules.json mtime change ]
+// [ P-11: RULES WATCHDOG — hot-reload on Rules.json mtime change ]
 // =================================================================
 
 /// Background thread that checks Rules.json mtime every 5 seconds.
@@ -1720,7 +1720,7 @@ fn rulesWatchdog(allocator: std.mem.Allocator) void {
                 };
             }
         } else |_| {
-            // File deleted Î“Ã‡Ã¶ keep last_mtime, will reload when recreated
+            // File deleted — keep last_mtime, will reload when recreated
         }
     }
     std.log.info("[WATCHDOG] Rules watchdog shutting down", .{});
@@ -1732,7 +1732,7 @@ fn rulesWatchdog(allocator: std.mem.Allocator) void {
 
 /// Phase 28: Drains events from the Nose Contract Event Fabric.
 /// Pops events, records them to forensic_log, and routes to policy engine.
-/// This demonstrates the Golden Path: Sensor Î“Ã¥Ã† Queue Î“Ã¥Ã† Detection Î“Ã¥Ã† Policy.
+/// This demonstrates the Golden Path: Sensor ≡ Queue ≡ Detection ≡ Policy.
 fn eventFabricDrain() void {
     const nose = @import("../capture/nose_contract.zig");
     std.log.info("[FABRIC] Event fabric drain thread started", .{});
@@ -1754,7 +1754,7 @@ fn eventFabricDrain() void {
                 });
             }
         } else {
-            // No events Î“Ã‡Ã¶ sleep 100ms before checking again
+            // No events — sleep 100ms before checking again
             std.time.sleep(100 * std.time.ns_per_ms);
         }
     }
@@ -1773,7 +1773,7 @@ fn bridgeStatusReporter() void {
         if (bridge_init.g_shutdown.load(.seq_cst)) break;
         // BP175: Also check g_shutdown_requested (CTRL+C sets this, not g_shutdown)
         if (g_shutdown_requested.load(.acquire)) break;
-        // IR-12: Shutdown-responsive sleep (was 30s blocking Î“Ã‡Ã¶ now polls every 1s)
+        // IR-12: Shutdown-responsive sleep (was 30s blocking — now polls every 1s)
         // Allows graceful shutdown within ~1 second instead of waiting up to 30s
         var slept_ns: u64 = 0;
         const IR12_POLL_INTERVAL_NS: u64 = 1 * std.time.ns_per_s;

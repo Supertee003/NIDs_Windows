@@ -45,7 +45,7 @@ pub const CanonicalEvent = extern struct {
 
     // --- Timestamps (IR-04 dual-clock, STEP 1: ABI-safe u64) ---
     timestamp_ms: u64,      // Wall-clock epoch milliseconds (was i64)
-    monotonic_ns: u64,      // Monotonic nanoseconds (was i128 ΓÇö not portable ABI)
+    monotonic_ns: u64,      // Monotonic nanoseconds (was i128 — not portable ABI)
 
     // --- Source Identification ---
     source: EventSource,   // Which subsystem produced this event
@@ -123,12 +123,12 @@ pub fn getTcpFlags(event: *const CanonicalEvent) ?u8 {
     return @truncate((event.context_flags & CONTEXT_TCP_FLAGS_MASK) >> CONTEXT_TCP_FLAGS_SHIFT);
 }
 
-/// reserved[0..4]  = process_id (u32 LE) ΓÇö host telemetry PID
+/// reserved[0..4]  = process_id (u32 LE) — host telemetry PID
 /// reserved[4..8]  = parent_process_id (u32 LE)
 /// reserved[8]     = process event type (HIDS ProcessEventType)
 /// reserved[9]     = process integrity level
 /// reserved[10]    = HIDS flag
-/// reserved[11..15]= node_id (u32 LE) ΓÇö host identity for federation/cluster
+/// reserved[11..15]= node_id (u32 LE) — host identity for federation/cluster
 /// reserved[15]    = confidence (0-100, 0 = unknown; detector confidence)
 
 pub const RES_OFF_PID: usize = 0;
@@ -176,22 +176,22 @@ pub fn getConfidence(event: *const CanonicalEvent) u8 {
 // The T2 contract requires unique/known identity fields:
 //   event_id, source_id, source_type, timestamp, schema_version,
 //   provenance, host identity, process identity, network identity.
-// All map onto the frozen 109-byte wire ΓÇö this is the single
+// All map onto the frozen 109-byte wire — this is the single
 // source-of-truth mapping shared by Go/C++/Rust/Python bindings.
 // ============================================================
 
-/// schema_version  Γëí version field (wire offset 4, u16 LE).
+/// schema_version  ≡ version field (wire offset 4, u16 LE).
 pub fn getSchemaVersion(event: *const CanonicalEvent) u16 {
     return event.version;
 }
 
-/// source_type Γëí source (u8 enum). See SourceKind.classify() for the
+/// source_type ≡ source (u8 enum). See SourceKind.classify() for the
 /// canonical many-to-one mapping required by T2 (network/host/.../replay).
 pub fn getSourceType(event: *const CanonicalEvent) EventSource {
     return event.source;
 }
 
-/// source_id Γëí session_id (u64). AEGIS IR-03 cross-tier correlation ID;
+/// source_id ≡ session_id (u64). AEGIS IR-03 cross-tier correlation ID;
 /// T2 requires a stable per-source ID and session_id is the frozen field
 /// reserved for that role. node_id covers host identity separately.
 pub fn getSourceId(event: *const CanonicalEvent) u64 {
@@ -202,13 +202,13 @@ pub fn setSourceId(event: *CanonicalEvent, source_id: u64) void {
     event.session_id = source_id;
 }
 
-/// provenance Γëí (source, layer_id, is_pipe): which subsystem at which
+/// provenance ≡ (source, layer_id, is_pipe): which subsystem at which
 /// pipeline layer produced the event. layer_id is the provenance layer.
 pub fn getProvenance(event: *const CanonicalEvent) struct { source: EventSource, layer_id: u8, is_pipe: u8 } {
     return .{ .source = event.source, .layer_id = event.layer_id, .is_pipe = event.is_pipe };
 }
 
-/// host identity Γëí node_id (reserved[11..15], u32 LE).
+/// host identity ≡ node_id (reserved[11..15], u32 LE).
 pub fn getHostIdentity(event: *const CanonicalEvent) u32 {
     return getNodeId(event);
 }
@@ -217,12 +217,12 @@ pub fn setHostIdentity(event: *CanonicalEvent, node_id: u32) void {
     setNodeId(event, node_id);
 }
 
-/// process identity Γëí (pid, ppid) in reserved[0..8].
+/// process identity ≡ (pid, ppid) in reserved[0..8].
 pub fn getProcessIdentity(event: *const CanonicalEvent) struct { pid: u32, ppid: u32 } {
     return .{ .pid = getProcessId(event), .ppid = getParentProcessId(event) };
 }
 
-/// network identity Γëí 5-tuple (source_ip/port, dest_ip/port, protocol).
+/// network identity ≡ 5-tuple (source_ip/port, dest_ip/port, protocol).
 pub fn getNetworkIdentity(event: *const CanonicalEvent) struct { source_ip: u32, source_port: u16, dest_ip: u32, dest_port: u16, protocol: u8 } {
     return .{ .source_ip = event.source_ip, .source_port = event.source_port, .dest_ip = event.dest_ip, .dest_port = event.dest_port, .protocol = event.protocol };
 }

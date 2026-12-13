@@ -1,5 +1,5 @@
 // I03 - Runtime Manifest & Capability Declaration
-// AEGIS NIDS v5.0+ â€” Self-describing runtime for fail-soft feature negotiation
+// AEGIS NIDS v5.0+ — Self-describing runtime for fail-soft feature negotiation
 //
 // The runtime manifest is published once at startup. All subsystems query it
 // to determine: "is feature X available?", "what is the configured cap?",
@@ -30,7 +30,7 @@ pub const Capability = packed struct {
 };
 
 // ----------------------------------------------------------------------------
-// Limits â€” caps for memory, queues, tables
+// Limits — caps for memory, queues, tables
 // ----------------------------------------------------------------------------
 pub const Limits = struct {
     pub const FLOW_TABLE_ENTRIES: u32 = 4096;
@@ -48,7 +48,7 @@ pub const Limits = struct {
 };
 
 // ----------------------------------------------------------------------------
-// RuntimeManifest â€” global, read-only after init
+// RuntimeManifest — global, read-only after init
 // ----------------------------------------------------------------------------
 pub const RuntimeManifest = struct {
     version: u16 = event.EVENT_VERSION,
@@ -96,7 +96,7 @@ pub const RuntimeManifest = struct {
 };
 
 // ----------------------------------------------------------------------------
-// CapabilityProbe â€” runtime feature detection (Windows-only APIs are stubbed
+// CapabilityProbe — runtime feature detection (Windows-only APIs are stubbed
 // on Linux so unit tests can run)
 // ----------------------------------------------------------------------------
 pub fn probeCapabilities() Capability {

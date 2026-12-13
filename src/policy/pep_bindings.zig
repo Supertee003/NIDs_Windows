@@ -1,5 +1,5 @@
-// I18 - PEP (Policy Enforcement Point) â€” Rust-side FFI bindings (Zig side)
-// AEGIS NIDS v5.0+ â€” Loads aegis_pep.dll and exposes its decision API to Zig.
+// I18 - PEP (Policy Enforcement Point) — Rust-side FFI bindings (Zig side)
+// AEGIS NIDS v5.0+ — Loads aegis_pep.dll and exposes its decision API to Zig.
 //
 // The Rust PEP makes the *final* go/no-go decision before an action is taken
 // (block, quarantine, rate-limit). It enforces:
@@ -189,7 +189,7 @@ extern "aegis_pep" fn aegis_pep_approve(request_id: u64, approver_pid: u32, call
 extern "aegis_pep" fn aegis_pep_read_events(out_buf: [*]u8, buf_size: u32, bytes_read: *u32) c_int;
 
 // ============================================================================
-// PepEnforcer â€” Zig wrapper
+// PepEnforcer — Zig wrapper
 // ============================================================================
 pub const PepEnforcer = struct {
     available: bool = false,

@@ -73,7 +73,7 @@ pub const OverlappedWaitResult = enum {
     completed,
     /// I/O completed after waiting on the event.
     completed_after_wait,
-    /// Timed out waiting ΓÇö caller should check shutdown flag and retry.
+    /// Timed out waiting — caller should check shutdown flag and retry.
     timeout,
     /// Unexpected error from WaitForSingleObject.
     wait_error,
@@ -106,7 +106,7 @@ pub fn waitOverlapped(
 
     if (wait_ret == WAIT_TIMEOUT) {
         // B-11 FIX: Cancel pending I/O and wait for cancellation to complete
-        // (was: CancelIoEx + immediate return ΓÇö could leak pending I/O)
+        // (was: CancelIoEx + immediate return — could leak pending I/O)
         _ = CancelIoEx(handle, overlapped);
         // Wait for the cancellation to complete (GetOverlappedResult with bWait=0
         // returns immediately if I/O is still pending; we wait up to 100ms)
@@ -119,7 +119,7 @@ pub fn waitOverlapped(
         return .wait_error;
     }
 
-    // Event signaled ΓÇö verify with GetOverlappedResult
+    // Event signaled — verify with GetOverlappedResult
     var bytes_xfer: u32 = 0;
     if (GetOverlappedResult(handle, overlapped, &bytes_xfer, 0) == 0) {
         return .result_error;

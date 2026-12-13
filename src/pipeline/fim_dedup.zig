@@ -1,9 +1,9 @@
-﻿//! fim_dedup.zig â€” ADR-0012 measurement probe for FIM ingress volume.
+﻿//! fim_dedup.zig — ADR-0012 measurement probe for FIM ingress volume.
 //!
 //! Measurement only: this module never suppresses, reorders or mutates an
-//! event. It answers one question per poll batch â€” "how many of the
+//! event. It answers one question per poll batch — "how many of the
 //! observations in this batch repeat a `(path, kind)` already seen in the
-//! same batch?" â€” so the duplicate ratio that gates ADR-0012 can be read
+//! same batch?" — so the duplicate ratio that gates ADR-0012 can be read
 //! from `queue.stats` instead of guessed.
 //!
 //! Identity is `Wyhash(kind, path_bytes)` plus the path length. A hash

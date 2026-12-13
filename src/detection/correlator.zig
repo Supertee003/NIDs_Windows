@@ -1,5 +1,5 @@
 // I14 - Event Correlator (Time-Window Rules)
-// AEGIS NIDS v5.0+ â€” Multi-event rule engine with sliding time windows
+// AEGIS NIDS v5.0+ — Multi-event rule engine with sliding time windows
 //
 // Detects compound attacks by correlating multiple events within a configurable
 // time window (default 300s). Rules are expressed as:
@@ -39,7 +39,7 @@ pub const WindowKey = struct {
 };
 
 pub const WindowState = struct {
-    // Per-EventSpec slot index â†’ timestamps seen
+    // Per-EventSpec slot index → timestamps seen
     slots: [16]EventRecord = [_]EventRecord{ .{ .timestamp_ns = 0, .count = 0 } } ** 16,
     slot_count: usize = 0,
     last_match_ns: i128 = 0,
@@ -269,7 +269,7 @@ test "Correlator window expiry" {
     e1.timestamp_ns = 1_000_000_000; // 1s
     e1.src_ip = 0x0A000002;
     _ = try cor.observe(&e1);
-    // Same kind 5 seconds later â€” outside 1s window
+    // Same kind 5 seconds later — outside 1s window
     var e2 = event.IpcEvent.init(.dns_query);
     e2.timestamp_ns = 6_000_000_000; // 6s
     e2.src_ip = 0x0A000002;

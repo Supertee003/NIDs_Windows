@@ -579,7 +579,7 @@ pub fn capturePayload(payload: []const u8) ?[]const u8 {
 
     // Write the redacted manifest (only if not already exists — dedup by hash)
     const file = std.fs.cwd().createFile(filename, .{ .exclusive = true }) catch {
-        // File already exists (same payload captured before) ΓÇö that's fine
+        // File already exists (same payload captured before) — that's fine
         return filename;
     };
     defer file.close();

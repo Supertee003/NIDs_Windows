@@ -1,5 +1,5 @@
 // II04 - Process & Thread Injection Detector (T1055 patterns)
-// AEGIS NIDS v5.0+ â€” Detects 6 common process injection patterns via ETW
+// AEGIS NIDS v5.0+ — Detects 6 common process injection patterns via ETW
 //
 // Patterns:
 //   1. VirtualAllocEx + WriteProcessMemory (classic CreateRemoteThread)
@@ -42,7 +42,7 @@ pub const DetectionRule = struct {
 };
 
 // ============================================================================
-// Per-source-pid state â€” short sliding window of recent API calls
+// Per-source-pid state — short sliding window of recent API calls
 // ============================================================================
 const RECENT_WINDOW: usize = 32;
 

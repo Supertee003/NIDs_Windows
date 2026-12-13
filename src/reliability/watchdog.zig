@@ -1,9 +1,9 @@
 // II07 - Reliability Watchdog
-// AEGIS NIDS v5.0+ â€” Heartbeat + deadlock detection + supervised restart
+// AEGIS NIDS v5.0+ — Heartbeat + deadlock detection + supervised restart
 //
 // Monitors:
 //   - Per-thread heartbeats (each subsystem thread pings every N ms)
-//   - Pipeline stalls (captureâ†’detectionâ†’policy queues all stuck)
+//   - Pipeline stalls (capture→detection→policy queues all stuck)
 //   - Process memory growth (Windows: GetProcessMemoryInfo)
 //   - File-descriptor / handle leaks
 // On timeout: emit alert; on critical: trigger supervisor restart.

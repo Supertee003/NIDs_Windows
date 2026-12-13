@@ -145,6 +145,36 @@ def _have_python() -> bool:
     return bool(shutil.which("python") or shutil.which("python3"))
 
 
+def _control_pipe_owned_by_live_daemon() -> bool:
+    """ANTI-FLAKE (2026-12-14): is \\.\\pipe\\aegis_control already owned?
+
+    Starting a second core on the operator host while the installed AEGIS
+    service is RUNNING cannot reach RUNNING: the live daemon owns the control
+    pipe, the new core parks its serve attempt, and the probe times out — a
+    false failure caused by host state, not by source. The harness exists to
+    prove component behavior in isolation; a component test that depends on
+    the installed service being STOPPED is a host-state precondition, and an
+    honest skip names it (the same convention as the no-binary skips).
+    Mirrors tools/probe_pipe_owner.py's CreateFileW probe without importing
+    tooling the harness must not depend on.
+    """
+    if not IS_WINDOWS:
+        return False
+    try:
+        # A successful CreateFileW = an owning instance accepted the connect
+        # (the probe itself becomes a transient client of the live daemon).
+        # ERROR_FILE_NOT_FOUND(2) = no instance: the pipe is released.
+        import ctypes
+        h = ctypes.windll.kernel32.CreateFileW(
+            "\\\\.\\pipe\\aegis_control", 0xC0000000, 0, None, 3, 0, None)
+        if h != -1:
+            ctypes.windll.kernel32.CloseHandle(h)
+            return True
+        return ctypes.windll.kernel32.GetLastError() in (5, 231)
+    except Exception:
+        return False
+
+
 def _skip_if_no(component: dict):
     if not IS_WINDOWS and component["health"]["transport"] == "pipe":
         raise unittest.SkipTest("named pipes are Windows-only")
@@ -152,6 +182,10 @@ def _skip_if_no(component: dict):
         raise unittest.SkipTest(f"{component['name']} binary not built")
     if component["name"] == "brain" and not _have_python():
         raise unittest.SkipTest("no python interpreter on PATH")
+    if component["name"] == "core" and _control_pipe_owned_by_live_daemon():
+        raise unittest.SkipTest(
+            "live AEGIS service owns the control pipe — component-lifecycle "
+            "test needs it stopped (host-state precondition, not a source verdict)")
 
 
 def _start_command(component: dict) -> list[str]:

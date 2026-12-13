@@ -10,15 +10,15 @@
 // wired in daemon.zig. Its inline tests do not run under `zig build test`.
 // Kept as reference so the design history is readable; do not wire it in.
 
-// G20: Reliability Î“Ã‡Ã¶ ReliabilityWatchdog + FaultMatrix
-// G21: Fault Injection Î“Ã‡Ã¶ controlled injection framework
-// G22: Security Hardening Î“Ã‡Ã¶ input validation + ABI checks
-// G23: Performance Î“Ã‡Ã¶ latency histogram (p50/p95/p99)
-// G29: IPS Canary Î“Ã‡Ã¶ shadow/canary/limited/expanded modes
-// G30: Real IPS Î“Ã‡Ã¶ detectionÎ“Ã¥Ã†policyÎ“Ã¥Ã†PEPÎ“Ã¥Ã†WFP pipeline
-// G31: XDR Î“Ã‡Ã¶ evidence aggregation + incident creation
-// G32: Federation Production Î“Ã‡Ã¶ node trust + message auth
-// G33: Observability Î“Ã‡Ã¶ health/readiness/liveness/metrics
+// G20: Reliability — ReliabilityWatchdog + FaultMatrix
+// G21: Fault Injection — controlled injection framework
+// G22: Security Hardening — input validation + ABI checks
+// G23: Performance — latency histogram (p50/p95/p99)
+// G29: IPS Canary — shadow/canary/limited/expanded modes
+// G30: Real IPS — detection≡policy≡PEP≡WFP pipeline
+// G31: XDR — evidence aggregation + incident creation
+// G32: Federation Production — node trust + message auth
+// G33: Observability — health/readiness/liveness/metrics
 
 //
 // REL-SPEC-050 SPECIMEN -- NOT production (additive-first rule). This file
@@ -34,7 +34,7 @@
 const std = @import("std");
 
 // =================================================================
-// G20: RELIABILITY Î“Ã‡Ã¶ ReliabilityWatchdog + FaultMatrix
+// G20: RELIABILITY — ReliabilityWatchdog + FaultMatrix
 // =================================================================
 
 pub const FaultType = enum(u8) {
@@ -134,7 +134,7 @@ pub const ReliabilityWatchdog = struct {
 };
 
 // =================================================================
-// G22: SECURITY HARDENING Î“Ã‡Ã¶ input validation
+// G22: SECURITY HARDENING — input validation
 // =================================================================
 
 pub const SecurityCheck = struct {
@@ -160,7 +160,7 @@ pub const SecurityCheck = struct {
 };
 
 // =================================================================
-// G23: PERFORMANCE Î“Ã‡Ã¶ latency histogram
+// G23: PERFORMANCE — latency histogram
 // =================================================================
 
 pub const LatencyHistogram = struct {
@@ -201,7 +201,7 @@ pub const LatencyHistogram = struct {
 };
 
 // =================================================================
-// G25: CONFIGURATION Î“Ã‡Ã¶ schema validation + hot reload audit
+// G25: CONFIGURATION — schema validation + hot reload audit
 // =================================================================
 
 pub const ConfigSchema = struct {
@@ -227,7 +227,7 @@ pub const ConfigSchema = struct {
 };
 
 // =================================================================
-// G29: IPS CANARY Î“Ã‡Ã¶ shadow/canary/limited/expanded
+// G29: IPS CANARY — shadow/canary/limited/expanded
 // =================================================================
 
 pub const CanaryMode = enum(u8) {
@@ -303,7 +303,7 @@ pub const CanaryConfig = struct {
 };
 
 // =================================================================
-// G30: REAL IPS Î“Ã‡Ã¶ detectionÎ“Ã¥Ã†policyÎ“Ã¥Ã†PEPÎ“Ã¥Ã†WFP pipeline
+// G30: REAL IPS — detection≡policy≡PEP≡WFP pipeline
 // =================================================================
 
 pub const IpsAction = enum(u8) {
@@ -339,7 +339,7 @@ pub const IpsPipeline = struct {
 };
 
 // =================================================================
-// G31: XDR Î“Ã‡Ã¶ evidence aggregation + incident creation
+// G31: XDR — evidence aggregation + incident creation
 // =================================================================
 
 pub const EntityType = enum(u8) {
@@ -423,7 +423,7 @@ pub const XdrEngine = struct {
 };
 
 // =================================================================
-// G32: FEDERATION PRODUCTION Î“Ã‡Ã¶ node trust + message auth
+// G32: FEDERATION PRODUCTION — node trust + message auth
 // =================================================================
 
 pub const NodeTrust = struct {
@@ -484,7 +484,7 @@ pub const FederationSecurity = struct {
 };
 
 // =================================================================
-// G33: OBSERVABILITY Î“Ã‡Ã¶ health/readiness/liveness/metrics
+// G33: OBSERVABILITY — health/readiness/liveness/metrics
 // =================================================================
 
 pub const HealthStatus = struct {

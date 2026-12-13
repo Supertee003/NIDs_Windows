@@ -143,7 +143,12 @@ pub const BASE_MODULES = [_]ModuleInfo{
     .{ .name = "wire_event", .category = .base, .init_order = 0, .shutdown_order = 0, .golden_path = false },
     .{ .name = "event_queue", .category = .base, .init_order = 0, .shutdown_order = 0, .golden_path = false },
     .{ .name = "priority_queue", .category = .base, .init_order = 0, .shutdown_order = 0, .golden_path = false },
-    .{ .name = "nose_contract", .category = .base, .init_order = 3, .shutdown_order = 23, .golden_path = true },
+    // NOSE-CONTRACT-RECLASS-001 (issue #53): submitEvent() is the v1-only
+    // validate/enqueue path — the daemon's production nose lane is
+    // nose_pipe_reader.pushDecodedFrameDetailed (v2/v3 decoded frames), which
+    // never calls submitEvent. Kept for tests and as the fabric's userland
+    // contract, not on the golden path.
+    .{ .name = "nose_contract", .category = .base, .init_order = 3, .shutdown_order = 23, .golden_path = false },
 };
 
 /// Highest init order assigned to any runtime (non-base) module.

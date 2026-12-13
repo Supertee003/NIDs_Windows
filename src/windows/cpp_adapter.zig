@@ -1,4 +1,4 @@
-﻿// cpp_adapter.zig Î“Ã‡Ã¶ Zig Î“Ã¥Ã† C++ Adapter Framework ABI bridge (T2, Step 12)
+﻿// cpp_adapter.zig — Zig ≡ C++ Adapter Framework ABI bridge (T2, Step 12)
 //
 // Imports the extern "C" functions exported by bridge/aegis_adapter.hpp/.cpp
 // and wraps them in idiomatic Zig types.
@@ -22,7 +22,7 @@ const std = @import("std");
 const canonical = @import("../contract/canonical_event.zig");
 
 // ============================================================
-// C++ Adapter ABI Î“Ã‡Ã¶ extern "C" declarations (from aegis_adapter.hpp)
+// C++ Adapter ABI — extern "C" declarations (from aegis_adapter.hpp)
 // ============================================================
 
 const adapter_kind_network: u8 = 5;
@@ -183,7 +183,7 @@ pub const CppAdapter = struct {
 // Fabric Integration Helper
 //
 // Polls a handle and feeds all produced canonical events into the
-// Zig fabric (nose_contract.submitEvent).  Acquisition only Î“Ã‡Ã¶
+// Zig fabric (nose_contract.submitEvent).  Acquisition only —
 // no policy / detection.
 // ============================================================
 

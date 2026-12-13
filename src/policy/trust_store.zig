@@ -1,5 +1,5 @@
 // I17 - Trust Store & Key Lifecycle
-// AEGIS NIDS v5.0+ â€” Cryptographic trust material management
+// AEGIS NIDS v5.0+ — Cryptographic trust material management
 //
 // On Windows: prefers CNG (BCrypt) for key storage; falls back to in-memory.
 // On Linux/test: in-memory only.
@@ -12,7 +12,7 @@
 // incl. federation_tls) until a consolidation slice merges them.
 //
 // Lifecycle states:
-//   generated â†’ loaded â†’ active â†’ rotating â†’ retired â†’ revoked
+//   generated → loaded → active → rotating → retired → revoked
 
 const std = @import("std");
 const diag = @import("../core/diagnostics.zig");
@@ -99,7 +99,7 @@ pub const TrustStore = struct {
             .rotation_after_ns = now + @divFloor(ttl_ns, 2),
             .fingerprint = fp,
         };
-        // Generate key material (mock â€” real impl uses CNG/OpenSSL)
+        // Generate key material (mock — real impl uses CNG/OpenSSL)
         switch (kind) {
             .aes_256_gcm => {
                 std.crypto.random.bytes(rec.material[0..32]);

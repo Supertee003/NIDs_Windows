@@ -3,7 +3,7 @@
 //! Links network events (WFP) with host events (HIDS) via session_id
 //! and FlowKey for cross-tier attack timeline reconstruction.
 //!
-//! Blueprint: "correlation Î±â••Ã¼Î±â••â–’Î±â••Ãœ event Î±â•£Ã¤Î±â••Â½Î±â••Ã–?" Î“Ã‡Ã¶ this module answers that.
+//! Blueprint: "correlation Î±â••üÎ±â••â–’Î±â••Ü event ±±â••Â½Î±×?" — this module answers that.
 
 const std = @import("std");
 const canonical = @import("../contract/canonical_event.zig");
@@ -100,7 +100,7 @@ pub const XDRCorrelator = struct {
     }
 
     /// Submit an event for correlation.
-    /// Links events by session_id Î“Ã‡Ã¶ events with same session_id belong to same incident.
+    /// Links events by session_id — events with same session_id belong to same incident.
     pub fn submitEvent(self: *XDRCorrelator, event: canonical.CanonicalEvent) ?usize {
         self.mutex.lock();
         defer self.mutex.unlock();
@@ -113,14 +113,14 @@ pub const XDRCorrelator = struct {
                 if (self.incidents[i]) |*inc| {
                     for (0..inc.session_count) |j| {
                         if (inc.session_ids[j] == event.session_id) {
-                            // Found existing incident Î“Ã‡Ã¶ update it
+                            // Found existing incident — update it
                             inc.last_seen_ms = now;
                             inc.event_count += 1;
                             inc.addSourceIp(event.source_ip);
                             inc.addEventType(event.event_type);
                             _ = self.total_correlations.fetchAdd(1, .monotonic);
 
-                            // Check if event is high severity Î“Ã¥Ã† escalate
+                            // Check if event is high severity ≡ escalate
                             if (event.severity >= 2 and inc.severity < event.severity) {
                                 inc.severity = event.severity;
                                 _ = self.total_escalations.fetchAdd(1, .monotonic);
@@ -132,7 +132,7 @@ pub const XDRCorrelator = struct {
             }
         }
 
-        // No existing incident Î“Ã‡Ã¶ create new one
+        // No existing incident — create new one
         for (0..MAX_INCIDENTS) |i| {
             if (self.incidents[i] == null) {
                 self.incidents[i] = .{

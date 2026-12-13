@@ -1,5 +1,5 @@
 // I11 - Signature Engine (Aho-Corasick + literal patterns)
-// AEGIS NIDS v5.0+ â€” Multi-pattern matcher for IDS-style signature rules
+// AEGIS NIDS v5.0+ — Multi-pattern matcher for IDS-style signature rules
 //
 // Supports:
 //   - Up to 100,000 patterns (manifest.limits.SIGNATURE_RULE_MAX)
@@ -34,7 +34,7 @@ pub const Rule = struct {
 };
 
 // ============================================================================
-// Aho-Corasick automaton â€” goto + failure + output
+// Aho-Corasick automaton — goto + failure + output
 // ============================================================================
 const ALPHABET: usize = 256;
 const MAX_STATES: usize = 1_000_000; // hard ceiling
@@ -92,7 +92,7 @@ pub const AhoCorasick = struct {
         // Append rule_id to output list
         const idx: u32 = @intCast(self.output_lists.items.len);
         try self.output_lists.append(rule_id);
-        // If this state already had output, we need a "linked list" â€” for simplicity
+        // If this state already had output, we need a "linked list" — for simplicity
         // we use a packed output_count + output starting index. For multiple rules
         // in same state, we append.
         if (self.states[cur].output_count == 0) {
@@ -106,7 +106,7 @@ pub const AhoCorasick = struct {
         // BFS to compute failure function
         var queue = std.ArrayList(u32).init(self.allocator);
         defer queue.deinit();
-        // Initialize depth-1 states: failure â†’ root
+        // Initialize depth-1 states: failure → root
         var c: usize = 0;
         while (c < ALPHABET) : (c += 1) {
             const next = self.states[0].goto[c];
