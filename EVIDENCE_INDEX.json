@@ -14534,6 +14534,8 @@
     },
     {
       "id": "LEN-RULE-100-E2-20261213",
+      "title": "LEN-RULE-100: L4 length predicate + R9100 DNS-exfil rule + canary graduation (E2)",
+      "level": "E2",
       "description": "Length-predicate rule capability (LEN-RULE-100): the substring-only detection tiers could not express the DNS-exfiltration length heuristic, so the canary data_exfil was quarantined indefinitely. The L4 predicate layer gains the LEN:<n> token (fail-closed parse; never pairs with a flags token; never fires below the floor or on an empty payload) and R9100 \"DNS Exfiltration (Long Query)\" (UDP/53, LEN:20, Low/Alert, observe-only). The canary graduates exactly like rfi_basic did: quarantine lifted, graded PASS against R9100. Catalog/matrix/validation docs move 23 -> 24 rules with the new row honestly at SYN/E1; rule-id golden table gains R9100 = FNV-1a 3923651175 in the same patch (pinned). UNWIRED_INVENTORY stale checkbox corrected: flow is_ipv6 plumbing was already closed by V6-FLOW-036 (1d353ff). CI gains a coverage ratchet (#53): python -m coverage --fail-under=35 against the first measured 37.3% (tools+brain, 12,254 statements); raising the floor is an owner decision. Live-adapter visibility of R9100 rides the armed soak window qualification (next deploy + fresh window); the deployed bundle remains the 23-rule build until then.",
       "component": "src/pipeline/l4_matcher.zig; src/pipeline/rule_loader.zig; configs/Rules.json; configs/canary_tests.json",
       "evidence_artifact": "analysis/current-head/PATCH-LEN-RULE-100-20261213.md",
@@ -21235,7 +21237,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 227,
+    "E2_count": 228,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 136,

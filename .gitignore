@@ -169,3 +169,8 @@ release/aegis-nids-windows-6.0.0-20261211_180251/configs/
 release/aegis-nids-windows-6.0.0-20261211_180251/manifest.json
 release/aegis-nids-windows-6.0.0-20261211_180251/scripts/
 release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/
+
+# Lab attack scripts are deliberately local-only (never published on a
+# public repo; CI skips the kali coverage test when the directory is absent).
+scripts/kali_attacks/
+!scripts/kali_attacks/__pycache__/
