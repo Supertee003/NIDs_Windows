@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "44d8c01",
-  "build_date": "2026-12-13T08:39:38.033266+00:00",
+  "build_date": "2026-12-13T09:03:07.092910+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -212,8 +212,8 @@
     },
     {
       "path": ".gitignore",
-      "size": 3008,
-      "sha256": "5d5cfd19070faa95150206fe76f29885382af569c7785b1c8d71d95fb46e57a0",
+      "size": 4307,
+      "sha256": "81041555cdc1e3ed96ee94d382e4bb222b1c109080da81c6648874c50ea9b352",
       "language": "data"
     },
     {

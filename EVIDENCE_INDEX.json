@@ -14245,7 +14245,9 @@
       "commands": "python tools\\final_audit.py --check with AEGIS_RELEASE_TRUSTED_PUBLIC_KEY=DCNPphsqfklICz6MxxfS5jP005BOOGbug8Vxgpn8cZU=; python tools\\sign_release.py --verify --dir release\\T20-final\\164fe84",
       "result": "FINDING (E1): release_signature is OPEN under the recorded owner anchor; not a PASS",
       "limitations": "Whether the owner approves VC391 as a new anchor is an owner decision. Recording it would be a separate commit and would not by itself make the tree owner-signed.",
-      "artifact_status": "unrecorded"
+      "artifact_status": "historical",
+      "artifact_locator": "analysis/current-head/BOARD-INTEGRITY-20261209.md",
+      "artifact_status_basis": "Point-in-time integrity review of the 2026-12-09 board. The signed tree release/T20-final/164fe84 was superseded and removed from tracking on 2026-12-13 (repo-hygiene records commit); the review text and its verdict are preserved in the tracked locator. Not a current-source signature claim."
     },
     {
       "id": "FOR-ROTATION-001-E2-20261210",
@@ -21236,7 +21238,7 @@
     "E5_with_artifact_count": 86,
     "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 34,
-    "unresolvable_artifact_pointer_count": 54,
+    "unresolvable_artifact_pointer_count": 55,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

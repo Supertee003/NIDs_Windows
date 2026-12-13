@@ -5,8 +5,8 @@
 > release; the two are reported separately and never merged.
 
 - Component audit: **COMPLETE**
-- Release: **NOT SHIPPABLE** — open gates: release_signature, clean_host_e5, soak_24h
-- Commit: `a4f68c8`
+- Release: **NOT SHIPPABLE** — open gates: truth_artifacts, release_signature, clean_host_e5, soak_24h
+- Commit: `cd2dd52`
 - Part I modules: 74/74 pass
 - Part I production failures: 0
 - Part II holds: 5/5
@@ -16,7 +16,7 @@
 
 | Gate | State | Owner | Evidence |
 |---|---|---|---|
-| `truth_artifacts` | PASS | none | TRUTH_VALID — artifacts carry build source 44d8c01 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries |
+| `truth_artifacts` | OPEN | none | TRUTH_VALID — artifacts carry build source 44d8c01 (ancestor of HEAD; source history and worktree clean); EVIDENCE_INDEX INVALID: |
 | `component_audit` | PASS | none | modules 74/74, prod failures 0, part_ii 5/5, golden path declared=True |
 | `release_signature` | OPEN | owner | release\aegis-nids-windows-6.0.0-20261211_180251\signatures.json was built from bc213cce3a7a033585d4d52ead690e4c8847673b, which does not contain the current runtime commit 44d8c0156f302e0b0bc13f3b279df56510c3c1a7; the signed tree predates the shipped runtime |
 | `clean_host_e5` | OPEN | owner | admin-evidence\phase6-e5-20261211\preflight\preflight-postboot.json PASS measured runtime 53a04449659d..., but the deploy from the current source 44d8c0156f30 installed 04FF9F6C6761...; the preflight describes a different bundle |
