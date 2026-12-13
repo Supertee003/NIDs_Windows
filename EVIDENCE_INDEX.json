@@ -14564,6 +14564,21 @@
       "artifact_status": "missing",
       "artifact_locator": "analysis/current-head/PATCH-CONTROLPIPE-BOUNDED-STOP-001-20261212.md",
       "artifact_status_basis": "Soak receipts are host-run artifacts under gitignored admin-evidence/ (54 prior E5 entries use the same missing+basis convention); the PASS verdict is restated in release/release-status.json soak_24h note and the patch record locator."
+    },
+    {
+      "id": "DEEP-AUDIT-53-REMEDIATION-E2-20261214",
+      "title": "#53 remediation slice: correlation event-clock + enforced window, nose_contract reclass, replay boundary, flake fixes, mojibake sweep (E2)",
+      "level": "E2",
+      "description": "DEEP-AUDIT-20261127 #53 remediation at source 0750b1e: (1) correlation_engine now keys entity trackers on event.monotonic_ns (was wall clock) and ENFORCES the declared SLIDING_WINDOW_NS (5 s) — stale trackers reset instead of accumulating forever (CORR-MONO-002/CORR-WINDOW-002). (2) nose_contract reclassified SUPPORT/TEST (golden_path=false in runtime_spine; header states the production lane is nose_pipe_reader.pushDecodedFrameDetailed, never submitEvent) (NOSE-CONTRACT-RECLASS-001). (3) replay_guard ACCEPTED THREAT BOUNDARY documented (restart window + eviction reuse named as honest limits; durable nonce WAL declined as a design trade-off) (REPLAY-BOUNDARY-001). (4) Anti-flake: harness lifecycle tests skip honestly when the live service owns the control pipe (host-state precondition, mirrors probe_pipe_owner); cython prefilter test now polls the anomalous.json record into existence instead of asserting in the same instant as the stdout marker (no skip/xfail). (5) Mojibake swept across 54 Zig source files (zero replacement chars remain). (6) decodeFields range checks were already present. (7) Legacy silent-skip tests/test_e2e.py moved to docs/historical/. Coverage was already measured (37.3%, #53) with the CI ratchet at 35%. Coverage-guided fuzz campaign and two-clean-build reproducibility stay honestly NOT_RUN/NOT_PROVEN; security-scan SLA and hand-rolled SHA-256-vs-ring stay owner decisions.",
+      "component": "src/detection/correlation_engine.zig; src/contract/runtime_spine.zig; src/capture/nose_contract.zig; src/control/replay_guard.zig; tests/runtime/test_harness_integration.py; tests/brain/test_cython_prefilter.py",
+      "evidence_artifact": "analysis/current-head/PATCH-DEEP-AUDIT-53-REMEDIATION-20261214.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-DEEP-AUDIT-53-REMEDIATION-20261214.md",
+        "src/detection/correlation_engine.zig",
+        "src/contract/runtime_spine.zig",
+        "src/control/replay_guard.zig"
+      ],
+      "files_verified": "zig build test exit 0; pytest tests/ 1660 passed (1 host-state failure: stale bridge DLL, resolved at next service restart; 2 honest host-state skips); CI green at 4de445f."
     }
   ],
   "known_gaps": [
@@ -21252,7 +21267,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 228,
+    "E2_count": 229,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 137,
@@ -21261,7 +21276,7 @@
     "E5_with_artifact_count": 87,
     "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 35,
-    "unresolvable_artifact_pointer_count": 56,
+    "unresolvable_artifact_pointer_count": 57,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
