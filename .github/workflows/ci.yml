@@ -212,10 +212,16 @@ jobs:
         # host_live tests need the running control daemon/brain and are
         # exercised on the operator host (E5), not on a bare hosted runner.
         # DEEP-AUDIT-20261127 #53: pytest-cov was installed but never invoked,
-        # so "coverage" had no measurement. This reports the real number on
-        # every push (term summary + cobertura artifact); no fail-under
-        # threshold until the owner sets one from the first measurement.
+        # so "coverage" had no measurement. First measurement 2026-12-12 was
+        # 37.3% (tools+brain, 12,254 statements); the ratchet below pins a
+        # floor below that so the number can no longer regress silently.
+        # Raising the floor is an owner decision (#53).
         run: python -m pytest tests/ -v --ignore=tests/test_e2e.py -m "not host_live" --cov=tools --cov=brain --cov-report=term --cov-report=xml
+      - name: Coverage ratchet (#53)
+        # Floor 35% = first measurement 37.3% minus margin for fixture-weight
+        # noise between runs; any structural drop fails CI and forces an
+        # explicit look at the diff before the number sinks.
+        run: python -m coverage report --fail-under=35
       - name: Upload coverage report (reported, non-gating)
         if: always()
         uses: actions/upload-artifact@v4

@@ -383,7 +383,7 @@ test "RULE-COVERAGE-001: WFP TCP flags meta reaches the L4 matcher" {
     const q = pipeline_queue.popEvent() orelse return error.TestUnexpectedResult;
     try std.testing.expectEqual(@as(u8, 0x02), q.tcp_flags);
     const rule = l4.Rule{ .rule_id = 0x9006, .protocol = 6, .flags_value = 0x02 };
-    try std.testing.expect(l4.matches(&rule, q.ev.src_port, q.ev.dst_port, q.ev.protocol, q.tcp_flags));
+    try std.testing.expect(l4.matches(&rule, q.ev.src_port, q.ev.dst_port, q.ev.protocol, q.tcp_flags, q.payload_len));
 }
 
 test "EVT-213: records advance by the 48-byte wrapped header stride" {

@@ -1,4 +1,4 @@
-"""RULE-MATRIX-001: the 23-rule matrix must match the shipped catalog.
+"""RULE-MATRIX-001: the 24-rule matrix must match the shipped catalog.
 
 `docs/DETECTION_VALIDATION.md` is the only place that states, per rule, what
 is proven and at which E-level. If a rule is added, removed or re-actioned in
@@ -43,13 +43,13 @@ def test_matrix_has_exactly_one_row_per_catalog_rule() -> None:
         f"{sorted(set(catalog) - set(ids))}, extra rows: "
         f"{sorted(set(ids) - set(catalog))}"
     )
-    assert len(ids) == 23, f"the catalog is a 23-rule set, matrix has {len(ids)}"
+    assert len(ids) == 24, f"the catalog is a 24-rule set, matrix has {len(ids)}"
 
 
 def test_matrix_layer_severity_and_action_match_the_catalog() -> None:
     catalog = _catalog()
     rows = _rows()
-    assert len(rows) == 23, f"matrix parse found {len(rows)} rows, expected 23"
+    assert len(rows) == 24, f"matrix parse found {len(rows)} rows, expected 24"
     problems = []
     for rule_id, layer, severity, action, _fixture, _qual, _proof, _level in rows:
         rule = catalog[rule_id]
@@ -64,7 +64,7 @@ def test_matrix_layer_severity_and_action_match_the_catalog() -> None:
 
 def test_every_row_states_a_proof_and_an_e_level() -> None:
     rows = _rows()
-    assert len(rows) == 23, f"matrix parse found {len(rows)} rows, expected 23"
+    assert len(rows) == 24, f"matrix parse found {len(rows)} rows, expected 24"
     problems = []
     for rule_id, _layer, _sev, _action, _fixture, _qual, proof, level in rows:
         if not proof:

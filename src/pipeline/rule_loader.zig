@@ -51,6 +51,7 @@ test "hashRuleId matches the cross-language golden table" {
         .{ .id = "R9007", .hash = 1762233897 },
         .{ .id = "R9059", .hash = 4009890390 },
         .{ .id = "R9064", .hash = 4194591294 },
+        .{ .id = "R9100", .hash = 3923651175 },
     };
     for (golden) |entry| {
         try std.testing.expectEqual(entry.hash, hashRuleId(entry.id));
@@ -689,8 +690,8 @@ test "L4 rules load into the predicate table, never the payload AC" {
 
     const syn = state.g_l4_rules[1];
     try std.testing.expectEqual(hashRuleId("R9006"), syn.rule_id);
-    try std.testing.expect(l4.matches(&syn, 40000, 445, 6, 0x02));
-    try std.testing.expect(!l4.matches(&syn, 40000, 445, 6, 0x12));
+    try std.testing.expect(l4.matches(&syn, 40000, 445, 6, 0x02, 0));
+    try std.testing.expect(!l4.matches(&syn, 40000, 445, 6, 0x12, 0));
 }
 
 test "BE-DRIFT-098: writeJsonString escapes operator-controlled IDs" {

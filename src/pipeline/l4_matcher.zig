@@ -10,6 +10,9 @@
 //!   PROTO:ICMP  -> protocol 1, any TCP flags
 //!   FLAGS:S     -> TCP, flags exactly SYN
 //!   FLAGS:FPU   -> TCP, flags exactly FIN|PSH|URG
+//!   LEN:<n>     -> payload length >= n bytes (submitted payload), any
+//!                  protocol/ports the rule declares; pairs with no flag
+//!                  token (LEN-RULE-100)
 //! An unsupported token is a malformed rule, never a payload fallback.
 //!
 //! Rate/window semantics are opt-in per rule through the optional
@@ -43,6 +46,11 @@ pub const Rule = struct {
     rate_mode: RateMode = .none,
     rate_threshold: u32 = 0,
     rate_window_ms: u32 = 0,
+    // LEN-RULE-100: minimum submitted-payload length in bytes (0 = no
+    // constraint). Lets a rule express a length heuristic (DNS tunnelling
+    // exfiltration) the substring-only tiers cannot. Never matches on a
+    // zero-length payload by itself: min 1.
+    min_payload_len: u16 = 0,
 };
 
 pub const empty_rules = [_]Rule{.{}} ** MAX_RULES;
@@ -151,6 +159,18 @@ pub fn parse(rule_val: std.json.Value, pattern: []const u8, id_hash: u32) ?Rule 
             rule.protocol = declared;
         }
         rule.flags_value = flags;
+    } else if (std.mem.startsWith(u8, pattern, "LEN:")) {
+        // LEN-RULE-100: length predicate. The token carries no protocol of
+        // its own; target_protocols (or any) applies. A payload-length rule
+        // never pairs with a flags token: the two token families answer
+        // different questions and combining them silently would blur which
+        // sensor evidence each needs (payload_len vs exact TCP flags).
+        const len_token = pattern["LEN:".len..];
+        if (len_token.len == 0) return null;
+        const min_len = std.fmt.parseInt(u16, len_token, 10) catch return null;
+        if (min_len == 0) return null;
+        rule.min_payload_len = min_len;
+        if (target_protocol) |declared| rule.protocol = declared;
     } else {
         return null;
     }
@@ -171,7 +191,7 @@ pub fn parse(rule_val: std.json.Value, pattern: []const u8, id_hash: u32) ?Rule 
     return rule;
 }
 
-pub fn matches(rule: *const Rule, src_port: u16, dst_port: u16, protocol: u8, tcp_flags: u8) bool {
+pub fn matches(rule: *const Rule, src_port: u16, dst_port: u16, protocol: u8, tcp_flags: u8, payload_len: usize) bool {
     if (rule.protocol != 0 and protocol != rule.protocol) return false;
     if (rule.flags_value != 0) {
         // The tokens in Rules.json name an exact flag set (SYN, not SYN+ACK;
@@ -179,6 +199,7 @@ pub fn matches(rule: *const Rule, src_port: u16, dst_port: u16, protocol: u8, tc
         // handshake into a scan hit.
         if (protocol != 6 or tcp_flags != rule.flags_value) return false;
     }
+    if (rule.min_payload_len != 0 and payload_len < rule.min_payload_len) return false;
     if (rule.port_count > 0) {
         var port_match = false;
         for (rule.ports[0..rule.port_count]) |port| {
@@ -311,8 +332,8 @@ test "L4 parser accepts the three real Rules.json predicates" {
     try std.testing.expectEqual(RateMode.count, icmp.rate_mode);
     try std.testing.expectEqual(@as(u32, 50), icmp.rate_threshold);
     try std.testing.expectEqual(@as(u32, 1000), icmp.rate_window_ms);
-    try std.testing.expect(matches(&icmp, 0, 0, 1, 0));
-    try std.testing.expect(!matches(&icmp, 0, 0, 6, 0x02));
+    try std.testing.expect(matches(&icmp, 0, 0, 1, 0, 0));
+    try std.testing.expect(!matches(&icmp, 0, 0, 6, 0x02, 0));
 
     const syn = parse(items[1], "FLAGS:S", 0x2222).?;
     try std.testing.expectEqual(@as(u8, 6), syn.protocol);
@@ -320,24 +341,24 @@ test "L4 parser accepts the three real Rules.json predicates" {
     try std.testing.expectEqual(RateMode.distinct_dst_ports, syn.rate_mode);
     try std.testing.expectEqual(@as(u32, 20), syn.rate_threshold);
     try std.testing.expectEqual(@as(u32, 10000), syn.rate_window_ms);
-    try std.testing.expect(matches(&syn, 12345, 80, 6, 0x02));
-    try std.testing.expect(!matches(&syn, 12345, 80, 6, 0x12)); // SYN+ACK is not a stealth SYN
-    try std.testing.expect(!matches(&syn, 12345, 80, 6, 0x10)); // ACK is not SYN
-    try std.testing.expect(!matches(&syn, 12345, 80, 17, 0x02));
+    try std.testing.expect(matches(&syn, 12345, 80, 6, 0x02, 0));
+    try std.testing.expect(!matches(&syn, 12345, 80, 6, 0x12, 0)); // SYN+ACK is not a stealth SYN
+    try std.testing.expect(!matches(&syn, 12345, 80, 6, 0x10, 0)); // ACK is not SYN
+    try std.testing.expect(!matches(&syn, 12345, 80, 17, 0x02, 0));
 
     const xmas = parse(items[2], "FLAGS:FPU", 0x3333).?;
     try std.testing.expectEqual(@as(u8, 0x29), xmas.flags_value);
     try std.testing.expectEqual(RateMode.none, xmas.rate_mode);
-    try std.testing.expect(matches(&xmas, 0, 0, 6, 0x29));
-    try std.testing.expect(!matches(&xmas, 0, 0, 6, 0x01));
-    try std.testing.expect(!matches(&xmas, 0, 0, 6, 0x28));
+    try std.testing.expect(matches(&xmas, 0, 0, 6, 0x29, 0));
+    try std.testing.expect(!matches(&xmas, 0, 0, 6, 0x01, 0));
+    try std.testing.expect(!matches(&xmas, 0, 0, 6, 0x28, 0));
 
     const ported = parse(items[3], "FLAGS:S", 0x4444).?;
     try std.testing.expectEqual(@as(u8, 2), ported.port_count);
     try std.testing.expectEqual(RateMode.none, ported.rate_mode);
-    try std.testing.expect(matches(&ported, 5555, 443, 6, 0x02));
-    try std.testing.expect(matches(&ported, 80, 5555, 6, 0x02));
-    try std.testing.expect(!matches(&ported, 5555, 8080, 6, 0x02));
+    try std.testing.expect(matches(&ported, 5555, 443, 6, 0x02, 0));
+    try std.testing.expect(matches(&ported, 80, 5555, 6, 0x02, 0));
+    try std.testing.expect(!matches(&ported, 5555, 8080, 6, 0x02, 0));
 
     try std.testing.expect(isL4(items[0]));
     try std.testing.expect(!isL4(items[0].object.get("rule_id").?));
@@ -388,7 +409,7 @@ test "L4 rate negative control: normal handshakes and pings stay below threshold
     var syn_tracker = RateTracker{};
 
     // A single normal handshake is a valid SYN predicate, but not yet a scan.
-    try std.testing.expect(matches(&syn, 40000, 80, 6, 0x02));
+    try std.testing.expect(matches(&syn, 40000, 80, 6, 0x02, 0));
     try std.testing.expect(!syn_tracker.observe(&syn, src_a, false, 80, 0));
 
     // One normal handshake plus eighteen more distinct destinations is
@@ -512,5 +533,33 @@ test "L4 per-packet rules remain stateless" {
     var i: u8 = 0;
     while (i < 5) : (i += 1) {
         try std.testing.expect(tracker.observe(&xmas, src, false, 0, @intCast(i)));
+    }
+}
+
+test "LEN-RULE-100: length predicate parses, gates on payload_len, rejects malformed" {
+    const len_doc =
+        \\{"rule_id":"R9100","layer":"L4","match_pattern":"LEN:20","target_protocols":["UDP"],"target_ports":[53]}
+    ;
+    var parsed = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, len_doc, .{});
+    defer parsed.deinit();
+    const rule = parse(parsed.value, "LEN:20", 0x9100) orelse return error.TestUnexpectedResult;
+    try std.testing.expectEqual(@as(u16, 20), rule.min_payload_len);
+    try std.testing.expectEqual(@as(u8, 17), rule.protocol);
+
+    // Port + protocol gate, then the length gate.
+    try std.testing.expect(matches(&rule, 40000, 53, 17, 0, 20));
+    try std.testing.expect(matches(&rule, 40000, 53, 17, 0, 256));
+    try std.testing.expect(!matches(&rule, 40000, 53, 17, 0, 19)); // below floor
+    try std.testing.expect(!matches(&rule, 40000, 53, 17, 0, 0)); // empty payload
+    try std.testing.expect(!matches(&rule, 40000, 80, 6, 0, 999)); // wrong port/proto
+
+    // Malformed: LEN:0, LEN:-x, empty token, LEN paired with flags conflict —
+    // each must be a named skip, never a silently looser predicate.
+    for ([_][]const u8{ "LEN:0", "LEN:", "LEN:abc" }) |bad| {
+        var buf: [128]u8 = undefined;
+        const doc = try std.fmt.bufPrint(&buf, "{{\"rule_id\":\"RX\",\"layer\":\"L4\",\"match_pattern\":\"{s}\"}}", .{bad});
+        var p2 = try std.json.parseFromSlice(std.json.Value, std.testing.allocator, doc, .{});
+        defer p2.deinit();
+        try std.testing.expect(parse(p2.value, bad, 1) == null);
     }
 }

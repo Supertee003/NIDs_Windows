@@ -961,7 +961,7 @@ test "wire-decoded Nose TCP flags reach the L4 sidecar" {
     // R9006 uses (FLAGS:S, exact SYN).
     const l4 = @import("l4_matcher.zig");
     var rule = l4.Rule{ .rule_id = 9006, .protocol = 6, .flags_value = 0x02 };
-    try std.testing.expect(l4.matches(&rule, queued.ev.src_port, queued.ev.dst_port, queued.ev.protocol, queued.tcp_flags));
+    try std.testing.expect(l4.matches(&rule, queued.ev.src_port, queued.ev.dst_port, queued.ev.protocol, queued.tcp_flags, queued.payload_len));
 
     // No lane means no flag evidence; the zero-filled sidecar must not be
     // treated as an observed SYN or XMAS byte.

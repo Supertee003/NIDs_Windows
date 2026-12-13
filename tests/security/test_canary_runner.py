@@ -78,28 +78,26 @@ def test_canary_run_writes_no_enforcement_state():
 
 
 def test_canary_quarantines_mismatched_definitions():
-    """data_exfil's payload never matches its named rule (proven by
-    match_pattern + regex), so it is quarantined: reported with a reason,
-    never graded as pass or fail. (rfi_basic graduated to R0089.)"""
+    """All canary definitions are gradable: data_exfil graduated to R9100
+    (LEN-RULE-100 length predicate) the same way rfi_basic graduated to
+    R0089. The quarantine path stays pinned by the runner's contract; with
+    the current file nothing is quarantined."""
     proc = run("canary", "run")
     assert proc.returncode == 0, proc.stdout
     payload = json.loads(proc.stdout)
     assert payload["failed"] == 0
-    assert payload["quarantined"] == 1
-    by_name = {q["name"]: q for q in payload["quarantined_tests"]}
-    assert "data_exfil" in by_name, payload
-    assert by_name["data_exfil"]["reason"], "quarantine must carry its reason"
+    assert payload["quarantined"] == 0
     graded = {d["name"] for d in payload["details"]}
-    assert "data_exfil" not in graded
+    assert "data_exfil" in graded
     assert "rfi_basic" in graded
 
 
-def test_canary_run_quarantined_test_reports_state():
+def test_canary_data_exfil_graduates_to_r9100():
     proc = run("canary", "run", "--test", "data_exfil")
     assert proc.returncode == 0, proc.stdout
     payload = json.loads(proc.stdout)
-    assert payload["quarantined"] is True
-    assert payload["reason"], "quarantine must carry its reason"
+    assert payload["passed"] == 1 and payload["failed"] == 0
+    assert payload["details"][0]["rule_id"] == "R9100"
 
 
 def test_canary_rfi_basic_passes_against_r0089():

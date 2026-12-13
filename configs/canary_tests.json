@@ -170,8 +170,8 @@
       "description": "Data exfiltration via DNS tunneling",
       "category": "Data Exfiltration",
       "expected_severity": "Low",
-      "expected_rule_id": "R9059",
-      "expected_tier": "Tier-2",
+      "expected_rule_id": "R9100",
+      "expected_tier": "Tier-1",
       "event": {
         "attack_type": "DATA_EXFIL_DNS",
         "src_ip": "10.0.0.14",
@@ -182,8 +182,8 @@
         "policy": "Alert",
         "rule_id": "R9059"
       },
-      "quarantined": true,
-      "quarantine_reason": "payload never matches R9059 (XSS rule) by match_pattern or regex; DNS-exfil needs a dedicated rule (rule-owner verdict pending)"
+      "quarantined": false,
+      "unquarantine_note": "LEN-RULE-100: R9100 (LEN:20, UDP/53) matches the payload by length predicate — the length capability the quarantine note asked for."
     }
   ]
 }

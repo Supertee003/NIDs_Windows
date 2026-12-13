@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "pattern_contract": {
     "match_pattern": "zig_authoritative",
     "regex_pattern": "tier2_advisory"
@@ -303,6 +303,24 @@
       "regex_pattern": "\\?file=https?://|\\?page=https?://|include=https?://",
       "severity": "Critical",
       "action": "Block"
+    },
+    {
+      "rule_id": "R9100",
+      "name": "DNS Exfiltration (Long Query)",
+      "category": "Data Exfiltration",
+      "layer": "L4",
+      "fast_pattern": "DNS_EXFIL_LONG",
+      "match_pattern": "LEN:20",
+      "regex_pattern": "INFO:DNS_EXFIL_LONG",
+      "severity": "Low",
+      "action": "Alert",
+      "target_ports": [
+        53
+      ],
+      "target_protocols": [
+        "UDP"
+      ],
+      "description": "LEN-RULE-100: UDP/53 payload of 20+ bytes — a tunnelling query/exfiltration heuristic; the substring-only tiers cannot express a length predicate."
     }
   ]
 }

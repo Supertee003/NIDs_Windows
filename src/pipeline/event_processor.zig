@@ -422,7 +422,7 @@ fn processEvent(
         (ev.source == .capture_npcap or ev.source == .capture_wfp))
     {
         for (l4_rules[0..l4_count]) |rule| {
-            if (!l4.matches(&rule, ev.src_port, ev.dst_port, ev.protocol, qe.tcp_flags)) continue;
+            if (!l4.matches(&rule, ev.src_port, ev.dst_port, ev.protocol, qe.tcp_flags, qe.payload_len)) continue;
 
             // Rate/window rules emit one detection per source/window at the
             // threshold. Per-packet rules skip this branch and retain the
