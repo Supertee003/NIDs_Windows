@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "6c570cf",
-  "build_date": "2026-12-13T17:09:49.004876+00:00",
+  "build_date": "2026-12-13T17:42:55.376426+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -212,8 +212,8 @@
     },
     {
       "path": ".gitignore",
-      "size": 4307,
-      "sha256": "81041555cdc1e3ed96ee94d382e4bb222b1c109080da81c6648874c50ea9b352",
+      "size": 4514,
+      "sha256": "b824b4b8ea5f35dcb2db077de063f6b1c14c1b8d926b3c7f3aa3c936eac4459e",
       "language": "data"
     },
     {
@@ -1583,12 +1583,6 @@
       "size": 8338,
       "sha256": "49dc2ac8cf0bc8dffd142070fff564c2822b5e4abcd044e8820eadd5fd6f7cc8",
       "language": "script"
-    },
-    {
-      "path": "scripts/kali_attacks/R9100_dns_exfil_long.py",
-      "size": 2345,
-      "sha256": "fea3fffccb368523369fb70f15d00a23a6ac10c26de02446c07b8d9c4b6352df",
-      "language": "python/cython"
     },
     {
       "path": "scripts/kali_hostonly_probe.sh",
