@@ -8534,11 +8534,7 @@
       "title": "The release candidate was rebuilt from the patched tree, signed and verified",
       "description": "RC-STALE-001 recorded that the signed candidate at release/T20-final/7234d7a predated CLI-STATE-001 and the post-soak patches, so its tools and binaries were older than HEAD. `zig build` rebuilt aegis_nids.exe from the patched source (5,247,488 B, 16:13), then tools/release_candidate.py produced release/T20-final/9ebee9b from HEAD (302 files in the tree, 204 of them tracked once .gitignore drops binaries, matching the previous candidate's tracked shape exactly and adding no binary to version control), regenerating SBOM.json and SHA256SUMS. tools/sign_release.py signed SHA256SUMS with the ed25519 key at .keys/aegis-release.ed25519 and --verify passed against signatures.json (digest 9F87BF36D28149F5FEF22B997DC6928C8846A69D5468D1BD3D5E91367A6931BC). The tree carries the current bin/aegis_nids.exe, so the candidate's runtime now matches the source it names.",
       "evidence_artifact": "analysis/current-head/POST-SOAK-PATCHES-20261114.md",
-      "artifacts": [
-        "release/T20-final/9ebee9b/SHA256SUMS",
-        "release/T20-final/9ebee9b/signatures.json",
-        "release/T20-final/9ebee9b/SBOM.json"
-      ],
+      "artifacts": [],
       "commands": [
         "zig build",
         "python tools/release_candidate.py",
@@ -8553,7 +8549,8 @@
       "build_source": "7c604d5b0022157020e20e78045cc2c97a337ddd",
       "historical": true,
       "evidence_namespace": "historical",
-      "historical_basis": "pre-aa3b7b0 release/E6/E7 record retained for provenance; not a current-source evidence claim"
+      "historical_basis": "pre-aa3b7b0 release/E6/E7 record retained for provenance; not a current-source evidence claim",
+      "artifact_status_basis": "Superseded release trees under release/T20-final/ left git tracking on 2026-12-13 (repo-hygiene records commit); the untracked tree paths were removed from the artifacts list and the record survives via its tracked analysis locator. Point-in-time record, not a current-source claim."
     },
     {
       "id": "READY-PROMOTION-001-E5-20261114",
@@ -9368,11 +9365,6 @@
       "description": "release/T20-final/ad7948c predated the shipped runtime, so release_signature could not close. The candidate is release/T20-final/bece8f1, assembled at records HEAD bece8f1 from build source 4169839: 258 files on disk, 251 checksummed entries, SHA256SUMS hashing to B008EA1CFA24A1A504E80DC950274790C1BF2B7FDAEE49B3D7BE36E8DA17C754, signed with the ed25519 key that already signed ad7948c (txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5keJ6o=), so the trust anchor has continuity rather than new key material. All 251 per-file digests were recomputed from the bytes on disk: 0 mismatches, 0 missing. final_audit --release-check with AEGIS_RELEASE_TRUSTED_PUBLIC_KEY set reports release_signature PASS. Two defects were found by checking the artifact rather than trusting RC PASS. SIGNED-TREE-001: '* text eol=lf' rewrote the signed SHA256SUMS bytes on commit, so ad7948c and the first candidate verified on the signing machine and would fail on every clone; release/** is now -text, the trees are re-staged byte-for-byte, and tests/release/test_signed_tree_bytes.py recomputes every committed digest. PACKAGING-CACHE-001: the first candidate copied brain/aegis_brain_cython/.pytest_cache into the signed tree (unreproducible bytes, local test names shipped); release_candidate.COPY_IGNORE now drops test/tool caches and tests/release/test_release_candidate_packaging.py pins it. That first tree was deleted and rebuilt. The 6.0.0 bundle (dist/aegis_setup_6.0.0_trial.exe, 6233653 bytes, sha256 BC61B102933C30D8DD404363D088F4DEA503D825E44C8F57FFA4D1B082769C14) packages zig-out/bin/aegis_nids.exe as built from 4169839. Gate board was 5/6 at the recorded head PASS; soak_24h is the only open gate and is the owner's final step. [HISTORICAL @ recorded head: v1.1 was published 6/6 PASS (0 open) from signed candidate 466a226 / build source a53eda8; this is not a current gate claim.]",
       "evidence_artifact": "analysis/current-head/RC-BECE8F1-20261118.md",
       "artifacts": [
-        "release/T20-final/bece8f1/SHA256SUMS",
-        "release/T20-final/bece8f1/signatures.json",
-        "release/T20-final/bece8f1/SBOM.json",
-        "release/T20-final/bece8f1/KNOWN_LIMITATIONS.md",
-        "release/T20-final/bece8f1/ROLLBACK.md",
         "tools/release_candidate.py",
         "tests/release/test_signed_tree_bytes.py",
         "tests/release/test_release_candidate_packaging.py"
@@ -9395,7 +9387,8 @@
       "historical": true,
       "build_source": "4169839bff11937060ed4471b3a74717f11a50c3",
       "evidence_namespace": "historical",
-      "historical_basis": "pre-aa3b7b0 release/E6/E7 record retained for provenance; not a current-source evidence claim"
+      "historical_basis": "pre-aa3b7b0 release/E6/E7 record retained for provenance; not a current-source evidence claim",
+      "artifact_status_basis": "Superseded release trees under release/T20-final/ left git tracking on 2026-12-13 (repo-hygiene records commit); the untracked tree paths were removed from the artifacts list and the record survives via its tracked analysis locator. Point-in-time record, not a current-source claim."
     },
     {
       "id": "SUITE-FLAKE-FRESHCACHE-001-E2-20261118",
@@ -9465,10 +9458,6 @@
       "description": "bece8f1 was rejected because its two kernel telemetry images were unsigned. The corrected tree was assembled at records HEAD 7d91e30 with build source 4169839, rebuilt after the driver signatures were restored, and signed with the owner-approved ed25519 anchor. SHA256SUMS is 43377D8775F6581F9AD64F9247D6A7F82E776E5845861B260F079351E60D4FE9 over 251 checksummed files (258 files on disk); sign_release.py --verify passes. The installer was repackaged from the same signed build output at sha256 296780A963A3DD31F311EFE6C1FA3CFE46DEBC51ACF8633FEA23D3871111D34E (6236213 bytes). No source path changed, so ADR-0008 build truth stays 4169839 and the machine maps remain valid. bece8f1 is retained as the rejected historical tree, not as the release candidate.",
       "evidence_artifact": "analysis/current-head/RC-7D91E30-20261118.md",
       "artifacts": [
-        "release/T20-final/7d91e30/SHA256SUMS",
-        "release/T20-final/7d91e30/signatures.json",
-        "release/T20-final/7d91e30/SBOM.json",
-        "admin-evidence/e5-clean-host-20261118-final/final-candidate-rebuild.log",
         "analysis/current-head/RC-7D91E30-20261118.md",
         "analysis/current-head/CURRENT-STATUS-20261118.md"
       ],
@@ -9483,7 +9472,8 @@
         "E2/E5 artifact proof only: the 24 h soak still has to run against the installed bundle, and the release board stays 5/6 until it does.",
         "The candidate tree is named after records HEAD 7d91e30; per ADR-0008 this is a label, not the build source commit.",
         "release/** is byte-exact so the signed SHA256SUMS is preserved on commit."
-      ]
+      ],
+      "artifact_status_basis": "Superseded release trees under release/T20-final/ left git tracking on 2026-12-13 (repo-hygiene records commit); the untracked tree paths were removed from the artifacts list and the record survives via its tracked analysis locator. Point-in-time record, not a current-source claim."
     },
     {
       "id": "RB-024-STEPS1-6-001-E5-20261118",
