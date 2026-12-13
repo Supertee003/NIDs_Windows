@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "product": "AEGIS NIDS",
   "version": "5.0.0",
-  "source_commit": "44d8c01",
-  "build_date": "2026-12-13T09:03:07.092910+00:00",
+  "source_commit": "6c570cf",
+  "build_date": "2026-12-13T17:09:49.004876+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "44d8c01",
+      "commit": "6c570cf",
       "source": "brain/"
     }
   ],
@@ -200,8 +200,8 @@
   "artifacts": [
     {
       "path": ".github/workflows/ci.yml",
-      "size": 20226,
-      "sha256": "3fcf475e99d6eccb5d78dd11705b17d47c12610403b8abd0d8f0e1785e740fd8",
+      "size": 20590,
+      "sha256": "a0c6cdc895f0fefcf1db559830d9dca6a71583c467ec6f1693f13ada2acfb2fc",
       "language": "yaml"
     },
     {
@@ -602,8 +602,8 @@
     },
     {
       "path": "config/Rules.json",
-      "size": 8840,
-      "sha256": "bb95aff1e243ab4bc16b7a64edc90a2c3e2d8c5a1f2e4d943184a17a62369610",
+      "size": 9422,
+      "sha256": "32395d70121d803ef726235f854cb916fba1841b902532785f8162efb8dc8c63",
       "language": "json"
     },
     {
@@ -614,8 +614,8 @@
     },
     {
       "path": "configs/Rules.json",
-      "size": 8840,
-      "sha256": "bb95aff1e243ab4bc16b7a64edc90a2c3e2d8c5a1f2e4d943184a17a62369610",
+      "size": 9422,
+      "sha256": "32395d70121d803ef726235f854cb916fba1841b902532785f8162efb8dc8c63",
       "language": "json"
     },
     {
@@ -632,8 +632,8 @@
     },
     {
       "path": "configs/canary_tests.json",
-      "size": 5476,
-      "sha256": "183efa9d2eba31ff848a75a33ef4e1ecb4871a4196dd67e7bd39c6aa6f29f77b",
+      "size": 5483,
+      "sha256": "b215b1fbe22ff49e023e3a7871a098aed4e9eec511d14f3d31d6afec42adae8d",
       "language": "json"
     },
     {
@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25723,
-      "sha256": "ccbf83b9f3d7181406362273b30878cc9a8002ebf972c1759fd5fb9f0961b91a",
+      "sha256": "efb698ea17d19c6f90506d69e5ae67993ce95a8778cd1a22f3d5cab1d054dc64",
       "language": "json"
     },
     {
@@ -1585,6 +1585,12 @@
       "language": "script"
     },
     {
+      "path": "scripts/kali_attacks/R9100_dns_exfil_long.py",
+      "size": 2345,
+      "sha256": "fea3fffccb368523369fb70f15d00a23a6ac10c26de02446c07b8d9c4b6352df",
+      "language": "python/cython"
+    },
+    {
       "path": "scripts/kali_hostonly_probe.sh",
       "size": 1080,
       "sha256": "c2651f3d46d91c9e996bbf81e3f2afc126dc83c2e917d1c47bb8be7bd948577e",
@@ -2066,8 +2072,8 @@
     },
     {
       "path": "src/capture/wfp_telemetry.zig",
-      "size": 27124,
-      "sha256": "aaaac678ebb753784d34ab627df6c21758043212507307ffa6592bc6c62a3131",
+      "size": 27139,
+      "sha256": "b02f8b7d5c50ec05c1583aed072459b5150fa58134a936030b600f3b243b56e8",
       "language": "zig"
     },
     {
@@ -2654,14 +2660,14 @@
     },
     {
       "path": "src/pipeline/event_processor.zig",
-      "size": 74014,
-      "sha256": "3bad66a97ec0287e22de37edafa1f35b5b071ef71d547d737112fe8d73add0a8",
+      "size": 74030,
+      "sha256": "835b458ccbfa2d4a5acc0d369eb0c7289b223c09eb3cb44564f888dbce5b263d",
       "language": "zig"
     },
     {
       "path": "src/pipeline/event_queue.zig",
-      "size": 66331,
-      "sha256": "b26531253b403dcac5e893c1fb534ab4c77cadc0c96d0e48610afcdfe7cc1b0d",
+      "size": 66351,
+      "sha256": "6f8f981167fe094e646723b7b0951f8812f2da8ac7c6294e66090efe613cb46d",
       "language": "zig"
     },
     {
@@ -2672,8 +2678,8 @@
     },
     {
       "path": "src/pipeline/l4_matcher.zig",
-      "size": 22032,
-      "sha256": "84e4662e44906f16e8048f1299f46b053a194f1ee00d29afda64e6ca47fff1f3",
+      "size": 25003,
+      "sha256": "cdce6ef70d720ac57b7fff290e2ff79c220d6808eb94b490b215ec4c0966a504",
       "language": "zig"
     },
     {
@@ -2684,8 +2690,8 @@
     },
     {
       "path": "src/pipeline/rule_loader.zig",
-      "size": 35866,
-      "sha256": "96715f32bfc5f5b7e40176a1fad7f901dd0ef4d0791932b55d7a32fd4325f335",
+      "size": 35920,
+      "sha256": "dcbdd35d0711d2791244095e7f461f1c6aa180192270f7fd57680788978448c3",
       "language": "zig"
     },
     {
