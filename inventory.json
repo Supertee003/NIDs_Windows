@@ -1,13 +1,13 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-13T17:07:31.891699+00:00",
+  "generated_at": "2026-12-13T18:59:24.964689+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3070,
+  "total_files": 3069,
   "by_class": {
     "canonical-docs": 786,
     "canonical-build": 640,
-    "canonical-source": 1031,
+    "canonical-source": 1030,
     "unclassified": 208,
     "canonical-test": 319,
     "canonical-config": 52,
@@ -54,7 +54,7 @@
       "path": ".github/workflows/ci.yml",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 20590
+      "size": 21053
     },
     {
       "path": ".github/workflows/drivers-wdk.yml",
@@ -102,7 +102,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 13334
+      "size": 13964
     },
     {
       "path": "AI_CONTEXT.md",
@@ -1626,7 +1626,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9747
+      "size": 10093
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -3726,7 +3726,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 144551
+      "size": 149054
     },
     {
       "path": "build_truth.json",
@@ -4674,13 +4674,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 63016
+      "size": 64391
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2058
+      "size": 1953
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -4999,6 +4999,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 11381
+    },
+    {
+      "path": "docs/historical/test_e2e_legacy_silent_skip.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 18464
     },
     {
       "path": "docs/history/INDEX.md",
@@ -5976,7 +5982,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1933828
+      "size": 1938410
     },
     {
       "path": "FLOW_MAP.json",
@@ -6084,7 +6090,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1032942
+      "size": 499530
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6378,7 +6384,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 831308
+      "size": 408618
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -6504,7 +6510,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 13562
+      "size": 14076
     },
     {
       "path": "release/T20-final/7234d7a/brain/__init__.py",
@@ -8271,12 +8277,6 @@
       "size": 8601
     },
     {
-      "path": "scripts/kali_attacks/R9100_dns_exfil_long.py",
-      "class": "canonical-source",
-      "role": "source",
-      "size": 2345
-    },
-    {
       "path": "scripts/kali_hostonly_probe.sh",
       "class": "canonical-source",
       "role": "source",
@@ -8856,7 +8856,7 @@
       "path": "src/capture/flow_table.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 15820
+      "size": 16185
     },
     {
       "path": "src/capture/flow_types.zig",
@@ -8880,13 +8880,13 @@
       "path": "src/capture/nose_contract.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 12007
+      "size": 12697
     },
     {
       "path": "src/capture/nose_pipe_reader.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 30878
+      "size": 31489
     },
     {
       "path": "src/capture/nose_supervisor.zig",
@@ -8898,7 +8898,7 @@
       "path": "src/capture/npcap_adapter.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 28120
+      "size": 28105
     },
     {
       "path": "src/capture/npcap_capture.zig",
@@ -8916,7 +8916,7 @@
       "path": "src/capture/packet_decoder.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 15297
+      "size": 15763
     },
     {
       "path": "src/capture/pipe_monitor.zig",
@@ -8940,7 +8940,7 @@
       "path": "src/capture/proto/parsers.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 18625
+      "size": 19086
     },
     {
       "path": "src/capture/source_arbiter.zig",
@@ -8952,7 +8952,7 @@
       "path": "src/capture/stream_reassembly.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 7414
+      "size": 7589
     },
     {
       "path": "src/capture/wfp_telemetry.zig",
@@ -8982,7 +8982,7 @@
       "path": "src/contract/canonical_event.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 73662
+      "size": 75327
     },
     {
       "path": "src/contract/event.zig",
@@ -9006,19 +9006,19 @@
       "path": "src/contract/runtime_manifest.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 7009
+      "size": 7177
     },
     {
       "path": "src/contract/runtime_spine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 27685
+      "size": 28027
     },
     {
       "path": "src/contract/wire_event.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 18005
+      "size": 18470
     },
     {
       "path": "src/control/audit.zig",
@@ -9042,7 +9042,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 191161
+      "size": 194828
     },
     {
       "path": "src/control/protocol.zig",
@@ -9054,7 +9054,7 @@
       "path": "src/control/replay_guard.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 5654
+      "size": 6726
     },
     {
       "path": "src/control/state_machine.zig",
@@ -9084,7 +9084,7 @@
       "path": "src/core/bridge_init.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 30295
+      "size": 30286
     },
     {
       "path": "src/core/canary_progression.zig",
@@ -9114,7 +9114,7 @@
       "path": "src/core/diagnostics.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 21866
+      "size": 22431
     },
     {
       "path": "src/core/e2e_harness.zig",
@@ -9150,13 +9150,13 @@
       "path": "src/core/memory_pool.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 10043
+      "size": 10275
     },
     {
       "path": "src/core/nids_analyze.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 104348
+      "size": 106399
     },
     {
       "path": "src/core/nids_capture.zig",
@@ -9168,7 +9168,7 @@
       "path": "src/core/nids_main.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 19119
+      "size": 19500
     },
     {
       "path": "src/core/perf_benchmark.zig",
@@ -9186,7 +9186,7 @@
       "path": "src/core/priority_queue.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 9643
+      "size": 9910
     },
     {
       "path": "src/core/real_ips_path.zig",
@@ -9222,19 +9222,19 @@
       "path": "src/detection/anomaly_detector.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 7998
+      "size": 8203
     },
     {
       "path": "src/detection/correlation_engine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 26805
+      "size": 28443
     },
     {
       "path": "src/detection/correlator.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 14870
+      "size": 15223
     },
     {
       "path": "src/detection/detection_engine.zig",
@@ -9246,7 +9246,7 @@
       "path": "src/detection/detection_interface.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 11903
+      "size": 12222
     },
     {
       "path": "src/detection/detection_result.zig",
@@ -9270,7 +9270,7 @@
       "path": "src/detection/proto_anomaly.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 6761
+      "size": 6958
     },
     {
       "path": "src/detection/rag_engine.zig",
@@ -9282,13 +9282,13 @@
       "path": "src/detection/rag_intelligence.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 11825
+      "size": 12132
     },
     {
       "path": "src/detection/signature_engine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 12574
+      "size": 12874
     },
     {
       "path": "src/detection/threat_intel.zig",
@@ -9300,7 +9300,7 @@
       "path": "src/detection/threat_tracker.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 28953
+      "size": 29629
     },
     {
       "path": "src/detection/verdict_aggregator.zig",
@@ -9312,7 +9312,7 @@
       "path": "src/federation/aggregator.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 4295
+      "size": 4414
     },
     {
       "path": "src/federation/cluster_coord.zig",
@@ -9360,7 +9360,7 @@
       "path": "src/federation/node_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 12638
+      "size": 12934
     },
     {
       "path": "src/forensic/abi_contract.zig",
@@ -9396,7 +9396,7 @@
       "path": "src/forensic/forensic_log.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 30965
+      "size": 31767
     },
     {
       "path": "src/forensic/forensic_pipeline.zig",
@@ -9558,7 +9558,7 @@
       "path": "src/pipeline/fim_dedup.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 8074
+      "size": 8252
     },
     {
       "path": "src/pipeline/l4_matcher.zig",
@@ -9636,7 +9636,7 @@
       "path": "src/policy/pep_bindings.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 38803
+      "size": 39660
     },
     {
       "path": "src/policy/policy_canonical_v1.zig",
@@ -9648,7 +9648,7 @@
       "path": "src/policy/policy_contract.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 18380
+      "size": 18714
     },
     {
       "path": "src/policy/policy_engine.zig",
@@ -9660,7 +9660,7 @@
       "path": "src/policy/policy_ir.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 55123
+      "size": 56449
     },
     {
       "path": "src/policy/policy_plane.zig",
@@ -9672,7 +9672,7 @@
       "path": "src/policy/policy_signing.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 57127
+      "size": 58490
     },
     {
       "path": "src/policy/rule_action.zig",
@@ -9702,7 +9702,7 @@
       "path": "src/policy/trust_store.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 6539
+      "size": 6704
     },
     {
       "path": "src/policy/wfp_ioctl.zig",
@@ -9738,7 +9738,7 @@
       "path": "src/reliability/latency_histogram.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 6061
+      "size": 6228
     },
     {
       "path": "src/reliability/lifecycle.zig",
@@ -9768,19 +9768,19 @@
       "path": "src/reliability/reliability.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 23478
+      "size": 23837
     },
     {
       "path": "src/reliability/security_check.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 12938
+      "size": 13248
     },
     {
       "path": "src/reliability/watchdog.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 7869
+      "size": 8052
     },
     {
       "path": "src/tests/capture/flow_table.zig",
@@ -10140,7 +10140,7 @@
       "path": "src/tests/fuzz_main.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 1356
+      "size": 1390
     },
     {
       "path": "src/tests/integration/brain_integration.zig",
@@ -10524,7 +10524,7 @@
       "path": "src/windows/cpp_adapter.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 8796
+      "size": 8990
     },
     {
       "path": "src/windows/etw_native.c",
@@ -10542,7 +10542,7 @@
       "path": "src/windows/fim.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 14553
+      "size": 14908
     },
     {
       "path": "src/windows/fim_native.c",
@@ -10596,7 +10596,7 @@
       "path": "src/windows/injection_detector.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 8005
+      "size": 8196
     },
     {
       "path": "src/windows/ips_canary.zig",
@@ -10620,7 +10620,7 @@
       "path": "src/windows/registry_monitor.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 17393
+      "size": 17783
     },
     {
       "path": "src/windows/registry_trie.zig",
@@ -10644,7 +10644,7 @@
       "path": "src/windows/win32_io.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 5946
+      "size": 6103
     },
     {
       "path": "src/windows/windows_adapters.zig",
@@ -10656,13 +10656,13 @@
       "path": "src/xdr/xdr_correlator.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 12351
+      "size": 12638
     },
     {
       "path": "src/xdr/xdr_engine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 6148
+      "size": 6310
     },
     {
       "path": "src/xdr/xdr_evidence_flow.zig",
@@ -10752,7 +10752,7 @@
       "path": "tests/brain/test_cython_prefilter.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 7730
+      "size": 8328
     },
     {
       "path": "tests/brain/test_error_counter.py",
@@ -11478,7 +11478,7 @@
       "path": "tests/runtime/test_harness_integration.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 24421
+      "size": 26107
     },
     {
       "path": "tests/runtime/test_harness_scaffold.py",
@@ -11833,12 +11833,6 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 16795
-    },
-    {
-      "path": "tests/test_e2e.py",
-      "class": "canonical-test",
-      "role": "test-artifact",
-      "size": 18464
     },
     {
       "path": "tests/test_golden_path.py",
@@ -18435,5 +18429,5 @@
       "size": 624
     }
   ],
-  "source_commit": "6c570cf"
+  "source_commit": "0750b1e"
 }

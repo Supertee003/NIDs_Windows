@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "product": "AEGIS NIDS",
   "version": "5.0.0",
-  "source_commit": "6c570cf",
-  "build_date": "2026-12-13T18:08:53.566678+00:00",
+  "source_commit": "0750b1e",
+  "build_date": "2026-12-13T18:59:26.523214+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "6c570cf",
+      "commit": "0750b1e",
       "source": "brain/"
     }
   ],
@@ -200,8 +200,8 @@
   "artifacts": [
     {
       "path": ".github/workflows/ci.yml",
-      "size": 20590,
-      "sha256": "a0c6cdc895f0fefcf1db559830d9dca6a71583c467ec6f1693f13ada2acfb2fc",
+      "size": 20563,
+      "sha256": "ce6f334bf742ef5f7d28361c98a011fef729e152186a98482da8aacb35565122",
       "language": "yaml"
     },
     {
@@ -1065,7 +1065,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25723,
-      "sha256": "efb698ea17d19c6f90506d69e5ae67993ce95a8778cd1a22f3d5cab1d054dc64",
+      "sha256": "785d3161fd7002d8d70d1d0a6b40136d9afbafccfcd3dbc9c9aa837641ef4624",
       "language": "json"
     },
     {
@@ -1964,8 +1964,8 @@
     },
     {
       "path": "src/capture/flow_table.zig",
-      "size": 15820,
-      "sha256": "9a68500b0f2e112c55a1af1ad2017ff4eae5c6613c829aa2ce690245efa64a43",
+      "size": 15810,
+      "sha256": "029a02ed0e55c0da8094b3b2ed30f063f261c54429bfbe4122141e9a201c2354",
       "language": "zig"
     },
     {
@@ -1988,14 +1988,14 @@
     },
     {
       "path": "src/capture/nose_contract.zig",
-      "size": 12007,
-      "sha256": "1d04714db969d140e9ca17c7af81061b87d671bf4543ad7ea912845e1ba21288",
+      "size": 12346,
+      "sha256": "a89cd9b2ed45c27a0cd6937ba7261922634c2636e8f15e5a7c1e4a2b471dfcc4",
       "language": "zig"
     },
     {
       "path": "src/capture/nose_pipe_reader.zig",
-      "size": 30878,
-      "sha256": "3ac2506ed8e29a3605052c9d79ba8251cd019c417f2fbb43d716d177800f4d8f",
+      "size": 30845,
+      "sha256": "2e8e1919838d0582abf94f594de373790912df784b10a43c9ab59e19d8b89718",
       "language": "zig"
     },
     {
@@ -2006,8 +2006,8 @@
     },
     {
       "path": "src/capture/npcap_adapter.zig",
-      "size": 27562,
-      "sha256": "61154988146cef9f869d27ecd8c2bb7a10d001f28ed2b4be3ae07276752defe1",
+      "size": 27547,
+      "sha256": "2aa8b07513158851dc03279b8600cf2a15abcebcacfdbb6daa01b9260e076762",
       "language": "zig"
     },
     {
@@ -2024,8 +2024,8 @@
     },
     {
       "path": "src/capture/packet_decoder.zig",
-      "size": 15297,
-      "sha256": "54a0b07ed9de2186f1909504a64931be99a2b4290741c84a3336faed96586a57",
+      "size": 15282,
+      "sha256": "f75ace445c207cd2c70d15f498fef2b60bba23818b994eb7c9665468f67f4454",
       "language": "zig"
     },
     {
@@ -2048,8 +2048,8 @@
     },
     {
       "path": "src/capture/proto/parsers.zig",
-      "size": 18625,
-      "sha256": "876237582fef852988e01fe09cc0b12d4e64feaf6c93aa7158684e18b8c5c0ce",
+      "size": 18595,
+      "sha256": "993824aa6cf4c240c521f91b097a98d339e5308de6eed74c1d78fa2a16d81451",
       "language": "zig"
     },
     {
@@ -2060,8 +2060,8 @@
     },
     {
       "path": "src/capture/stream_reassembly.zig",
-      "size": 7414,
-      "sha256": "eecc3c1273a7310a63a70a54845d827bb59a852a06f5c923db41b8f80781a7b8",
+      "size": 7389,
+      "sha256": "be448d0d807be7c87bdd1337fab816eacc59f8165735c26f0f60f11813f90b7a",
       "language": "zig"
     },
     {
@@ -2090,8 +2090,8 @@
     },
     {
       "path": "src/contract/canonical_event.zig",
-      "size": 73662,
-      "sha256": "99b651f9aa18c2cdb024bfaa5ad15299ea30eba9d6e55c14b8323be645ddd63e",
+      "size": 73629,
+      "sha256": "1830a1c54d7f6415b08733a98589990c8677a0a8f409b779d42205105a70492b",
       "language": "zig"
     },
     {
@@ -2114,20 +2114,20 @@
     },
     {
       "path": "src/contract/runtime_manifest.zig",
-      "size": 7009,
-      "sha256": "f727dffded3dab110a3e2d658446b7714797fdfbd3f5f6914caa784a3d4dea68",
+      "size": 6989,
+      "sha256": "96482574456076ed2ce6804f8317c673a2a713050682aa501c29e35db1f90a35",
       "language": "zig"
     },
     {
       "path": "src/contract/runtime_spine.zig",
-      "size": 27685,
-      "sha256": "bbcb84853eac708df998b065ec1322d97b8576ceb2ee48dd1a6768f45cf3c41b",
+      "size": 28027,
+      "sha256": "ca4fa0bbbd4b5751c6d6cbea461fbe0100bb9613a7fdfa3e3aa1e7be0ca0111b",
       "language": "zig"
     },
     {
       "path": "src/contract/wire_event.zig",
-      "size": 18005,
-      "sha256": "3e695be858801a91ff243a548fc6138e170a03af8249133ec2547c8f181329aa",
+      "size": 17999,
+      "sha256": "38f9fe05a32fca70e4024edf78b15f7303e7e57dcf53e7499af96d6a1c0ccf7b",
       "language": "zig"
     },
     {
@@ -2156,8 +2156,8 @@
     },
     {
       "path": "src/control/handler_registry.zig",
-      "size": 191161,
-      "sha256": "85ed2d5fa10a575cc8a054d92b2076005276645a24375d974a3b23883015bf60",
+      "size": 191141,
+      "sha256": "5ab43a550959e7ad3134381e4564213ffaa2f7dd1243229a4e2feb633b15c9c7",
       "language": "zig"
     },
     {
@@ -2168,8 +2168,8 @@
     },
     {
       "path": "src/control/replay_guard.zig",
-      "size": 5654,
-      "sha256": "cd02d852a6feeb64166ecac830274503a121220cbfe142e954459b40cc0c5570",
+      "size": 6726,
+      "sha256": "c114421b32f1d6d9e1aed6a2416983077bdc87f06d68ee3afebd469b458b86c2",
       "language": "zig"
     },
     {
@@ -2192,8 +2192,8 @@
     },
     {
       "path": "src/core/bridge_init.zig",
-      "size": 29570,
-      "sha256": "d3e76de58da7ec0f4731fb3f825b5dd5130395723b157a7174ff967f9ec4a00c",
+      "size": 29561,
+      "sha256": "18c1a6a837963537d370f81c3314ef9ec4080a7922ffd9b9fabc22735399076e",
       "language": "zig"
     },
     {
@@ -2222,8 +2222,8 @@
     },
     {
       "path": "src/core/diagnostics.zig",
-      "size": 21866,
-      "sha256": "44bb4d96560b03da1ce3125a74e1f93abf13e17df48f8b35b15b1b15f87acaff",
+      "size": 21836,
+      "sha256": "7816ebe0204fc8ae7ed7c7cb3184c84592266bdb39c5aa68932bd664ac9d4223",
       "language": "zig"
     },
     {
@@ -2258,14 +2258,14 @@
     },
     {
       "path": "src/core/memory_pool.zig",
-      "size": 10043,
-      "sha256": "ecb37b1112f03a80efafd13153d1f78a4de9b9504e53f57f73653a585379d152",
+      "size": 9998,
+      "sha256": "3d36d33bf00f6efde49ba3cb2437b86875d6ff2c272bdff51a8469a3efe87808",
       "language": "zig"
     },
     {
       "path": "src/core/nids_analyze.zig",
-      "size": 104348,
-      "sha256": "df4acd236fa442620bd61b8661be28f22bdc2bcd777b6ca7971941b2d523df40",
+      "size": 104150,
+      "sha256": "8303de2d63a3971d5f11010d6be0c1126314ba0303c553d2870ef0bb52d3807c",
       "language": "zig"
     },
     {
@@ -2276,8 +2276,8 @@
     },
     {
       "path": "src/core/nids_main.zig",
-      "size": 19119,
-      "sha256": "e8769ef1a68a85cf9fab8ff152a84251f8e1f4e0d497daefb9c89bbb52c0ba6d",
+      "size": 19059,
+      "sha256": "0b0b373aeb9b6daff117cdd7699ae0a53b4482a4af2187e199d84111a5b9d738",
       "language": "zig"
     },
     {
@@ -2294,8 +2294,8 @@
     },
     {
       "path": "src/core/priority_queue.zig",
-      "size": 9643,
-      "sha256": "0630a24c7054670f984737144dd7378b0312cadbc35e41366e391fe7052b3a4b",
+      "size": 9621,
+      "sha256": "3eba12357f19b08ac9e1f362d96fa9b8ce9030c224cf3d39cc1a55a6973e5dbe",
       "language": "zig"
     },
     {
@@ -2330,20 +2330,20 @@
     },
     {
       "path": "src/detection/anomaly_detector.zig",
-      "size": 7998,
-      "sha256": "e8fa4ff36ef2118ffdf25549823083bbe062d16da70c920092cef4d60b1888f0",
+      "size": 7993,
+      "sha256": "7a62231ebc825a27908353da6a83895ecf7bbaef307a6ffc013478e09c6b8b44",
       "language": "zig"
     },
     {
       "path": "src/detection/correlation_engine.zig",
-      "size": 26805,
-      "sha256": "64c648efa2dfec060767e9087f86f011aaba403b43c561be0a4e88763c63fd95",
+      "size": 27742,
+      "sha256": "1073ae1193ad4e591afabbe28e70329105216eef7342607a420825553cd5175d",
       "language": "zig"
     },
     {
       "path": "src/detection/correlator.zig",
-      "size": 14870,
-      "sha256": "a914a89ffedce00faf6c7d655918edfedb848661dd4329f3a18293ba48d6f5a0",
+      "size": 14855,
+      "sha256": "a88e9c5951d3d2ebb98833e05cd03ae65e9c42f7d0864841f4d352192f7fdd66",
       "language": "zig"
     },
     {
@@ -2354,8 +2354,8 @@
     },
     {
       "path": "src/detection/detection_interface.zig",
-      "size": 11903,
-      "sha256": "05be95f1a575f6236cce9dba2096120a921b4d0cc9db5c8261c692cec0b0ae0a",
+      "size": 11892,
+      "sha256": "cd0c62de19019aed814363970866e147391c2bfe9a4c4861be9962aa678fe689",
       "language": "zig"
     },
     {
@@ -2378,8 +2378,8 @@
     },
     {
       "path": "src/detection/proto_anomaly.zig",
-      "size": 6761,
-      "sha256": "e922c225670c73d18b3abf5d6586073a4207f8e7c28914e717e9ef5c72c7d36e",
+      "size": 6756,
+      "sha256": "6a9430eece14a75736dfd84775518914a9c3ef735a6b0c4b66868861bc2a6c0f",
       "language": "zig"
     },
     {
@@ -2390,14 +2390,14 @@
     },
     {
       "path": "src/detection/rag_intelligence.zig",
-      "size": 11825,
-      "sha256": "b1368c7885be5dbc583f9219f216776b09722c0c0ac11b13345067c17a2b3038",
+      "size": 11782,
+      "sha256": "a4153cf68d2e753bbf46f48cbd6337e906661f6b1576e6c72d21928a47ccbc6e",
       "language": "zig"
     },
     {
       "path": "src/detection/signature_engine.zig",
-      "size": 12574,
-      "sha256": "b002d88fe73766787d662f5980837ae1122ba175b233c67a432dc5e117e9322c",
+      "size": 12554,
+      "sha256": "f0a678755dd67f34a6f347f7a9893a79b956e0384aeb40a662a89e18b30abe92",
       "language": "zig"
     },
     {
@@ -2408,8 +2408,8 @@
     },
     {
       "path": "src/detection/threat_tracker.zig",
-      "size": 28953,
-      "sha256": "59356b5685b1231a96e93d69d96509175a3b0672c4ec11328a76e778d3343162",
+      "size": 28923,
+      "sha256": "31c99d307556f47f15be221bb076eaac57cb1d30918f8e90bcc32dd95d1bc7db",
       "language": "zig"
     },
     {
@@ -2420,8 +2420,8 @@
     },
     {
       "path": "src/federation/aggregator.zig",
-      "size": 4295,
-      "sha256": "fb1ecfa2406a49d819ccb601eefde1bc6368ca6f11336521b4871faf18047ec3",
+      "size": 4290,
+      "sha256": "80b02e8596e4d22a4807ef58eb98dad7b61a5821c9a2f2b1da8bd9ab2f6bcdc3",
       "language": "zig"
     },
     {
@@ -2468,8 +2468,8 @@
     },
     {
       "path": "src/federation/node_registry.zig",
-      "size": 12638,
-      "sha256": "a74487af8fe2799fea2e0c8f2c451643225403476e18f8a56940e9c036794f69",
+      "size": 12633,
+      "sha256": "2feaea898ec1428f5596ad24f69ebfc146e79230982e6bd84897c12c84485324",
       "language": "zig"
     },
     {
@@ -2504,8 +2504,8 @@
     },
     {
       "path": "src/forensic/forensic_log.zig",
-      "size": 30965,
-      "sha256": "5f1c2ece57c804908ea495673d92c4243240e268e8b5cb19016360d22a9c070c",
+      "size": 30962,
+      "sha256": "9b2b10800bff04409f51f2739900375f0f289fb12dbe01d0b40dafe0e3386155",
       "language": "zig"
     },
     {
@@ -2666,8 +2666,8 @@
     },
     {
       "path": "src/pipeline/fim_dedup.zig",
-      "size": 8074,
-      "sha256": "4bcc1e8b693aedb8fe1115ffa6b21191585258a6a7a7cbf559c36741b7694ee0",
+      "size": 8059,
+      "sha256": "7866d3e017ecac52b29b39ac807284c89a249ca47200dc90f0fbd412b2e83f31",
       "language": "zig"
     },
     {
@@ -2744,8 +2744,8 @@
     },
     {
       "path": "src/policy/pep_bindings.zig",
-      "size": 38803,
-      "sha256": "147c72c8a9eec7438d4dbe568816f5bb6b649f34f9b8dfa30c85dfa73eee83df",
+      "size": 38788,
+      "sha256": "9a1fbb9ab947b66619d38f9bc1b376734bd0afa5372afc7778eb1cdd3b1a978e",
       "language": "zig"
     },
     {
@@ -2756,8 +2756,8 @@
     },
     {
       "path": "src/policy/policy_contract.zig",
-      "size": 18380,
-      "sha256": "6cae896db3c4e2c8b74f14bfdbabbe11a06c4863bb415cee780711ebf6c986aa",
+      "size": 18270,
+      "sha256": "e7f17c48f1a3bfa75b27ff5f80db65a66ed3a98a061e50d809d78de78aaec1cc",
       "language": "zig"
     },
     {
@@ -2768,8 +2768,8 @@
     },
     {
       "path": "src/policy/policy_ir.zig",
-      "size": 55123,
-      "sha256": "3d47bf4be2a473a72f4f4d0450941ce82ce564bc19efaf02a2d7b99ef2a49669",
+      "size": 55118,
+      "sha256": "9b5bd80ea6b45dac9b3cdba37f7f7ca771bff9a91e47353f30f9122a53ecf39b",
       "language": "zig"
     },
     {
@@ -2780,8 +2780,8 @@
     },
     {
       "path": "src/policy/policy_signing.zig",
-      "size": 57127,
-      "sha256": "53ded06beb870b2095f67b66815991df9400d12cc4a9bd86555c01b8f16783db",
+      "size": 57121,
+      "sha256": "9bc3bc753441a94da35b1a2fa68b5d469f79653cc554fede7ae5d1e48a99dc03",
       "language": "zig"
     },
     {
@@ -2810,8 +2810,8 @@
     },
     {
       "path": "src/policy/trust_store.zig",
-      "size": 6539,
-      "sha256": "58eb186c1314c79e1a10c1c1cb327fcad22b2ec4f0fbd388699c147bd1503aa8",
+      "size": 6504,
+      "sha256": "2ca5b8276274e664adf3dee1bc088038840582c571abe37340637d3ad02656b8",
       "language": "zig"
     },
     {
@@ -2846,8 +2846,8 @@
     },
     {
       "path": "src/reliability/latency_histogram.zig",
-      "size": 6061,
-      "sha256": "62cb09302d1005ef26916f58ad397ca028afbfb9f5aa1cac632ab74784213b50",
+      "size": 6041,
+      "sha256": "0a83680a9e41b288e4127e6d784605069195ecab544742e6ff177e103e02a883",
       "language": "zig"
     },
     {
@@ -2876,20 +2876,20 @@
     },
     {
       "path": "src/reliability/reliability.zig",
-      "size": 23478,
-      "sha256": "8f0970b130fc875e59370b80b46ba32a34e45733aecba215a62390071a00dc98",
+      "size": 23214,
+      "sha256": "7205ee79f91f5867873246a646078cb8e0e9be3c656c2cb72f26ce81128d33e6",
       "language": "zig"
     },
     {
       "path": "src/reliability/security_check.zig",
-      "size": 12938,
-      "sha256": "47fdf95c3bb0b2b7cf5e5dfd4e4fc681d99357c469c6ad3061ba2be0eb8a77aa",
+      "size": 12933,
+      "sha256": "9385a77bf231d096f599a0dc6b2824a0492145a1e36e1046f531227b5afe6546",
       "language": "zig"
     },
     {
       "path": "src/reliability/watchdog.zig",
-      "size": 7869,
-      "sha256": "2915877f4c02df616414d30db10d359c9fc5286729f0a28d8a769d4d1af571f0",
+      "size": 7854,
+      "sha256": "4a390fb1889d2cfc135ac0a0bf5902795501b051ea05ccde8f1e1ad7d3641495",
       "language": "zig"
     },
     {
@@ -3248,8 +3248,8 @@
     },
     {
       "path": "src/tests/fuzz_main.zig",
-      "size": 1356,
-      "sha256": "883596e17bfce24e2d6b2cc6d1bde745f9aaa446ec51e5d5b78d41312a1e1092",
+      "size": 1351,
+      "sha256": "dd161eabc9f601446b0b86b21d87cc71bd64ce7e384784edab23271359331f5b",
       "language": "zig"
     },
     {
@@ -3632,8 +3632,8 @@
     },
     {
       "path": "src/windows/cpp_adapter.zig",
-      "size": 8796,
-      "sha256": "20b2a87a12b6c610d5a80c316630da218f2562ab59f770b5005d4ff15077ba75",
+      "size": 8752,
+      "sha256": "02b150a3adf2a4446ba34969ded20b29a29d1564cc537714c67c34b6fd64c042",
       "language": "zig"
     },
     {
@@ -3650,8 +3650,8 @@
     },
     {
       "path": "src/windows/fim.zig",
-      "size": 14553,
-      "sha256": "f3d620d0e0db8f767fddb96eb8e306777a9f1df999eaafaa8176672d2f5b9958",
+      "size": 14548,
+      "sha256": "b280619116f370b3a58fadb38ddf7e70575edb38a2e22fe5a7158010c183ee0c",
       "language": "zig"
     },
     {
@@ -3704,8 +3704,8 @@
     },
     {
       "path": "src/windows/injection_detector.zig",
-      "size": 8005,
-      "sha256": "e44df032f1c8f69433bc7fbb9f20515dc7e74b7098a66f8a2101d56875d3d68c",
+      "size": 7995,
+      "sha256": "01b35e3b0f491c0b5aacc1fe772c3c26f016c6314f7541215fc31764a81ba692",
       "language": "zig"
     },
     {
@@ -3728,8 +3728,8 @@
     },
     {
       "path": "src/windows/registry_monitor.zig",
-      "size": 17393,
-      "sha256": "db9ec4225463c5f9676ea4e6a2b60abd0a434e4b857f7f78caecca3d9af42be7",
+      "size": 17383,
+      "sha256": "cdcaf1231d9d96890dd41cea535b9b4a73703bf6c4d16f9e5ac034b6bf93d67c",
       "language": "zig"
     },
     {
@@ -3752,8 +3752,8 @@
     },
     {
       "path": "src/windows/win32_io.zig",
-      "size": 5946,
-      "sha256": "59ccc6672c0e6f9e731f3aeb184ecbd68538d3101eb75bfc3cfe6655df723b8c",
+      "size": 5937,
+      "sha256": "aa0ae15622db2a65855f2d3a7e9d7038fab240ccb51c35962a1437cdbec9ae3d",
       "language": "zig"
     },
     {
@@ -3764,14 +3764,14 @@
     },
     {
       "path": "src/xdr/xdr_correlator.zig",
-      "size": 12351,
-      "sha256": "9a5b92bafe4db4d46af8448a41537992388519358175297fa4710ca3118e6344",
+      "size": 12266,
+      "sha256": "f9f1ad9852ce1cad2060fc8357cdbb649e8a2e113af65f938e1e2cce56c2a3e1",
       "language": "zig"
     },
     {
       "path": "src/xdr/xdr_engine.zig",
-      "size": 6148,
-      "sha256": "b1695f9f4efe0a32b753e96e1c31295cb3eefe8a5ec631e6cb5b2e7338d620ae",
+      "size": 6133,
+      "sha256": "4031deb49af45a05350964b94662e15ad6ab068315f3b69a48d896ff786c0c82",
       "language": "zig"
     },
     {

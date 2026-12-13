@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-10-23T00:00:00.000000+00:00",
-  "head_sha": "6c570cf45a520dd8443bdd2a5bf36611a520c73a",
+  "head_sha": "0750b1ef8e11c1f9d1a1a3a2ef9336e132b4c7a6",
   "build_commands": {
     "zig": {
       "command": "zig build",
