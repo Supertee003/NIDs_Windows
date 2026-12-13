@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "f0c1fba",
+  "commit": "ce49496",
   "declaration": {
     "component_audit": "COMPLETE",
     "release": "NOT SHIPPABLE"
@@ -25,25 +25,22 @@
     "shippable_with_waiver": false,
     "open": [
       "release_signature",
-      "clean_host_e5",
-      "soak_24h"
+      "clean_host_e5"
     ],
     "waived": [],
     "unwaived": [
       "release_signature",
-      "clean_host_e5",
-      "soak_24h"
+      "clean_host_e5"
     ],
     "owners": [
-      "owner",
-      "time"
+      "owner"
     ],
     "gates": [
       {
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source 44d8c01 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID — artifacts carry build source 6c570cf (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
@@ -55,19 +52,19 @@
         "id": "release_signature",
         "ok": false,
         "owner": "owner",
-        "detail": "release\\aegis-nids-windows-6.0.0-20261211_180251\\signatures.json was built from bc213cce3a7a033585d4d52ead690e4c8847673b, which does not contain the current runtime commit 44d8c0156f302e0b0bc13f3b279df56510c3c1a7; the signed tree predates the shipped runtime"
+        "detail": "release\\aegis-nids-windows-6.0.0-20261211_180251\\signatures.json was built from bc213cce3a7a033585d4d52ead690e4c8847673b, which does not contain the current runtime commit 6c570cf45a520dd8443bdd2a5bf36611a520c73a; the signed tree predates the shipped runtime"
       },
       {
         "id": "clean_host_e5",
         "ok": false,
         "owner": "owner",
-        "detail": "admin-evidence\\phase6-e5-20261211\\preflight\\preflight-postboot.json PASS measured runtime 53a04449659d..., but the deploy from the current source 44d8c0156f30 installed 04FF9F6C6761...; the preflight describes a different bundle"
+        "detail": "admin-evidence\\phase6-e5-20261211\\preflight\\preflight-postboot.json PASS measured runtime 53a04449659d..., but the deploy from the current source 6c570cf45a52 installed nothing on record; the preflight describes a different bundle"
       },
       {
         "id": "soak_24h",
-        "ok": false,
+        "ok": true,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261211\\soak-first-check.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\\e5-soak-20261206\\soak-20261206.json at 25.68 h) predates the current source commit and does not close this gate"
+        "detail": "admin-evidence\\e5-soak-20261212\\soak-24h-final.json is PASS at 24.03/24.0 h with no problems"
       },
       {
         "id": "evidence_debt",
