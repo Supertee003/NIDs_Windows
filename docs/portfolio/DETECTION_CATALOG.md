@@ -1,4 +1,4 @@
-# Detection Rule Catalog — 23 rules, with honest evidence levels
+# Detection Rule Catalog — 24 rules, with honest evidence levels
 
 > Source: [`configs/Rules.json`](../../configs/Rules.json), live daemon `rules` snapshot, and the
 > authoritative coverage matrix
@@ -24,10 +24,10 @@ The coverage matrix deliberately separates these claims:
 
 | Term | Meaning | Current value |
 |---|---|---|
-| **Catalog coverage** | rule ID in the canonical catalog with `match_pattern` + `regex_pattern`, a fixture vector, and one shared rule-ID hash | **23/23** |
-| **Code-path coverage** | a production code path exists that can evaluate the rule | **23/23** |
+| **Catalog coverage** | rule ID in the canonical catalog with `match_pattern` + `regex_pattern`, a fixture vector, and one shared rule-ID hash | **24/24** |
+| **Code-path coverage** | a production code path exists that can evaluate the rule | **24/24** |
 | **Host-evaluable coverage** | the runtime can evaluate the rule from evidence it can actually receive on the measured host | **22/23** — R2003 blocked by FN-1 |
-| **Host-positive proof** | the rule fired on the installed host against a real positive stimulus | **L4 family only; not 23/23** |
+| **Host-positive proof** | the rule fired on the installed host against a real positive stimulus | **L4 family only; not 24/24** |
 
 FN-1 means R2003's `CommandLine` field has no producer on the measured host, so it does not
 satisfy "evidence it can actually receive". A rule may have a complete code path yet remain
@@ -66,6 +66,7 @@ evidence (sidecar 0). Npcap/Nose provide flags on both directions.
 | **R9059** | Cross-Site Scripting (Basic) | High | Alert | `<script>`, `alert(`, `onerror=` | **E5 wire** |
 | **R0088** | Path Traversal (Sensitive) | Critical | Block | `../../etc/passwd`, `..\..\`, `win.ini` | **E5 wire** |
 | **R0089** | Remote File Inclusion (RFI) | Critical | Block | `?file=http://`, `include=https://` | E1/E2 synthetic — LIM-1 |
+| **R9100** | DNS Exfiltration (Long Query) | Low | Alert | `LEN:20` (L4 length predicate, UDP/53, fast `DNS_EXFIL_LONG`) | E1/E2 synthetic — LEN-RULE-100; live-adapter visibility rides the armed soak window |
 
 **LIM-1:** a network AC hit is only possible for **plaintext bytes present in the first 4096 bytes
 of a single packet**. There is no TCP reassembly and TLS bodies remain ciphertext. No proxy/app

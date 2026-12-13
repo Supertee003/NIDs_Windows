@@ -162,7 +162,11 @@ unlinked), or CONNECT-PLANNED (tracked slice). Anything else is a finding.
   sites said 1.0.0. Bumped both to 3.0.0, verified `aegis-mouth 3.0.0`
   from a real rustc build, pinned against Cargo. (Side note: rustc to
   %Temp% is blocked on this host — build to dist/ instead.)
-- [ ] flow `is_ipv6` plumbing (normalize hardcodes false)
+- [x] flow `is_ipv6` plumbing (normalize hardcodes false) — CLOSED at source by
+  V6-FLOW-036 (1d353ff): v2 sidecars survive the queue into the flow key
+  (`is_ipv6` participates in hash/equality); u32 identity + bit2 guard
+  untouched. Remaining is host-level live-adapter visibility (E5), owned by
+  the soak window qualification, not by this checklist.
 
 ## COUPLING MAP (deep investigation 2026-10-04 — read before refactoring)
 

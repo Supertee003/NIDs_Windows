@@ -1,4 +1,4 @@
-# Current detection matrix — 23 rules (`aa3b7b0` records projection)
+# Current detection matrix — 24 rules (`aa3b7b0` records projection; R9100 added at LEN-RULE-100)
 
 > Generated from `configs/Rules.json` (catalog identity, layer, severity, action, `match_pattern`)
 > and `docs/DETECTION_VALIDATION.md` (fixture, qualification, proof, E-level). No status is invented.
@@ -20,7 +20,7 @@
 
 | Term | Value | Boundary |
 |---|---|---|
-| Catalog coverage | 23/23 | `rule_id`, `match_pattern`, `regex_pattern`, fixture, shared hash |
+| Catalog coverage | 24/24 | `rule_id`, `match_pattern`, `regex_pattern`, fixture, shared hash |
 | Code-path coverage | 23/23 | Zig evaluates `match_pattern`; Python `regex_pattern` is advisory |
 | Host-evaluable coverage | 22/23 | Recorded census where R2003 was blocked by FN-1; at `aa3b7b0` R2003 has one narrow E5 host re-measurement, but the matrix as a whole is not re-measured |
 | Host-positive proof | L4 family only; strongest R9006 | R9006 narrow E6 PASS @ `aa3b7b0` (2 attributable rows); full matrix HISTORICAL @ `f4cde3c` |
@@ -34,7 +34,7 @@
 | **R9059** | Cross-Site Scripting (Basic) | L7 | High | Alert | `<script>` | FX-03 | SYN / E1 | code-path/fixture only @ `aa3b7b0`; not host-positive | LIM-1: plaintext first 4096 bytes only |
 | **R0088** | Path Traversal (Sensitive) | L7 | Critical | Block | `/etc/passwd` | FX-04 | SYN / E1 | code-path/fixture only @ `aa3b7b0`; not host-positive | LIM-1: plaintext first 4096 bytes only |
 | **R9002** | ICMP Flood (DoS) | L4 | High | Drop | `PROTO:ICMP` | FX-05 | SYN + LAB (rate lab, 15/15 boundaries) / E1 + E5 | HISTORICAL @ `f4cde3c`; **not re-measured** @ `aa3b7b0` | — |
-| **R9006** | TCP SYN Stealth Scan | L4 | Medium | Alert | `FLAGS:S` | FX-06 | SYN + **LAB real ≥20-port burst**, 118,632 ordinary rows → 0 false hits + SIM 150-connect scan / E1 + **E5 + E6** | **Narrow E6 PASS @ `aa3b7b0`**: 2 attributable loopback rows, below-threshold control included | Full 23-rule matrix not re-measured; older rows HISTORICAL |
+| **R9006** | TCP SYN Stealth Scan | L4 | Medium | Alert | `FLAGS:S` | FX-06 | SYN + **LAB real ≥20-port burst**, 118,632 ordinary rows → 0 false hits + SIM 150-connect scan / E1 + **E5 + E6** | **Narrow E6 PASS @ `aa3b7b0`**: 2 attributable loopback rows, below-threshold control included | Full 24-rule matrix not re-measured; older rows HISTORICAL |
 | **R9007** | TCP XMAS Scan | L4 | Medium | Alert | `FLAGS:FPU` | FX-07 | SYN + LAB (rate lab) / E1 + E5 | HISTORICAL @ `f4cde3c`; **not re-measured** @ `aa3b7b0` | — |
 | **R1001** | System32 Write Attempt | KERNEL_FILE | Critical | Block | `C:\Windows\System32` | FX-08 | SYN / E1 | code-path/fixture only @ `aa3b7b0`; not host-positive | — |
 | **R1002** | Ransomware Rename Pattern | KERNEL_FILE | Critical | Drop | `.locked` | FX-09 | SYN / E1 | code-path/fixture only @ `aa3b7b0`; not host-positive | — |
@@ -52,6 +52,7 @@
 | **R3004** | Meterpreter Named Pipe | L2_PIPE | Critical | Drop | `meterpreter` | FX-21 | SYN / E1 | code-path/fixture only @ `aa3b7b0`; not host-positive | — |
 | **R3005** | atexec Scheduled Task Pipe | L2_PIPE | High | Block | `atsvc` | FX-22 | SYN / E1 | code-path/fixture only @ `aa3b7b0`; not host-positive | — |
 | **R0089** | Remote File Inclusion (RFI) | L7 | Critical | Block | `?file=http://` | FX-23 | SYN / E1 | code-path/fixture only @ `aa3b7b0`; not host-positive | LIM-1: plaintext first 4096 bytes only |
+| **R9100** | DNS Exfiltration (Long Query) | L4 | Low | Alert | `LEN:20` | FX-24 | SYN / E1 | code-path/fixture only; live UDP/53 visibility rides the armed soak window | LIM-2: length heuristic (20+ byte payload), not a content match |
 
 ## How to read this table
 

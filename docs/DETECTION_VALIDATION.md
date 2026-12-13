@@ -1,6 +1,6 @@
 # Detection Validation — v1.1 branch (build source `a53eda8`)
 
-> **Provenance.** The 23-rule matrix and FP/FN register below were measured at
+> **Provenance.** The 23-rule matrix and FP/FN register below were measured at (the matrix grew to 24 rules at LEN-RULE-100 — R9100 row is SYN/E1; counts below are per their recorded sources)
 > build source `f4cde3c` (the last host-verified candidate, `b597e71`). The
 > source delta `f4cde3c`→`a53eda8` is additive control-plane/observability work
 > (RULE-COVERAGE-001 … POLICY-MUTATE-001, all E2, no host effect, no wire/codec
@@ -31,24 +31,24 @@
 > E6 PASS at `aa3b7b0` from the two loopback host_live tests with attributable rows
 > (`analysis/current-head/MASTER-AUDIT-LOOPBACK-BPF-E6-AA3B7B0-20261126.md`). The other E5/E6
 > rows below remain HISTORICAL at `f4cde3c`; no full current-source detection-matrix E5 is claimed.
-> `docs/portfolio/DETECTION_CATALOG.md` separates code-path 23/23 from host-evaluable 22/23
-> (R2003/FN-1); the generated 23-row projection is
+> `docs/portfolio/DETECTION_CATALOG.md` separates code-path 24/24 from host-evaluable 22/23
+> (R2003/FN-1); the generated 24-row projection is
 > [`docs/portfolio/DETECTION_MATRIX_CURRENT.md`](portfolio/DETECTION_MATRIX_CURRENT.md).
 >
 > **S1 (`493648f`, 2026-11-25).** The source half of FN-1 is closed at E2: the ETW helper
 > recovers `CommandLine` read-only from the started process on Kernel-Process `ProcessStart`
 > via `NtQueryInformationProcess` and emits the existing AEGT TLV kind 2; a Zig test proves
 > TLV decode -> `commandLine()` -> kernel_process automaton -> R2003 (hash `2485705370`).
-> No rule/wire/vector/authority change. Host-evaluable coverage remains **22/23** and every
+> No rule/wire/vector/authority change. Host-evaluable coverage remains **22/23 + R9100 SYN/E1 (not host-evaluated yet)** and every
 > E5/E6 row below stays HISTORICAL until a real installed-host `IEX` cradle run re-measures
 > the matrix; see `analysis/current-head/S1-R2003-CMDLINE-PRODUCER-20261125.md`.
 >
 > **NARROW CURRENT-SOURCE ADDENDUM (`aa3b7b0`).**
 > `analysis/current-head/R2003-CMDLINE-HOST-PROOF-E5-AA3B7B0-20261126.md` is a narrow E5
 > re-measurement of R2003 with one positive row and two negative controls, not a full
-> 23/23 host matrix. FN-1 remains the original measured-host census limit; it is neither
+> 24/24 host matrix. FN-1 remains the original measured-host census limit; it is neither
 > silently closed for the whole matrix nor re-opened as a source gap. Every other E5/E6 row
-> below stays HISTORICAL at this source. The 22/23 census is unchanged.
+> below stays HISTORICAL at this source. The 22/23 census is unchanged (R9100 is post-census, SYN/E1).
 
 > **S3 (`f1f89c1`) / S4 (`2673bd2`, seam `4dd3393`), 2026-11-26.** S3 added durable per-interface
 > v3 producer identity issuance in Go Nose and duplicate/regression refusal at Zig ingress at E2;
@@ -80,7 +80,7 @@
 ## 2. Rule-count note (22 vs 23)
 
 `configs/Rules.json`, the qualification matrix, and the fixture manifest all
-contain **23** rules. The directory/schema name `rules22` /
+contain **24** rules (23 pre-LEN-RULE-100 + R9100). The directory/schema name `rules22` /
 `aegis.rule22-single.v1` is a legacy label for the same 23-rule set. The
 authoritative count at current HEAD is **23**; do not "fix" it by deleting a
 rule to match the old name. (No file or directory rename is proposed.)
@@ -104,6 +104,7 @@ Legend for "Proof": `SYN` = synthetic observe-only fixture (E1/E2),
 | R9002 ICMP flood | L4 | High | Drop | FX-05 | BLOCK_CANDIDATE / KERNEL_WFP_E2E | SYN + LAB (rate lab, 15/15 boundaries) | E1 + E5 |
 | R9006 TCP SYN stealth scan | L4 | Medium | Alert | FX-06 | DETECT_ONLY / KERNEL_WFP_E2E | SYN + **LAB real ≥20-port burst**, 118,632 ordinary rows → 0 false hits + SIM 150-connect scan | E1 + **E5 + E6** |
 | R9007 TCP XMAS scan | L4 | Medium | Alert | FX-07 | DETECT_ONLY / KERNEL_WFP_E2E | SYN + LAB (rate lab) | E1 + E5 |
+| R9100 DNS exfiltration (long query) | L4 | Low | Alert | FX-24 | DETECT_ONLY / KERNEL_WFP_E2E | SYN — LEN-RULE-100 length predicate (payload >= 20 B on UDP/53); live-adapter visibility rides the armed soak window | E1 |
 | R1001 System32 write | KERNEL_FILE | Critical | Block | FX-08 | BLOCK_CANDIDATE / FILE_RULE_PROOF | SYN | E1 |
 | R1002 Ransomware rename | KERNEL_FILE | Critical | Drop | FX-09 | BLOCK_CANDIDATE / FILE_RULE_PROOF | SYN | E1 |
 | R1003 Startup folder mod | KERNEL_FILE | High | Block | FX-10 | BLOCK_CANDIDATE / FILE_RULE_PROOF | SYN | E1 |

@@ -1,5 +1,5 @@
 {
-  "head_sha": "44d8c0156f302e0b0bc13f3b279df56510c3c1a7",
+  "head_sha": "6c570cf45a520dd8443bdd2a5bf36611a520c73a",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-12",
   "generator_version": "3.0",
@@ -14531,6 +14531,22 @@
         "admin-evidence/e5-soak-20261212/arm-soak-20261213.ps1"
       ],
       "result": "PASS"
+    },
+    {
+      "id": "LEN-RULE-100-E2-20261213",
+      "description": "Length-predicate rule capability (LEN-RULE-100): the substring-only detection tiers could not express the DNS-exfiltration length heuristic, so the canary data_exfil was quarantined indefinitely. The L4 predicate layer gains the LEN:<n> token (fail-closed parse; never pairs with a flags token; never fires below the floor or on an empty payload) and R9100 \"DNS Exfiltration (Long Query)\" (UDP/53, LEN:20, Low/Alert, observe-only). The canary graduates exactly like rfi_basic did: quarantine lifted, graded PASS against R9100. Catalog/matrix/validation docs move 23 -> 24 rules with the new row honestly at SYN/E1; rule-id golden table gains R9100 = FNV-1a 3923651175 in the same patch (pinned). UNWIRED_INVENTORY stale checkbox corrected: flow is_ipv6 plumbing was already closed by V6-FLOW-036 (1d353ff). CI gains a coverage ratchet (#53): python -m coverage --fail-under=35 against the first measured 37.3% (tools+brain, 12,254 statements); raising the floor is an owner decision. Live-adapter visibility of R9100 rides the armed soak window qualification (next deploy + fresh window); the deployed bundle remains the 23-rule build until then.",
+      "component": "src/pipeline/l4_matcher.zig; src/pipeline/rule_loader.zig; configs/Rules.json; configs/canary_tests.json",
+      "evidence_artifact": "analysis/current-head/PATCH-LEN-RULE-100-20261213.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-LEN-RULE-100-20261213.md",
+        "tests/security/test_detection_contract_pin.py",
+        "tests/security/test_rule_matrix_consistency.py",
+        "tests/security/test_canary_runner.py",
+        "scripts/kali_attacks/R9100_dns_exfil_long.py",
+        "configs/Rules.json",
+        "configs/canary_tests.json"
+      ],
+      "files_verified": "zig build test exit 0 (full suite incl. LEN-RULE-100 pin); pytest tests/security+tools+contracts+brain 1042 passed; full pytest 1668 passed with 2 host-state failures (live deployed bundle is the 23-rule build; harness core-start collides with the live daemon pipe ownership during the armed window — both resolve at next deploy); CI green on a clean runner is the deciding pass."
     }
   ],
   "known_gaps": [
