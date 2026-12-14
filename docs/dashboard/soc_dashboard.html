@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AEGIS SOC Dashboard</title>
+<style>
+  :root { --bg:#0d1117; --panel:#161b22; --line:#30363d; --fg:#e6edf3;
+          --dim:#8b949e; --green:#3fb950; --red:#f85149; --amber:#d29922; --blue:#58a6ff; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--fg); font:14px/1.5 "Segoe UI",system-ui,sans-serif; padding:24px; }
+  h1 { font-size:20px; margin-bottom:4px; }
+  .sub { color:var(--dim); font-size:12px; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:18px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; }
+  .card .k { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+  .card .v { font-size:26px; font-weight:600; margin-top:4px; }
+  .ok { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .state-RUNNING { color:var(--green); } .state-DEGRADED { color:var(--amber); } .state-STOPPED { color:var(--red); }
+  h2 { font-size:14px; margin:18px 0 8px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; }
+  table { width:100%; border-collapse:collapse; background:var(--panel); border-radius:8px; overflow:hidden; }
+  th,td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; }
+  th { color:var(--dim); font-weight:500; font-size:11px; text-transform:uppercase; }
+  td.src { color:var(--dim); }
+  .sev-Critical,.sev-Emergency { color:var(--red); } .sev-High { color:var(--amber); } .sev-Low,.sev-Medium { color:var(--blue); }
+  .group { margin-bottom:10px; }
+  .group .head { background:var(--panel); border:1px solid var(--line); border-radius:6px 6px 0 0; padding:8px 12px; font-weight:600; }
+  .group ul { list-style:none; border:1px solid var(--line); border-top:0; border-radius:0 0 6px 6px; }
+  .group li { padding:6px 12px; border-top:1px solid var(--line); font-size:13px; }
+  .group li span { color:var(--dim); margin-right:8px; }
+  footer { color:var(--dim); font-size:11px; margin-top:18px; }
+</style>
+</head>
+<body>
+<h1>AEGIS SOC Dashboard</h1>
+<div class="sub">Detection-only · evidence-graded · data exported read-only by <code>tools/soc_dashboard_export.py</code></div>
+
+<div class="grid" id="cards"></div>
+
+<h2>Recent alerts</h2>
+<table id="alerts"><thead><tr><th>ts</th><th>severity</th><th>rule</th><th>event</th><th>source</th></tr></thead><tbody></tbody></table>
+
+<h2>Incident groups (joined evidence)</h2>
+<div id="incidents"></div>
+
+<footer id="foot"></footer>
+<script src="data.js"></script>
+
+<script>
+const data = window.AEGIS_DATA;
+const counters = data.counters || {};
+const di = data.data_integrity || {};
+
+const cards = [
+  ["Runtime state", data.runtime_state, (data.runtime_state||"").match(/state-(\w+)/)],
+  ["Degraded", data.degraded === null ? "unknown" : (data.degraded ? "yes" : "no"), null],
+  ["Packets captured", (counters.packets_captured ?? "–"), null],
+  ["Events processed", (counters.events_processed ?? "–"), null],
+  ["Rules loaded", (counters.rules_loaded ?? "–"), null],
+  ["Queue drops", (di.queue_dropped_total ?? 0), null],
+  ["Ring drops", (di.minifilter_ring_dropped ?? 0), null],
+  ["Analyze errors (evasion)", (counters.analyze_errors ?? 0), null],
+];
+document.getElementById("cards").innerHTML = cards.map(([k,v]) =>
+  `<div class="card"><div class="k">${k}</div><div class="v ${
+    /RUNNING|no|0/.test(String(v)) ? "ok" : /DEGRADED|yes/.test(String(v)) ? "warn" : ""}">${v}</div></div>`).join("");
+
+const sev = r => r.severity || r.sev || "";
+document.querySelector("#alerts tbody").innerHTML = (data.alerts_tail || []).map(a =>
+  `<tr><td>${a.timestamp_ms ?? a.ts ?? "-"}</td>
+   <td class="sev-${sev(a)}">${sev(a) || "-"}</td>
+   <td>${a.rule_id ?? "-"}</td><td>${a.kind ?? a.event_type ?? "-"}</td>
+   <td class="src">${a._source ?? ""}</td></tr>`).join("")
+  || `<tr><td colspan="5" class="src">no alerts in tail</td></tr>`;
+
+const inc = data.incident_groups || {};
+document.getElementById("incidents").innerHTML = Object.keys(inc).length
+  ? Object.entries(inc).map(([key, rows]) =>
+    `<div class="group"><div class="head">${key} — ${rows.length} evidence rows</div><ul>` +
+    rows.slice(0, 12).map(r => `<li><span>ts=${r.timestamp_ms ?? "-"}</span> ev=${r.event_id ?? "-"} rule=${r.rule_id ?? "-"} <em>${r.event_type ?? r.kind ?? ""}</em></li>`).join("") +
+    `</ul></div>`).join("")
+  : `<div class="card src">no evidence rows exported</div>`;
+
+document.getElementById("foot").textContent =
+  `generated: ${data.generated_note} · timeline rows: ${data.timeline_rows} · ` +
+  `evidence level: see EVIDENCE_INDEX.json (detection-only product)`;
+</script>
+</body>
+</html>

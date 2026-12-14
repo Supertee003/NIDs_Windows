@@ -1280,3 +1280,36 @@ test "pushEventWithAddrs rejects one-sided IPv6 metadata" {
     try std.testing.expect(!pushEventWithAddrs(ev, &[_]u8{}, src6, null));
     try std.testing.expect(popEvent() == null);
 }
+
+test "E2-STRESS-001 sustained 2x overload sheds honestly and recovers" {
+    // Item 4 (lead review): event loss under sustained overload must be
+    // (a) real (rejected > 0 — no silent success), (b) counted (queue-drop
+    // counter advances), (c) recoverable (drain restores admission). This is
+    // the E2 twin of the live E6 burst proof: same gate, synthetic traffic.
+    while (popEvent() != null) {} // drain anything a prior test left
+    const drops_before = state.g_queue_drops.load(.acquire);
+
+    var accepted: u32 = 0;
+    var rejected: u32 = 0;
+    var i: u32 = 0;
+    const total: u32 = PIPELINE_QUEUE_SIZE * 2; // sustained 2x capacity flood
+    while (i < total) : (i += 1) {
+        var ev = event.IpcEvent.init(.packet_captured);
+        ev.src_ip = 0x0A640001 + (i % 32); // 32 storm sources
+        ev.protocol = 17;
+        ev.dst_ip = 0x0A6400C8;
+        if (pushEvent(ev, "stress")) accepted += 1 else rejected += 1;
+    }
+    // (a) a 2x flood cannot fit — the queue must shed, never silently absorb
+    try std.testing.expect(rejected > 0);
+    try std.testing.expect(accepted < total);
+    // (b) every shed is counted
+    try std.testing.expect(state.g_queue_drops.load(.acquire) > drops_before);
+    // (c) drain restores full admission — no wedged state, no lost capacity
+    var drained: u32 = 0;
+    while (popEvent() != null) drained += 1;
+    try std.testing.expectEqual(accepted, drained);
+    const ev2 = event.IpcEvent.init(.packet_captured);
+    try std.testing.expect(pushEvent(ev2, "post-drain"));
+    _ = popEvent();
+}

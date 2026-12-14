@@ -1,0 +1,37 @@
+"""Tests for tools/soc_dashboard_export.py (Feature 1 — additive exporter)."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+EXPORT = REPO / "tools" / "soc_dashboard_export.py"
+
+
+def test_export_writes_js_and_json_twins(tmp_path: Path) -> None:
+    out = tmp_path / "data.js"
+    r = subprocess.run([sys.executable, str(EXPORT), "--out", str(out), "--alerts", "5"],
+                       capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-500:]
+    js = out.read_text(encoding="utf-8")
+    assert js.startswith("window.AEGIS_DATA = ") and js.rstrip().endswith(";")
+    twin = json.loads((tmp_path / "data.json").read_text(encoding="utf-8"))
+    assert twin["generated_note"].startswith("exported by soc_dashboard_export.py")
+    assert "runtime_state" in twin and "data_integrity" in twin
+    assert "incident_groups" in twin and "alerts_tail" in twin
+
+
+def test_export_is_read_only_over_logs(tmp_path: Path) -> None:
+    out = tmp_path / "data.js"
+    before = None
+    logs = REPO / "logs"
+    if logs.exists():
+        before = sorted((p.name, p.stat().st_mtime) for p in logs.iterdir())
+    subprocess.run([sys.executable, str(EXPORT), "--out", str(out), "--alerts", "5"],
+                   capture_output=True, text=True, timeout=120, check=True)
+    if before is not None:
+        after = sorted((p.name, p.stat().st_mtime) for p in logs.iterdir())
+        assert before == after  # zero mutations of tracked evidence state
+    assert out.exists()
