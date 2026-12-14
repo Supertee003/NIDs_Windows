@@ -285,6 +285,63 @@ struct RuleEntry {
     layer: String,
 }
 
+/// LEAD-VIS-001: one advisory XDR incident (host-level correlation).
+/// Degrades to placeholders on older aegisctl versions — never panics.
+#[derive(Debug, Default, Clone)]
+struct XdrIncident {
+    id: u64,
+    entity: String,
+    severity: String,
+    evidence: u64,
+    confidence: u64,
+    layers: String,
+}
+
+/// LEAD-VIS-001: one pipeline queue source (pushed/dropped/active) —
+/// event-loss visibility on the operator surface.
+#[derive(Debug, Default, Clone)]
+struct QueueSource {
+    name: String,
+    pushed: u64,
+    dropped: u64,
+    active: u64,
+}
+
+fn parse_xdr_incidents(stdout: &[u8]) -> Option<Vec<XdrIncident>> {
+    let v: serde_json::Value = serde_json::from_slice(stdout).ok()?;
+    let arr = v.get("incidents")?.as_array()?;
+    let sev = |s: i64| match s {
+        0 => "Low",
+        1 => "Medium",
+        2 => "High",
+        3 => "Critical",
+        _ => "Emergency",
+    };
+    Some(arr.iter().map(|i| XdrIncident {
+        id: i.get("id").and_then(|x| x.as_u64()).unwrap_or(0),
+        entity: i.get("entity").and_then(|x| x.as_str()).unwrap_or("?").to_string(),
+        severity: sev(i.get("severity").and_then(|x| x.as_i64()).unwrap_or(-1)).to_string(),
+        evidence: i.get("evidence").and_then(|x| x.as_u64()).unwrap_or(0),
+        confidence: i.get("confidence").and_then(|x| x.as_u64()).unwrap_or(0),
+        layers: i
+            .get("source_categories")
+            .and_then(|x| x.as_array())
+            .map(|a| a.iter().filter_map(|c| c.as_str()).collect::<Vec<_>>().join(" + "))
+            .unwrap_or_default(),
+    }).collect())
+}
+
+fn parse_queue_sources(stdout: &[u8]) -> Option<Vec<QueueSource>> {
+    let v: serde_json::Value = serde_json::from_slice(stdout).ok()?;
+    let arr = v.get("by_source")?.as_array()?;
+    Some(arr.iter().map(|s| QueueSource {
+        name: s.get("name").and_then(|x| x.as_str()).unwrap_or("?").to_string(),
+        pushed: s.get("pushed").and_then(|x| x.as_u64()).unwrap_or(0),
+        dropped: s.get("dropped").and_then(|x| x.as_u64()).unwrap_or(0),
+        active: s.get("active").and_then(|x| x.as_u64()).unwrap_or(0),
+    }).collect())
+}
+
 #[derive(Debug, Deserialize, Default, Clone)]
 struct RuntimeSnapshot {
     health: serde_json::Value,
@@ -346,6 +403,20 @@ struct AegisDashboard {
     // every 30s on a background thread; update() drains the finished one.
     control_rx: Option<mpsc::Receiver<std::process::Output>>,
     control_next_due: Instant,
+
+    // LEAD-VIS-001: XDR incident correlation + per-source queue health.
+    // Same discipline as the control snapshot: one aegisctl subprocess at a
+    // time on a background thread (xdr list re-reads persisted snapshots;
+    // queue reads live counters), drained in update(), never on the UI
+    // thread. Both are advisory/read-only surfaces.
+    xdr_rx: Option<mpsc::Receiver<std::process::Output>>,
+    xdr_next_due: Instant,
+    xdr_incidents: Vec<XdrIncident>,
+    xdr_available: bool,
+    queue_rx: Option<mpsc::Receiver<std::process::Output>>,
+    queue_next_due: Instant,
+    queue_sources: Vec<QueueSource>,
+    queue_available: bool,
 
     // SENSOR-BIND-002: the acquisition binding is operator-switchable at
     // runtime, so the dashboard shows what the sensor is bound to and can
@@ -508,6 +579,14 @@ impl AegisDashboard {
             control_available: false,
             control_rx: None,
             control_next_due: Instant::now(),
+            xdr_rx: None,
+            xdr_next_due: Instant::now(),
+            xdr_incidents: Vec::new(),
+            xdr_available: true,
+            queue_rx: None,
+            queue_next_due: Instant::now(),
+            queue_sources: Vec::new(),
+            queue_available: true,
             sensor_bound: String::new(),
             sensor_desired: String::new(),
             sensor_generation: 0,
@@ -668,8 +747,95 @@ impl AegisDashboard {
         }
     }
 
+    /// LEAD-VIS-001: poll XDR incidents + queue health on background
+    /// threads (one subprocess each, at most every 30s), then drain any
+    /// finished results. Both aegisctl calls are advisory/read-only.
+    fn refresh_intel(&mut self) {
+        // --- spawn -------------------------------------------------------
+        if self.xdr_rx.is_none() && Instant::now() >= self.xdr_next_due {
+            self.xdr_next_due = Instant::now() + Duration::from_secs(30);
+            let (tx, rx) = mpsc::channel::<std::process::Output>();
+            let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+            thread::spawn(move || {
+                let mut cmd = Command::new("python");
+                cmd.args(["tools/aegisctl.py", "xdr", "list", "--json"])
+                    .current_dir(cwd);
+                #[cfg(windows)]
+                {
+                    use std::os::windows::process::CommandExt;
+                    cmd.creation_flags(0x08000000); // EVT-164: no console flash
+                }
+                if let Ok(output) = cmd.output() {
+                    let _ = tx.send(output);
+                }
+            });
+            self.xdr_rx = Some(rx);
+        }
+        if self.queue_rx.is_none() && Instant::now() >= self.queue_next_due {
+            self.queue_next_due = Instant::now() + Duration::from_secs(30);
+            let (tx, rx) = mpsc::channel::<std::process::Output>();
+            let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+            thread::spawn(move || {
+                let mut cmd = Command::new("python");
+                cmd.args(["tools/aegisctl.py", "queue", "--json"])
+                    .current_dir(cwd);
+                #[cfg(windows)]
+                {
+                    use std::os::windows::process::CommandExt;
+                    cmd.creation_flags(0x08000000);
+                }
+                if let Ok(output) = cmd.output() {
+                    let _ = tx.send(output);
+                }
+            });
+            self.queue_rx = Some(rx);
+        }
+        // --- drain -------------------------------------------------------
+        if let Some(rx) = &self.xdr_rx {
+            match rx.try_recv() {
+                Ok(out) => {
+                    if out.status.success() {
+                        if let Some(list) = parse_xdr_incidents(&out.stdout) {
+                            self.xdr_incidents = list;
+                            self.xdr_available = true;
+                        }
+                    } else {
+                        self.xdr_available = false;
+                    }
+                    self.xdr_rx = None;
+                }
+                Err(mpsc::TryRecvError::Empty) => {}
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.xdr_rx = None;
+                    self.xdr_available = false;
+                }
+            }
+        }
+        if let Some(rx) = &self.queue_rx {
+            match rx.try_recv() {
+                Ok(out) => {
+                    if out.status.success() {
+                        if let Some(list) = parse_queue_sources(&out.stdout) {
+                            self.queue_sources = list;
+                            self.queue_available = true;
+                        }
+                    } else {
+                        self.queue_available = false;
+                    }
+                    self.queue_rx = None;
+                }
+                Err(mpsc::TryRecvError::Empty) => {}
+                Err(mpsc::TryRecvError::Disconnected) => {
+                    self.queue_rx = None;
+                    self.queue_available = false;
+                }
+            }
+        }
+    }
+
     fn refresh_data(&mut self) {
         self.refresh_control_snapshot();
+        self.refresh_intel();
         self.refresh_sensor();
         // Read alerts
         self.alerts.clear();
@@ -1031,6 +1197,52 @@ impl eframe::App for AegisDashboard {
                     kv_row(ui, "Capture iface", if loopback { "LOOPBACK" } else { "non-loopback" }, if loopback { BAD_COLOR } else { OK_COLOR });
                 }
 
+                // LEAD-VIS-001: host-level XDR correlation panel
+                section(ui, "XDR INCIDENTS (HOST CORRELATION)");
+                if !self.xdr_available {
+                    muted(ui, "aegisctl xdr unavailable (control pipe down?)");
+                } else if self.xdr_incidents.is_empty() {
+                    muted(ui, "no incidents in the current advisory window");
+                } else {
+                    ui.add_space(4.0);
+                    egui::ScrollArea::vertical().max_height(140.0).show(ui, |ui| {
+                        for inc in self.xdr_incidents.iter().take(20) {
+                            let color = match inc.severity.as_str() {
+                                "Critical" | "Emergency" => BAD_COLOR,
+                                "High" => WARN_COLOR,
+                                _ => MUTED_TEXT,
+                            };
+                            ui.colored_label(
+                                color,
+                                format!(
+                                    "#{} {} — {} evidence, {}% confidence [{}]",
+                                    inc.id, inc.entity, inc.evidence, inc.confidence, inc.layers
+                                ),
+                            );
+                        }
+                    });
+                }
+
+                // LEAD-VIS-001: per-source queue health (event-loss visibility)
+                section(ui, "QUEUE PER-SOURCE HEALTH");
+                if !self.queue_available {
+                    muted(ui, "aegisctl queue unavailable (control pipe down?)");
+                } else if self.queue_sources.is_empty() {
+                    muted(ui, "no queue sources reported");
+                } else {
+                    for src in &self.queue_sources {
+                        let drop_color = if src.dropped > 0 { BAD_COLOR } else { OK_COLOR };
+                        ui.colored_label(
+                            drop_color,
+                            format!(
+                                "{}: pushed {} · dropped {} · active {}",
+                                src.name, src.pushed, src.dropped, src.active
+                            ),
+                        );
+                    }
+                    muted(ui, "pushed/dropped are lifetime counters (per boot); dropped > 0 means real event loss — investigate, never hide");
+                }
+
                 section(ui, "DETECTION RULES");
                 muted(ui, format!("catalog {} · added rules are written by aegisctl rules add", self.rules.len()));
                 ui.add_space(4.0);
@@ -1330,4 +1542,48 @@ fn main() -> eframe::Result<()> {
         options,
         Box::new(|_cc| Ok(Box::new(app))),
     )
+}
+
+#[cfg(test)]
+mod intel_tests {
+    // LEAD-VIS-001: the parsers degrade to placeholders on missing fields
+    // and return None on non-XDR/queue payloads — the dashboard must
+    // survive older aegisctl versions and control-pipe downtime.
+    use super::{parse_queue_sources, parse_xdr_incidents};
+
+    #[test]
+    fn xdr_parser_maps_severity_and_joins_layers() {
+        let raw = br#"{"incidents":[{"id":7,"entity":"v4:192.168.1.1","severity":2,
+            "evidence":32,"confidence":70,"source_categories":["network","host"]}]}"#;
+        let list = parse_xdr_incidents(raw).expect("parses");
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].entity, "v4:192.168.1.1");
+        assert_eq!(list[0].severity, "High");
+        assert_eq!(list[0].layers, "network + host");
+    }
+
+    #[test]
+    fn xdr_parser_rejects_non_xdr_payload() {
+        assert!(parse_xdr_incidents(br#"{"advisories_total":3}"#).is_none());
+        assert!(parse_xdr_incidents(b"not json").is_none());
+    }
+
+    #[test]
+    fn queue_parser_reads_pushed_dropped_active() {
+        let raw = br#"{"by_source":[{"name":"capture_npcap","pushed":10,"dropped":0,"active":0},
+            {"name":"capture_fim","pushed":5,"dropped":2,"active":1}]}"#;
+        let list = parse_queue_sources(raw).expect("parses");
+        assert_eq!(list.len(), 2);
+        assert_eq!(list[0].name, "capture_npcap");
+        assert_eq!(list[1].dropped, 2);
+        assert_eq!(list[1].active, 1);
+    }
+
+    #[test]
+    fn queue_parser_degrades_missing_fields_to_zero() {
+        let raw = br#"{"by_source":[{"name":"mystery"}]}"#;
+        let list = parse_queue_sources(raw).expect("parses");
+        assert_eq!(list[0].pushed, 0);
+        assert_eq!(list[0].dropped, 0);
+    }
 }
