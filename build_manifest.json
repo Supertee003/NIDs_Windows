@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "01add8c",
-  "build_date": "2026-12-14T15:11:15.733108+00:00",
+  "build_date": "2026-12-14T15:55:20.057491+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -4346,8 +4346,8 @@
     },
     {
       "path": "tools/soc_dashboard_export.py",
-      "size": 5900,
-      "sha256": "f81c719dfde7d4b28317a971000f8f5bb081e7cfd9757fc2c873a6c3633024bd",
+      "size": 7022,
+      "sha256": "d76af5ce18e7b6f84076074255285dd381f7d0086fb67763610f16e61c1cf558",
       "language": "python/cython"
     },
     {
