@@ -21,6 +21,24 @@ def test_export_writes_js_and_json_twins(tmp_path: Path) -> None:
     assert twin["generated_note"].startswith("exported by soc_dashboard_export.py")
     assert "runtime_state" in twin and "data_integrity" in twin
     assert "incident_groups" in twin and "alerts_tail" in twin
+    # v2 surfaces: XDR incidents, queue per-source, metrics (flows/detections)
+    assert "xdr" in twin and "incidents" in twin["xdr"]
+    assert "queue" in twin and "by_source" in twin["queue"]
+    assert "metrics" in twin
+
+
+def test_export_snapshot_shapes(tmp_path: Path) -> None:
+    # offline shapes: every XDR incident carries entity+evidence+confidence,
+    # every queue source carries pushed+dropped (loss visibility contract)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("sde", EXPORT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    snap = mod.build_snapshot(alert_limit=3)
+    for inc in snap["xdr"]["incidents"]:
+        assert "entity" in inc and "evidence" in inc and "confidence" in inc
+    for src in snap["queue"]["by_source"]:
+        assert "pushed" in src and "dropped" in src
 
 
 def test_export_is_read_only_over_logs(tmp_path: Path) -> None:

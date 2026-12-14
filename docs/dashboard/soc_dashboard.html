@@ -36,6 +36,12 @@
 
 <div class="grid" id="cards"></div>
 
+<h2>XDR incidents (live correlation — host-level view)</h2>
+<table id="xdr"><thead><tr><th>id</th><th>entity (host)</th><th>severity</th><th>evidence</th><th>confidence</th><th>layers</th></tr></thead><tbody></tbody></table>
+
+<h2>Queue per-source health (event loss visibility)</h2>
+<table id="queue"><thead><tr><th>source</th><th>pushed</th><th>dropped</th><th>active</th></tr></thead><tbody></tbody></table>
+
 <h2>Recent alerts</h2>
 <table id="alerts"><thead><tr><th>ts</th><th>severity</th><th>rule</th><th>event</th><th>source</th></tr></thead><tbody></tbody></table>
 
@@ -49,20 +55,47 @@
 const data = window.AEGIS_DATA;
 const counters = data.counters || {};
 const di = data.data_integrity || {};
+const fmt = v => (v === null || v === undefined) ? "–" : (typeof v === "number" ? v.toLocaleString() : String(v));
 
 const cards = [
-  ["Runtime state", data.runtime_state, (data.runtime_state||"").match(/state-(\w+)/)],
-  ["Degraded", data.degraded === null ? "unknown" : (data.degraded ? "yes" : "no"), null],
-  ["Packets captured", (counters.packets_captured ?? "–"), null],
-  ["Events processed", (counters.events_processed ?? "–"), null],
-  ["Rules loaded", (counters.rules_loaded ?? "–"), null],
-  ["Queue drops", (di.queue_dropped_total ?? 0), null],
-  ["Ring drops", (di.minifilter_ring_dropped ?? 0), null],
-  ["Analyze errors (evasion)", (counters.analyze_errors ?? 0), null],
+  ["Runtime state", data.runtime_state],
+  ["Degraded", data.degraded === null ? "unknown" : (data.degraded ? "yes" : "no")],
+  ["Packets captured", fmt(data.metrics?.packets_captured ?? data.counters?.packets_captured)],
+  ["Events processed", fmt(data.metrics?.events_processed ?? data.counters?.events_processed)],
+  ["Flows active", fmt(data.metrics?.flows_active ?? "–")],
+  ["Detections", fmt(data.metrics?.detections ?? "–")],
+  ["Anomalies", fmt(data.metrics?.anomalies ?? "–")],
+  ["Rules loaded", fmt(data.counters?.rules_loaded ?? "–")],
+  ["XDR incidents", fmt(data.xdr?.incidents?.length ?? 0) + " / " + fmt(data.xdr?.advisories_total ?? 0)],
+  ["Queue depth", fmt(data.queue?.depth ?? "–") + " (peak " + fmt(data.queue?.depth_peak ?? "–") + ")"],
+  ["Queue drops", fmt(di.queue_dropped_total ?? 0)],
+  ["Ring drops", fmt(di.minifilter_ring_dropped ?? 0)],
+  ["Analyze errors (evasion)", fmt(data.counters?.analyze_errors ?? 0)],
+  ["Forensic records", fmt(data.metrics?.forensic_records ?? "–")],
 ];
-document.getElementById("cards").innerHTML = cards.map(([k,v]) =>
-  `<div class="card"><div class="k">${k}</div><div class="v ${
-    /RUNNING|no|0/.test(String(v)) ? "ok" : /DEGRADED|yes/.test(String(v)) ? "warn" : ""}">${v}</div></div>`).join("");
+
+cards.forEach(([k, v]) => {
+  const el = document.createElement("div"); el.className = "card";
+  const cls = /RUNNING|^no$|^0$/.test(String(v)) ? "ok" : /DEGRADED|yes/.test(String(v)) ? "warn" : "";
+  el.innerHTML = `<div class="k">${k}</div><div class="v ${cls}">${v}</div>`;
+  document.getElementById("cards").appendChild(el);
+});
+
+// XDR incidents: host-level correlation with evidence depth
+const SEV = {0:"Low",1:"Medium",2:"High",3:"Critical",4:"Emergency"};
+document.querySelector("#xdr tbody").innerHTML = (data.xdr?.incidents || []).map(i =>
+  `<tr><td>${i.id}</td><td>${i.entity ?? "-"}</td>
+   <td class="sev-${SEV[i.severity] || ""}">${SEV[i.severity] ?? i.severity}</td>
+   <td>${i.evidence ?? 0} rows</td><td>${i.confidence ?? "-"}%</td>
+   <td class="src">${(i.source_categories || []).join(" + ")}</td></tr>`).join("")
+  || `<tr><td colspan="6" class="src">no XDR incidents in current window</td></tr>`;
+
+// queue per-source: pushed/dropped/active — honest loss visibility
+document.querySelector("#queue tbody").innerHTML = (data.queue?.by_source || []).map(s =>
+  `<tr><td>${s.name ?? s.ordinal}</td><td>${fmt(s.pushed ?? 0)}</td>
+   <td class="${(s.dropped ?? 0) > 0 ? "bad" : "ok"}">${s.dropped ?? 0}</td>
+   <td>${s.active ?? 0}</td></tr>`).join("")
+  || `<tr><td colspan="4" class="src">queue data unavailable</td></tr>`;
 
 const sev = r => r.severity || r.sev || "";
 document.querySelector("#alerts tbody").innerHTML = (data.alerts_tail || []).map(a =>

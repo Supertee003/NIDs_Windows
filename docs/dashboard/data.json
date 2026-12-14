@@ -3,7 +3,7 @@
  "health_present": true,
  "runtime_state": "RUNNING",
  "degraded": false,
- "subsystems_running": {
+ "workers": {
   "etw_ready": true,
   "failed": false,
   "failure_mask": 0,
@@ -18,8 +18,20 @@
  "counters": {
   "dropped": 0,
   "errors": 0,
-  "in_events": 3590336,
-  "out_events": 3590336
+  "in_events": 4289619,
+  "out_events": 4289619
+ },
+ "metrics": {
+  "packets_captured": 4289621,
+  "events_processed": 4785426,
+  "flows_active": 3522,
+  "detections": 59102,
+  "anomalies": 40921,
+  "incidents_open": 0,
+  "forensic_records": 4785426,
+  "blocks": 0,
+  "confirmed_blocks": 0,
+  "errors": 0
  },
  "data_integrity": {
   "loss_budget": 3500,
@@ -41,6 +53,335 @@
   "anomaly_detector_errors": 0,
   "correlator_errors": 0,
   "threat_tracker_errors": 0
+ },
+ "xdr": {
+  "scope": "advisory_read_only",
+  "advisories_total": 128,
+  "evidence_total": 324,
+  "receipts_recorded": 128,
+  "incidents": [
+   {
+    "confidence": 70,
+    "decision_made_ms": 493840,
+    "distinct_sources": 2,
+    "entity": "v4:192.168.1.1",
+    "evidence": 32,
+    "id": 15,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 23273,
+    "distinct_sources": 2,
+    "entity": "v6:2a0104ff01f0cb170000000000000001",
+    "evidence": 14,
+    "id": 1,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 508852,
+    "distinct_sources": 2,
+    "entity": "v6:2a032880f3890091faceb00c00006206",
+    "evidence": 4,
+    "id": 24,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 404656,
+    "distinct_sources": 2,
+    "entity": "v6:262001ec003300000000000000000011",
+    "evidence": 3,
+    "id": 14,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 501428,
+    "distinct_sources": 2,
+    "entity": "v4:18.181.75.204",
+    "evidence": 3,
+    "id": 19,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 504225,
+    "distinct_sources": 2,
+    "entity": "v6:20010fb0106100d2000000003d5ba550",
+    "evidence": 3,
+    "id": 20,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 140368,
+    "distinct_sources": 2,
+    "entity": "v6:26031061001401650000000000000001",
+    "evidence": 2,
+    "id": 2,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 173190,
+    "distinct_sources": 2,
+    "entity": "v4:20.205.243.168",
+    "evidence": 2,
+    "id": 3,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 193386,
+    "distinct_sources": 2,
+    "entity": "v4:74.151.238.102",
+    "evidence": 2,
+    "id": 4,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 193386,
+    "distinct_sources": 2,
+    "entity": "v6:20010fb0106100d2000000003d5ba540",
+    "evidence": 2,
+    "id": 5,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 204488,
+    "distinct_sources": 2,
+    "entity": "v6:26001901000107c50000000000000000",
+    "evidence": 2,
+    "id": 6,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 239863,
+    "distinct_sources": 2,
+    "entity": "v6:20010fb0101506be0000000000002c1a",
+    "evidence": 2,
+    "id": 7,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 274863,
+    "distinct_sources": 2,
+    "entity": "v6:2404680040030c06000000000000008a",
+    "evidence": 2,
+    "id": 8,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 294634,
+    "distinct_sources": 2,
+    "entity": "v6:260647004408000000000000ac409bd1",
+    "evidence": 2,
+    "id": 9,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 344132,
+    "distinct_sources": 2,
+    "entity": "v6:20010fb01019000000000000772ecf68",
+    "evidence": 2,
+    "id": 10,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 346729,
+    "distinct_sources": 2,
+    "entity": "v4:140.82.113.21",
+    "evidence": 2,
+    "id": 11,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 346729,
+    "distinct_sources": 2,
+    "entity": "v4:20.6.7.17",
+    "evidence": 2,
+    "id": 12,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 346729,
+    "distinct_sources": 2,
+    "entity": "v6:260650c0800200000000000000000154",
+    "evidence": 2,
+    "id": 13,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 496315,
+    "distinct_sources": 2,
+    "entity": "v4:13.89.179.15",
+    "evidence": 2,
+    "id": 16,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   },
+   {
+    "confidence": 70,
+    "decision_made_ms": 497018,
+    "distinct_sources": 2,
+    "entity": "v6:20010fb010b1000000000000ab66e842",
+    "evidence": 2,
+    "id": 17,
+    "severity": 2,
+    "source_categories": [
+     "network",
+     "host"
+    ],
+    "source_categories_used": 2
+   }
+  ]
+ },
+ "queue": {
+  "depth": 0,
+  "depth_peak": 3319,
+  "by_source": [
+   {
+    "active": 0,
+    "dropped": 0,
+    "name": "capture_npcap",
+    "ordinal": 1,
+    "pushed": 4289621
+   },
+   {
+    "active": 0,
+    "dropped": 0,
+    "name": "capture_fim",
+    "ordinal": 3,
+    "pushed": 475740
+   },
+   {
+    "active": 0,
+    "dropped": 0,
+    "name": "capture_registry",
+    "ordinal": 4,
+    "pushed": 12076
+   },
+   {
+    "active": 0,
+    "dropped": 0,
+    "name": "capture_host_net",
+    "ordinal": 6,
+    "pushed": 4819
+   },
+   {
+    "active": 0,
+    "dropped": 0,
+    "name": "capture_wfp",
+    "ordinal": 21,
+    "pushed": 3175
+   }
+  ]
  },
  "alerts_tail": [],
  "incident_groups": {
