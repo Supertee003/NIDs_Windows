@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T08:41:08.704286+00:00",
+  "generated_at": "2026-12-14T08:56:09.338991+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3076,
+  "total_files": 3077,
   "by_role": {
-    "documentation": 775,
+    "documentation": 776,
     "build-config": 629,
     "source": 726,
     "lockfile": 6,
@@ -1298,6 +1298,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-NETWORK-PARITY-SOAK-NEXT-001-20261212.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-NEXT-CYCLE-UPGRADES-20261215.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
