@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ipaddress
 import json
+import re
 import socket
 import threading
 import time
@@ -31,6 +32,33 @@ except ImportError:  # executed as a script from brain/ — flat imports
 
 WINDOW_SECONDS = 60.0
 MAX_WINDOW_EVENTS = 512
+
+# STIX 2.1 pattern shapes the inbound IOC pipeline understands (the same
+# objects tools/taxii_push.py exports on the outbound leg, so a TAXII
+# collection pulled to disk round-trips back into the intel store).
+_STIX_PATTERNS = (
+    (re.compile(r"\[ipv4-addr:value\s*=\s*'([^']+)'\]"), None),
+    (re.compile(r"\[ipv6-addr:value\s*=\s*'([^']+)'\]"), None),
+    (re.compile(r"\[domain-name:value\s*=\s*'([^']+)'\]"), None),
+    (re.compile(r"\[file:hashes\.'SHA-256'\s*=\s*'([a-fA-F0-9]{64})'\]"), None),
+)
+
+
+def stix_bundle_indicators(payload: dict) -> list[str]:
+    """Extract indicator values from a STIX 2.1 bundle (or a TAXII
+    objects envelope). Unknown object types / patterns are skipped —
+    ingestion is additive and never rejects the whole bundle."""
+    values: list[str] = []
+    for obj in payload.get("objects", []):
+        if not isinstance(obj, dict) or obj.get("type") != "indicator":
+            continue
+        pat = str(obj.get("pattern", ""))
+        for rx, _ in _STIX_PATTERNS:
+            m = rx.search(pat)
+            if m:
+                values.append(m.group(1))
+                break
+    return values
 
 
 def _ip_bytes(ip: str) -> bytes | None:
@@ -55,12 +83,18 @@ class AdvisoryEnricher:
 
     # ------------------------------------------------------------ config --
     def load_feed_file(self, path: str | Path) -> int:
-        """Optional configs/ioc_feeds.json:
-        {"feeds": [{"name": "...", "indicators": [...], "confidence": 0.8}]}
-        Returns indicator count; raises nothing to the caller's detection
-        path (startup caller may log and continue)."""
+        """Optional configs/ioc_feeds.json, two accepted shapes:
+        {"feeds": [{"name", "indicators", "confidence"}]} — native form;
+        {"objects": [...]} — a STIX 2.1 bundle / TAXII objects envelope
+        (inbound ingestion; confidence defaults to 0.5, feed name is the
+        bundle id). Returns indicator count; raises nothing to the
+        caller's detection path (startup caller may log and continue)."""
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
+        if isinstance(data, dict) and "objects" in data and "feeds" not in data:
+            indicators = stix_bundle_indicators(data)
+            name = str(data.get("id", "stix-bundle"))
+            return self.intel.add_feed(name, indicators, 0.5)
         added = 0
         for feed in data.get("feeds", []):
             added += self.intel.add_feed(
@@ -119,9 +153,16 @@ class AdvisoryEnricher:
                 dev = self.behavior.score(key, feats)
                 if dev is not None:
                     out["behavior_deviation"] = round(dev, 3)
-                # multivariate over the same feature vector (4-of-5 mapping
-                # is wrong; feed the exact 5 features the MV model expects
-                # via its own API contract — see multivariate_anomaly)
+                # Multivariate Mahalanobis over a fixed 4-of-5 projection
+                # (the MV model is calibrated for 4 dof; icmp_ratio is the
+                # dropped axis — most hosts never send ICMP and it carries
+                # the least correlation structure of the five):
+                # [conn_count, dest_spread, dns_rate, port_spread]
+                mv = self.multivariate.observe(key, [
+                    feats["conn_count"], feats["dest_spread"],
+                    feats["dns_rate"], feats["port_spread"]])
+                if mv is not None:
+                    out["multivariate_d2"] = round(mv, 3)
             hits = self.intel.lookup_ip(src_ip) if src_ip else []
             if hits:
                 out["ioc"] = [{"kind": h.kind, "value": h.value,

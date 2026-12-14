@@ -1,5 +1,5 @@
 {
-  "_comment": "AEGIS advisory IOC feeds (optional). Copy to configs/ioc_feeds.json to enable. Enrichment is evidence-only: hits are attached to anomaly-log entries with provenance and NEVER change a detection verdict.",
+  "_comment": "AEGIS advisory IOC feeds (optional). Copy to configs/ioc_feeds.json to enable. Two accepted shapes: (1) native feeds below; (2) a raw STIX 2.1 bundle / TAXII objects envelope (same shape tools/taxii_push.py exports) is ingested directly. Enrichment is evidence-only: hits are attached to anomaly-log entries with provenance and NEVER change a detection verdict.",
   "feeds": [
     {
       "name": "internal-blocklist",

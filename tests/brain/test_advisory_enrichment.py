@@ -54,6 +54,44 @@ def test_behavior_warmup_fail_closed_then_deviation() -> None:
     assert out["behavior_deviation"] >= 3.0
 
 
+def test_mv_detector_wired_and_scores_extreme_hosts() -> None:
+    # after enough steady observations the per-host gaussian is warm; a
+    # sudden port-scan vector must exceed the chi2 threshold and surface
+    # as multivariate_d2 in the enrichment payload
+    e = AdvisoryEnricher()
+    for _ in range(12):
+        e.observe_event("198.51.100.7", "198.51.100.1", 443, 6)
+        e.enrich("198.51.100.7")
+    for port in range(2000, 2150):
+        e.observe_event("198.51.100.7", f"203.0.113.{port % 250}", port, 6)
+    out = e.enrich("198.51.100.7")
+    assert out.get("multivariate_d2") is not None
+    assert out["multivariate_d2"] > 4.3  # sqrt(18.47) chi2 threshold
+
+
+def test_stix_bundle_ingestion(tmp_path: Path) -> None:
+    # inbound IOC pipeline: a STIX 2.1 bundle (same shape taxii_push.py
+    # exports / a TAXII GET returns) ingests into the intel store with
+    # provenance; unknown patterns skipped, not rejected
+    from brain.advisory_enrichment import stix_bundle_indicators
+    bundle = {"type": "bundle", "id": "bundle--test", "objects": [
+        {"type": "indicator", "pattern": "[ipv4-addr:value = '203.0.113.9']"},
+        {"type": "indicator", "pattern": "[ipv4-addr:value = '198.51.100.0/24']"},
+        {"type": "indicator", "pattern": "[domain-name:value = 'c2.evil.example.com']"},
+        {"type": "indicator", "pattern": "[file:hashes.'SHA-256' = '" + "a" * 64 + "']"},
+        {"type": "indicator", "pattern": "[email-addr:value = 'x@y.z']"},
+        {"type": "malware", "name": "not-an-indicator"},
+    ]}
+    vals = stix_bundle_indicators(bundle)
+    assert vals == ["203.0.113.9", "198.51.100.0/24", "c2.evil.example.com", "a" * 64]
+    f = tmp_path / "ioc_feeds.json"
+    f.write_text(json.dumps(bundle), encoding="utf-8")
+    e = AdvisoryEnricher()
+    assert e.load_feed_file(f) == 4
+    hits = e.enrich("203.0.113.9")["ioc"]
+    assert hits[0]["source"] == "bundle--test" and hits[0]["confidence"] == 0.5
+
+
 def test_bad_ip_never_raises() -> None:
     e = AdvisoryEnricher()
     e.observe_event("not-an-ip", "x", 0, 0)
