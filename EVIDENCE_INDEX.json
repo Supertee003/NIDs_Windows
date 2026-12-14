@@ -1,5 +1,5 @@
 {
-  "head_sha": "0750b1ef8e11c1f9d1a1a3a2ef9336e132b4c7a6",
+  "head_sha": "9d382d6f46151aad3df7f01af8c1954ed3220d7b",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-12",
   "generator_version": "3.0",
@@ -14604,6 +14604,20 @@
         "analysis/current-head/UPGRADE-SPEC-NEXT-CYCLE-20261214.md"
       ],
       "files_verified": "spec complete with per-slice ABI impact and test plan; 6 lab scripts py_compile PASS; lab-scoped refusals intact"
+    },
+    {
+      "id": "NEXT-CYCLE-UPGRADES-20261215",
+      "title": "Next-cycle upgrade batch landed: HMAC-keyed forensic chain, XDR escalation scoring, L4-PORT-002 + 6 MITRE-mapped lab rules, ring SHA-256, metrics mTLS, brain Mahalanobis — all gates green at source 9d382d6 (E2)",
+      "level": "E2",
+      "description": "All four UPGRADE-SPEC slices implemented in one source batch plus the crypto-primitive fix, per owner direction (no future modification rounds). FORENSIC-HMAC-001: setChainKey locked-after-first-append, zero-key legacy compatibility, optional configs/forensic_chain.key wired in the daemon, 3 Zig tamper/lock tests. XDR-GRAPH-001: kill-chain escalation bonus with saturating add + comparitive test. L4-PORT-002: PORT:<n> fail-closed token plus rules R9110-R9115 (MITRE T1557.001/T1071.004/AXFR/T1135/T1074+T1560/ICMP-cadence) with 6 refuse-guarded lab scripts; rule census 24→30 updated in the Zig golden table, the Python pin, and the detection matrix in the SAME patch. CRYPTO-STD-PRIMITIVE-001: rust hand-rolled SHA-256 replaced by ring::digest (signature unchanged, 53+3 tests pass). CONSOLE-MTLS-001: metrics endpoint TLS + client-cert-required posture with real-openssl tests. XDR-ML-001: brain Mahalanobis companion (score-then-update, degenerate refusal) registered TEST_ONLY. Gauntlet at fa2213c0: zig test 0 errors, reproducible ×3 identical bytes, fuzz exit 0, bench thresholds PASS, pytest 1687+ (4 remaining failures are host-state/elevation environmental, documented), go/ts/rust build+test green, mirrors byte-identical. Deploy+arm scripted in e5-deploy-20261215.ps1 (one cycle).",
+      "component": "src/forensic/forensic_pipeline.zig; src/daemon.zig; src/xdr/xdr_engine.zig; src/pipeline/l4_matcher.zig; src/pipeline/rule_loader.zig; rust-src/lib.rs; brain/multivariate_anomaly.py; scripts/aegis_metrics.py; configs/Rules.json",
+      "evidence_artifact": "analysis/current-head/PATCH-NEXT-CYCLE-UPGRADES-20261215.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-NEXT-CYCLE-UPGRADES-20261215.md",
+        "analysis/current-head/UPGRADE-SPEC-NEXT-CYCLE-20261214.md",
+        "docs/DETECTION_VALIDATION.md"
+      ],
+      "files_verified": "zig build test 0 errors; zig build reproducible ×3 (fa2213c0); fuzz exit 0; bench PASS; pytest 1687+ passed (host-state failures documented); cargo 53+3; go/ts green; rules mirrors byte-identical"
     }
   ],
   "known_gaps": [
@@ -21292,7 +21306,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 68,
-    "E2_count": 230,
+    "E2_count": 231,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 137,

@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T05:26:15.731307+00:00",
+  "generated_at": "2026-12-14T08:41:08.699768+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3070,
+  "total_files": 3076,
   "by_class": {
-    "canonical-docs": 787,
+    "canonical-docs": 790,
     "canonical-build": 640,
-    "canonical-source": 1030,
+    "canonical-source": 1031,
     "unclassified": 208,
-    "canonical-test": 319,
+    "canonical-test": 321,
     "canonical-config": 52,
     "legacy": 34
   },
@@ -1545,6 +1545,12 @@
       "size": 4704
     },
     {
+      "path": "analysis/current-head/PATCH-STABILITY-PRE-WINDOW-20261214.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 2282
+    },
+    {
       "path": "analysis/current-head/PATCH-STOPLINE-EVENT-ID-20261208.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1632,7 +1638,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9782
+      "size": 10093
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -2781,6 +2787,12 @@
       "size": 3858
     },
     {
+      "path": "analysis/current-head/UPGRADE-SPEC-NEXT-CYCLE-20261214.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5870
+    },
+    {
       "path": "analysis/current-head/V1.1-RELEASE-CLOSEOUT-20261122.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -3513,6 +3525,12 @@
       "size": 3172
     },
     {
+      "path": "brain/multivariate_anomaly.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 5503
+    },
+    {
       "path": "brain/pep_receipt.py",
       "class": "canonical-source",
       "role": "source",
@@ -3732,7 +3750,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 149054
+      "size": 144550
     },
     {
       "path": "build_truth.json",
@@ -3780,7 +3798,7 @@
       "path": "config/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9422
+      "size": 13368
     },
     {
       "path": "configs/aegis.conf",
@@ -3816,7 +3834,7 @@
       "path": "configs/Rules.json",
       "class": "canonical-config",
       "role": "config-data",
-      "size": 9422
+      "size": 13368
     },
     {
       "path": "configs/Rules.json.before-reload-test",
@@ -4608,7 +4626,7 @@
       "path": "docs/DETECTION_VALIDATION.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 13808
+      "size": 15056
     },
     {
       "path": "docs/DOCS_LIFECYCLE.md",
@@ -5155,6 +5173,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5623
+    },
+    {
+      "path": "docs/portfolio/DEEP-REVIEW-AND-LEARNING-PATH-20261214.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 10384
     },
     {
       "path": "docs/portfolio/DEMO.md",
@@ -5988,7 +6012,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1940876
+      "size": 1944330
     },
     {
       "path": "FLOW_MAP.json",
@@ -6096,7 +6120,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 499708
+      "size": 500667
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6390,7 +6414,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 408763
+      "size": 409515
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -7770,7 +7794,7 @@
       "path": "rust-src/lib.rs",
       "class": "canonical-source",
       "role": "source",
-      "size": 106401
+      "size": 106285
     },
     {
       "path": "rust-src/policy_canonical_v1.rs",
@@ -7866,7 +7890,7 @@
       "path": "scripts/aegis_metrics.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 7648
+      "size": 9865
     },
     {
       "path": "scripts/aegis_notifier.py",
@@ -9222,7 +9246,7 @@
       "path": "src/daemon.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 58365
+      "size": 60069
     },
     {
       "path": "src/detection/anomaly_detector.zig",
@@ -9408,7 +9432,7 @@
       "path": "src/forensic/forensic_pipeline.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 54386
+      "size": 60915
     },
     {
       "path": "src/forensic/forensics_engine.zig",
@@ -9570,7 +9594,7 @@
       "path": "src/pipeline/l4_matcher.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 25003
+      "size": 25918
     },
     {
       "path": "src/pipeline/packet_callback.zig",
@@ -9582,7 +9606,7 @@
       "path": "src/pipeline/rule_loader.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 35920
+      "size": 36208
     },
     {
       "path": "src/pipeline/runtime_state.zig",
@@ -10668,7 +10692,7 @@
       "path": "src/xdr/xdr_engine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 6310
+      "size": 8831
     },
     {
       "path": "src/xdr/xdr_evidence_flow.zig",
@@ -10785,6 +10809,12 @@
       "size": 2658
     },
     {
+      "path": "tests/brain/test_multivariate_anomaly.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2771
+    },
+    {
       "path": "tests/brain/test_scan_windows.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -10794,7 +10824,7 @@
       "path": "tests/brain/test_seam_disposition.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4537
+      "size": 4685
     },
     {
       "path": "tests/brain/test_sensor_pipe.py",
@@ -11634,7 +11664,7 @@
       "path": "tests/security/test_detection_contract_pin.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 14668
+      "size": 14730
     },
     {
       "path": "tests/security/test_detection_only_gate.py",
@@ -11721,6 +11751,12 @@
       "size": 26060
     },
     {
+      "path": "tests/security/test_metrics_mtls.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 3105
+    },
+    {
       "path": "tests/security/test_network_test_scope.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -11766,7 +11802,7 @@
       "path": "tests/security/test_rule_matrix_consistency.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 3113
+      "size": 3187
     },
     {
       "path": "tests/security/test_scope_ratchet.py",
@@ -18435,5 +18471,5 @@
       "size": 624
     }
   ],
-  "source_commit": "0750b1e"
+  "source_commit": "9d382d6"
 }
