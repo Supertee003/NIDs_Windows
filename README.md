@@ -1,12 +1,15 @@
 # AEGIS Kernel NIDS for Windows
 
-[![Release v1.1](https://img.shields.io/badge/release-v1.1-2ea44f)](https://github.com/Supertee003/NIDs_Windows/releases/tag/v1.1)
 [![AEGIS CI](https://github.com/Supertee003/NIDs_Windows/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Supertee003/NIDs_Windows/actions/workflows/ci.yml)
 [![Host Regression](https://github.com/Supertee003/NIDs_Windows/actions/workflows/host-regression.yml/badge.svg?branch=main)](https://github.com/Supertee003/NIDs_Windows/actions/workflows/host-regression.yml)
 [![Scope: detection-only](https://img.shields.io/badge/scope-detection--only-blue)](docs/portfolio/ARCHITECTURE_EN.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-AEGIS is a Windows-native, kernel-assisted network intrusion detection system. It combines kernel network telemetry, host telemetry, rule matching, policy evaluation, operator control, and forensic evidence in one supervised runtime. Production behavior is detection-only: findings are recorded and explained, not applied as host blocking or quarantine.
+**AEGIS** is a Windows-native, kernel-assisted **network intrusion detection system**.
+It combines kernel network telemetry, host telemetry, rule matching, policy evaluation,
+operator control, and forensic evidence in one supervised runtime. Production behavior
+is detection-only: findings are recorded and explained, not applied as host blocking
+or quarantine.
 
 > **Release status:** The current repository build is not qualified and the release board is NOT SHIPPABLE. Product scope permits development, qualification, and observe-only evaluation. Enforcement activation is outside production scope; historical IPS/WFP proof material is retained only as historical or lab evidence.
 >
@@ -16,7 +19,7 @@ AEGIS is a Windows-native, kernel-assisted network intrusion detection system. I
 
 **Windows-native, kernel-assisted Network Intrusion Detection System — detection-only.** AEGIS
 watches real Windows network and host activity, normalizes it into one canonical event format,
-matches 23 rules, records a policy decision as evidence, and writes hash-chained forensic records.
+matches 30 rules, records a policy decision as evidence, and writes hash-chained forensic records.
 It records and explains findings; it never blocks, quarantines, or mutates the host.
 
 ![AEGIS NIDS live operator console](docs/portfolio/images/dashboard.png)
@@ -31,24 +34,56 @@ subsystems report `RUNNING` and the console shows authoritative daemon data.*
 | What does it do? | Packet capture → canonical event → detect → policy evidence → forensic record → operator view |
 | Why is it interesting? | One runtime spanning six language families with a strict boundary: no layer may promote "detected" into "blocked" |
 | Stack | Zig runtime spine · Go packet acquisition · C/C++ Windows adapters (C and C++ are two toolchains in one family) · Rust detection-only PEP + crypto · Python analytics · TypeScript advisory policy authoring (no runtime artifact) |
-| Scale | 23 detection rules across L4, L7, kernel file/process, and pipe layers; 12M+ events in a previously measured lab run ([measurement record](docs/portfolio/OBSERVED_PERFORMANCE.md)); not a current runtime measurement |
+| Scale | 30 detection rules across L4, L7, kernel file/process, and pipe layers; 12M+ events in a previously measured lab run ([measurement record](docs/portfolio/OBSERVED_PERFORMANCE.md)); not a current runtime measurement |
 | Proof | [`v1.1` release](https://github.com/Supertee003/NIDs_Windows/releases/tag/v1.1) — **published immutable identity only (HISTORICAL relative to current source):** SHIPPABLE, **6/6 gates PASS (0 open)**, 36.52 h owner-run soak PASS, 674/674 artifact hashes verified against **one** Ed25519 signature over `SHA256SUMS`; 1,471 Python tests (two-phase run at build source `a53eda8`, 0 skipped). `open=0` means zero gates open, not zero gates passed. Single source of status: [`release/release-status.json`](release/release-status.json); scope: [`docs/SCOPE.md`](docs/SCOPE.md) |
 | Boundary | observe-only; prevention gate closed; `host_effect_capable=false`; no WFP enforcement in production |
 
 > **Current source vs published release.** The `v1.1` proof row above is the immutable published
 > release identity (`466a226` / `a53eda8`) and is HISTORICAL relative to current development. The
-> current build source is `44d8c0156f302e0b0bc13f3b279df56510c3c1a7` (records HEAD: `git rev-parse HEAD`).
-> Current-source work since `v1.1`: E2 ETW ABI/source-quota/routed-lane pacing, WFP startup cleanup,
-> minifilter client-port + ring-teardown race fixes (#50), production network-parity wiring (#51),
-> and the bounded SCM stop fix (#72, proven live: stop 3.1 s/4.6 s, control pipe released).
-> The current board is **5/6 gates PASS**; `soak_24h` is IN PROGRESS under armed window
-> `e5-soak-20261212` (started 2026-12-13T00:54:29, closes itself at ≥ 24 h) for the deployed
-> bundle built from `44d8c01` (runtime exe SHA-256 `04FF9F6C…`); the prior window was honestly
-> VOIDED after a host reboot (see `analysis/current-head/SOAK-VOID-REBOOT-20261212.md`).
+> current build source is `9d382d6f46151aad3df7f01af8c1954ed3220d7b` (records HEAD: `git rev-parse HEAD`;
+> runtime exe SHA-256 `fa2213c0…`, byte-reproducible across consecutive builds).
+> Current-source work since `v1.1`: ETW pacing + WFP startup cleanup, minifilter client-port and
+> ring-teardown race fixes (#50), production network-parity wiring (#51), bounded SCM stop (#72,
+> proven live), LEN length predicates (R9100), an HMAC-keyed forensic evidence chain option,
+> attack-graph (kill-chain escalation) XDR scoring, six MITRE-mapped lab validation rules
+> (R9110–R9115), and ring-based crypto primitives.
+> The previous 24 h window closed PASS (`e5-soak-20261212`, 34+ h zero problems); a fresh window
+> `e5-soak-20261215` qualifies the current `fa2213c0` bundle. An earlier window was honestly VOIDED
+> after a host reboot (`analysis/current-head/SOAK-VOID-REBOOT-20261212.md`).
 > `release_signature` PASSes on the owner-delegated Ed25519 signature over the `bc213cc`
 > SHA256SUMS; owner production EV signing is a separate owner decision. The release remains
-> NOT SHIPPABLE until the armed window closes PASS. See [current completion plan]
-> (docs/PROJECT-COMPLETION-PLAN.md) and [current status](release/release-status.json).
+> NOT SHIPPABLE until the current window closes PASS and the owner signs a tree containing the
+> current runtime. See [current completion plan](docs/PROJECT-COMPLETION-PLAN.md) and
+> [current status](release/release-status.json).
+
+## Why AEGIS exists
+
+Most open-source NIDS projects run on Linux. AEGIS brings the same discipline —
+canonical events, multi-pattern detection, tamper-evident forensics, evidence-graded
+claims — to the **Windows kernel surface** (WFP, ETW, minifilter, registry), a surface
+where production-grade open-source tooling is scarce. It is built as a learning
+companion as much as a tool: every subsystem maps to a real professional discipline
+(packet engineering, detection engineering, digital forensics, applied cryptography,
+distributed systems), and every claim in this README is graded against an explicit
+evidence ladder (E0–E7).
+
+## Key features
+
+- **Kernel-assisted telemetry** — WFP, ETW, FIM, Registry adapters plus Go-based packet
+  ingress, all normalized into one canonical event format.
+- **30-rule detection engine** — Aho–Corasick multi-pattern matching (the Hyperscan
+  family of techniques), L4 predicates (`FLAGS:`/`LEN:`/`PORT:` tokens), rate-based
+  rules, and a hash-pinned rule-ID census shared across languages.
+- **Statistical + graph detection** — per-IP EWMA/z-score anomaly baselines in the Zig
+  runtime; online Mahalanobis multivariate scoring in the Python brain;
+  kill-chain escalation weighting in the XDR correlator.
+- **Tamper-evident forensics** — SHA-256 hash-chained records with an optional
+  HMAC-keyed chain (`configs/forensic_chain.key`); evidence receipts on every decision.
+- **Detection-only by construction** — the Rust PEP returns evidence assessments; no
+  component can authorize a host effect. `host_effect_capable=false` is a tested
+  invariant, not a config flag.
+- **Honest qualification** — 24 h soak windows bound to the deployed binary's SHA-256,
+  VOID results recorded honestly, reproducible builds verified byte-identical.
 
 ### Version numbering — three labels, one project
 
@@ -77,11 +112,11 @@ deliberately out of scope?" No implementation claim here implies a production ho
 
 | Area | Implemented | Verified | Production scope |
 |---|---|---|---|
-| Zig runtime / event pipeline | Yes | `zig build test` passes at `44d8c01` (3436/3436); bounded SCM stop proven live on the deployed `44d8c01` binary (#72) | Yes — runtime owner |
-| Go Nose packet ingress | Yes | Deployed `44d8c01` bundle: nose ingress observe-only with zero loss during window checks; soak window in progress | Yes — acquisition only |
+| Zig runtime / event pipeline | Yes | `zig build test` passes 3436/3436 at `9d382d6`; bounded SCM stop proven live (stop 3.1 s/4.6 s, control pipe released) (#72) | Yes — runtime owner |
+| Go Nose packet ingress | Yes | Deployed bundle: nose ingress observe-only with zero loss during window checks; fresh window `e5-soak-20261215` qualifies the current bundle | Yes — acquisition only |
 | C/C++ WFP / ETW / FIM / Registry adapters | Yes | E5-01..E5-17 executed PASS at 2026-12-11 on the deployed candidate (signed drivers install/load/unload, observe-only ingress, zero loss); ring-teardown race fixed in `cce04ce` | Yes — telemetry evidence |
-| Detection rules (23) | Yes | Catalog and fixture evidence exist; live L4/R9006 and R2003 host proofs remain historical at earlier sources; full current-source matrix NOT_PROVEN | Yes — detection only |
-| Correlation / forensics / evidence receipts | Yes | Current Zig unit suite passes at `44d8c01`; soak window monitors persistence/restart on the deployed candidate | Yes — evidence only |
+| Detection rules (30) | Yes | Catalog + fixture evidence; six MITRE-mapped lab rules (R9110-R9115) with refuse-guarded lab scripts; full current-source matrix NOT_PROVEN | Yes — detection only |
+| Correlation / forensics / evidence receipts | Yes | Zig unit suite passes at `9d382d6`; HMAC-keyed chain option (FORENSIC-HMAC-001); soak window monitors persistence/restart | Yes — evidence only |
 | Release v1.1 | Yes | One Ed25519 signature over `SHA256SUMS`; 674/674 artifact hashes verified; 36.52 h soak PASS | Published, immutable |
 | Host blocking / WFP mutation / quarantine | Lab-only historical code | Lab qualification only | **Out of scope — not planned, not enabled** |
 
@@ -90,10 +125,10 @@ deliberately out of scope?" No implementation claim here implies a production ho
 - No production host enforcement; the system is detection-only and observe-only.
 - L7 inspection is limited by current packet visibility; TLS payloads are not plaintext-inspected.
 - TCP stream reassembly is implemented but has no production caller; do not claim session-level reassembly.
-- Detection rule live-validation coverage is partial: the 22/23 host-evaluable census and R2003 narrow E5 at `aa3b7b0` are historical relative to `44d8c01`; no full current-source matrix is proven.
-- Control IPC enforces nonce/replay in source; exact replay denial has narrow E5 at `aa3b7b0`, historical relative to `44d8c01`, and does not establish a full matrix proof.
-- Windows compatibility evidence is limited to earlier tested configurations; a full current-source Windows/WFP E5 result awaits the closing verdict of soak window `e5-soak-20261212`.
-- The armed 24 h window is for the deployed candidate built from `44d8c01` (exe SHA-256 `04FF9F6C…`); the prior window was VOIDED after a host reboot (environment event, honestly latched FAIL — `analysis/current-head/SOAK-VOID-REBOOT-20261212.md`). Final soak remains the last qualification stage.
+- Detection rule live-validation coverage is partial: the 22/23 host-evaluable census and R2003 narrow E5 at `aa3b7b0` are historical relative to current source `9d382d6`; no full current-source matrix is proven.
+- Control IPC enforces nonce/replay in source; exact replay denial has narrow E5 at `aa3b7b0`, historical relative to current source `9d382d6`, and does not establish a full matrix proof.
+- Windows compatibility evidence is limited to earlier tested configurations; a full current-source Windows/WFP E5 result awaits the closing verdict of soak window `e5-soak-20261215`.
+- The armed 24 h window is for the deployed candidate built from `9d382d6` (exe SHA-256 `fa2213c0…`); the prior window was VOIDED after a host reboot (environment event, honestly latched FAIL — `analysis/current-head/SOAK-VOID-REBOOT-20261212.md`). Final soak remains the last qualification stage.
 
 Full list with evidence boundaries: [Known limitations and open work](#known-limitations-and-open-work).
 Disposition of the remaining gaps — physical proof versus `CLOSED as documented gap`:
@@ -104,17 +139,17 @@ Status source: [`release/release-status.json`](release/release-status.json).
 
 | Claim | Status | Boundary |
 |---|---|---|
-| Rule catalog | 23/23 rules have `match_pattern`, `regex_pattern`, a fixture vector, and a shared rule-ID hash | rule-ID census pinned by `tests/security/test_detection_contract_pin.py`; lab attack scripts are opt-in and skipped on a fresh clone |
-| Code-path evaluable | 23/23 | Zig evaluates `match_pattern`; Python `regex_pattern` is advisory Tier-2 analytics |
-| Host-evaluable | 22/23 | (historical) Census and narrow R2003 E5 were recorded at `aa3b7b0`; both are historical relative to current source `44d8c01`, and the full detection matrix has not been re-measured |
-| Synthetic proof | 23/23 at fixture level | E1/E2 pins only — not a claim of detection efficacy on live traffic |
+| Rule catalog | 30/30 rules have `match_pattern`, `regex_pattern`, a fixture vector, and a shared rule-ID hash | rule-ID census pinned by `tests/security/test_detection_contract_pin.py`; lab attack scripts are opt-in and skipped on a fresh clone |
+| Code-path evaluable | 30/30 | Zig evaluates `match_pattern`; Python `regex_pattern` is advisory Tier-2 analytics |
+| Host-evaluable | 22/23 | (historical) Census and narrow R2003 E5 were recorded at `aa3b7b0`; both are historical relative to current source `9d382d6`, and the full detection matrix has not been re-measured |
+| Synthetic proof | 30/30 at fixture level | E1/E2 pins only — not a claim of detection efficacy on live traffic |
 | Live host-positive proof | L4 family only; strongest recorded result is R9006 with a 40-port positive and 10-port negative control | Historical narrow E5 at `aa3b7b0`; one lab host/interface, with loopback as a self-test binding |
-| Known gap | Full detection matrix is not qualified at current source | R2003 producer has narrow E5 at `aa3b7b0`, historical at `44d8c01`; the full matrix requires a fresh current-source measurement |
+| Known gap | Full detection matrix is not qualified at current source | R2003 producer has narrow E5 at `aa3b7b0`, historical at current source `9d382d6`; the full matrix requires a fresh current-source measurement |
 
 A synthetic fixture and a live detector firing are different evidence levels. There is no
 authoritative MITRE ATT&CK mapping in this repository. Details:
 [detection catalog](docs/portfolio/DETECTION_CATALOG.md),
-[23-row current-source matrix](docs/portfolio/DETECTION_MATRIX_CURRENT.md), and
+[current-source matrix](docs/portfolio/DETECTION_MATRIX_CURRENT.md), and
 [source audit](analysis/current-head/SOURCE_AUDIT-20261123.md).
 
 ### Operator surfaces and preflight
@@ -434,7 +469,7 @@ Production release decisions use evidence, not the presence of source files. The
 | `drivers/` | WFP kernel callout and communication code |
 | `rust-src/`, `shield/`, or Rust PEP build paths | Detection-only policy evaluation, plus native crypto/trust/TLS helpers |
 | `nose/` | Go network ingress and canonical event delivery |
-| `brain/` | Python/Cython detection and analytical support |
+| `brain/` | Python/Cython Tier-2 analytics (multivariate anomaly companion, XDR-ML-001) |
 | `ts_policy/` | TypeScript policy authoring and validation |
 | `tools/aegisctl/` | Python operator API, CLI, contract helpers, and web dashboard |
 | `aegis_dashboard/` | Optional Rust/egui Windows operator dashboard |
@@ -678,12 +713,12 @@ at build source `ab0fa17`; the remaining items are still open.
 | 1 | WFP is observe-only telemetry; the lab driver retains an unreachable block handler | Source call-graph reading only (not disassembly). `WFP-STALE-BLOCK-001` deletes persisted provider-owned filters at startup (E2); Windows driver build/load qualification remains NOT_PROVEN |
 | 2 | TCP stream reassembly exists in `src/capture/stream_reassembly.zig` but has no production caller | Detection runs on single-packet prefixes. Do not claim session-level reassembly |
 | 3 | Canonical length/version mismatch (fixed at `ab0fa17`, issue #41 closed) | All codecs now require exact per-version length; a mismatch is rejected and counted in `nose_frames_rejected`. Still no E5 corrupted-frame injection test |
-| 4 | Older Zig/Python suite counts | Counts at `f0baadf`, `ab0fa17` and `aa3b7b0` are historical. `zig build test` passes 3436/3436 at current source `44d8c01`; no current full Python suite result is claimed |
+| 4 | Older Zig/Python suite counts | Counts at `f0baadf`, `ab0fa17` and `aa3b7b0` are historical. `zig build test` passes 3436/3436 at current source `9d382d6`; no current full Python suite result is claimed |
 | 5 | ABI framing contradiction (fixed at `ab0fa17`, issue #43 closed) | Active pipe framing is a 4-byte length prefix + payload (`113/137/169..1193` bytes); the old `125-byte` WEV1 contract is explicitly scoped as legacy |
-| 6 | Control IPC v2 nonce/replay | Source enforcement is present; exact replay-denial E5 at `aa3b7b0` is historical at `44d8c01` and does not prove the full matrix |
+| 6 | Control IPC v2 nonce/replay | Source enforcement is present; exact replay-denial E5 at `aa3b7b0` is historical at current source `9d382d6` and does not prove the full matrix |
 | 7 | Loopback capture is a self-test binding, not a general live-network proof | The bounded SYN burst from `192.168.1.39` to `192.0.2.1:1..40` with a 10-port negative control is historical E5 at `aa3b7b0` |
-| 8 | R2003 (PowerShell cradle) | The read-only source from `493648f` has narrow E5 host proof at `aa3b7b0`; that proof and the `22/23` census are historical at `44d8c01`. The full matrix is still not re-measured |
-| 9 | No authoritative MITRE ATT&CK mapping, Splunk content, coverage-guided fuzz campaign, clean install/uninstall campaign, or full WFP E5 result for current source | Deterministic fuzz/bench E2 and 100 connections/s loopback E5 were recorded at `aa3b7b0`; all are historical at `44d8c01`. The listed campaigns remain NOT_RUN/NOT_PROVEN, not evidence |
+| 8 | R2003 (PowerShell cradle) | The read-only source from `493648f` has narrow E5 host proof at `aa3b7b0`; that proof and the `22/23` census are historical at current source `9d382d6`. The full matrix is still not re-measured |
+| 9 | No authoritative MITRE ATT&CK mapping, Splunk content, coverage-guided fuzz campaign, clean install/uninstall campaign, or full WFP E5 result for current source | Deterministic fuzz/bench E2 and 100 connections/s loopback E5 were recorded at `aa3b7b0`; all are historical at current source `9d382d6`. The listed campaigns remain NOT_RUN/NOT_PROVEN, not evidence |
 | 10 | Historical lab snapshots have nonzero drop/shed counters | The values shown are from an earlier host snapshot and are not current runtime measurements. The v1.1 soak measured zero loss only during its named 36.52 h window; never claim “zero loss ever” on this host |
 
 Source-side comment/capability overclaims were corrected at `ab0fa17` (issue #40 closed).
