@@ -1,14 +1,14 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T15:11:14.164462+00:00",
+  "generated_at": "2026-12-14T18:38:10.429976+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3093,
+  "total_files": 3095,
   "by_class": {
-    "canonical-docs": 791,
+    "canonical-docs": 792,
     "canonical-build": 642,
     "canonical-source": 1039,
-    "unclassified": 209,
+    "unclassified": 210,
     "canonical-test": 326,
     "canonical-config": 52,
     "legacy": 34
@@ -102,7 +102,7 @@
       "path": "aegis_dashboard/src/main.rs",
       "class": "canonical-source",
       "role": "source",
-      "size": 57910
+      "size": 68856
     },
     {
       "path": "AGENTS.md",
@@ -3414,7 +3414,7 @@
       "path": "brain/advisory_enrichment.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 5900
+      "size": 7886
     },
     {
       "path": "brain/aegis_brain_cython/__init__.py",
@@ -3786,7 +3786,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 150064
+      "size": 150267
     },
     {
       "path": "build_truth.json",
@@ -3807,10 +3807,22 @@
       "size": 1305
     },
     {
+      "path": "CHANGELOG.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 4259
+    },
+    {
       "path": "ci_coverage.json",
       "class": "canonical-build",
       "role": "build-config",
       "size": 6554
+    },
+    {
+      "path": "CITATION.cff",
+      "class": "unclassified",
+      "role": "other",
+      "size": 1244
     },
     {
       "path": "CMakeLists.txt",
@@ -4638,19 +4650,19 @@
       "path": "docs/dashboard/data.js",
       "class": "canonical-source",
       "role": "source",
-      "size": 971013
+      "size": 971029
     },
     {
       "path": "docs/dashboard/data.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1220026
+      "size": 1220044
     },
     {
       "path": "docs/dashboard/soc_dashboard.html",
       "class": "unclassified",
       "role": "other",
-      "size": 6895
+      "size": 7773
     },
     {
       "path": "docs/DEEP_AUDIT_RUNTIME_CONVERGENCE_2026-09-15.md",
@@ -4710,7 +4722,7 @@
       "path": "docs/examples/ioc_feeds.example.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 597
+      "size": 756
     },
     {
       "path": "docs/FILE_CLASSIFICATION.md",
@@ -6072,7 +6084,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1953236
+      "size": 1955430
     },
     {
       "path": "FLOW_MAP.json",
@@ -6180,7 +6192,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 502568
+      "size": 503173
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6462,13 +6474,13 @@
       "path": "README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 47923
+      "size": 48044
     },
     {
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 410970
+      "size": 411440
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -10812,7 +10824,7 @@
       "path": "tests/brain/test_advisory_enrichment.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 3014
+      "size": 4963
     },
     {
       "path": "tests/brain/test_brain_udp_auth.py",
@@ -12186,7 +12198,7 @@
       "path": "tests/tools/test_soc_dashboard_export.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 2457
+      "size": 3512
     },
     {
       "path": "tests/tools/test_stix_export.py",
@@ -18384,7 +18396,7 @@
       "path": "tools/soc_dashboard_export.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 5900
+      "size": 7022
     },
     {
       "path": "tools/stage_helpers.py",
@@ -18573,5 +18585,5 @@
       "size": 624
     }
   ],
-  "source_commit": "01add8c"
+  "source_commit": "9c7ff59"
 }

@@ -1,16 +1,16 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T15:11:14.168729+00:00",
+  "generated_at": "2026-12-14T18:38:10.435750+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3093,
+  "total_files": 3095,
   "by_role": {
-    "documentation": 776,
+    "documentation": 777,
     "build-config": 631,
     "source": 734,
     "lockfile": 6,
     "rust-build": 4,
     "architecture-decision": 13,
-    "other": 209,
+    "other": 210,
     "test-artifact": 326,
     "config-data": 52,
     "step-document": 2,
@@ -2861,9 +2861,17 @@
       "class": "canonical-build",
       "role": "rust-build"
     },
+    "CHANGELOG.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "ci_coverage.json": {
       "class": "canonical-build",
       "role": "build-config"
+    },
+    "CITATION.cff": {
+      "class": "unclassified",
+      "role": "other"
     },
     "CMakeLists.txt": {
       "class": "canonical-docs",
@@ -12706,5 +12714,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "01add8c"
+  "source_commit": "9c7ff59"
 }
