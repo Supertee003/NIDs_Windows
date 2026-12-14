@@ -14658,6 +14658,20 @@
         "tests/brain/test_host_behavior_profile.py"
       ],
       "files_verified": "zig build test 0 errors (E2-STRESS-001 included); 20 new pytest green; exe 02f1f19c reproducible; exporter ran against live daemon (RUNNING, 2095 timeline rows); dashboard DOM-verified"
+    },
+    {
+      "id": "ADVISORY-ENRICH-WIRE-20261215",
+      "title": "Advisory enrichment wired into the Tier-2 brain loop: brain/advisory_enrichment.py seam attaches IOC provenance + per-host behavioral deviation to anomaly-log evidence; verdicts untouched",
+      "level": "E2",
+      "description": "Completes the lead-review feature wiring: ioc_intel, host_behavior_profile and multivariate_anomaly were standalone study modules — they are now reachable from the production entrypoint (brain/windows_brain.py) through one advisory seam. Detection-only contract held: enrichment is attached AFTER the verdict (attack_type/policy/severity/status are never read or rewritten by the seam), every call is exception-safe (an analytics failure degrades to no-enrichment and is counted), warmup-gated scorers stay fail-closed (None before MIN_SAMPLES). Every event folds into per-host rolling 60s windows (conn_count, dest_spread, dns_rate, icmp_ratio, port_spread); alerts on Tier-1-verified and Tier-2 match paths gain advisory_enrichment provenance in anomalous.json. Optional configs/ioc_feeds.json (example in docs/examples/) — absent file = empty intel, no error. Dual-path imports (package or script execution). Seam disposition registry updated: 3 modules moved seam-only -> wired; markers removed per ratchet. exe bytes unchanged (02f1f19c, brain is interpreted); build source moves to 01add8c. 7 new seam tests; brain suite 104 passed (1 known host-state DLL-lock failure).",
+      "component": "brain/advisory_enrichment.py; brain/windows_brain.py (import + 3 call sites); brain/ioc_intel.py; brain/host_behavior_profile.py; brain/multivariate_anomaly.py; tests/brain/test_advisory_enrichment.py; tests/brain/test_seam_disposition.py",
+      "evidence_artifact": "analysis/current-head/LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215.md",
+      "artifacts": [
+        "brain/advisory_enrichment.py",
+        "docs/examples/ioc_feeds.example.json",
+        "tests/brain/test_advisory_enrichment.py"
+      ],
+      "files_verified": "zig exe unchanged 02f1f19c; brain suite 104/105 (1 known host-state); seam ratchet 20/20; import hygiene holds; truth VALID @ 01add8c"
     }
   ],
   "known_gaps": [
@@ -21346,7 +21360,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 68,
-    "E2_count": 234,
+    "E2_count": 235,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 137,
