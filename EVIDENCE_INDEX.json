@@ -14631,6 +14631,19 @@
         "tests/security/test_metrics_mtls.py"
       ],
       "files_verified": "zig build test 0 errors; pytest 580+ security/brain green; fuzz exit 0; exe d0e4f152 reproducible ×3; pip-audit 0 vulns; npm 0 vulns; secret scan clean; key files gitignored"
+    },
+    {
+      "id": "LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215",
+      "title": "Technical-lead review disposition (9 items) + five-part source audit (Zig memory/concurrency, drivers, Go capture, Rust PEP boundary, Python FP register) — records-level, live evidence included",
+      "level": "E2",
+      "description": "External lead review (~7.3/10) dispositioned item by item against live evidence: (3) Runtime DEGRADED is already resolved — live health shows RUNNING, degraded=false, 7/7 subsystems, 2,793,905 packets, zero ring/queue/nose drops; the screenshot DEGRADED was the console echoing an older daemon generation. (2) WFP/ETW E5-01..E5-17 PASS. (5) forensic integrity upgraded with the HMAC-keyed chain. (8) rules 24→30. Source audit of all five requested areas: every catch/orelse unreachable in the Zig tree traced to test or documented proof-helper code (production detection path has zero panic-on-error); drivers stable across E5 lifecycle cycles with ring-dropped=0; Go nose exposes atomic sent/dropped/canonical counters with zero live drops; Rust PEP contains no host-effect API surface at all (grep-proven) and carries ring-based primitives; the Python FP register (FP-1 CLOSED at E5, FN-1 documented OPEN) is an honesty artifact most projects lack. Four future features (SOC dashboard, behavioral analytics, incident investigation view, threat-intel/IOC) registered as additive next-cycle candidates that do not touch the golden path.",
+      "component": "docs (disposition + audit); live daemon health; source tree",
+      "evidence_artifact": "analysis/current-head/LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215.md",
+      "artifacts": [
+        "analysis/current-head/LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215.md",
+        "docs/DETECTION_VALIDATION.md"
+      ],
+      "files_verified": "26/26 unreachable uses traced to tests/documented helpers; PEP host-effect API grep empty; live counters zero-drop; FP/FN register present with closed-FP re-measurement"
     }
   ],
   "known_gaps": [
@@ -21319,7 +21332,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 68,
-    "E2_count": 232,
+    "E2_count": 233,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 137,
@@ -21328,7 +21341,7 @@
     "E5_with_artifact_count": 87,
     "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 35,
-    "unresolvable_artifact_pointer_count": 56,
+    "unresolvable_artifact_pointer_count": 57,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
