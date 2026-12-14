@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "9d382d6",
-  "build_date": "2026-12-14T08:56:10.831278+00:00",
+  "build_date": "2026-12-14T10:40:43.367701+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -212,8 +212,8 @@
     },
     {
       "path": ".gitignore",
-      "size": 4514,
-      "sha256": "b824b4b8ea5f35dcb2db077de063f6b1c14c1b8d926b3c7f3aa3c936eac4459e",
+      "size": 4805,
+      "sha256": "8dc34f2d3eb07ba8e1614817227949823b3636efcb77469ca8618745ddf712de",
       "language": "data"
     },
     {
@@ -1178,8 +1178,8 @@
     },
     {
       "path": "scripts/aegis_metrics.py",
-      "size": 9865,
-      "sha256": "26f5df0d81f635108325de7a6c9516d7dd5f2c721b36044f1de8157416b7304c",
+      "size": 10404,
+      "sha256": "7959c5bb9191787586bb5380d44fe0a33258c1e55e21dd3da05f818d30d4b37c",
       "language": "python/cython"
     },
     {
@@ -2078,8 +2078,8 @@
     },
     {
       "path": "src/capture/windows_capture.zig",
-      "size": 12289,
-      "sha256": "1919ff0e3cb391b274c6b3345697795d56ffcb813dfd4bc3e3b8ea023b0f7cbf",
+      "size": 12597,
+      "sha256": "2aeae4dc67f3d7cacaedeccdda79a94a2726d6fca1aa45ce1c75003dfdd4016a",
       "language": "zig"
     },
     {
@@ -2162,8 +2162,8 @@
     },
     {
       "path": "src/control/handler_registry.zig",
-      "size": 191141,
-      "sha256": "5ab43a550959e7ad3134381e4564213ffaa2f7dd1243229a4e2feb633b15c9c7",
+      "size": 191216,
+      "sha256": "56c91c46fef478a7ce9ef816a671bcd8602c2c432ecb1a07d273e9b786ab3003",
       "language": "zig"
     },
     {
@@ -2696,8 +2696,8 @@
     },
     {
       "path": "src/pipeline/runtime_state.zig",
-      "size": 51688,
-      "sha256": "0005ca7cbdea8669ec2f2943028c82124376b7553f88a8c37f1436ed715a8080",
+      "size": 52043,
+      "sha256": "a18461fe692831ae1d4f4bdb7fdb78acb864cd9a5aa02fbd8b0233358324b008",
       "language": "zig"
     },
     {

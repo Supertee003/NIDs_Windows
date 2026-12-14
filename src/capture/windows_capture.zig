@@ -16,6 +16,7 @@
 const std = @import("std");
 const bridge_init = @import("../core/bridge_init.zig");
 const nids_analyze = @import("../core/nids_analyze.zig");
+const runtime_state = @import("../pipeline/runtime_state.zig");
 const rust_pep = @import("../core/rust_pep.zig");
 // Phase 28: Blueprint Nose Contract for event submission
 const nose = @import("nose_contract.zig");
@@ -213,7 +214,10 @@ pub fn capture_packets(allocator: std.mem.Allocator, address: []const u8) void {
                 }
 
                 const is_safe = nids_analyze.inspect_packet(payload, ctx) catch |err| blk: {
-                    std.log.warn("[WFP SENSOR] Analyze error: {any} - fail-open", .{err});
+                    // HARDEN-EVADE-001: fail-open, but observable — every
+                    // analyzer failure is a packet that analysis did not cover.
+                    runtime_state.g_analyze_errors.fetchAdd(1, .monotonic);
+                    std.log.warn("[WFP SENSOR] Analyze error: {any} - fail-open (counted)", .{err});
                     break :blk true;
                 };
 

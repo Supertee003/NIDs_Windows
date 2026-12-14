@@ -14618,6 +14618,19 @@
         "docs/DETECTION_VALIDATION.md"
       ],
       "files_verified": "zig build test 0 errors; zig build reproducible ×3 (fa2213c0); fuzz exit 0; bench PASS; pytest 1687+ passed (host-state failures documented); cargo 53+3; go/ts green; rules mirrors byte-identical"
+    },
+    {
+      "id": "HARDEN-SECURITY-SWEEP-20261215",
+      "title": "Security sweep: evasion-observable fail-open counter (HARDEN-EVADE-001), metrics endpoint hardening (HARDEN-METRICS-001), key-material gitignore guard, dependency audits clean (E2)",
+      "level": "E2",
+      "description": "Closing the remaining fixable weaknesses before the final window. (1) HARDEN-EVADE-001: the analyze fail-open path (inspect_packet error -> packet passed unflagged) was silent; a new g_analyze_errors atomic counter increments on every uncovered packet and is projected into the control-plane metrics JSON (analyze_errors field) — fail-open stays, but evasion pressure is observable. (2) HARDEN-METRICS-001: per-request socket timeout 10 s (slowloris guard on the single-threaded accept loop), server version fingerprint suppressed, nosniff + Content-Length headers on all responses, strict path matching. (3) .gitignore blocks forensic_chain.key and TLS material explicitly — a chain key can never be published. (4) Audits: pip-audit 5 CVEs found and fixed (filelock, msgpack, pygments, setuptools, werkzeug — now 0), npm audit 0, ring 0.17.14 (post-RUSTSEC-2025-0009 fix), control pipe SDDL/impersonation/replay reviewed solid, secret-pattern scan of the tracked tree clean. exe moves to d0e4f152 (reproducible ×3); stage dir refreshed; zig test 0 errors; pytest security+brain green (bridge_ipc host-state failure documented).",
+      "component": "src/pipeline/runtime_state.zig; src/capture/windows_capture.zig; src/control/handler_registry.zig; scripts/aegis_metrics.py; .gitignore",
+      "evidence_artifact": "analysis/current-head/PATCH-NEXT-CYCLE-UPGRADES-20261215.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-NEXT-CYCLE-UPGRADES-20261215.md",
+        "tests/security/test_metrics_mtls.py"
+      ],
+      "files_verified": "zig build test 0 errors; pytest 580+ security/brain green; fuzz exit 0; exe d0e4f152 reproducible ×3; pip-audit 0 vulns; npm 0 vulns; secret scan clean; key files gitignored"
     }
   ],
   "known_gaps": [
@@ -21306,7 +21319,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 68,
-    "E2_count": 231,
+    "E2_count": 232,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 137,
@@ -21315,7 +21328,7 @@
     "E5_with_artifact_count": 87,
     "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 35,
-    "unresolvable_artifact_pointer_count": 57,
+    "unresolvable_artifact_pointer_count": 56,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

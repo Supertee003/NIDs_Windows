@@ -30,7 +30,7 @@ CONTRACT:    rule census 24→30 (same patch: Zig golden table + Python pin + ma
 
 ## Verification gauntlet (all run at 9d382d6)
 - `zig build test`: 0 errors (forensic/XDR/L4/loader suites included)
-- `zig build`: **fa2213c0dbe667256c175133e0d5f00cc7f36a58ba970d8bdb0f9bcba26ed0ad** — reproducible ×3 consecutive builds
+- `zig build`: **d0e4f1522d0774e55f67890953c7350ba24ed326bcec6f688cc8e55cba0b1f92** — reproducible ×3 consecutive builds
 - fuzz harness: exit 0, no leak report; perf bench: all thresholds PASS
 - pytest: 1687+ passed; 4 remaining failures are host-state/environmental only:
   - test_bridge_ipc live round-trip (dist DLL locked by the RUNNING old daemon — resolves at deploy restart; known)
@@ -39,7 +39,7 @@ CONTRACT:    rule census 24→30 (same patch: Zig golden table + Python pin + ma
 - mirrors `config/Rules.json` ≡ `configs/Rules.json` byte-identical
 
 ## Deployment plan (ONE cycle — จบในรอบเดียว)
-`e5-deploy-20261215.ps1` (elevated) stages `stage-fa2213c0` (7 artifacts hashed),
+`e5-deploy-20261215.ps1` (elevated) stages `stage-d0e4f152` (7 artifacts hashed),
 deploys fail-closed, sets service recovery (STABILITY-RECOVERY-001), runs
 bounded-stop, preflight binds deploy + minifilter pin (2db4e7e3…), captures
 baseline, arms `AegisSoakMonitor_20261215` (24 h), pauses Windows Update 7 days.

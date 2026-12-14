@@ -174,3 +174,10 @@ release/aegis-nids-windows-6.0.0-current-86b4d2a-20261211_024115/
 # public repo; CI skips the kali coverage test when the directory is absent).
 scripts/kali_attacks/
 !scripts/kali_attacks/__pycache__/
+
+# Evidence-chain keys are host secrets: an HMAC forensic-chain key must never
+# be published (it would let an attacker forge the chain). *.key above covers
+# the file; these name-based rules keep the contract-explicit form safe too.
+forensic_chain.key
+forensic_chain_key*
+tls_client_ca.pem

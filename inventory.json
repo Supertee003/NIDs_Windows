@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T08:56:09.334519+00:00",
+  "generated_at": "2026-12-14T10:40:42.092927+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3077,
+  "total_files": 3076,
   "by_class": {
-    "canonical-docs": 791,
+    "canonical-docs": 790,
     "canonical-build": 640,
     "canonical-source": 1031,
     "unclassified": 208,
@@ -102,7 +102,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 13964
+      "size": 13647
     },
     {
       "path": "AI_CONTEXT.md",
@@ -4326,7 +4326,7 @@
       "path": "docs/AI-START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5367
+      "size": 5324
     },
     {
       "path": "docs/architecture/ADR-RUNTIME-CONVERGENCE.md",
@@ -5094,7 +5094,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6949
+      "size": 6904
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -5454,7 +5454,7 @@
       "path": "docs/runtime/COMPONENT_MATRIX.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9545
+      "size": 9489
     },
     {
       "path": "docs/runtime/CONTROLLED_ATTACK_TEST_READINESS.md",
@@ -5532,7 +5532,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4022
+      "size": 3944
     },
     {
       "path": "docs/security/THREAT_MODEL.md",
@@ -5568,7 +5568,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5022
+      "size": 4979
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -6018,7 +6018,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1946747
+      "size": 1948795
     },
     {
       "path": "FLOW_MAP.json",
@@ -6126,7 +6126,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 500668
+      "size": 500840
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6399,12 +6399,6 @@
       "size": 3657
     },
     {
-      "path": "phase0_readonly_status.txt",
-      "class": "canonical-docs",
-      "role": "documentation",
-      "size": 8105
-    },
-    {
       "path": "pytest.ini",
       "class": "canonical-build",
       "role": "build-config",
@@ -6414,13 +6408,13 @@
       "path": "README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 46647
+      "size": 47923
     },
     {
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 409515
+      "size": 409654
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -7896,7 +7890,7 @@
       "path": "scripts/aegis_metrics.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 9865
+      "size": 10404
     },
     {
       "path": "scripts/aegis_notifier.py",
@@ -9000,7 +8994,7 @@
       "path": "src/capture/windows_capture.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 12289
+      "size": 12597
     },
     {
       "path": "src/compile_only_imports.zig",
@@ -9078,7 +9072,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 194828
+      "size": 191216
     },
     {
       "path": "src/control/protocol.zig",
@@ -9618,7 +9612,7 @@
       "path": "src/pipeline/runtime_state.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 51688
+      "size": 52043
     },
     {
       "path": "src/pipeline/telemetry_threads.zig",
@@ -11760,7 +11754,7 @@
       "path": "tests/security/test_metrics_mtls.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 3105
+      "size": 3708
     },
     {
       "path": "tests/security/test_network_test_scope.py",

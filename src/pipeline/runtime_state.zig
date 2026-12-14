@@ -364,6 +364,11 @@ pub fn workerFailureMask() u8 {
 // beyond atomicity), readers use .acquire.
 pub var g_pipeline_events_processed = std.atomic.Value(u64).init(0);
 pub var g_pipeline_detections = std.atomic.Value(u64).init(0);
+// HARDEN-EVADE-001: analyzer failures on the fail-open path (inspect_packet
+// returned an error and the packet was passed unflagged). Every increment is
+// an event that analysis did NOT cover; a spike is evasion pressure (or a
+// bug), never silence. Fail-open stays, but it is observable now.
+pub var g_analyze_errors = std.atomic.Value(u64).init(0);
 // FE-DEF-095a: daemon-owned DEFCON inputs. Critical = matched detections
 // whose final (possibly incident-escalated) severity is critical or
 // emergency. Confirmed = BLOCKED_CONFIRMED receipts only (verified

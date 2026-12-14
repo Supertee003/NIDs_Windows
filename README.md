@@ -41,14 +41,14 @@ subsystems report `RUNNING` and the console shows authoritative daemon data.*
 > **Current source vs published release.** The `v1.1` proof row above is the immutable published
 > release identity (`466a226` / `a53eda8`) and is HISTORICAL relative to current development. The
 > current build source is `9d382d6f46151aad3df7f01af8c1954ed3220d7b` (records HEAD: `git rev-parse HEAD`;
-> runtime exe SHA-256 `fa2213c0…`, byte-reproducible across consecutive builds).
+> runtime exe SHA-256 `d0e4f152…`, byte-reproducible across consecutive builds).
 > Current-source work since `v1.1`: ETW pacing + WFP startup cleanup, minifilter client-port and
 > ring-teardown race fixes (#50), production network-parity wiring (#51), bounded SCM stop (#72,
 > proven live), LEN length predicates (R9100), an HMAC-keyed forensic evidence chain option,
 > attack-graph (kill-chain escalation) XDR scoring, six MITRE-mapped lab validation rules
 > (R9110–R9115), and ring-based crypto primitives.
 > The previous 24 h window closed PASS (`e5-soak-20261212`, 34+ h zero problems); a fresh window
-> `e5-soak-20261215` qualifies the current `fa2213c0` bundle. An earlier window was honestly VOIDED
+> `e5-soak-20261215` qualifies the current `d0e4f152` bundle. An earlier window was honestly VOIDED
 > after a host reboot (`analysis/current-head/SOAK-VOID-REBOOT-20261212.md`).
 > `release_signature` PASSes on the owner-delegated Ed25519 signature over the `bc213cc`
 > SHA256SUMS; owner production EV signing is a separate owner decision. The release remains
@@ -128,7 +128,7 @@ deliberately out of scope?" No implementation claim here implies a production ho
 - Detection rule live-validation coverage is partial: the 22/23 host-evaluable census and R2003 narrow E5 at `aa3b7b0` are historical relative to current source `9d382d6`; no full current-source matrix is proven.
 - Control IPC enforces nonce/replay in source; exact replay denial has narrow E5 at `aa3b7b0`, historical relative to current source `9d382d6`, and does not establish a full matrix proof.
 - Windows compatibility evidence is limited to earlier tested configurations; a full current-source Windows/WFP E5 result awaits the closing verdict of soak window `e5-soak-20261215`.
-- The armed 24 h window is for the deployed candidate built from `9d382d6` (exe SHA-256 `fa2213c0…`); the prior window was VOIDED after a host reboot (environment event, honestly latched FAIL — `analysis/current-head/SOAK-VOID-REBOOT-20261212.md`). Final soak remains the last qualification stage.
+- The armed 24 h window is for the deployed candidate built from `9d382d6` (exe SHA-256 `d0e4f152…`); the prior window was VOIDED after a host reboot (environment event, honestly latched FAIL — `analysis/current-head/SOAK-VOID-REBOOT-20261212.md`). Final soak remains the last qualification stage.
 
 Full list with evidence boundaries: [Known limitations and open work](#known-limitations-and-open-work).
 Disposition of the remaining gaps — physical proof versus `CLOSED as documented gap`:

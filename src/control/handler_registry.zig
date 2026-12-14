@@ -2631,7 +2631,7 @@ const handlers = struct {
         // consumers (Python int, Rust as_u64) take full width; JS Number
         // stays precise to 2^53, unreachable in practice.
         return std.fmt.allocPrint(a,
-            \\{{"provenance":{{"boot_id":{},"derivation":"process_counters","lifetime":"per_boot","host_effect_capable":false,"tp_fp_available":false,"tp_fp_reason":"no ground-truth labels; a rule hit is a detection, not a TP or FP"}},"uptime_sec":{},"rules_loaded":{},"rule_layer_unavailable_events":{},"packets_captured":{},"events_processed":{},"forensic_records":{},"flows_active":{},"incidents_open":{},"detections":{},"anomalies":{},"blocks":{},"confirmed_blocks":{},"confirmed_quarantines":{},"errors":{},"siem":{{"enabled":{},"forwarded":{},"failed":{},"spooled":{},"batches":{},"retries":{}}},"policy_ir":{{"loaded":{},"rules":{},"hash":"{s}","verified":{}}},"alert_file":{{"path":"{s}","written":{},"failed":{}}}}}
+            \\{{"provenance":{{"boot_id":{},"derivation":"process_counters","lifetime":"per_boot","host_effect_capable":false,"tp_fp_available":false,"tp_fp_reason":"no ground-truth labels; a rule hit is a detection, not a TP or FP"}},"uptime_sec":{},"rules_loaded":{},"rule_layer_unavailable_events":{},"packets_captured":{},"events_processed":{},"forensic_records":{},"flows_active":{},"incidents_open":{},"detections":{},"anomalies":{},"blocks":{},"confirmed_blocks":{},"confirmed_quarantines":{},"analyze_errors":{},"errors":{},"siem":{{"enabled":{},"forwarded":{},"failed":{},"spooled":{},"batches":{},"retries":{}}},"policy_ir":{{"loaded":{},"rules":{},"hash":"{s}","verified":{}}},"alert_file":{{"path":"{s}","written":{},"failed":{}}}}}
         , .{
             state_mod.bootId(),
             uptime_sec,
@@ -2647,6 +2647,7 @@ const handlers = struct {
             diag.metrics.blocks_issued.get(),
             state_mod.g_confirmed_blocks.load(.acquire),
             state_mod.g_confirmed_quarantines.load(.acquire),
+            state_mod.g_analyze_errors.load(.acquire),
             diag.metrics.errors.get(),
             siem_enabled,
             siem.total_events_forwarded,

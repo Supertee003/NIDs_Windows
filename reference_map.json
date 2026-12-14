@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T08:56:09.338991+00:00",
+  "generated_at": "2026-12-14T10:40:42.097756+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3077,
+  "total_files": 3076,
   "by_role": {
-    "documentation": 776,
+    "documentation": 775,
     "build-config": 629,
     "source": 726,
     "lockfile": 6,
@@ -4588,10 +4588,6 @@
     "nose/verdict_authority_test.go": {
       "class": "canonical-test",
       "role": "test-artifact"
-    },
-    "phase0_readonly_status.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
     },
     "pytest.ini": {
       "class": "canonical-build",

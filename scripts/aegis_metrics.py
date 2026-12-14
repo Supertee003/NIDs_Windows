@@ -168,6 +168,13 @@ def generate_prometheus_metrics() -> str:
 class MetricsHandler(http.server.BaseHTTPRequestHandler):
     """HTTP handler for /metrics endpoint."""
 
+    # HARDEN-METRICS-001: per-request socket timeout — a slowloris client that
+    # dribbles bytes must not pin the single-threaded accept loop.
+    timeout = 10
+    # HARDEN-METRICS-001: no server fingerprint in responses
+    server_version = "AEGIS"
+    sys_version = ""
+
     def do_GET(self):
         if self.path == "/metrics":
             # CONSOLE-MTLS-001: when the listener is mTLS-wrapped, the probe
@@ -176,17 +183,21 @@ class MetricsHandler(http.server.BaseHTTPRequestHandler):
             metrics = generate_prometheus_metrics()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; version=0.0.4")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Content-Length", str(len(metrics)))
             self.end_headers()
             self.wfile.write(metrics.encode("utf-8"))
         elif self.path == "/":
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html")
-            self.end_headers()
             html = b"<html><body><h1>AEGIS NIDS Metrics</h1><p><a href='/metrics'>/metrics</a></p></body></html>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Length", str(len(html)))
+            self.end_headers()
             self.wfile.write(html)
         else:
             self.send_response(404)
+            self.send_header("Content-Length", "0")
             self.end_headers()
 
     def log_message(self, format, *args):

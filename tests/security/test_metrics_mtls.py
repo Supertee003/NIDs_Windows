@@ -78,3 +78,17 @@ def test_metrics_print_mode_unchanged() -> None:
                         "--print"], capture_output=True, text=True, timeout=30)
     assert r.returncode == 0
     assert "aegis_up" in r.stdout
+
+
+def test_handler_hardening_posture() -> None:
+    """HARDEN-METRICS-001: timeout, no fingerprint, strict paths."""
+    assert aegis_metrics.MetricsHandler.timeout == 10
+    assert aegis_metrics.MetricsHandler.sys_version == ""
+    assert "AEGIS" == aegis_metrics.MetricsHandler.server_version
+    # /metrics with a query string is NOT the same path — strict 404 keeps
+    # cache-buster/query tricks from changing handler behavior
+    import inspect
+
+    src = inspect.getsource(aegis_metrics.MetricsHandler.do_GET)
+    assert 'self.path == "/metrics"' in src
+    assert "send_response(404)" in src
