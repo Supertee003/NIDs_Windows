@@ -22,7 +22,6 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-# SEAM-STATUS: not wired to the production entrypoint
 
 METRIC_DIMS = 4  # pps, bytes_per_s, flows, new_conns
 MIN_SAMPLES = 8  # Tier-1 uses WARMUP_SAMPLES=8 — keep the same bar

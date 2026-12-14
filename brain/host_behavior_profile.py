@@ -7,7 +7,7 @@ across observations, scored for deviation. Signatures stay the fast path;
 this layer answers "is THIS host behaving like ITSELF last week?".
 
 Design discipline (same as the rest of brain/):
-- Pure stdlib, no host effects, observation-only (SEAM-STATUS marker below).
+- Pure stdlib, no host effects, observation-only (wired via brain/advisory_enrichment.py since the lead-review batch).
 - Online profile: EMA over per-window aggregates (connection count, distinct
   destination count, DNS query rate, ICMP ratio, port-spread) — bounded
   memory per host, warmup-gated, fail-closed (None until warm).
@@ -16,7 +16,6 @@ Design discipline (same as the rest of brain/):
 """
 from __future__ import annotations
 
-# SEAM-STATUS: not wired to the production entrypoint
 
 import math
 from dataclasses import dataclass, field

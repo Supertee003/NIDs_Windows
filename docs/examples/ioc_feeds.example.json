@@ -1,0 +1,21 @@
+{
+  "_comment": "AEGIS advisory IOC feeds (optional). Copy to configs/ioc_feeds.json to enable. Enrichment is evidence-only: hits are attached to anomaly-log entries with provenance and NEVER change a detection verdict.",
+  "feeds": [
+    {
+      "name": "internal-blocklist",
+      "confidence": 0.9,
+      "indicators": [
+        "203.0.113.50",
+        "198.51.100.0/24",
+        "c2.evil.example.com"
+      ]
+    },
+    {
+      "name": "partner-feed",
+      "confidence": 0.5,
+      "indicators": [
+        "4444d444444444444444444444444444444444444444444444444444444444d"
+      ]
+    }
+  ]
+}

@@ -31,6 +31,25 @@ import hmac
 import json, os, socket, re, sys, time
 from datetime import datetime
 
+# Advisory enrichment seam — imported defensively: the runtime may execute
+# this file as a script from brain/ (no package root on sys.path), same
+# constraint the bridge import below handles. Disabled = empty enrichment.
+try:
+    from brain.advisory_enrichment import AdvisoryEnricher, enrichment_from_configs
+except ImportError:
+    try:
+        from advisory_enrichment import AdvisoryEnricher, enrichment_from_configs
+    except ImportError:
+        class AdvisoryEnricher:  # type: ignore[no-redef]
+            """No-op fallback so a packaging problem can never stop detection."""
+            def observe_event(self, *a, **k):
+                return None
+            def enrich(self, *a, **k):
+                return {}
+        def enrichment_from_configs(enricher, configs_dir):
+            return 0
+ENRICHER = AdvisoryEnricher()  # replaced in main(); module-level for testability
+
 # Reconfigure stdout/stderr to UTF-8 on Windows so we can print Unicode
 # box-drawing characters (used in the banner below) without crashing on
 # consoles that default to cp1252. On Python 3.7+ this is safe; on older
@@ -970,6 +989,14 @@ def main():
     rules_data = load_rules()
     tier2_engine = compile_tier2_rules(rules_data)
     print(f"{UI.GREEN}[*] Compiled {len(tier2_engine)} regex rules for Deep Inspection.{UI.RESET}")
+
+    # Advisory enrichment seam (IOC intel + behavioral + multivariate):
+    # optional, exception-safe, verdicts untouched — see
+    # brain/advisory_enrichment.py. Missing feed file = empty intel.
+    global ENRICHER
+    ENRICHER = AdvisoryEnricher()
+    _loaded = enrichment_from_configs(ENRICHER, "configs")
+    print(f"{UI.GREEN}[*] Advisory enrichment ENABLED (IOC indicators: {_loaded}).{UI.RESET}")
     if CYTHON_AVAILABLE:
         print(f"{UI.GREEN}[*] Cython Hotspots ENABLED (C-Speed Pre-filtering).{UI.RESET}")
     if init_cython_engine(rules_data):
@@ -1105,6 +1132,12 @@ def main():
             if src_ip in ("WFP_PIPE", "TCP_SOCKET", "UNKNOWN", "Unknown", None):
                 src_ip = addr[0] if addr else "Unknown"
 
+            # Advisory analytics: fold EVERY event into the per-host rolling
+            # window so behavioral baselines see real traffic; exception-safe.
+            ENRICHER.observe_event(str(src_ip), str(log_entry.get("dst_ip", "")),
+                                   int(log_entry.get("dst_port", 0) or 0),
+                                   int(log_entry.get("protocol", 0) or 0))
+
             # =========================================================
             # Case 1: Zig already matched (Fast Pattern / Tier-1 Verified)
             #   Zig sends: attack_type, policy, severity, rule_id
@@ -1135,6 +1168,12 @@ def main():
                         status = "BLOCK_FAILED"
 
                 write_anomaly_log(log_entry, attack_type, policy, rule_id, status)
+                # Advisory enrichment (IOC provenance + behavior score) is
+                # attached AFTER the verdict is fully decided; it never
+                # rewrites attack_type/policy/severity/status.
+                _ad = ENRICHER.enrich(str(src_ip))
+                if _ad:
+                    log_entry["advisory_enrichment"] = _ad
                 # No deliver_finding here, deliberately: this event CAME from
                 # the daemon (Zig matched, sent it over UDP), so returning it
                 # through the sensor pipe would hand the daemon its own event
@@ -1215,6 +1254,9 @@ def main():
                         status = "BLOCK_FAILED"
 
                 write_anomaly_log(log_entry, match_name, match_policy, match_rule_id, status)
+                _ad = ENRICHER.enrich(str(src_ip))
+                if _ad:
+                    log_entry["advisory_enrichment"] = _ad
                 pipe_result = deliver_finding(build_sensor_payload(
                     match_name, match_rule_id, match_severity,
                     src_ip if src_ip != "Unknown" else "0.0.0.0",
@@ -1256,6 +1298,9 @@ def main():
                         status = "BLOCK_FAILED"
 
                 write_anomaly_log(log_entry, match_name, match_policy, match_rule_id, status)
+                _ad = ENRICHER.enrich(str(src_ip))
+                if _ad:
+                    log_entry["advisory_enrichment"] = _ad
                 pipe_result = deliver_finding(build_sensor_payload(
                     match_name, match_rule_id, match_severity,
                     src_ip if src_ip != "Unknown" else "0.0.0.0",

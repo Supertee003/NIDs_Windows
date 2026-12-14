@@ -17,7 +17,6 @@ A feed named "unverified" defaults to confidence 0.3; named feeds 0.7.
 """
 from __future__ import annotations
 
-# SEAM-STATUS: not wired to the production entrypoint
 
 import ipaddress
 import json
