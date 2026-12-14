@@ -14592,6 +14592,18 @@
         "docs/portfolio/CURRENT_HEAD_FUZZ_BENCH-20261126.md"
       ],
       "files_verified": "fuzz exit 0; perf bench 6/6 PASS; 3 builds byte-identical; 5/5 optional surfaces compile (bridge link deferred to service restart); arm script carries the recovery-policy step."
+    },
+    {
+      "id": "UPGRADE-SPEC-NEXT-CYCLE-20261214",
+      "title": "Next-cycle upgrade spec: 4 design slices (HMAC+Merkle forensic chain, mTLS console, multivariate anomaly, attack-graph XDR) written ahead of the next development round — one deploy cycle, records-level only",
+      "level": "E1",
+      "description": "Deep-review follow-through while the deployed 0750b1e bundle soaks. Four upgrade slices are specified in full (problem, design, ABI/authority impact, test plan) so the next development round can implement all four in one branch, one build, one deploy, one window. Also: six new MITRE ATT&CK-mapped lab attack scripts added to the local-only kali_attacks lab (T1557.001 LLMNR, T1071.004 DNS tunneling, AXFR, T1135 share discovery, T1074/T1560 data staging, ICMP covert beacon) — local-only by design, not tracked; strengthens detection validation without touching shipped bytes.",
+      "component": "docs (spec); scripts/kali_attacks (local-only lab)",
+      "evidence_artifact": "analysis/current-head/UPGRADE-SPEC-NEXT-CYCLE-20261214.md",
+      "artifacts": [
+        "analysis/current-head/UPGRADE-SPEC-NEXT-CYCLE-20261214.md"
+      ],
+      "files_verified": "spec complete with per-slice ABI impact and test plan; 6 lab scripts py_compile PASS; lab-scoped refusals intact"
     }
   ],
   "known_gaps": [
@@ -21279,7 +21291,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 67,
+    "E1_count": 68,
     "E2_count": 230,
     "E3_count": 24,
     "E4_count": 7,
@@ -21289,7 +21301,7 @@
     "E5_with_artifact_count": 87,
     "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 35,
-    "unresolvable_artifact_pointer_count": 56,
+    "unresolvable_artifact_pointer_count": 57,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
