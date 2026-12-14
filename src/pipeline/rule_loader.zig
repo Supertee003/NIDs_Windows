@@ -52,6 +52,12 @@ test "hashRuleId matches the cross-language golden table" {
         .{ .id = "R9059", .hash = 4009890390 },
         .{ .id = "R9064", .hash = 4194591294 },
         .{ .id = "R9100", .hash = 3923651175 },
+        .{ .id = "R9110", .hash = 3822838366 },
+        .{ .id = "R9111", .hash = 3839615985 },
+        .{ .id = "R9112", .hash = 3789283128 },
+        .{ .id = "R9113", .hash = 3806060747 },
+        .{ .id = "R9114", .hash = 3889948842 },
+        .{ .id = "R9115", .hash = 3906726461 },
     };
     for (golden) |entry| {
         try std.testing.expectEqual(entry.hash, hashRuleId(entry.id));

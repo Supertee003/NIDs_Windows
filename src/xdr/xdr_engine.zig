@@ -26,6 +26,12 @@ pub const CrossLayerChain = struct {
     last_seen_ns: i128 = 0,
     score: u16 = 0,
     chain_id: u64 = 0,
+    // XDR-GRAPH-001: kill-chain progression tracking. An escalation
+    // (NETWORK→HOST or HOST→IDENTITY) means the attacker MOVED DEEPER, not
+    // just scanned again — weighted higher than same-layer repetition,
+    // attack-graph style (MULVAL/CALDERA reasoning, one hop).
+    last_layer: u8 = 0,
+    escalations: u16 = 0,
 };
 
 pub const XdrRule = struct {
@@ -61,6 +67,9 @@ pub const XdrEngine = struct {
     mutex: std.Thread.Mutex = .{},
     next_chain_id: u64 = 1,
     triggered: u64 = 0,
+    /// XDR-GRAPH-001: bonus added on a kill-chain escalation transition
+    /// (NETWORK→HOST, HOST→IDENTITY) on top of the flat per-event score.
+    pub const ESCALATION_BONUS: u16 = 10;
 
     pub fn init(allocator: std.mem.Allocator, rules: []const XdrRule) XdrEngine {
         return .{
@@ -93,7 +102,18 @@ pub const XdrEngine = struct {
             LAYER_IDENTITY => chain.identity_events += 1,
             else => {},
         }
-        chain.score += 10;
+        // XDR-GRAPH-001: flat per-event score, plus an escalation bonus when
+        // the chain moved one hop deeper along the kill chain. Saturating add
+        // (CORR-SAT-069 idiom) — a runaway chain must not wrap u16.
+        var delta: u16 = 10;
+        const escalated = (chain.last_layer == LAYER_NETWORK and layer == LAYER_HOST) or
+            (chain.last_layer == LAYER_HOST and layer == LAYER_IDENTITY);
+        if (escalated) {
+            delta += ESCALATION_BONUS;
+            chain.escalations += 1;
+        }
+        chain.last_layer = layer;
+        chain.score +|= delta;
         // Check rules
         for (self.rules) |rule| {
             if ((chain.network_events > 0 and (rule.required_layers & LAYER_NETWORK) != 0) and
@@ -134,6 +154,35 @@ pub const XdrEngine = struct {
         return self.chains.count();
     }
 };
+
+test "XDR-GRAPH-001 escalation transition out-scores same-layer repetition" {
+    var xdr_esc = XdrEngine.init(std.testing.allocator, &DEFAULT_RULES);
+    defer xdr_esc.deinit();
+    var ev = event.IpcEvent.init(.signature_match);
+    ev.src_ip = 0x0A000004;
+    ev.timestamp_ns = 1000;
+    // Escalating chain: NETWORK → HOST → IDENTITY (2 escalations)
+    _ = try xdr_esc.observe(&ev, LAYER_NETWORK);
+    _ = try xdr_esc.observe(&ev, LAYER_HOST);
+    _ = try xdr_esc.observe(&ev, LAYER_IDENTITY);
+    const esc_score = xdr_esc.chains.get(0x0A000004).?.score;
+    try std.testing.expectEqual(@as(u16, 2), xdr_esc.chains.get(0x0A000004).?.escalations);
+
+    var xdr_flat = XdrEngine.init(std.testing.allocator, &DEFAULT_RULES);
+    defer xdr_flat.deinit();
+    var ev2 = event.IpcEvent.init(.signature_match);
+    ev2.src_ip = 0x0A000005;
+    ev2.timestamp_ns = 1000;
+    // Flat chain: three same-layer NETWORK events (0 escalations)
+    _ = try xdr_flat.observe(&ev2, LAYER_NETWORK);
+    _ = try xdr_flat.observe(&ev2, LAYER_NETWORK);
+    _ = try xdr_flat.observe(&ev2, LAYER_NETWORK);
+    const flat_score = xdr_flat.chains.get(0x0A000005).?.score;
+    try std.testing.expectEqual(@as(u16, 0), xdr_flat.chains.get(0x0A000005).?.escalations);
+
+    // Same event count, deeper progression → strictly higher score
+    try std.testing.expect(esc_score > flat_score);
+}
 
 // ============================================================================
 // Tests

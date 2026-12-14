@@ -41,6 +41,7 @@ SEAM_ONLY: dict[str, str] = {
     "policy_decision": "alert-only policy adapter",
     "forensic_evidence": "receipt-backed forensic evidence envelope",
     "policy_canonical_v1": "S4 versioned canonical policy byte encoder (evidence/validation utility; generator/test-only)",
+    "multivariate_anomaly": "XDR-ML-001 Tier-2 Mahalanobis deep-analysis companion (offline/study; Tier-1 scalar z-score stays the live detector)",
 }
 
 SEAM_MARKER = "SEAM-STATUS: not wired to the production entrypoint"

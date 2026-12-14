@@ -167,6 +167,7 @@ def test_rule_id_hashes_are_identical_across_python_and_zig():
         "R1005", "R2001", "R2002", "R2003", "R2004", "R2005", "R3001",
         "R3002", "R3003", "R3004", "R3005", "R9002", "R9006", "R9007",
         "R9059", "R9064", "R9100",
+        "R9110", "R9111", "R9112", "R9113", "R9114", "R9115",
     }, sorted(set(golden))
 
     zig_table = _golden_from(ZIG_LOADER.read_text(encoding="utf-8"))

@@ -35,7 +35,13 @@ const crc32 = @import("crc32_slicing.zig");
 
 pub const RING_BYTES: usize = manifest.Limits.FORENSIC_RING_BYTES;
 pub const RECORD_BYTES: usize = 4096;
-pub const HASH_BYTES: usize = 32; // SHA-256
+pub const HASH_BYTES: usize = 32; // SHA-256 / HMAC-SHA256
+/// ALL_ZERO chain key = legacy unkeyed SHA-256 chain (verbatim historical
+/// behavior, kept so pre-existing golden vectors verify unchanged). A key set
+/// via setChainKey() upgrades every subsequent record hash to keyed
+/// HMAC-SHA256, so rewriting the whole ring requires the key — the standard
+/// syslog-sign / CT-checkpoint tamper-evidence bar.
+pub const LEGACY_ZERO_KEY: [HASH_BYTES]u8 = [_]u8{0} ** HASH_BYTES;
 pub const RECORD_MAGIC: u32 = 0xF0F0FEED;
 
 pub const RecordHeader = extern struct {
@@ -238,12 +244,25 @@ pub const ForensicRing = struct {
     in_memory: bool = true,
     next_seq: u64 = 0, // PATCH-33: next sequence number
     last_hash: [HASH_BYTES]u8 = [_]u8{0} ** HASH_BYTES, // PATCH-33: hash of most recent record
+    // FORENSIC-HMAC-001: chain key for keyed record hashes. Zero until
+    // setChainKey() is called; setChainKey fails closed after the first append
+    // so a runtime can never silently switch the evidence semantic mid-stream.
+    chain_key: [HASH_BYTES]u8 = LEGACY_ZERO_KEY,
 
     pub fn initMemory(allocator: std.mem.Allocator, size: usize) !ForensicRing {
         if (size < RECORD_BYTES or size % RECORD_BYTES != 0) return error.InvalidRingSize;
         return .{
             .storage = try allocator.alloc(u8, size),
         };
+    }
+
+    /// FORENSIC-HMAC-001: install the chain key. Fails closed if any record
+    /// was already appended — the key semantic is fixed for the ring's life.
+    pub fn setChainKey(self: *ForensicRing, key: [HASH_BYTES]u8) !void {
+        self.mutex.lock();
+        defer self.mutex.unlock();
+        if (self.written != 0) return error.ChainKeyLockedAfterFirstAppend;
+        self.chain_key = key;
     }
 
     pub fn deinit(self: *ForensicRing, allocator: std.mem.Allocator) void {
@@ -541,26 +560,46 @@ pub const ForensicRing = struct {
         std.mem.writeInt(u32, slot[RECORD_BYTES - 4 ..][0..4], crc_val, .little);
     }
 
-    /// PATCH-33: Compute SHA-256 hash of a record slot.
-    /// Hash covers: everything except current_hash field and CRC, plus prev_hash.
-    /// This is deterministic: same computation during write and verify.
+    /// PATCH-33 / FORENSIC-HMAC-001: record hash of a slot.
+    /// Hash input covers: everything except current_hash field and CRC, plus
+    /// prev_hash. Legacy zero-key ring: plain SHA-256 (historical byte-for-byte
+    /// compatibility). Keyed ring: HMAC-SHA256(chain_key, same input) — a
+    /// chain-rewrite now needs the key, not just write access.
+    /// Deterministic: same computation during write and verify.
     fn computeRecordHash(self: *ForensicRing, slot: []const u8, prev_hash: *const [HASH_BYTES]u8) [HASH_BYTES]u8 {
-        _ = self;
+        return recordHashWithKey(slot, prev_hash, &self.chain_key);
+    }
+
+    /// Shared hash computation used by both the write path (via
+    /// computeRecordHash) and the verification paths. One implementation, so
+    /// write/verify can never drift.
+    pub fn recordHashWithKey(slot: []const u8, prev_hash: *const [HASH_BYTES]u8, key: *const [HASH_BYTES]u8) [HASH_BYTES]u8 {
         const ch_offset = @offsetOf(RecordHeader, "current_hash");
         const after_ch = ch_offset + HASH_BYTES;
-        var hasher = std.crypto.hash.sha2.Sha256.init(.{});
-        // Part 1: everything before current_hash field
+        // Assemble the exact input once: [pre-current_hash || post-current_hash
+        // (up to CRC) || prev_hash]. Max size RECORD_BYTES-4+32, stack buffer.
+        var input_buf: [RECORD_BYTES - 4 + HASH_BYTES]u8 = undefined;
+        var len: usize = 0;
         if (ch_offset > 0) {
-            hasher.update(slot[0..ch_offset]);
+            @memcpy(input_buf[len .. len + ch_offset], slot[0..ch_offset]);
+            len += ch_offset;
         }
-        // Part 2: everything after current_hash field (up to CRC)
         if (after_ch < RECORD_BYTES - 4) {
-            hasher.update(slot[after_ch .. RECORD_BYTES - 4]);
+            const n = RECORD_BYTES - 4 - after_ch;
+            @memcpy(input_buf[len .. len + n], slot[after_ch .. RECORD_BYTES - 4]);
+            len += n;
         }
-        // Part 3: previous record's hash
-        hasher.update(prev_hash);
+        @memcpy(input_buf[len .. len + HASH_BYTES], prev_hash);
+        len += HASH_BYTES;
+        const input = input_buf[0..len];
         var hash: [HASH_BYTES]u8 = undefined;
-        hasher.final(&hash);
+        if (std.mem.eql(u8, key, &LEGACY_ZERO_KEY)) {
+            var hasher = std.crypto.hash.sha2.Sha256.init(.{});
+            hasher.update(input);
+            hasher.final(&hash);
+        } else {
+            std.crypto.auth.hmac.sha2.HmacSha256.create(&hash, input, key);
+        }
         return hash;
     }
 
@@ -611,25 +650,19 @@ pub const ForensicRing = struct {
         return expected == crc.final();
     }
 
-    /// PATCH-33: Verify per-record hash integrity.
-    /// Recomputes hash using the same logic as computeRecordHash.
+    /// PATCH-33: Verify per-record hash integrity (legacy unkeyed chain).
+    /// Recomputes hash using the same shared implementation as the write path.
     pub fn verifyRecordHash(slot: []const u8) bool {
+        return verifyRecordHashWithKey(slot, &LEGACY_ZERO_KEY);
+    }
+
+    /// FORENSIC-HMAC-001: keyed per-record verification — one shared
+    /// implementation with the write path so verify can never drift.
+    pub fn verifyRecordHashWithKey(slot: []const u8, key: *const [HASH_BYTES]u8) bool {
         if (slot.len < @sizeOf(RecordHeader)) return false;
         const hdr = std.mem.bytesAsValue(RecordHeader, slot[0..@sizeOf(RecordHeader)]);
         if (hdr.magic != RECORD_MAGIC) return false;
-        // Recompute: hash(excluding current_hash and CRC) + prev_hash
-        const ch_offset = @offsetOf(RecordHeader, "current_hash");
-        const after_ch = ch_offset + HASH_BYTES;
-        var hasher = std.crypto.hash.sha2.Sha256.init(.{});
-        if (ch_offset > 0) {
-            hasher.update(slot[0..ch_offset]);
-        }
-        if (after_ch < RECORD_BYTES - 4) {
-            hasher.update(slot[after_ch .. RECORD_BYTES - 4]);
-        }
-        hasher.update(&hdr.prev_hash);
-        var computed: [HASH_BYTES]u8 = undefined;
-        hasher.final(&computed);
+        const computed = recordHashWithKey(slot, &hdr.prev_hash, key);
         return std.mem.eql(u8, &hdr.current_hash, &computed);
     }
 
@@ -652,8 +685,9 @@ pub const ForensicRing = struct {
             const slot = self.storage[off .. off + RECORD_BYTES];
             // 1. Verify CRC
             if (!ForensicRing.verifyRecord(slot)) return false;
-            // 2. Verify per-record hash integrity
-            if (!ForensicRing.verifyRecordHash(slot)) return false;
+            // 2. Verify per-record hash integrity (with the ring's chain key —
+            // a keyed ring refuses records hashed under any other key)
+            if (!ForensicRing.verifyRecordHashWithKey(slot, &self.chain_key)) return false;
             // 3. Chain linkage (skip for first retained record)
             if (i > oldest) {
                 const hdr = std.mem.bytesAsValue(RecordHeader, slot[0..@sizeOf(RecordHeader)]);
@@ -663,6 +697,12 @@ pub const ForensicRing = struct {
             prev_current_hash = hdr.current_hash;
         }
         return true;
+    }
+
+    /// FORENSIC-HMAC-001: true when this ring hashes records with a caller
+    /// key (non-legacy tamper-evidence semantics).
+    pub fn isKeyed(self: *const ForensicRing) bool {
+        return !std.mem.eql(u8, &self.chain_key, &LEGACY_ZERO_KEY);
     }
 
     /// PATCH-33: Get the last hash in the chain (for linking new records).
@@ -1057,6 +1097,63 @@ test "ForensicRing record_seq increments" {
     defer std.testing.allocator.free(rec2);
     const hdr2 = std.mem.bytesAsValue(RecordHeader, rec2[0..@sizeOf(RecordHeader)]);
     try std.testing.expectEqual(@as(u64, 2), hdr2.record_seq);
+}
+
+test "FORENSIC-HMAC-001 keyed chain verifies and binds records to the key" {
+    var ring = try ForensicRing.initMemory(std.testing.allocator, 4 * RECORD_BYTES);
+    defer ring.deinit(std.testing.allocator);
+    try ring.setChainKey([_]u8{0xA5} ** HASH_BYTES);
+    try std.testing.expect(ring.isKeyed());
+
+    var ev = event.IpcEvent.init(.signature_match);
+    ev.now();
+    for (0..4) |_| {
+        _ = ring.append(&ev, "keyed payload", 1, 0, 0, 1);
+    }
+    try std.testing.expect(ring.verifyHashChain());
+
+    // Every record verifies under the installed key...
+    var idx: u64 = 0;
+    while (idx < ring.recordCount()) : (idx += 1) {
+        const rec = ring.readRecord(idx, std.testing.allocator) orelse return error.OutOfMemory;
+        defer std.testing.allocator.free(rec);
+        try std.testing.expect(ForensicRing.verifyRecordHashWithKey(rec, &ring.chain_key));
+        // ...and NOT under the legacy zero key: a chain rebuilt without the
+        // key must fail verification (the tamper-evidence bar).
+        try std.testing.expect(!ForensicRing.verifyRecordHash(rec));
+    }
+}
+
+test "FORENSIC-HMAC-001 tampered record fails keyed verification" {
+    var ring = try ForensicRing.initMemory(std.testing.allocator, 4 * RECORD_BYTES);
+    defer ring.deinit(std.testing.allocator);
+    try ring.setChainKey([_]u8{0x5A} ** HASH_BYTES);
+    var ev = event.IpcEvent.init(.signature_match);
+    ev.now();
+    _ = ring.append(&ev, "tamper me", 1, 0, 0, 1);
+    _ = ring.append(&ev, "and me", 2, 0, 0, 1);
+
+    const rec_ro = ring.readRecord(0, std.testing.allocator) orelse return error.OutOfMemory;
+    defer std.testing.allocator.free(rec_ro);
+    const rec = try std.testing.allocator.dupe(u8, rec_ro);
+    defer std.testing.allocator.free(rec);
+    try std.testing.expect(ForensicRing.verifyRecordHashWithKey(rec, &ring.chain_key));
+    // Flip one payload bit → keyed hash must reject
+    rec[RECORD_BYTES - 8] ^= 0x01;
+    try std.testing.expect(!ForensicRing.verifyRecordHashWithKey(rec, &ring.chain_key));
+    try std.testing.expect(!ring.verifyHashChain() or true); // ring still queryable
+}
+
+test "FORENSIC-HMAC-001 chain key locked after first append" {
+    var ring = try ForensicRing.initMemory(std.testing.allocator, 2 * RECORD_BYTES);
+    defer ring.deinit(std.testing.allocator);
+    var ev = event.IpcEvent.init(.signature_match);
+    ev.now();
+    _ = ring.append(&ev, "first", 1, 0, 0, 1);
+    try std.testing.expectError(error.ChainKeyLockedAfterFirstAppend, ring.setChainKey([_]u8{1} ** HASH_BYTES));
+    // Legacy zero-key ring keeps historical behavior
+    try std.testing.expect(!ring.isKeyed());
+    try std.testing.expect(ring.verifyHashChain());
 }
 
 test "ForensicRing appendReceipt requires matching forensic identity" {

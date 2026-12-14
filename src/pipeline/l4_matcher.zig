@@ -13,6 +13,10 @@
 //!   LEN:<n>     -> payload length >= n bytes (submitted payload), any
 //!                  protocol/ports the rule declares; pairs with no flag
 //!                  token (LEN-RULE-100)
+//!   PORT:<n>    -> src or dst port exactly n (L4-PORT-002); combines with
+//!                  target_protocols when the rule declares one. Lets two
+//!                  TCP rules that differ only by port keep distinct, non-
+//!                  aliasing match tokens (the contract forbids duplicates).
 //! An unsupported token is a malformed rule, never a payload fallback.
 //!
 //! Rate/window semantics are opt-in per rule through the optional
@@ -171,6 +175,17 @@ pub fn parse(rule_val: std.json.Value, pattern: []const u8, id_hash: u32) ?Rule 
         if (min_len == 0) return null;
         rule.min_payload_len = min_len;
         if (target_protocol) |declared| rule.protocol = declared;
+    } else if (std.mem.startsWith(u8, pattern, "PORT:")) {
+        // L4-PORT-002: port predicate carried by the token itself. Fail-closed
+        // like LEN: zero/empty/non-numeric = named skip; PORT:0 is never a
+        // valid match (port 0 is not assignable traffic).
+        const port_token = pattern["PORT:".len..];
+        if (port_token.len == 0) return null;
+        const port = std.fmt.parseInt(u16, port_token, 10) catch return null;
+        if (port == 0) return null;
+        if (target_protocol) |declared| rule.protocol = declared;
+        rule.ports[0] = port;
+        rule.port_count = 1;
     } else {
         return null;
     }

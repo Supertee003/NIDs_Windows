@@ -80,9 +80,10 @@
 ## 2. Rule-count note (22 vs 23)
 
 `configs/Rules.json`, the qualification matrix, and the fixture manifest all
-contain **24** rules (23 pre-LEN-RULE-100 + R9100). The directory/schema name `rules22` /
-`aegis.rule22-single.v1` is a legacy label for the same 23-rule set. The
-authoritative count at current HEAD is **23**; do not "fix" it by deleting a
+contain **30** rules (24 pre-XDR-LAB-001, then R9110–R9115 lab-validation
+rules, SYN/E1). The directory/schema name `rules22` /
+`aegis.rule22-single.v1` is a legacy label for the same rule set. The
+authoritative count at current HEAD is **30**; do not "fix" it by deleting a
 rule to match the old name. (No file or directory rename is proposed.)
 
 ## 3. Coverage matrix
@@ -105,6 +106,12 @@ Legend for "Proof": `SYN` = synthetic observe-only fixture (E1/E2),
 | R9006 TCP SYN stealth scan | L4 | Medium | Alert | FX-06 | DETECT_ONLY / KERNEL_WFP_E2E | SYN + **LAB real ≥20-port burst**, 118,632 ordinary rows → 0 false hits + SIM 150-connect scan | E1 + **E5 + E6** |
 | R9007 TCP XMAS scan | L4 | Medium | Alert | FX-07 | DETECT_ONLY / KERNEL_WFP_E2E | SYN + LAB (rate lab) | E1 + E5 |
 | R9100 DNS exfiltration (long query) | L4 | Low | Alert | FX-24 | DETECT_ONLY / KERNEL_WFP_E2E | SYN — LEN-RULE-100 length predicate (payload >= 20 B on UDP/53); live-adapter visibility rides the armed soak window | E1 |
+| R9110 LLMNR poisoning setup | L4 | Medium | Alert | LAB-9110 | DETECT_ONLY | SYN — XDR-LAB-001 PROTO:UDP on UDP/5355 (T1557.001); live-adapter visibility rides the next soak window | E1 |
+| R9111 DNS tunneling (long label) | L4 | Medium | Alert | LAB-9111 | DETECT_ONLY | SYN — XDR-LAB-001 LEN:60 on UDP/53 (T1071.004); live-adapter visibility rides the next soak window | E1 |
+| R9112 DNS zone transfer probe (AXFR) | L4 | Medium | Alert | LAB-9112 | DETECT_ONLY | SYN — XDR-LAB-001 PROTO:TCP on TCP/53 (T1590.002-adjacent); live-adapter visibility rides the next soak window | E1 |
+| R9113 SMB share enumeration contact | L4 | Low | Alert | LAB-9113 | DETECT_ONLY | SYN — XDR-LAB-001 PORT:445 TCP (T1135); live-adapter visibility rides the next soak window | E1 |
+| R9114 data staging archive | KERNEL_FILE | Medium | Alert | LAB-9114 | DETECT_ONLY | SYN — XDR-LAB-001 minifilter archive-in-staging-dir pattern (T1074.001+T1560.001); live-adapter visibility rides the next soak window | E1 |
+| R9115 ICMP covert beacon cadence | L4 | Low | Alert | LAB-9115 | DETECT_ONLY | SYN — XDR-LAB-001 LEN:23 ICMP rate rule 8/60s (T1095-adjacent); live-adapter visibility rides the next soak window | E1 |
 | R1001 System32 write | KERNEL_FILE | Critical | Block | FX-08 | BLOCK_CANDIDATE / FILE_RULE_PROOF | SYN | E1 |
 | R1002 Ransomware rename | KERNEL_FILE | Critical | Drop | FX-09 | BLOCK_CANDIDATE / FILE_RULE_PROOF | SYN | E1 |
 | R1003 Startup folder mod | KERNEL_FILE | High | Block | FX-10 | BLOCK_CANDIDATE / FILE_RULE_PROOF | SYN | E1 |

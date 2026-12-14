@@ -447,6 +447,35 @@ pub fn runDaemon() !void {
     defer std.heap.page_allocator.free(runtime_root);
     diag.info("runtime bundle root: {s}", .{runtime_root});
 
+    // FORENSIC-HMAC-001: optional keyed evidence chain. If configs/
+    // forensic_chain.key exists (64 hex chars = 32-byte key), every forensic
+    // record hash becomes HMAC-SHA256(key, ·) — a whole-chain rewrite then
+    // requires the key. Missing file = legacy unkeyed chain (documented,
+    // verified identically). The key is locked once the first record lands.
+    chain_key_blk: {
+        const key_path = runtime_paths.configPath(std.heap.page_allocator, runtime_root, "forensic_chain.key") catch break :chain_key_blk;
+        defer std.heap.page_allocator.free(key_path);
+        const key_file = std.fs.openFileAbsolute(key_path, .{}) catch break :chain_key_blk;
+        defer key_file.close();
+        const key_bytes = key_file.readToEndAlloc(std.heap.page_allocator, 256) catch break :chain_key_blk;
+        defer std.heap.page_allocator.free(key_bytes);
+        const trimmed = std.mem.trim(u8, key_bytes, " \r\n\t");
+        var key: [forensic.HASH_BYTES]u8 = undefined;
+        if (trimmed.len != 2 * forensic.HASH_BYTES) {
+            diag.warn("forensic_chain.key: expected 64 hex chars, got {d} — legacy unkeyed chain", .{trimmed.len});
+            break :chain_key_blk;
+        }
+        _ = std.fmt.hexToBytes(&key, trimmed) catch {
+            diag.warn("forensic_chain.key: invalid hex — legacy unkeyed chain", .{});
+            break :chain_key_blk;
+        };
+        state.g_forensic_ring.?.setChainKey(key) catch |err| {
+            diag.warn("forensic_chain.key: cannot install: {} — legacy unkeyed chain", .{err});
+            break :chain_key_blk;
+        };
+        diag.info("forensic chain: KEYED (HMAC-SHA256) — tamper-evidence upgraded", .{});
+    }
+
     // 6a. Load Rules.json into Aho-Corasick
     var rules_loaded: u32 = 0;
     blk: {

@@ -321,6 +321,109 @@
         "UDP"
       ],
       "description": "LEN-RULE-100: UDP/53 payload of 20+ bytes — a tunnelling query/exfiltration heuristic; the substring-only tiers cannot express a length predicate."
+    },
+    {
+      "rule_id": "R9110",
+      "name": "LLMNR Poisoning Setup",
+      "category": "Credential Access",
+      "layer": "L4",
+      "fast_pattern": "LLMNR_QUERY",
+      "match_pattern": "PROTO:UDP",
+      "regex_pattern": "INFO:LLMNR_QUERY|PROTO:UDP",
+      "severity": "Medium",
+      "action": "Alert",
+      "target_ports": [
+        5355
+      ],
+      "target_protocols": [
+        "UDP"
+      ],
+      "description": "XDR-LAB-001 (MITRE T1557.001): LLMNR multicast traffic on UDP/5355 is never legitimate in a managed LAN - name-resolution spoofing setup or lab tooling."
+    },
+    {
+      "rule_id": "R9111",
+      "name": "DNS Tunneling (Long Label)",
+      "category": "Command and Control",
+      "layer": "L4",
+      "fast_pattern": "DNS_TUNNEL_LONG",
+      "match_pattern": "LEN:60",
+      "regex_pattern": "INFO:DNS_TUNNEL_LONG",
+      "severity": "Medium",
+      "action": "Alert",
+      "target_ports": [
+        53
+      ],
+      "target_protocols": [
+        "UDP"
+      ],
+      "description": "XDR-LAB-001 (MITRE T1071.004): UDP/53 payload of 60+ bytes - long-label tunnelling heuristic; complements R9100 (LEN:20 exfil) at a higher threshold."
+    },
+    {
+      "rule_id": "R9112",
+      "name": "DNS Zone Transfer Probe (AXFR)",
+      "category": "Reconnaissance",
+      "layer": "L4",
+      "fast_pattern": "DNS_AXFR",
+      "match_pattern": "PROTO:TCP",
+      "regex_pattern": "INFO:DNS_AXFR|PROTO:TCP",
+      "severity": "Medium",
+      "action": "Alert",
+      "target_ports": [
+        53
+      ],
+      "target_protocols": [
+        "TCP"
+      ],
+      "description": "XDR-LAB-001 (MITRE T1590.002-adjacent): TCP/53 is an AXFR-capable resolver contact - zone-transfer attempts ride TCP-DNS and are rare inside a LAN."
+    },
+    {
+      "rule_id": "R9113",
+      "name": "SMB Share Enumeration Contact",
+      "category": "Discovery",
+      "layer": "L4",
+      "fast_pattern": "SMB_ENUM",
+      "match_pattern": "PORT:445",
+      "regex_pattern": "INFO:SMB_ENUM|PROTO:TCP",
+      "severity": "Low",
+      "action": "Alert",
+      "target_ports": [
+        445
+      ],
+      "target_protocols": [
+        "TCP"
+      ],
+      "description": "XDR-LAB-001 (MITRE T1135): TCP/445 contact from a scanning source - share-discovery tooling shows up as a fresh SMB session burst; wire cadence proven live in lab RB-021."
+    },
+    {
+      "rule_id": "R9114",
+      "name": "Data Staging Archive",
+      "category": "Collection",
+      "layer": "KERNEL_FILE",
+      "fast_pattern": "DATA_STAGED",
+      "match_pattern": "staged.zip",
+      "regex_pattern": "staged\\.zip|aegis_lab_stage_",
+      "severity": "Medium",
+      "action": "Alert",
+      "description": "XDR-LAB-001 (MITRE T1074.001+T1560.001): archive creation in a staging directory - bulk file collection preceding exfiltration; observed by the minifilter."
+    },
+    {
+      "rule_id": "R9115",
+      "name": "ICMP Covert Beacon Cadence",
+      "category": "Command and Control",
+      "layer": "L4",
+      "fast_pattern": "ICMP_BEACON",
+      "match_pattern": "LEN:23",
+      "regex_pattern": "INFO:ICMP_BEACON|PROTO:ICMP",
+      "severity": "Low",
+      "action": "Alert",
+      "target_ports": [],
+      "target_protocols": [
+        "ICMP"
+      ],
+      "rate_mode": "count",
+      "rate_threshold": 8,
+      "rate_window_ms": 60000,
+      "description": "XDR-LAB-001 (MITRE T1095-adjacent covert channel): 8+ ICMP echoes inside 60s at low rate - a regular beacon cadence, distinct from R9002 flood (50 in 1s)."
     }
   ]
 }

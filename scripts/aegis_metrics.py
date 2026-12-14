@@ -34,6 +34,7 @@ import argparse
 import http.server
 import json
 import socketserver
+import ssl
 import sys
 import time
 from pathlib import Path
@@ -169,6 +170,9 @@ class MetricsHandler(http.server.BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/metrics":
+            # CONSOLE-MTLS-001: when the listener is mTLS-wrapped, the probe
+            # that reached this handler already presented a client certificate
+            # signed by the operator CA (ssl.CERT_REQUIRED at accept time).
             metrics = generate_prometheus_metrics()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; version=0.0.4")
@@ -189,13 +193,44 @@ class MetricsHandler(http.server.BaseHTTPRequestHandler):
         pass  # Suppress access log
 
 
+def build_ssl_context(certfile: str, keyfile: str, client_ca: str | None):
+    """CONSOLE-MTLS-001: build the server TLS context.
+
+    certfile+keyfile always required. client_ca upgrades the listener from
+    TLS (server auth only) to mTLS (client certificate REQUIRED, signed by
+    the operator CA) — the no-auth posture ends there, honestly.
+    Returns the context or raises a clear error for missing/invalid files.
+    """
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(certfile=certfile, keyfile=keyfile)
+    if client_ca is not None:
+        ctx.load_verify_locations(cafile=client_ca)
+        ctx.verify_mode = ssl.CERT_REQUIRED  # mTLS: no cert → handshake rejected
+    return ctx
+
+
 def main():
     parser = argparse.ArgumentParser(description="AEGIS NIDS Prometheus Metrics Endpoint")
     parser.add_argument("--port", type=int, default=METRICS_PORT, help="HTTP port (default: 9100)")
     parser.add_argument("--host", default="127.0.0.1",
                         help="Bind address, loopback only (default: 127.0.0.1)")
     parser.add_argument("--print", action="store_true", help="Print metrics and exit")
+    parser.add_argument("--tls-certfile", default=None,
+                        help="Server certificate PEM — enables HTTPS (with --tls-keyfile)")
+    parser.add_argument("--tls-keyfile", default=None,
+                        help="Server private key PEM — enables HTTPS (with --tls-certfile)")
+    parser.add_argument("--tls-client-ca", default=None,
+                        help="Operator CA PEM — REQUIRES client certificates (mTLS)")
     args = parser.parse_args()
+
+    ssl_ctx = None
+    if (args.tls_certfile is None) != (args.tls_keyfile is None):
+        parser.error("--tls-certfile and --tls-keyfile must be given together")
+    if args.tls_client_ca is not None and args.tls_certfile is None:
+        parser.error("--tls-client-ca requires --tls-certfile/--tls-keyfile (mTLS needs a server identity too)")
+    if args.tls_certfile is not None:
+        ssl_ctx = build_ssl_context(args.tls_certfile, args.tls_keyfile, args.tls_client_ca)
 
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         parser.error("refusing non-loopback bind address (loopback only: 127.0.0.1, localhost, ::1)")
@@ -204,9 +239,14 @@ def main():
         print(generate_prometheus_metrics())
         return 0
 
-    print(f"[METRICS] Serving Prometheus metrics on http://{args.host}:{args.port}/metrics")
+    print(f"[METRICS] Serving Prometheus metrics on "
+          f"{'' if ssl_ctx else 'http://'}" + f"{args.host}:{args.port}/metrics"
+          + (" (mTLS: client certificate required)" if args.tls_client_ca else
+             (" (TLS)" if ssl_ctx else "")))
 
     with socketserver.TCPServer((args.host, args.port), MetricsHandler) as httpd:
+        if ssl_ctx is not None:
+            httpd.socket = ssl_ctx.wrap_socket(httpd.socket, server_side=True)
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
