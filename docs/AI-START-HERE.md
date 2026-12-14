@@ -1,6 +1,6 @@
 # AI contributor start page
 
-**Initial reconciliation baseline:** records HEAD `29e8375fa6abea4186e4d2f5dc96b09b6832702c`; current build source `0750b1ef8e11c1f9d1a1a3a2ef9336e132b4c7a6`. Records-only commits have advanced since that baseline. Always read the live records HEAD with `git rev-parse HEAD`; verify source/maps with `python tools/truth.py verify` before making changes.
+**Initial reconciliation baseline:** records HEAD `29e8375fa6abea4186e4d2f5dc96b09b6832702c`; current build source `90e17ca23a9f55539739575e3b2230129cdd7d85`. Records-only commits have advanced since that baseline. Always read the live records HEAD with `git rev-parse HEAD`; verify source/maps with `python tools/truth.py verify` before making changes.
 
 ## Read in this order
 

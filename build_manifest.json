@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "0750b1e",
-  "build_date": "2026-12-13T19:32:53.190846+00:00",
+  "build_date": "2026-12-14T05:25:56.929523+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -3998,8 +3998,8 @@
     },
     {
       "path": "tools/host_preflight.py",
-      "size": 16875,
-      "sha256": "7f1910236d8a95cdc6debea3c6f7030aaff47e21d6647757efaf95b17961f5da",
+      "size": 21440,
+      "sha256": "eda12480ee1ed6129bf949d8fd556c742da00d4a19f2cc9e0a209fdba0ddb383",
       "language": "python/cython"
     },
     {

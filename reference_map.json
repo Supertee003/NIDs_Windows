@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-13T18:59:24.969054+00:00",
+  "generated_at": "2026-12-14T05:26:15.735610+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3069,
+  "total_files": 3070,
   "by_role": {
-    "documentation": 771,
+    "documentation": 772,
     "build-config": 629,
     "source": 725,
     "lockfile": 6,
@@ -1230,6 +1230,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-DASHBOARD-UX-RELEASEGATES-001-20261211.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-DEEP-AUDIT-53-REMEDIATION-20261214.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

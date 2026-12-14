@@ -10,7 +10,7 @@
 
 **BRANCH:** `main`
 
-**GENERATED:** 2026-12-13 (UTC; tools/rebuild_truth.py)
+**GENERATED:** 2026-12-14 (UTC; tools/rebuild_truth.py)
 
 ## Current source overlay — 2026-12-09
 
