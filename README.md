@@ -40,7 +40,7 @@ subsystems report `RUNNING` and the console shows authoritative daemon data.*
 
 > **Current source vs published release.** The `v1.1` proof row above is the immutable published
 > release identity (`466a226` / `a53eda8`) and is HISTORICAL relative to current development. The
-> current build source is `01add8cf899dfcb4b1411d9c550d3aa5c0ba56ed` (records HEAD: `git rev-parse HEAD`;
+> current build source is `9c7ff598419f23833fe1a90774cd0420562a0465` (records HEAD: `git rev-parse HEAD`;
 > runtime exe SHA-256 `d0e4f152…`, byte-reproducible across consecutive builds).
 > Current-source work since `v1.1`: ETW pacing + WFP startup cleanup, minifilter client-port and
 > ring-teardown race fixes (#50), production network-parity wiring (#51), bounded SCM stop (#72,
