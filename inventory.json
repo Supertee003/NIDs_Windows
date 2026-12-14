@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T13:29:59.896668+00:00",
+  "generated_at": "2026-12-14T15:11:14.164462+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3089,
+  "total_files": 3093,
   "by_class": {
     "canonical-docs": 791,
-    "canonical-build": 641,
-    "canonical-source": 1037,
+    "canonical-build": 642,
+    "canonical-source": 1039,
     "unclassified": 209,
-    "canonical-test": 325,
+    "canonical-test": 326,
     "canonical-config": 52,
     "legacy": 34
   },
@@ -79,6 +79,12 @@
       "class": "canonical-source",
       "role": "source",
       "size": 7445
+    },
+    {
+      "path": "admin-evidence/e5-soak-20261214/e5-uninstall-rollback.ps1",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 4945
     },
     {
       "path": "aegis_dashboard/Cargo.lock",
@@ -3405,6 +3411,12 @@
       "size": 1854
     },
     {
+      "path": "brain/advisory_enrichment.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 5900
+    },
+    {
       "path": "brain/aegis_brain_cython/__init__.py",
       "class": "canonical-source",
       "role": "source",
@@ -3540,19 +3552,19 @@
       "path": "brain/host_behavior_profile.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 3497
+      "size": 3485
     },
     {
       "path": "brain/ioc_intel.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 6073
+      "size": 6019
     },
     {
       "path": "brain/multivariate_anomaly.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 5503
+      "size": 5449
     },
     {
       "path": "brain/pep_receipt.py",
@@ -3684,7 +3696,7 @@
       "path": "brain/windows_brain.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 57679
+      "size": 59980
     },
     {
       "path": "bridge/__init__.py",
@@ -3774,7 +3786,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 149261
+      "size": 150064
     },
     {
       "path": "build_truth.json",
@@ -4626,19 +4638,19 @@
       "path": "docs/dashboard/data.js",
       "class": "canonical-source",
       "role": "source",
-      "size": 965701
+      "size": 971013
     },
     {
       "path": "docs/dashboard/data.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1212977
+      "size": 1220026
     },
     {
       "path": "docs/dashboard/soc_dashboard.html",
       "class": "unclassified",
       "role": "other",
-      "size": 4803
+      "size": 6895
     },
     {
       "path": "docs/DEEP_AUDIT_RUNTIME_CONVERGENCE_2026-09-15.md",
@@ -4693,6 +4705,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 1934
+    },
+    {
+      "path": "docs/examples/ioc_feeds.example.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 597
     },
     {
       "path": "docs/FILE_CLASSIFICATION.md",
@@ -6054,7 +6072,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1950811
+      "size": 1953236
     },
     {
       "path": "FLOW_MAP.json",
@@ -6162,7 +6180,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 500702
+      "size": 502568
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6450,7 +6468,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 409548
+      "size": 410970
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -10791,6 +10809,12 @@
       "size": 12811
     },
     {
+      "path": "tests/brain/test_advisory_enrichment.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 3014
+    },
+    {
       "path": "tests/brain/test_brain_udp_auth.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -10872,7 +10896,7 @@
       "path": "tests/brain/test_seam_disposition.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4932
+      "size": 4537
     },
     {
       "path": "tests/brain/test_sensor_pipe.py",
@@ -12162,7 +12186,7 @@
       "path": "tests/tools/test_soc_dashboard_export.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 1592
+      "size": 2457
     },
     {
       "path": "tests/tools/test_stix_export.py",
@@ -18360,7 +18384,7 @@
       "path": "tools/soc_dashboard_export.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 3947
+      "size": 5900
     },
     {
       "path": "tools/stage_helpers.py",
@@ -18549,5 +18573,5 @@
       "size": 624
     }
   ],
-  "source_commit": "acc8669"
+  "source_commit": "01add8c"
 }

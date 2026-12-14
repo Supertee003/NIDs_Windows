@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "product": "AEGIS NIDS",
   "version": "5.0.0",
-  "source_commit": "acc8669",
-  "build_date": "2026-12-14T14:33:24.851640+00:00",
+  "source_commit": "01add8c",
+  "build_date": "2026-12-14T15:11:15.733108+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "acc8669",
+      "commit": "01add8c",
       "source": "brain/"
     }
   ],
@@ -244,6 +244,12 @@
       "path": "brain/acceptance_gates.py",
       "size": 1854,
       "sha256": "aa54d5f16ad87f5d2b061a22650555180059c3f8e1b6eb8a3df980623b4d787b",
+      "language": "python/cython"
+    },
+    {
+      "path": "brain/advisory_enrichment.py",
+      "size": 5900,
+      "sha256": "a530c72c4a002a950b124b054216e37d5c6732a35672f7d9a385fa12a67bb83a",
       "language": "python/cython"
     },
     {
@@ -380,20 +386,20 @@
     },
     {
       "path": "brain/host_behavior_profile.py",
-      "size": 3497,
-      "sha256": "5eb17843d4d5fdabda4dd9e4fb3f9133b60e52bc495678f5e8924c9da7d7fe0b",
+      "size": 3485,
+      "sha256": "86d4897a07601881256a4596e96cff47e84157beb9a191c2853840d579fde4a7",
       "language": "python/cython"
     },
     {
       "path": "brain/ioc_intel.py",
-      "size": 6073,
-      "sha256": "c6f69095c57076e0577c56afa7f1d95c433ad328a73a80edb65e148549dff43c",
+      "size": 6019,
+      "sha256": "6cb056c01ccd0fd4770afe2f878e6559b95959a180960fe212df4ac3c0bf1662",
       "language": "python/cython"
     },
     {
       "path": "brain/multivariate_anomaly.py",
-      "size": 5503,
-      "sha256": "f14a13e0cdb7df8dd4ee5f7ea3867b594f87853d562c8765ffcab1c2f8d6581a",
+      "size": 5449,
+      "sha256": "c8efbde29a0e6170f01c650e0ae780b17d8e9dade241a54010909b547db43126",
       "language": "python/cython"
     },
     {
@@ -524,8 +530,8 @@
     },
     {
       "path": "brain/windows_brain.py",
-      "size": 57679,
-      "sha256": "1c7671e2dcf64164c8267dbd1d0f4784dd13fe8863c1b7dfc0e33ec9c6f9beec",
+      "size": 59980,
+      "sha256": "8b20671c16c942f5cc2215135f87bdbb039ff0f31983743aa84b4de5112ebdfd",
       "language": "python/cython"
     },
     {
@@ -1083,7 +1089,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25723,
-      "sha256": "421abca43283a5575949edbc9c640354ebeaab2c09e7b225d1a8c98b89a51233",
+      "sha256": "4a4ec04275277f641809270e4d0157855dcb7ad601de51245b9f726819a42271",
       "language": "json"
     },
     {
