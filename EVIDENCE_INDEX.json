@@ -1,5 +1,5 @@
 {
-  "head_sha": "399abfffee055f3efd3501214fa2805f2df469bd",
+  "head_sha": "acc8669a1afe33e933a7ec563f268b1c8c376141",
   "created_at": "2026-09-24",
   "last_updated_at": "2026-12-12",
   "generator_version": "3.0",
@@ -14644,6 +14644,20 @@
         "docs/DETECTION_VALIDATION.md"
       ],
       "files_verified": "26/26 unreachable uses traced to tests/documented helpers; PEP host-effect API grep empty; live counters zero-drop; FP/FN register present with closed-FP re-measurement"
+    },
+    {
+      "id": "LEAD-BATCH-COMPLETE-20261215",
+      "title": "Lead-review batch complete: E2 overload stress test + features 1-4 implemented (behavioral profiles, IOC intel with provenance, incident timeline join, SOC dashboard + exporter) — additive, golden path untouched (E2)",
+      "level": "E2",
+      "description": "Owner direction: complete the lead-review items BEFORE any soak. (Item 4) E2-STRESS-001: sustained 2x-capacity flood through the real pipeline queue proves sheds are real (rejected>0), counted (queue_drops advance), and recoverable (drain restores admission; accepted==drained).exe moves to 02f1f19c (reproducible x3, stage refreshed). (Feature 2) XDR-BEHAV-002 brain/host_behavior_profile.py: per-host EMA behavioral baselines over 5 connection features, warmup-gated fail-closed scoring, 7 tests. (Feature 4) XDR-INTEL-003 brain/ioc_intel.py: multi-feed IOC store (exact/CIDR IP, domain suffix, hash) with provenance on every hit, read-only enrich, 8 tests. (Feature 3) tools/incident_timeline.py: joins aegis_core.ndjson + alerts.ndjson into one timestamp-ordered, source-cited timeline grouped by incident/trace/rule identity, zero tree writes, 5 tests. (Feature 1) docs/dashboard/soc_dashboard.html + tools/soc_dashboard_export.py: self-contained dark SOC dashboard (8 KPI cards incl. analyze_errors evasion counter, severity-colored alerts, joined incident groups) fed read-only from live daemon health + logs; rendered and DOM-verified; exporter twins data.js (file:// loader) + data.json, 2 tests. All new brain modules carry SEAM-STATUS markers and TEST_ONLY registration. Golden path untouched: additive records/tools/brain layers only.",
+      "component": "src/pipeline/event_queue.zig (test); brain/host_behavior_profile.py; brain/ioc_intel.py; tools/incident_timeline.py; tools/soc_dashboard_export.py; docs/dashboard/soc_dashboard.html",
+      "evidence_artifact": "analysis/current-head/LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215.md",
+      "artifacts": [
+        "analysis/current-head/LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215.md",
+        "docs/dashboard/soc_dashboard.html",
+        "tests/brain/test_host_behavior_profile.py"
+      ],
+      "files_verified": "zig build test 0 errors (E2-STRESS-001 included); 20 new pytest green; exe 02f1f19c reproducible; exporter ran against live daemon (RUNNING, 2095 timeline rows); dashboard DOM-verified"
     }
   ],
   "known_gaps": [
@@ -21332,7 +21346,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 68,
-    "E2_count": 233,
+    "E2_count": 234,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 137,
@@ -21341,7 +21355,7 @@
     "E5_with_artifact_count": 87,
     "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 35,
-    "unresolvable_artifact_pointer_count": 57,
+    "unresolvable_artifact_pointer_count": 56,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."

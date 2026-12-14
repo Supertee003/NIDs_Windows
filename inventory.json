@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T10:41:22.870357+00:00",
+  "generated_at": "2026-12-14T13:29:59.896668+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
-  "total_files": 3076,
+  "total_files": 3089,
   "by_class": {
-    "canonical-docs": 790,
-    "canonical-build": 640,
-    "canonical-source": 1031,
-    "unclassified": 208,
-    "canonical-test": 321,
+    "canonical-docs": 791,
+    "canonical-build": 641,
+    "canonical-source": 1037,
+    "unclassified": 209,
+    "canonical-test": 325,
     "canonical-config": 52,
     "legacy": 34
   },
@@ -969,6 +969,12 @@
       "size": 1885
     },
     {
+      "path": "analysis/current-head/LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 9409
+    },
+    {
       "path": "analysis/current-head/LEGACY-INERT-001-20261114.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -1644,7 +1650,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10037
+      "size": 10093
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -3531,6 +3537,18 @@
       "size": 3172
     },
     {
+      "path": "brain/host_behavior_profile.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 3497
+    },
+    {
+      "path": "brain/ioc_intel.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 6073
+    },
+    {
       "path": "brain/multivariate_anomaly.py",
       "class": "canonical-source",
       "role": "source",
@@ -4603,6 +4621,24 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 5150
+    },
+    {
+      "path": "docs/dashboard/data.js",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 965701
+    },
+    {
+      "path": "docs/dashboard/data.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 1212977
+    },
+    {
+      "path": "docs/dashboard/soc_dashboard.html",
+      "class": "unclassified",
+      "role": "other",
+      "size": 4803
     },
     {
       "path": "docs/DEEP_AUDIT_RUNTIME_CONVERGENCE_2026-09-15.md",
@@ -6018,7 +6054,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1948795
+      "size": 1950811
     },
     {
       "path": "FLOW_MAP.json",
@@ -6126,7 +6162,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 500701
+      "size": 500702
     },
     {
       "path": "lib/bindings/utils.js",
@@ -9582,7 +9618,7 @@
       "path": "src/pipeline/event_queue.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 66351
+      "size": 67922
     },
     {
       "path": "src/pipeline/fim_dedup.zig",
@@ -10791,6 +10827,12 @@
       "size": 5222
     },
     {
+      "path": "tests/brain/test_host_behavior_profile.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 1919
+    },
+    {
       "path": "tests/brain/test_hot_reload.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -10801,6 +10843,12 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 4718
+    },
+    {
+      "path": "tests/brain/test_ioc_intel.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2426
     },
     {
       "path": "tests/brain/test_log_throttle.py",
@@ -10824,7 +10872,7 @@
       "path": "tests/brain/test_seam_disposition.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4685
+      "size": 4932
     },
     {
       "path": "tests/brain/test_sensor_pipe.py",
@@ -11883,6 +11931,12 @@
       "size": 10131
     },
     {
+      "path": "tests/tools/__init__.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 0
+    },
+    {
       "path": "tests/tools/test_aegis_open.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -11997,6 +12051,12 @@
       "size": 3360
     },
     {
+      "path": "tests/tools/test_incident_timeline.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2595
+    },
+    {
       "path": "tests/tools/test_lab_attack_window.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -12097,6 +12157,12 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 2557
+    },
+    {
+      "path": "tests/tools/test_soc_dashboard_export.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 1592
     },
     {
       "path": "tests/tools/test_stix_export.py",
@@ -17973,6 +18039,12 @@
       "size": 17002
     },
     {
+      "path": "tools/incident_timeline.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 3525
+    },
+    {
       "path": "tools/inspect_pe_exports.py",
       "class": "canonical-source",
       "role": "source",
@@ -18285,6 +18357,12 @@
       "size": 4673
     },
     {
+      "path": "tools/soc_dashboard_export.py",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 3947
+    },
+    {
       "path": "tools/stage_helpers.py",
       "class": "canonical-source",
       "role": "source",
@@ -18471,5 +18549,5 @@
       "size": 624
     }
   ],
-  "source_commit": "399abff"
+  "source_commit": "acc8669"
 }

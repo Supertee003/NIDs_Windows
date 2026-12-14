@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "product": "AEGIS NIDS",
   "version": "5.0.0",
-  "source_commit": "399abff",
-  "build_date": "2026-12-14T10:41:24.232752+00:00",
+  "source_commit": "acc8669",
+  "build_date": "2026-12-14T13:30:01.308312+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -27,7 +27,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "zig-build-test",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "src/main.zig",
       "classification": "CANONICAL"
     },
@@ -38,7 +38,7 @@
       "type": "library",
       "required": true,
       "ci_job": "rust-pep-build",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "rust-src/lib.rs",
       "classification": "CANONICAL"
     },
@@ -49,7 +49,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "src/windows/aegis_wfp.c",
       "classification": "CANONICAL"
     },
@@ -60,7 +60,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "src/windows/etw_native.c",
       "classification": "CANONICAL"
     },
@@ -71,7 +71,7 @@
       "type": "library",
       "required": true,
       "ci_job": "c-native-build",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "src/windows/fim_native.c",
       "classification": "CANONICAL"
     },
@@ -82,7 +82,7 @@
       "type": "executable",
       "required": true,
       "ci_job": "go-nose-build-test",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "nose/main.go",
       "classification": "CANONICAL"
     },
@@ -93,7 +93,7 @@
       "type": "executable",
       "required": false,
       "ci_job": "go-aggregator-build-test",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "go/aggregator/main.go",
       "classification": "SUPPORT"
     },
@@ -104,7 +104,7 @@
       "type": "library",
       "required": false,
       "ci_job": "shield-build",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "shield/src/lib.rs",
       "classification": "SUPPORT"
     },
@@ -115,7 +115,7 @@
       "type": "script",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "tools/aegisctl.py",
       "classification": "CANONICAL"
     },
@@ -126,7 +126,7 @@
       "type": "script",
       "required": true,
       "ci_job": "package-release",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "tools/installer.py"
     },
     {
@@ -136,7 +136,7 @@
       "type": "toolchain",
       "required": false,
       "ci_job": "ts-policy-build",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "ts_policy/",
       "classification": "SUPPORT",
       "note": "Advisory policy authoring only; no runtime artifact or enforcement authority."
@@ -148,7 +148,7 @@
       "type": "library",
       "required": true,
       "ci_job": "python-tests",
-      "commit": "399abff",
+      "commit": "acc8669",
       "source": "brain/"
     }
   ],
@@ -376,6 +376,18 @@
       "path": "brain/forensic_evidence.py",
       "size": 3172,
       "sha256": "9ec42a6800260ed4eca30eed3fe3662beef9cbae89b76754d9a97d623274783e",
+      "language": "python/cython"
+    },
+    {
+      "path": "brain/host_behavior_profile.py",
+      "size": 3497,
+      "sha256": "5eb17843d4d5fdabda4dd9e4fb3f9133b60e52bc495678f5e8924c9da7d7fe0b",
+      "language": "python/cython"
+    },
+    {
+      "path": "brain/ioc_intel.py",
+      "size": 6073,
+      "sha256": "c6f69095c57076e0577c56afa7f1d95c433ad328a73a80edb65e148549dff43c",
       "language": "python/cython"
     },
     {
@@ -1071,7 +1083,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25723,
-      "sha256": "dfc8524ec0bbf03a313b7c7dccfbeb55ae3166ed88314203cdee94c49ed0aaf4",
+      "sha256": "421abca43283a5575949edbc9c640354ebeaab2c09e7b225d1a8c98b89a51233",
       "language": "json"
     },
     {
@@ -2666,8 +2678,8 @@
     },
     {
       "path": "src/pipeline/event_queue.zig",
-      "size": 66351,
-      "sha256": "6f8f981167fe094e646723b7b0951f8812f2da8ac7c6294e66090efe613cb46d",
+      "size": 67922,
+      "sha256": "84a244518096495b8296028817ee28fa55e1d060d7d6e5fee53706494f22877b",
       "language": "zig"
     },
     {
@@ -4015,6 +4027,12 @@
       "language": "python/cython"
     },
     {
+      "path": "tools/incident_timeline.py",
+      "size": 3525,
+      "sha256": "fb2229e40bf91544cfe75703e3366020d8e2c59607dc16cdb3653e7f3c98cf49",
+      "language": "python/cython"
+    },
+    {
       "path": "tools/inspect_pe_exports.py",
       "size": 2842,
       "sha256": "adf194c9cd0a39eb9146519de6826f59079a57a44bd55fa94b67a331fe08bc89",
@@ -4319,6 +4337,12 @@
       "size": 4673,
       "sha256": "47cfe37b7ee137ff65cfced29580ed6d7cb6b0a3cbd0ac18ff7397f88210c37b",
       "language": "script"
+    },
+    {
+      "path": "tools/soc_dashboard_export.py",
+      "size": 3947,
+      "sha256": "8f6cb5d75c0473af0b8bbb4656ccc54ea9cf1524a90c7d2d75592e6fe58bf638",
+      "language": "python/cython"
     },
     {
       "path": "tools/stage_helpers.py",

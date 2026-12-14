@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T10:41:22.875346+00:00",
+  "generated_at": "2026-12-14T13:29:59.901304+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3076,
+  "total_files": 3089,
   "by_role": {
-    "documentation": 775,
-    "build-config": 629,
-    "source": 726,
+    "documentation": 776,
+    "build-config": 630,
+    "source": 732,
     "lockfile": 6,
     "rust-build": 4,
     "architecture-decision": 13,
-    "other": 208,
-    "test-artifact": 321,
+    "other": 209,
+    "test-artifact": 325,
     "config-data": 52,
     "step-document": 2,
     "go-source": 8,
@@ -966,6 +966,10 @@
       "role": "documentation"
     },
     "analysis/current-head/LATENCY-STALE-20261119.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/LEAD-REVIEW-DISPOSITION-SOURCE-AUDIT-20261215.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -2677,6 +2681,14 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "brain/host_behavior_profile.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "brain/ioc_intel.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "brain/multivariate_anomaly.py": {
       "class": "canonical-source",
       "role": "source"
@@ -3392,6 +3404,18 @@
     "docs/CONTROL_AUTHORITY_MODEL.md": {
       "class": "canonical-docs",
       "role": "documentation"
+    },
+    "docs/dashboard/data.js": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "docs/dashboard/data.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "docs/dashboard/soc_dashboard.html": {
+      "class": "unclassified",
+      "role": "other"
     },
     "docs/DEEP_AUDIT_RUNTIME_CONVERGENCE_2026-09-15.md": {
       "class": "canonical-docs",
@@ -7517,11 +7541,19 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/brain/test_host_behavior_profile.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
     "tests/brain/test_hot_reload.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },
     "tests/brain/test_import_hygiene.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/brain/test_ioc_intel.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },
@@ -8245,6 +8277,10 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/tools/__init__.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tests/tools/test_aegis_open.py": {
       "class": "canonical-test",
       "role": "test-artifact"
@@ -8321,6 +8357,10 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/tools/test_incident_timeline.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
     "tests/tools/test_lab_attack_window.py": {
       "class": "canonical-test",
       "role": "test-artifact"
@@ -8386,6 +8426,10 @@
       "role": "test-artifact"
     },
     "tests/tools/test_soak_rate.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/tools/test_soc_dashboard_export.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },
@@ -12305,6 +12349,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "tools/incident_timeline.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tools/inspect_pe_exports.py": {
       "class": "canonical-source",
       "role": "source"
@@ -12513,6 +12561,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "tools/soc_dashboard_export.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tools/stage_helpers.py": {
       "class": "canonical-source",
       "role": "source"
@@ -12638,5 +12690,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "399abff"
+  "source_commit": "acc8669"
 }
