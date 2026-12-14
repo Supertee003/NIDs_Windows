@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T10:40:42.092927+00:00",
+  "generated_at": "2026-12-14T10:41:22.870357+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "D:\\NIDs_Windows",
   "total_files": 3076,
@@ -1644,7 +1644,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9745
+      "size": 10037
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -3756,7 +3756,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 149260
+      "size": 149261
     },
     {
       "path": "build_truth.json",
@@ -6126,7 +6126,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 500840
+      "size": 500701
     },
     {
       "path": "lib/bindings/utils.js",
@@ -6414,7 +6414,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 409654
+      "size": 409548
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -18471,5 +18471,5 @@
       "size": 624
     }
   ],
-  "source_commit": "9d382d6"
+  "source_commit": "399abff"
 }
