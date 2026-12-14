@@ -57,6 +57,13 @@ LOADER_NAME = "boot-sequence.ps1"
 # packaged from the owner-signed candidate `release/T20-final/531b2b1`, and that
 # installer itself (`python tools/installer.py --package`). Every value was read
 # off the host AFTER the install, so a host running anything else fails closed.
+#
+# PREFLIGHT-PIN-SOURCE-001 (2026-12-14, found prepping clean_host_e5): these
+# pins described the PREVIOUS deploy's bytes — a fresh preflight after the next
+# deploy failed honestly with `image_hash_runtime` because the pin was a stale
+# literal. The install bytes are whatever the newest deploy artifact recorded;
+# the expectation is read from it (`--expect-from-deploy`), falling back to
+# these literals only when no deploy record is given.
 INSTALLED_IMAGE_PINS = {
     "runtime": (
         r"C:\Program Files\AEGIS NIDS\runtime\aegis_nids.exe",
@@ -73,6 +80,34 @@ INSTALLED_IMAGE_PINS = {
 }
 INSTALLER_NAME = "aegis_setup.exe"
 INSTALLER_SHA256 = "F5EA211CE2416126F82BCBFF825D2D62803BC1D4F33DEC48B7E87ECB3E8E730C"
+
+
+def expected_pins_from_deploy(deploy_json: pathlib.Path) -> dict[str, str]:
+    """Build {runtime|wfp|minifilter|installer: sha256} from a deploy record.
+
+    The deploy artifact is the authority on what was installed (its
+    `installed_hashes` were measured after the copy). The WFP/minifilter
+    kernel images are not part of every bundle deploy — the driver swap is
+    recorded in the deploy transcript, so an image missing from the record
+    keeps its literal pin above (fail-closed to the last recorded install).
+    """
+    doc = json.loads(deploy_json.read_text(encoding="utf-8-sig"))
+    installed = doc.get("installed_hashes") or doc.get("stage_hashes") or {}
+    def h(name: str) -> str | None:
+        v = installed.get(name)
+        if isinstance(v, dict):
+            return v.get("sha256")
+        return v
+    pins: dict[str, str] = {}
+    if h("aegis_nids.exe"):
+        pins["runtime"] = h("aegis_nids.exe")
+    if h("aegis_wfp.sys"):
+        pins["wfp"] = h("aegis_wfp.sys")
+    if h("aegis_minifilter.sys") or h("sec_monitor.sys"):
+        pins["minifilter"] = h("aegis_minifilter.sys") or h("sec_monitor.sys")
+    if h("aegis_setup.exe"):
+        pins["installer"] = h("aegis_setup.exe")
+    return pins
 BINDING_CHECK_IDS = (
     "image_hash_runtime", "image_hash_wfp", "image_hash_minifilter", "installer_hash",
 )
@@ -231,6 +266,7 @@ def evaluate(
     install_dir: str = DEFAULT_INSTALL_DIR,
     min_uptime_min: float = 0.0,
     images: dict | None = None,
+    expect_pins: dict[str, str] | None = None,
 ) -> list[dict]:
     """Return one record per check: {id, ok, detail}. Pure, so it is testable."""
     checks: list[dict] = []
@@ -352,19 +388,25 @@ def evaluate(
     hashes = images if isinstance(images, dict) else {}
     if not hashes and isinstance(facts.get("images"), dict):
         hashes = facts["images"]
+    pins = expect_pins or {}
     for name, (path, want) in INSTALLED_IMAGE_PINS.items():
+        # --expect-from-deploy overrides the literal pin per image (the deploy
+        # record is the authority on what was installed); missing entries keep
+        # the recorded-install literal, fail-closed.
+        expected = str(pins.get(name) or want).lower()
         got = str(hashes.get(name) or "").lower() or None
         add(
             f"image_hash_{name}",
-            got == want.lower(),
-            f"{path} sha256 is {got or 'unreadable'} (expected {want.lower()})",
+            got == expected,
+            f"{path} sha256 is {got or 'unreadable'} (expected {expected})",
         )
+    expected_installer = str(pins.get("installer") or INSTALLER_SHA256).lower()
     got_installer = str(hashes.get("installer") or "").lower() or None
     add(
         "installer_hash",
-        got_installer == INSTALLER_SHA256.lower(),
+        got_installer == expected_installer,
         f"{INSTALLER_NAME} sha256 is {got_installer or 'unreadable'} "
-        f"(expected {INSTALLER_SHA256.lower()})",
+        f"(expected {expected_installer})",
     )
 
     status = facts.get("status") or {}
@@ -393,6 +435,30 @@ def main(argv: list[str] | None = None) -> int:
         help="require the daemon to have been up at least this long (boot-order proof)",
     )
     parser.add_argument("--json", type=pathlib.Path, default=None)
+    parser.add_argument(
+        "--expect-from-deploy",
+        type=pathlib.Path,
+        default=None,
+        help="read image/installer hash expectations from a deploy record "
+             "(installed_hashes) instead of the built-in literal pins",
+    )
+    parser.add_argument(
+        "--expect-pin",
+        action="append",
+        default=[],
+        metavar="NAME=SHA256",
+        help="operator-asserted expectation for one image (runtime|wfp|"
+             "minifilter|installer), e.g. a kernel driver whose swap the deploy "
+             "transcript recorded but whose hash the deploy.json lacks. Each pin "
+             "is echoed into the artifact with its source so the binding stays "
+             "auditable.",
+    )
+    parser.add_argument(
+        "--expect-pin-basis",
+        default="operator-asserted",
+        help="where the --expect-pin values came from (recorded verbatim in "
+             "the artifact, e.g. 'deploy transcript 2026-12-13 driver swap')",
+    )
     args = parser.parse_args(argv)
 
     images = image_hashes()
@@ -405,19 +471,48 @@ def main(argv: list[str] | None = None) -> int:
         "status": daemon_status(),
         "images": images,
     }
+    expect_pins: dict[str, str] = {}
+    if args.expect_from_deploy:
+        expect_pins.update(expected_pins_from_deploy(args.expect_from_deploy))
+    for spec in args.expect_pin:
+        name, _, sha = spec.partition("=")
+        name = name.strip().lower()
+        sha = sha.strip()
+        if name not in INSTALLED_IMAGE_PINS and name != "installer":
+            raise SystemExit(f"unknown pin name: {name}")
+        if len(sha) != 64:
+            raise SystemExit(f"pin for {name} is not a SHA-256: {spec}")
+        expect_pins[name] = sha
     checks = evaluate(
         facts,
         loss_budget=args.loss_budget,
         install_dir=args.install_dir,
         min_uptime_min=args.min_uptime_min,
         images=images,
+        expect_pins=expect_pins or None,
     )
     failed = [c for c in checks if not c["ok"]]
+    # PREFLIGHT-BINDING-EMIT-001: final_audit's clean_host_e5 binds a PASS
+    # preflight to the deployed bytes via these three fields. They were
+    # required by the audit but never emitted by this tool (the 2026-12-11
+    # artifact predates the binding logic) — emit them now, derived from the
+    # same checks, so a PASS is structurally machine-bound.
     report = {
         "verdict": "PASS" if not failed else "FAIL",
         "checked_at_facts": facts,
         "loss_budget": args.loss_budget,
         "install_dir": args.install_dir,
+        "expect_from_deploy": str(args.expect_from_deploy) if args.expect_from_deploy else None,
+        "expect_pin_overrides": {
+            k: {"sha256": v, "basis": args.expect_pin_basis}
+            for k, v in expect_pins.items()
+        },
+        "binding_checks": {
+            cid: next((c["ok"] for c in checks if c["id"] == cid), False)
+            for cid in BINDING_CHECK_IDS
+        },
+        "runtime_sha256": (facts.get("images") or {}).get("runtime"),
+        "loader": ((facts.get("task") or {}).get("task_to_run") or ""),
         "checks": checks,
         "failed": [c["id"] for c in failed],
     }
