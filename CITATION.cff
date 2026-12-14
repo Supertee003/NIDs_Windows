@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: >-
+  AEGIS NIDS Windows: a detection-only network intrusion detection
+  system with hash-chained forensics
+message: >-
+  If you use this software in your research, please cite it using the
+  metadata below.
+type: software
+authors:
+  - alias: Supertee003
+    name: Supertee003
+repository-code: "https://github.com/Supertee003/NIDs_Windows"
+abstract: >-
+  AEGIS NIDS Windows is a kernel-assisted, detection-only network
+  intrusion detection system for Windows. A Zig runtime spine processes
+  canonical events from Go packet acquisition (Npcap) and C/C++ telemetry
+  adapters (ETW, FIM, Registry, WFP); a Python Tier-2 brain performs deep
+  inspection, behavioral analytics and advisory IOC enrichment; a Rust
+  policy enforcement point evaluates detection policy without host
+  effects. All findings are bound into a keyed, hash-chained forensic
+  record store with replay verification. The product enforces a
+  detection-only authority model: no component authorizes a host effect.
+keywords:
+  - intrusion-detection
+  - network-security
+  - digital-forensics
+  - detection-engineering
+  - windows
+  - blue-team
+license: MIT
+commit: 01add8cf899dfcb4b1411d9c550d3aa5c0ba56ed
+version: v2.0.0
+date-released: "2026-12-09"

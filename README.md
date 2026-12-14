@@ -739,6 +739,8 @@ can separate "implemented", "tested at fixture level", and "proven on a live hos
 
 **For engineers and operators**
 
+- [Changelog (release history + current cycle)](CHANGELOG.md)
+- [Citation metadata (Cite this repository)](CITATION.cff)
 - [Source tree structure (current HEAD)](docs/STRUCTURE.md)
 - [Security policy](SECURITY.md)
 - [Security threat model](docs/SECURITY_THREAT_MODEL.md)

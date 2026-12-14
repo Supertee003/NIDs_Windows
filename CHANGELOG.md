@@ -1,0 +1,86 @@
+# Changelog
+
+All notable changes to AEGIS NIDS Windows are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versioning follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added — current-head cycle (December 2026)
+- **Advisory enrichment seam** (`brain/advisory_enrichment.py`): IOC
+  provenance + per-host behavioral deviation attached to anomaly-log
+  evidence. Verdicts untouched (detection-only invariant); exception-safe;
+  warmup fail-closed. Optional `configs/ioc_feeds.json` (example in
+  `docs/examples/`).
+- **Per-host behavioral profiles** (`brain/host_behavior_profile.py`):
+  EMA baselines over 5 connection features, deviation score ≥ 3× baseline.
+- **IOC threat-intel store** (`brain/ioc_intel.py`): multi-feed, IP
+  exact/CIDR + domain suffix + hash, provenance preserved on every hit.
+- **Multivariate anomaly detection** (`brain/multivariate_anomaly.py`):
+  per-source Mahalanobis D² score-then-update (self-inclusion error fixed).
+- **SOC dashboard v2** (`docs/dashboard/soc_dashboard.html` + read-only
+  exporter): 14 KPI cards, live XDR incident correlation, per-source queue
+  health (event-loss visibility), host correlation, joined evidence
+  groups; data twins `data.js`/`data.json`.
+- **Incident timeline tool** (`tools/incident_timeline.py`): joins
+  `aegis_core.ndjson` + `alerts.ndjson` into one timestamp-ordered,
+  source-cited timeline; zero tree writes.
+- **Detection rules 24 → 30**: L4-PORT-002 fail-closed port tokens,
+  MITRE ATT&CK rows R9110–R9115, lab scripts with REFUSE guards.
+- **Keyed forensic evidence chain** (FORENSIC-HMAC-001): optional
+  `configs/forensic_chain.key`, locked-after-first-append, zero-key =
+  legacy compatibility mode.
+- **Kill-chain XDR escalation** (XDR-GRAPH-001): escalation bonus +
+  escalations counter on advisory incidents.
+- **Metrics TLS**: `aegis_metrics.py --tls-certfile/--tls-keyfile/
+  --tls-client-ca` (client-cert required when CA is set).
+- **Crypto primitive standardization**: Rust SHA-256 hand-rolled table →
+  `ring::digest`.
+- **E2 sustained-overload queue test** (E2-STRESS-001): 2× capacity flood
+  through the real pipeline — sheds are real, counted, and recovery is
+  proven (accepted == drained).
+- **E5 lifecycle scripts**: deploy + uninstall/rollback qualification for
+  the owner (`admin-evidence/e5-soak-20261214/`).
+- **Security hardening**: analyze-error evasion counter (fail-open is
+  observable), metrics HTTP hardening (timeout, server fingerprint
+  removal, nosniff), dependency audit clean (pip-audit, cargo, npm).
+
+### Verified
+- 24-hour soak window `e5-soak-20261212`: **PASS** at 24.03/24.0 h, zero
+  problems (bundle `44d8c01`). Current-head board 6/6 at the
+  repository_worktree_disposition level.
+- Release signature gate: PASS via owner-delegated ed25519 over the
+  `bc213cc` bundle SHA256SUMS (owner EV signing for the current runtime
+  tree is a separate owner decision).
+
+## [2.0.0] — 2026-12-09
+
+### Added
+- Vertical-slice architecture: Zig runtime spine (Tier-1), Python
+  analytics brain (Tier-2), Rust detection-only PEP (Tier-3), Go packet
+  acquisition (Nose), C++/C native telemetry adapters (ETW, FIM,
+  Registry, WFP), minifilter driver.
+- Canonical event schema with one-wire-N-codecs staging
+  (`shared/protocol/wire_v2.md`).
+- Hash-chained, CRC-checked forensic record store with replay
+  verification.
+- Machine-readable truth layer (`SYSTEM_MAP.json`, `FLOW_MAP.json`,
+  `AUTHORITY_MAP.json`, `CONTRACT_MAP.json`, `EVIDENCE_INDEX.json`) gated
+  by `tools/truth.py`.
+- Evidence-graded test matrix E0–E7 with honesty ratchets (scope
+  ratchet, seam disposition, component matrix).
+
+### Security
+- Detection-only authority model: no component authorizes a host effect
+  (RETIRE-HOST-EFFECT-001); enforcement language in older documents is
+  historical.
+
+## [1.1] — 2026-11-22
+
+### Added
+- First signed release candidate (`466a226`, build source `a53eda8`):
+  signed bundle, setup installer trial, SHA256SUMS + signatures.
+
+[Unreleased]: https://github.com/Supertee003/NIDs_Windows/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Supertee003/NIDs_Windows/compare/v1.1...v2.0.0
+[1.1]: https://github.com/Supertee003/NIDs_Windows/releases/tag/v1.1
