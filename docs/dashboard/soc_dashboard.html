@@ -45,6 +45,9 @@
 <h2>Recent alerts</h2>
 <table id="alerts"><thead><tr><th>ts</th><th>severity</th><th>rule</th><th>event</th><th>source</th></tr></thead><tbody></tbody></table>
 
+<h2>Threat intel enrichment (IOC hits on alerts — advisory)</h2>
+<table id="ioc"><thead><tr><th>src</th><th>attack</th><th>indicator</th><th>kind</th><th>feed</th><th>confidence</th><th>behavior</th></tr></thead><tbody></tbody></table>
+
 <h2>Incident groups (joined evidence)</h2>
 <div id="incidents"></div>
 
@@ -104,6 +107,15 @@ document.querySelector("#alerts tbody").innerHTML = (data.alerts_tail || []).map
    <td>${a.rule_id ?? "-"}</td><td>${a.kind ?? a.event_type ?? "-"}</td>
    <td class="src">${a._source ?? ""}</td></tr>`).join("")
   || `<tr><td colspan="5" class="src">no alerts in tail</td></tr>`;
+
+document.querySelector("#ioc tbody").innerHTML = (data.ioc_hits || []).map(h =>
+  h.ioc.map((i, idx) =>
+    `<tr><td>${idx === 0 ? (h.src_ip || "-") : ""}</td>
+     <td>${idx === 0 ? (h.attack || "-") : ""}</td>
+     <td>${i.value}</td><td>${i.kind}</td><td>${i.source}</td>
+     <td>${Math.round((i.confidence ?? 0) * 100)}%</td>
+     <td class="${h.behavior_deviation ? "warn" : "src"}">${h.behavior_deviation ? h.behavior_deviation + "× dev" : "-"}</td></tr>`).join("")
+  ).join("") || `<tr><td colspan="7" class="src">no IOC-enriched alerts yet (advisory enrichment is wired; hits appear when a detection matches a feed)</td></tr>`;
 
 const inc = data.incident_groups || {};
 document.getElementById("incidents").innerHTML = Object.keys(inc).length

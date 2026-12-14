@@ -18,17 +18,17 @@
  "counters": {
   "dropped": 0,
   "errors": 0,
-  "in_events": 4289619,
-  "out_events": 4289619
+  "in_events": 4756883,
+  "out_events": 4756883
  },
  "metrics": {
-  "packets_captured": 4289621,
-  "events_processed": 4785426,
-  "flows_active": 3522,
-  "detections": 59102,
-  "anomalies": 40921,
+  "packets_captured": 4757330,
+  "events_processed": 5312838,
+  "flows_active": 2226,
+  "detections": 70085,
+  "anomalies": 44833,
   "incidents_open": 0,
-  "forensic_records": 4785426,
+  "forensic_records": 5312838,
   "blocks": 0,
   "confirmed_blocks": 0,
   "errors": 0
@@ -351,39 +351,40 @@
     "dropped": 0,
     "name": "capture_npcap",
     "ordinal": 1,
-    "pushed": 4289621
+    "pushed": 4758516
    },
    {
     "active": 0,
     "dropped": 0,
     "name": "capture_fim",
     "ordinal": 3,
-    "pushed": 475740
+    "pushed": 532446
    },
    {
     "active": 0,
     "dropped": 0,
     "name": "capture_registry",
     "ordinal": 4,
-    "pushed": 12076
+    "pushed": 13434
    },
    {
     "active": 0,
     "dropped": 0,
     "name": "capture_host_net",
     "ordinal": 6,
-    "pushed": 4819
+    "pushed": 5575
    },
    {
     "active": 0,
     "dropped": 0,
     "name": "capture_wfp",
     "ordinal": 21,
-    "pushed": 3175
+    "pushed": 4058
    }
   ]
  },
  "alerts_tail": [],
+ "ioc_hits": [],
  "incident_groups": {
   "trace_id=1": [
    {

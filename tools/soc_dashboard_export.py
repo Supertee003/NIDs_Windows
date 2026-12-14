@@ -82,6 +82,32 @@ def read_alerts(limit: int = 50) -> list[dict[str, Any]]:
     return rows[-limit:]
 
 
+def read_ioc_hits(limit: int = 20) -> list[dict[str, Any]]:
+    """Advisory-enrichment hits from the brain's anomaly log tail.
+    Entries whose advisory_enrichment carries IOC provenance surface here
+    so the intel loop is visible end-to-end (detection -> enrichment)."""
+    path = LOGS / "anomalous.json"
+    if not path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            en = r.get("advisory_enrichment") or {}
+            if en.get("ioc"):
+                rows.append({"ioc": en["ioc"],
+                             "behavior_deviation": en.get("behavior_deviation"),
+                             "attack": r.get("attack_type") or r.get("threat") or "",
+                             "src_ip": r.get("src_ip") or r.get("source_ip") or ""})
+    return rows[-limit:]
+
+
 def build_snapshot(alert_limit: int = 50) -> dict[str, Any]:
     health = read_health()
     metrics = read_metrics() or {}
@@ -123,6 +149,7 @@ def build_snapshot(alert_limit: int = 50) -> dict[str, Any]:
             "by_source": queue.get("by_source", []),
         },
         "alerts_tail": alerts,
+        "ioc_hits": read_ioc_hits(),
         "incident_groups": itl.group_by_incident(timeline),
         "timeline_rows": len(timeline),
     }

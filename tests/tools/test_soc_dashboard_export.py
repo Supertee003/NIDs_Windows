@@ -27,6 +27,30 @@ def test_export_writes_js_and_json_twins(tmp_path: Path) -> None:
     assert "metrics" in twin
 
 
+def test_ioc_hits_from_anomaly_log(tmp_path: Path, monkeypatch) -> None:
+    # enrichment hits surface with provenance; malformed lines skipped
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("sde", EXPORT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    fake_log = tmp_path / "anomalous.json"
+    fake_log.write_text(
+        json.dumps({"attack_type": "Port Scan", "src_ip": "203.0.113.9",
+                    "advisory_enrichment": {"ioc": [
+                        {"kind": "ip", "value": "203.0.113.9",
+                         "source": "feed-a", "confidence": 0.9,
+                         "first_seen": "2026-12-15"}],
+                        "behavior_deviation": 4.2}}) + "\n"
+        + "{broken json\n",
+        encoding="utf-8")
+    monkeypatch.setattr(mod, "LOGS", tmp_path)
+    hits = mod.read_ioc_hits()
+    assert len(hits) == 1
+    assert hits[0]["attack"] == "Port Scan"
+    assert hits[0]["ioc"][0]["source"] == "feed-a"
+    assert hits[0]["behavior_deviation"] == 4.2
+
+
 def test_export_snapshot_shapes(tmp_path: Path) -> None:
     # offline shapes: every XDR incident carries entity+evidence+confidence,
     # every queue source carries pushed+dropped (loss visibility contract)
