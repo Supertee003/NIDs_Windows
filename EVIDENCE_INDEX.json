@@ -14579,6 +14579,19 @@
         "src/control/replay_guard.zig"
       ],
       "files_verified": "zig build test exit 0; pytest tests/ 1660 passed (1 host-state failure: stale bridge DLL, resolved at next service restart; 2 honest host-state skips); CI green at 4de445f."
+    },
+    {
+      "id": "STABILITY-PRE-WINDOW-E2-20261214",
+      "title": "Pre-window stability sweep: fuzz/bench PASS, 3-build byte reproducibility, all optional surfaces compile, service-recovery gap closed (E2)",
+      "level": "E2",
+      "description": "Sweep to prevent further source churn before the final qualification window (owner goal: no future modification rounds). (1) Deterministic fuzz harness (1,000 fixed-seed buffers through Aho-Corasick + packet_decoder, leak-checked): exit 0, no leak report, at source 0750b1e. Coverage-guided campaign stays documented NOT_RUN. (2) All six in-process perf benchmarks PASS thresholds at the same source. (3) Byte reproducibility: three consecutive ReleaseSafe zig builds produced identical aegis_nids.exe bytes (96E104A5...) on this toolchain — upgrades the two-clean-build item from NOT_PROVEN to E2 reproducible (same host/toolchain scope; cross-machine reproducibility stays unclaimed). (4) Every optional surface compiles at this source: aegis_dashboard, mouth (windows_sec_monitor), shield, go/aggregator, bridge (bridge link is blocked only by the running daemon holding dist/aegis_ipc.dll — resolves at the service restart the deploy performs; not golden path). (5) Service-recovery gap found and closed in the arm script: AegisWfp + AegisMinifilter had NO failure actions (AegisNids + AegisAggregator already carried 3-stage restart); the arm script now sets the same 5 s/15 s/60 s restart policy (STABILITY-RECOVERY-001, applied during the elevated arm run).",
+      "component": "zig-out/bin/aegis_fuzz.exe; zig-out/bin/aegis_perf_bench.exe; zig build; services AegisWfp/AegisMinifilter",
+      "evidence_artifact": "analysis/current-head/PATCH-STABILITY-PRE-WINDOW-20261214.md",
+      "artifacts": [
+        "analysis/current-head/PATCH-STABILITY-PRE-WINDOW-20261214.md",
+        "docs/portfolio/CURRENT_HEAD_FUZZ_BENCH-20261126.md"
+      ],
+      "files_verified": "fuzz exit 0; perf bench 6/6 PASS; 3 builds byte-identical; 5/5 optional surfaces compile (bridge link deferred to service restart); arm script carries the recovery-policy step."
     }
   ],
   "known_gaps": [
@@ -21267,7 +21280,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 67,
-    "E2_count": 229,
+    "E2_count": 230,
     "E3_count": 24,
     "E4_count": 7,
     "E5_count": 137,
@@ -21276,7 +21289,7 @@
     "E5_with_artifact_count": 87,
     "E5_with_resolvable_artifact_count": 52,
     "E5_with_unresolvable_artifact_count": 35,
-    "unresolvable_artifact_pointer_count": 56,
+    "unresolvable_artifact_pointer_count": 57,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
