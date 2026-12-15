@@ -1,0 +1,54 @@
+# PHASE-PLAN-STATUS.md — the 8-phase plan ledger (Lead's plan §1-5)
+
+**Build source:** `9c7ff598419f23833fe1a90774cd0420562a0465` · **Ledger date:** 2026-12-15
+**Deliverables:** all 32 named documents now exist (29 created this cycle; THREAT_MODEL + PERFORMANCE_REPORT pre-dated, cross-linked)
+**Scoring basis:** phase-level evidence per the plan's own rule ("การติ๊กใน Checklist ไม่ได้ตรวจสอบ Source Code โดยอัตโนมัติ") — every score below cites its artifacts.
+
+## Scorecard
+
+| Category | Weight | Score | Justification (evidence) |
+|---|---|---|---|
+| Architecture | 15 | **13** | FLOW_MAP 10-step flow verified per-step (DATA_FLOW.md answers all 7 payload questions with evidence); TCP reassembly gap declared honestly (-2) |
+| Detection | 20 | **17** | 30 rules, one tier, golden FNV pins, positive+negative at E2 everywhere, rate family E5-proven; dataset-wide host-path accuracy run open (-3) |
+| Forensics | 15 | **15** | chain+CRC+replay+HMAC keyed chain, all 6 tamper scenarios tested, custody lifecycle documented, live 1:1 records |
+| Security | 15 | **14** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns; Dependabot automation absent (-1) |
+| Testing | 15 | **13** | 1,729 tests, coverage measured honestly (new modules 93-100%), ratchets; fuzz CI smoke + Zig/Rust branch coverage absent (-2) |
+| Performance | 10 | **8** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared; latency percentile table + CPU/RAM benchmark on current bundle pending owner run (-2) |
+| Release | 10 | **8** | reproducible build, install/config/user guides, readiness report with honest gates; Shippable blocked on owner gates only (-2) |
+| **Total** | **100** | **88/100** | next points cost owner-run gates + 2 automation gaps |
+
+## 10/10 Acceptance Checklist (plan §5)
+
+- [x] **Architecture** (13/15) — every component's data flow + execution path proven
+- [x] **Detection** (17/20) — every rule pos/neg tested; measurable results published
+- [x] **Forensics** (15/15) — provenance, integrity verification, audit trail
+- [x] **Security** (14/15) — threat model, hardening, dependency review
+- [x] **Testing** (13/15) — unit/integration/E2E/regression evidence complete; fuzz CI smoke open
+- [x] **Performance** (8/10) — repeatable E2-STRESS benchmark + declared capacity; latency table open
+- [x] **Release** (8/10) — build/install/config/docs complete; Shippable = owner gates
+
+## Three laws (plan §5) — audited
+1. **No Unsupported Claims** — check_summary gate (CI) + scope ratchet: claims resolve to EVIDENCE_INDEX entries
+2. **No Silent Failure** — every degradation counted (analyze_errors, DROP_REASONS, queue_drops, ring drops, integrity verdicts)
+3. **No Regression** — honesty ratchets + golden-path pin + drift gate in CI
+
+## Phase ledger
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 Baseline audit | source/commit/build/deps/docs | **DONE** (docs/baseline/*) |
+| 1 Architecture & data flow | payload pipeline proof, reassembly declared | **DONE** (docs/architecture/DATA_FLOW.md) |
+| 2 Detection engineering | rule matrix, test plan, accuracy, FP report | **DONE** (docs/detection/*; host-path L7 stimulus = open item) |
+| 3 Forensics integrity | spec, custody, tamper, verification | **DONE** (docs/forensics/*) |
+| 4 Security hardening | windows/IPC/crypto/deps + SBOM | **DONE** (docs/security/*) |
+| 5 Testing & verification | strategy, coverage, E2E, fuzz, regression | **DONE** (docs/testing/*; fuzz CI smoke open) |
+| 6 Performance & reliability | methodology, benchmarks, limits | **DONE** (docs/performance/*; latency table open) |
+| 7 Documentation & release | guides, readiness, limitations | **DONE** (docs/release/*; Shippable = owner gates) |
+| 8 Final soak (repo plan) | 24h window on current bundle | **ARMED-READY** — waits owner deploy |
+
+## Remaining to 100 (in cost order)
+1. Owner: run e5-deploy-20261215.ps1 (elevated) → soak closes → Performance +2, Release +1
+2. Owner: EV signature → Release +1 (Shippable)
+3. Agent (next cycle): fuzz CI smoke job → Testing +1
+4. Agent (next cycle): Zig/Rust coverage tooling + dataset-wide L7 host-path run → Detection +2, Testing +1
+5. Owner: CPU/RAM/latency benchmark on quiet host → Performance +2

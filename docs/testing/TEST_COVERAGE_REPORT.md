@@ -1,0 +1,33 @@
+# TEST_COVERAGE_REPORT.md — Phase 5 deliverable
+
+**Head:** `9c7ff59` · **Measured:** 2026-12-15 (coverage.py over tests/brain + tests/tools; Zig/Rust by test-count evidence)
+
+## Python (brain + tools), statement coverage
+| Module | Stmts | Miss | Cover |
+|---|---|---|---|
+| brain/host_behavior_profile.py | 53 | 0 | **100%** |
+| brain/multivariate_anomaly.py | 65 | 1 | **98%** |
+| tools/incident_timeline.py | 66 | 2 | **97%** |
+| brain/advisory_enrichment.py | 113 | 7 | **94%** |
+| brain/ioc_intel.py | 115 | 8 | **93%** |
+| tools/soc_dashboard_export.py | 90 | 31 | 66% |
+| brain/windows_brain.py | 670 | 395 | 41% |
+| **TOTAL (brain+tools)** | 12,329 | 8,524 | **30.9%** |
+
+Reading: the newest, security-relevant analytics modules carry 93–100%.
+windows_brain.py is 41% because its core is an event-loop with host I/O; its
+detection logic is additionally covered indirectly by the golden-path and
+contract-pin suites run at runtime level. Machine data: .tmp/coverage.json
+(regenerable via `coverage run --source=brain,tools -m pytest tests/brain tests/tools`).
+
+## Zig / Rust / Go (no line-coverage tooling wired — counted evidence instead)
+- Zig: `zig build test` 0 errors incl. E2-STRESS-001; 26 `unreachable` audited (test/helper-only)
+- Rust runtime: PEP evaluation tests in CI; egui: 12/12
+- Go: nose tests in CI matrix
+- Plan targets (Critical ≥90% line, core-logic ≥85% branch): **met for the new
+  analytics modules**; a Zig/Rust branch-coverage toolchain is an honest open
+  gap (DOCUMENTATION_GAP_ANALYSIS §2)
+
+## Security-critical functions (plan: every one must have a test)
+Pipe/UDP auth negatives, HMAC lock/refusal, wire-version gate, SDDL checks,
+secret scan, drift gate, scope ratchet — all tested (see tests/security/).

@@ -1,0 +1,1436 @@
+{
+ "bomFormat": "AEGIS-SBOM",
+ "specVersion": "1.0-internal",
+ "head": {
+  "build_source": "9c7ff598419f23833fe1a90774cd0420562a0465",
+  "generated": "2026-12-15"
+ },
+ "toolchains": {
+  "zig": "0.13.0",
+  "rust": "1.88.0",
+  "python": "3.11 (CI)/3.14 (local)",
+  "node": "LTS"
+ },
+ "components": {
+  "python_pip": [
+   {
+    "name": "CacheControl",
+    "version": "0.14.4"
+   },
+   {
+    "name": "Cython",
+    "version": "3.2.9"
+   },
+   {
+    "name": "Flask",
+    "version": "3.1.3"
+   },
+   {
+    "name": "Jinja2",
+    "version": "3.1.6"
+   },
+   {
+    "name": "MarkupSafe",
+    "version": "3.0.3"
+   },
+   {
+    "name": "PyYAML",
+    "version": "6.0.3"
+   },
+   {
+    "name": "Pygments",
+    "version": "2.21.0"
+   },
+   {
+    "name": "Werkzeug",
+    "version": "3.1.9"
+   },
+   {
+    "name": "asttokens",
+    "version": "3.0.1"
+   },
+   {
+    "name": "bandit",
+    "version": "1.9.4"
+   },
+   {
+    "name": "blinker",
+    "version": "1.9.0"
+   },
+   {
+    "name": "boolean.py",
+    "version": "5.0"
+   },
+   {
+    "name": "certifi",
+    "version": "2026.10.23"
+   },
+   {
+    "name": "cffi",
+    "version": "2.1.1"
+   },
+   {
+    "name": "charset-normalizer",
+    "version": "3.5.2"
+   },
+   {
+    "name": "click",
+    "version": "8.5.0"
+   },
+   {
+    "name": "colorama",
+    "version": "0.4.6"
+   },
+   {
+    "name": "coverage",
+    "version": "7.18.0"
+   },
+   {
+    "name": "cryptography",
+    "version": "50.0.1"
+   },
+   {
+    "name": "cyclonedx-python-lib",
+    "version": "11.12.0"
+   },
+   {
+    "name": "decorator",
+    "version": "5.2.1"
+   },
+   {
+    "name": "defusedxml",
+    "version": "0.7.1"
+   },
+   {
+    "name": "executing",
+    "version": "2.2.1"
+   },
+   {
+    "name": "filelock",
+    "version": "4.5.3"
+   },
+   {
+    "name": "git-filter-repo",
+    "version": "2.47.0"
+   },
+   {
+    "name": "idna",
+    "version": "3.20"
+   },
+   {
+    "name": "imageio-ffmpeg",
+    "version": "0.8.1"
+   },
+   {
+    "name": "iniconfig",
+    "version": "2.3.0"
+   },
+   {
+    "name": "ipython",
+    "version": "9.11.0"
+   },
+   {
+    "name": "ipython_pygments_lexers",
+    "version": "1.1.1"
+   },
+   {
+    "name": "itsdangerous",
+    "version": "2.2.0"
+   },
+   {
+    "name": "jedi",
+    "version": "0.19.2"
+   },
+   {
+    "name": "jsonpickle",
+    "version": "4.1.1"
+   },
+   {
+    "name": "license-expression",
+    "version": "30.4.4"
+   },
+   {
+    "name": "markdown-it-py",
+    "version": "4.3.0"
+   },
+   {
+    "name": "matplotlib-inline",
+    "version": "0.2.1"
+   },
+   {
+    "name": "mdurl",
+    "version": "0.1.2"
+   },
+   {
+    "name": "msgpack",
+    "version": "1.2.4"
+   },
+   {
+    "name": "network",
+    "version": "0.1"
+   },
+   {
+    "name": "networkx",
+    "version": "3.6.1"
+   },
+   {
+    "name": "packageurl-python",
+    "version": "0.17.6"
+   },
+   {
+    "name": "packaging",
+    "version": "26.3"
+   },
+   {
+    "name": "parso",
+    "version": "0.8.6"
+   },
+   {
+    "name": "pillow",
+    "version": "13.0.0"
+   },
+   {
+    "name": "pip-requirements-parser",
+    "version": "32.0.1"
+   },
+   {
+    "name": "pip_api",
+    "version": "0.0.35"
+   },
+   {
+    "name": "pip_audit",
+    "version": "2.10.1"
+   },
+   {
+    "name": "platformdirs",
+    "version": "4.14.5"
+   },
+   {
+    "name": "pluggy",
+    "version": "1.6.0"
+   },
+   {
+    "name": "prompt_toolkit",
+    "version": "3.0.52"
+   },
+   {
+    "name": "psutil",
+    "version": "7.2.2"
+   },
+   {
+    "name": "pure_eval",
+    "version": "0.2.3"
+   },
+   {
+    "name": "py-serializable",
+    "version": "2.2.0"
+   },
+   {
+    "name": "pycparser",
+    "version": "3.0"
+   },
+   {
+    "name": "pyparsing",
+    "version": "3.3.3"
+   },
+   {
+    "name": "pytest-cov",
+    "version": "7.1.0"
+   },
+   {
+    "name": "pytest",
+    "version": "9.1.1"
+   },
+   {
+    "name": "pyvis",
+    "version": "0.3.2"
+   },
+   {
+    "name": "pywin32",
+    "version": "311"
+   },
+   {
+    "name": "requests",
+    "version": "2.34.2"
+   },
+   {
+    "name": "rich",
+    "version": "15.0.0"
+   },
+   {
+    "name": "setuptools",
+    "version": "84.2.1"
+   },
+   {
+    "name": "sortedcontainers",
+    "version": "2.4.0"
+   },
+   {
+    "name": "stack-data",
+    "version": "0.6.3"
+   },
+   {
+    "name": "stevedore",
+    "version": "5.10.0"
+   },
+   {
+    "name": "tomli",
+    "version": "2.5.0"
+   },
+   {
+    "name": "tomli_w",
+    "version": "1.2.0"
+   },
+   {
+    "name": "traitlets",
+    "version": "5.14.3"
+   },
+   {
+    "name": "urllib3",
+    "version": "2.8.0"
+   },
+   {
+    "name": "wcwidth",
+    "version": "0.6.0"
+   },
+   {
+    "name": "websocket-client",
+    "version": "1.9.2"
+   }
+  ],
+  "go_modules": [
+   {
+    "name": "github.com/MakeNowJust/heredoc",
+    "version": "1.0.0"
+   },
+   {
+    "name": "github.com/atotto/clipboard",
+    "version": "0.1.4"
+   },
+   {
+    "name": "github.com/aymanbagabas/go-osc52/v2",
+    "version": "2.0.1"
+   },
+   {
+    "name": "github.com/aymanbagabas/go-udiff",
+    "version": "0.2.0"
+   },
+   {
+    "name": "github.com/charmbracelet/bubbles",
+    "version": "0.20.0"
+   },
+   {
+    "name": "github.com/charmbracelet/bubbletea",
+    "version": "1.2.4"
+   },
+   {
+    "name": "github.com/charmbracelet/harmonica",
+    "version": "0.2.0"
+   },
+   {
+    "name": "github.com/charmbracelet/lipgloss",
+    "version": "1.0.0"
+   },
+   {
+    "name": "github.com/charmbracelet/x/ansi",
+    "version": "0.4.5"
+   },
+   {
+    "name": "github.com/charmbracelet/x/exp/golden",
+    "version": "0.0.0-20240815200342-61de596daa2b"
+   },
+   {
+    "name": "github.com/charmbracelet/x/term",
+    "version": "0.2.1"
+   },
+   {
+    "name": "github.com/dustin/go-humanize",
+    "version": "1.0.1"
+   },
+   {
+    "name": "github.com/erikgeiser/coninput",
+    "version": "0.0.0-20211004153227-1c3628e74d0f"
+   },
+   {
+    "name": "github.com/google/gopacket",
+    "version": "1.1.19"
+   },
+   {
+    "name": "github.com/kylelemons/godebug",
+    "version": "1.1.0"
+   },
+   {
+    "name": "github.com/lucasb-eyer/go-colorful",
+    "version": "1.2.0"
+   },
+   {
+    "name": "github.com/mattn/go-isatty",
+    "version": "0.0.20"
+   },
+   {
+    "name": "github.com/mattn/go-localereader",
+    "version": "0.0.1"
+   },
+   {
+    "name": "github.com/mattn/go-runewidth",
+    "version": "0.0.16"
+   },
+   {
+    "name": "github.com/muesli/ansi",
+    "version": "0.0.0-20230316100256-276c6243b2f6"
+   },
+   {
+    "name": "github.com/muesli/cancelreader",
+    "version": "0.2.2"
+   },
+   {
+    "name": "github.com/muesli/termenv",
+    "version": "0.15.2"
+   },
+   {
+    "name": "github.com/rivo/uniseg",
+    "version": "0.4.7"
+   },
+   {
+    "name": "github.com/sahilm/fuzzy",
+    "version": "0.1.1"
+   },
+   {
+    "name": "golang.org/x/crypto",
+    "version": "0.0.0-20191011191535-87dc89f01550"
+   },
+   {
+    "name": "golang.org/x/lint",
+    "version": "0.0.0-20200302205851-738671d3881b"
+   },
+   {
+    "name": "golang.org/x/mod",
+    "version": "0.6.0-dev.0.20220419223038-86c51ed26bb4"
+   },
+   {
+    "name": "golang.org/x/net",
+    "version": "0.0.0-20190620200207-3b0461eec859"
+   },
+   {
+    "name": "golang.org/x/sync",
+    "version": "0.9.0"
+   },
+   {
+    "name": "golang.org/x/sys",
+    "version": "0.27.0"
+   },
+   {
+    "name": "golang.org/x/text",
+    "version": "0.3.8"
+   },
+   {
+    "name": "golang.org/x/tools",
+    "version": "0.1.12"
+   },
+   {
+    "name": "golang.org/x/xerrors",
+    "version": "0.0.0-20191011141410-1b5146add898"
+   }
+  ],
+  "rust_runtime": [
+   {
+    "name": "aegis_pep",
+    "version": "5.0.0"
+   },
+   {
+    "name": "aho-corasick",
+    "version": "1.1.5"
+   },
+   {
+    "name": "anstream",
+    "version": "1.0.0"
+   },
+   {
+    "name": "anstyle",
+    "version": "1.0.14"
+   },
+   {
+    "name": "anstyle-parse",
+    "version": "1.0.0"
+   },
+   {
+    "name": "anstyle-query",
+    "version": "1.1.5"
+   },
+   {
+    "name": "anstyle-wincon",
+    "version": "3.0.11"
+   },
+   {
+    "name": "asn1-rs",
+    "version": "0.6.2"
+   },
+   {
+    "name": "asn1-rs-derive",
+    "version": "0.5.1"
+   },
+   {
+    "name": "asn1-rs-impl",
+    "version": "0.2.0"
+   },
+   {
+    "name": "autocfg",
+    "version": "1.5.1"
+   },
+   {
+    "name": "aws-lc-rs",
+    "version": "1.18.1"
+   },
+   {
+    "name": "aws-lc-sys",
+    "version": "0.45.0"
+   },
+   {
+    "name": "base64",
+    "version": "0.22.1"
+   },
+   {
+    "name": "bincode",
+    "version": "1.3.3"
+   },
+   {
+    "name": "cc",
+    "version": "1.4.5"
+   },
+   {
+    "name": "cfg-if",
+    "version": "1.0.4"
+   },
+   {
+    "name": "cmake",
+    "version": "0.1.58"
+   },
+   {
+    "name": "colorchoice",
+    "version": "1.0.5"
+   },
+   {
+    "name": "crossbeam-channel",
+    "version": "0.5.17"
+   },
+   {
+    "name": "crossbeam-utils",
+    "version": "0.8.23"
+   },
+   {
+    "name": "data-encoding",
+    "version": "2.11.1"
+   },
+   {
+    "name": "der-parser",
+    "version": "9.0.0"
+   },
+   {
+    "name": "deranged",
+    "version": "0.3.11"
+   },
+   {
+    "name": "displaydoc",
+    "version": "0.2.7"
+   },
+   {
+    "name": "dunce",
+    "version": "1.0.5"
+   },
+   {
+    "name": "env_filter",
+    "version": "2.0.0"
+   },
+   {
+    "name": "env_logger",
+    "version": "0.11.11"
+   },
+   {
+    "name": "find-msvc-tools",
+    "version": "0.1.12"
+   },
+   {
+    "name": "fs_extra",
+    "version": "1.3.0"
+   },
+   {
+    "name": "getrandom",
+    "version": "0.2.17"
+   },
+   {
+    "name": "getrandom",
+    "version": "0.3.4"
+   },
+   {
+    "name": "is_terminal_polyfill",
+    "version": "1.70.2"
+   },
+   {
+    "name": "itoa",
+    "version": "1.0.18"
+   },
+   {
+    "name": "jiff",
+    "version": "0.2.35"
+   },
+   {
+    "name": "jiff-core",
+    "version": "0.1.0"
+   },
+   {
+    "name": "jobserver",
+    "version": "0.1.34"
+   },
+   {
+    "name": "lazy_static",
+    "version": "1.5.0"
+   },
+   {
+    "name": "lock_api",
+    "version": "0.4.14"
+   },
+   {
+    "name": "log",
+    "version": "0.4.34"
+   },
+   {
+    "name": "memchr",
+    "version": "2.8.3"
+   },
+   {
+    "name": "minimal-lexical",
+    "version": "0.2.1"
+   },
+   {
+    "name": "nom",
+    "version": "7.1.3"
+   },
+   {
+    "name": "num-bigint",
+    "version": "0.4.8"
+   },
+   {
+    "name": "num-conv",
+    "version": "0.1.0"
+   },
+   {
+    "name": "num-integer",
+    "version": "0.1.47"
+   },
+   {
+    "name": "num-traits",
+    "version": "0.2.19"
+   },
+   {
+    "name": "oid-registry",
+    "version": "0.7.1"
+   },
+   {
+    "name": "once_cell",
+    "version": "1.21.4"
+   },
+   {
+    "name": "once_cell_polyfill",
+    "version": "1.70.2"
+   },
+   {
+    "name": "parking_lot",
+    "version": "0.12.5"
+   },
+   {
+    "name": "parking_lot_core",
+    "version": "0.9.12"
+   },
+   {
+    "name": "pem",
+    "version": "3.0.6"
+   },
+   {
+    "name": "powerfmt",
+    "version": "0.2.0"
+   },
+   {
+    "name": "ppv-lite86",
+    "version": "0.2.21"
+   },
+   {
+    "name": "proc-macro2",
+    "version": "1.0.107"
+   },
+   {
+    "name": "quote",
+    "version": "1.0.47"
+   },
+   {
+    "name": "rand",
+    "version": "0.8.8"
+   },
+   {
+    "name": "rand_chacha",
+    "version": "0.3.1"
+   },
+   {
+    "name": "rand_core",
+    "version": "0.6.4"
+   },
+   {
+    "name": "rcgen",
+    "version": "0.13.2"
+   },
+   {
+    "name": "regex",
+    "version": "1.13.1"
+   },
+   {
+    "name": "regex-automata",
+    "version": "0.4.18"
+   },
+   {
+    "name": "regex-syntax",
+    "version": "0.8.11"
+   },
+   {
+    "name": "ring",
+    "version": "0.17.14"
+   },
+   {
+    "name": "rusticata-macros",
+    "version": "4.1.0"
+   },
+   {
+    "name": "rustls",
+    "version": "0.23.43"
+   },
+   {
+    "name": "rustls-pemfile",
+    "version": "2.2.0"
+   },
+   {
+    "name": "rustls-pki-types",
+    "version": "1.15.1"
+   },
+   {
+    "name": "rustls-webpki",
+    "version": "0.103.15"
+   },
+   {
+    "name": "scopeguard",
+    "version": "1.2.0"
+   },
+   {
+    "name": "serde",
+    "version": "1.0.229"
+   },
+   {
+    "name": "serde_core",
+    "version": "1.0.229"
+   },
+   {
+    "name": "serde_derive",
+    "version": "1.0.229"
+   },
+   {
+    "name": "serde_json",
+    "version": "1.0.151"
+   },
+   {
+    "name": "shlex",
+    "version": "2.0.1"
+   },
+   {
+    "name": "smallvec",
+    "version": "1.16.0"
+   },
+   {
+    "name": "subtle",
+    "version": "2.6.1"
+   },
+   {
+    "name": "syn",
+    "version": "2.0.119"
+   },
+   {
+    "name": "syn",
+    "version": "3.0.5"
+   },
+   {
+    "name": "synstructure",
+    "version": "0.13.2"
+   },
+   {
+    "name": "thiserror",
+    "version": "1.0.69"
+   },
+   {
+    "name": "thiserror-impl",
+    "version": "1.0.69"
+   },
+   {
+    "name": "time",
+    "version": "0.3.36"
+   },
+   {
+    "name": "time-core",
+    "version": "0.1.2"
+   },
+   {
+    "name": "time-macros",
+    "version": "0.2.18"
+   },
+   {
+    "name": "unicode-ident",
+    "version": "1.0.24"
+   },
+   {
+    "name": "untrusted",
+    "version": "0.9.0"
+   },
+   {
+    "name": "utf8parse",
+    "version": "0.2.2"
+   },
+   {
+    "name": "windows",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-core",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-implement",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-interface",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-link",
+    "version": "0.2.1"
+   },
+   {
+    "name": "windows-result",
+    "version": "0.2.0"
+   },
+   {
+    "name": "windows-strings",
+    "version": "0.1.0"
+   },
+   {
+    "name": "windows-sys",
+    "version": "0.61.2"
+   },
+   {
+    "name": "windows-targets",
+    "version": "0.52.6"
+   },
+   {
+    "name": "windows_x86_64_msvc",
+    "version": "0.52.6"
+   },
+   {
+    "name": "x509-parser",
+    "version": "0.16.0"
+   },
+   {
+    "name": "yasna",
+    "version": "0.5.2"
+   },
+   {
+    "name": "zerocopy",
+    "version": "0.8.57"
+   },
+   {
+    "name": "zeroize",
+    "version": "1.8.1"
+   },
+   {
+    "name": "zmij",
+    "version": "1.0.23"
+   }
+  ],
+  "rust_egui_dashboard": [
+   {
+    "name": "ab_glyph",
+    "version": "0.2.32"
+   },
+   {
+    "name": "ab_glyph_rasterizer",
+    "version": "0.1.10"
+   },
+   {
+    "name": "accesskit",
+    "version": "0.16.3"
+   },
+   {
+    "name": "accesskit_consumer",
+    "version": "0.24.3"
+   },
+   {
+    "name": "accesskit_windows",
+    "version": "0.23.2"
+   },
+   {
+    "name": "accesskit_winit",
+    "version": "0.22.4"
+   },
+   {
+    "name": "adler2",
+    "version": "2.0.1"
+   },
+   {
+    "name": "aegis_dashboard",
+    "version": "0.1.0"
+   },
+   {
+    "name": "ahash",
+    "version": "0.8.12"
+   },
+   {
+    "name": "arboard",
+    "version": "3.6.1"
+   },
+   {
+    "name": "arrayvec",
+    "version": "0.7.8"
+   },
+   {
+    "name": "autocfg",
+    "version": "1.5.1"
+   },
+   {
+    "name": "bitflags",
+    "version": "2.13.1"
+   },
+   {
+    "name": "bytemuck",
+    "version": "1.25.2"
+   },
+   {
+    "name": "bytemuck_derive",
+    "version": "1.12.0"
+   },
+   {
+    "name": "byteorder-lite",
+    "version": "0.1.0"
+   },
+   {
+    "name": "cfg-if",
+    "version": "1.0.4"
+   },
+   {
+    "name": "cfg_aliases",
+    "version": "0.2.2"
+   },
+   {
+    "name": "chrono",
+    "version": "0.4.45"
+   },
+   {
+    "name": "clipboard-win",
+    "version": "5.4.1"
+   },
+   {
+    "name": "crc32fast",
+    "version": "1.5.0"
+   },
+   {
+    "name": "cursor-icon",
+    "version": "1.2.0"
+   },
+   {
+    "name": "displaydoc",
+    "version": "0.2.7"
+   },
+   {
+    "name": "document-features",
+    "version": "0.2.12"
+   },
+   {
+    "name": "dpi",
+    "version": "0.1.2"
+   },
+   {
+    "name": "ecolor",
+    "version": "0.29.1"
+   },
+   {
+    "name": "eframe",
+    "version": "0.29.1"
+   },
+   {
+    "name": "egui",
+    "version": "0.29.1"
+   },
+   {
+    "name": "egui-winit",
+    "version": "0.29.1"
+   },
+   {
+    "name": "egui_extras",
+    "version": "0.29.1"
+   },
+   {
+    "name": "egui_glow",
+    "version": "0.29.1"
+   },
+   {
+    "name": "emath",
+    "version": "0.29.1"
+   },
+   {
+    "name": "enum-map",
+    "version": "2.7.3"
+   },
+   {
+    "name": "enum-map-derive",
+    "version": "0.17.0"
+   },
+   {
+    "name": "epaint",
+    "version": "0.29.1"
+   },
+   {
+    "name": "epaint_default_fonts",
+    "version": "0.29.1"
+   },
+   {
+    "name": "error-code",
+    "version": "3.3.2"
+   },
+   {
+    "name": "fdeflate",
+    "version": "0.3.7"
+   },
+   {
+    "name": "flate2",
+    "version": "1.1.9"
+   },
+   {
+    "name": "form_urlencoded",
+    "version": "1.2.2"
+   },
+   {
+    "name": "gl_generator",
+    "version": "0.14.0"
+   },
+   {
+    "name": "glow",
+    "version": "0.14.2"
+   },
+   {
+    "name": "glutin",
+    "version": "0.32.3"
+   },
+   {
+    "name": "glutin-winit",
+    "version": "0.5.0"
+   },
+   {
+    "name": "glutin_egl_sys",
+    "version": "0.7.1"
+   },
+   {
+    "name": "glutin_wgl_sys",
+    "version": "0.6.1"
+   },
+   {
+    "name": "icu_collections",
+    "version": "2.2.0"
+   },
+   {
+    "name": "icu_locale_core",
+    "version": "2.2.0"
+   },
+   {
+    "name": "icu_normalizer",
+    "version": "2.2.0"
+   },
+   {
+    "name": "icu_normalizer_data",
+    "version": "2.2.0"
+   },
+   {
+    "name": "icu_properties",
+    "version": "2.2.0"
+   },
+   {
+    "name": "icu_properties_data",
+    "version": "2.2.0"
+   },
+   {
+    "name": "icu_provider",
+    "version": "2.2.0"
+   },
+   {
+    "name": "idna",
+    "version": "1.1.0"
+   },
+   {
+    "name": "idna_adapter",
+    "version": "1.2.2"
+   },
+   {
+    "name": "image",
+    "version": "0.25.10"
+   },
+   {
+    "name": "immutable-chunkmap",
+    "version": "2.1.3"
+   },
+   {
+    "name": "itoa",
+    "version": "1.0.18"
+   },
+   {
+    "name": "khronos_api",
+    "version": "3.1.0"
+   },
+   {
+    "name": "libloading",
+    "version": "0.8.9"
+   },
+   {
+    "name": "litemap",
+    "version": "0.8.2"
+   },
+   {
+    "name": "litrs",
+    "version": "1.0.0"
+   },
+   {
+    "name": "lock_api",
+    "version": "0.4.14"
+   },
+   {
+    "name": "log",
+    "version": "0.4.33"
+   },
+   {
+    "name": "memchr",
+    "version": "2.8.3"
+   },
+   {
+    "name": "memoffset",
+    "version": "0.9.1"
+   },
+   {
+    "name": "mime",
+    "version": "0.3.17"
+   },
+   {
+    "name": "mime_guess2",
+    "version": "2.3.1"
+   },
+   {
+    "name": "miniz_oxide",
+    "version": "0.8.9"
+   },
+   {
+    "name": "moxcms",
+    "version": "0.8.1"
+   },
+   {
+    "name": "nohash-hasher",
+    "version": "0.2.0"
+   },
+   {
+    "name": "num-traits",
+    "version": "0.2.19"
+   },
+   {
+    "name": "once_cell",
+    "version": "1.21.4"
+   },
+   {
+    "name": "owned_ttf_parser",
+    "version": "0.25.1"
+   },
+   {
+    "name": "parking_lot",
+    "version": "0.12.5"
+   },
+   {
+    "name": "parking_lot_core",
+    "version": "0.9.12"
+   },
+   {
+    "name": "paste",
+    "version": "1.0.15"
+   },
+   {
+    "name": "percent-encoding",
+    "version": "2.3.2"
+   },
+   {
+    "name": "phf",
+    "version": "0.11.3"
+   },
+   {
+    "name": "phf_shared",
+    "version": "0.11.3"
+   },
+   {
+    "name": "pin-project-lite",
+    "version": "0.2.17"
+   },
+   {
+    "name": "png",
+    "version": "0.18.1"
+   },
+   {
+    "name": "potential_utf",
+    "version": "0.1.5"
+   },
+   {
+    "name": "proc-macro2",
+    "version": "1.0.107"
+   },
+   {
+    "name": "pxfm",
+    "version": "0.1.30"
+   },
+   {
+    "name": "quote",
+    "version": "1.0.47"
+   },
+   {
+    "name": "raw-window-handle",
+    "version": "0.6.2"
+   },
+   {
+    "name": "scopeguard",
+    "version": "1.2.0"
+   },
+   {
+    "name": "serde",
+    "version": "1.0.229"
+   },
+   {
+    "name": "serde_core",
+    "version": "1.0.229"
+   },
+   {
+    "name": "serde_derive",
+    "version": "1.0.229"
+   },
+   {
+    "name": "serde_json",
+    "version": "1.0.151"
+   },
+   {
+    "name": "simd-adler32",
+    "version": "0.3.10"
+   },
+   {
+    "name": "siphasher",
+    "version": "1.0.3"
+   },
+   {
+    "name": "smallvec",
+    "version": "1.15.2"
+   },
+   {
+    "name": "smol_str",
+    "version": "0.2.2"
+   },
+   {
+    "name": "stable_deref_trait",
+    "version": "1.2.1"
+   },
+   {
+    "name": "static_assertions",
+    "version": "1.1.0"
+   },
+   {
+    "name": "syn",
+    "version": "2.0.119"
+   },
+   {
+    "name": "syn",
+    "version": "3.0.3"
+   },
+   {
+    "name": "synstructure",
+    "version": "0.13.2"
+   },
+   {
+    "name": "tinystr",
+    "version": "0.8.3"
+   },
+   {
+    "name": "tracing",
+    "version": "0.1.44"
+   },
+   {
+    "name": "tracing-core",
+    "version": "0.1.36"
+   },
+   {
+    "name": "ttf-parser",
+    "version": "0.25.1"
+   },
+   {
+    "name": "unicase",
+    "version": "2.9.0"
+   },
+   {
+    "name": "unicode-ident",
+    "version": "1.0.24"
+   },
+   {
+    "name": "unicode-segmentation",
+    "version": "1.13.3"
+   },
+   {
+    "name": "url",
+    "version": "2.5.8"
+   },
+   {
+    "name": "utf8_iter",
+    "version": "1.0.4"
+   },
+   {
+    "name": "version_check",
+    "version": "0.9.5"
+   },
+   {
+    "name": "web-time",
+    "version": "1.1.0"
+   },
+   {
+    "name": "webbrowser",
+    "version": "1.2.4"
+   },
+   {
+    "name": "winapi",
+    "version": "0.3.9"
+   },
+   {
+    "name": "windows",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-core",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-implement",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-interface",
+    "version": "0.58.0"
+   },
+   {
+    "name": "windows-link",
+    "version": "0.2.1"
+   },
+   {
+    "name": "windows-result",
+    "version": "0.2.0"
+   },
+   {
+    "name": "windows-strings",
+    "version": "0.1.0"
+   },
+   {
+    "name": "windows-sys",
+    "version": "0.52.0"
+   },
+   {
+    "name": "windows-sys",
+    "version": "0.60.2"
+   },
+   {
+    "name": "windows-targets",
+    "version": "0.52.6"
+   },
+   {
+    "name": "windows-targets",
+    "version": "0.53.5"
+   },
+   {
+    "name": "windows_x86_64_msvc",
+    "version": "0.52.6"
+   },
+   {
+    "name": "windows_x86_64_msvc",
+    "version": "0.53.1"
+   },
+   {
+    "name": "winit",
+    "version": "0.30.13"
+   },
+   {
+    "name": "writeable",
+    "version": "0.6.3"
+   },
+   {
+    "name": "xml-rs",
+    "version": "0.8.29"
+   },
+   {
+    "name": "yoke",
+    "version": "0.8.3"
+   },
+   {
+    "name": "yoke-derive",
+    "version": "0.8.2"
+   },
+   {
+    "name": "zerocopy",
+    "version": "0.8.56"
+   },
+   {
+    "name": "zerofrom",
+    "version": "0.1.8"
+   },
+   {
+    "name": "zerofrom-derive",
+    "version": "0.1.7"
+   },
+   {
+    "name": "zerotrie",
+    "version": "0.2.4"
+   },
+   {
+    "name": "zerovec",
+    "version": "0.11.6"
+   },
+   {
+    "name": "zerovec-derive",
+    "version": "0.11.3"
+   },
+   {
+    "name": "zmij",
+    "version": "1.0.23"
+   }
+  ],
+  "node_ts_policy": [
+   {
+    "name": "@types/node",
+    "version": "20.19.43"
+   },
+   {
+    "name": "tsx",
+    "version": "4.23.13"
+   },
+   {
+    "name": "typescript",
+    "version": "5.9.3"
+   }
+  ]
+ },
+ "vulnerability_status": {
+  "pip_audit": "0 vulnerabilities (2026-12-15)",
+  "npm": "0",
+  "ring": "0.17.14 patched"
+ },
+ "notes": [
+  "First-party code: MIT. Third-party permissive (MIT/Apache-2.0/BSD/ISC).",
+  "Zig std-only runtime (no third-party Zig packages).",
+  "Full counts: pip 71, go 33, rust-runtime 104, rust-egui 139, npm 3."
+ ]
+}
