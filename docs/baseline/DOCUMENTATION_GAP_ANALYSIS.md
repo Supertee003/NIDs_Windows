@@ -13,7 +13,8 @@
 | Deliverable set of the 8-phase plan | **OPEN → CLOSED this cycle** — 29 named documents created under docs/{baseline,architecture,detection,forensics,security,testing,performance,release}/ | this directory tree |
 
 ## Remaining honest gaps (not papered over)
-1. **Fuzz harness not in CI** — `src/fuzz_entry.zig` exists, runs locally; a smoke run is not yet a CI step (tracked in FUZZING_REPORT.md §status)
-2. **Coverage % on Zig/Rust code** — measured honestly for Python (this cycle); Zig golden-table tests count as E2 but branch-% tooling for Zig is not wired
+1. ~~**Fuzz harness not in CI**~~ — **CLOSED**: Fuzz smoke step wired in AEGIS CI (FUZZ-SMOKE-001); long-running forking fuzzers remain future work
+2. **Coverage % on Zig/Rust code** — measured honestly for Python + Go (45.7% CI line); Zig golden-table tests count as E2 but branch-% tooling for Zig is not wired
 3. **E5-21 browser proof, E5-18/19 execution, EV signing** — owner-executed, not agent-executable (elevation/custody)
 4. **Live demo video** recorded 2026-12-06 — does not yet show dashboard v2 panels (re-record candidate post-deploy)
+5. ~~**Dependabot automation not enabled**~~ — **CLOSED**: .github/dependabot.yml (pip/npm/gomod/cargo ×2, weekly; every PR still passes the full CI matrix)

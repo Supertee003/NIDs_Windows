@@ -1,0 +1,26 @@
+# DEPENDENCY-AUTOMATION-001: close the manual-audit gap flagged in
+# docs/baseline/DEPENDENCY_AUDIT.md. Weekly version bumps; every PR still
+# passes the full CI matrix (1,729+ tests, reproducible-build check, drift
+# gate) before merge — automation proposes, evidence disposes.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /ts_policy
+    schedule:
+      interval: weekly
+  - package-ecosystem: gomod
+    directory: /nose
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: /aegis_dashboard
+    schedule:
+      interval: weekly

@@ -59,6 +59,11 @@ jobs:
         run: zig build
       - name: Test
         run: zig build test
+      # FUZZ-SMOKE-001: the built fuzz harness (aegis_fuzz, 1000 mutated
+      # inputs through the AC automaton + packet decoder with leak-check
+      # exit(1)) must stay green in CI — a fuzz regression fails the build.
+      - name: Fuzz smoke
+        run: ./zig-out/bin/aegis_fuzz.exe
       - name: Upload runtime executable
         uses: actions/upload-artifact@v4
         with:
@@ -303,7 +308,9 @@ jobs:
       - name: Test nose
         run: |
           cd nose
-          go test ./...
+          go test -coverprofile=cover.txt ./...
+          go tool cover -func=cover.txt | tail -1
+          go test -cover ./...   # COV-GO-001: statement-coverage line in CI log
       - name: Upload nose artifact
         uses: actions/upload-artifact@v4
         with:

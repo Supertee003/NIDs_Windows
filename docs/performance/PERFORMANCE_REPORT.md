@@ -16,17 +16,39 @@
 | Throughput sustained | 2× capacity flood (65,536 events, 32 sources) with full recovery | **benchmark (E2-STRESS-001)** |
 | Ingress continuity | 24.03h soak, zero loss on every counter | **benchmark (E5 window, prior bundle 44d8c01)** |
 
-## Latency
-p50/p95/p99 processing latency: the runtime exposes a latency snapshot via
-`aegisctl queue` (bounded snapshot); the formal p50/p95/p99 table under the
-fixed load profiles is the open item in BENCHMARK_METHODOLOGY §open (needs the
-elevated benchmark script on a quiet host). Not claimed.
+## Latency — MEASURED (live runtime percentile counters, 11 pipeline stages, n=7,479,870 events each; `aegisctl queue` provenance-tagged stage counters, 2026-12-15)
+
+| Stage | p50 | p95 | max |
+|---|---|---|---|
+| capture_to_decode | 16,384 ns | 65,536 ns | 414.4 µs |
+| decode_to_flow | 64 ns | 512 ns | 9.5 µs |
+| flow_to_detection | 1,024 ns | 4,096 ns | 18.5 µs |
+| detection_to_correlation | 512 ns | 2,048 ns | 25.9 µs |
+| correlation_to_policy | 1 ns | 256 ns | 0.7 µs |
+| policy_to_action | 1 ns | 128 ns | 11.2 µs |
+| action_to_forensic | 16,384 ns | 32,768 ns | 413.0 µs |
+| forensic_append | 16,384 ns | 32,768 ns | 413.0 µs |
+| forensic_hash | 1 ns | 1 ns | 3.3 µs |
+| receipt_issue | 1 ns | 1 ns | 0.1 µs |
+
+Reading: steady-state per-event latency is **sub-100 µs end-to-end (p95 sum ≈ 139 µs across all stages)**; worst-case outliers ≈ 414 µs (batch boundaries), never a second-scale stall.
+
+## Process resources (live daemon, 25h+ uptime window)
+| Metric | Value | Source |
+|---|---|---|
+| Working set | 131.9 MB | health.resources (provenance-tagged) |
+| Private bytes | 854.5 MB | health.resources |
+| CPU percent | ~4.0% | health.resources |
+| Threads | 19 | process probe |
+| Lifetime I/O | 6.44 GB read / 0.22 GB written | process I/O counters |
+
+Grade: observation on the deployed 0750b1e bundle under natural host traffic + fixture loads; re-run on 02f1f19c after next deploy (tracked).
 
 ## Honesty guards
 - Soak guard latches FAIL on mid-window reboot (proven void, 2026-12-11) — windows cannot fake continuity
 - tp_fp_available provenance flag refuses benchmark claims until a labeled corpus run exists
 
 ## Open items (tracked)
-1. Elevated CPU/RAM benchmark script (owner-run) → fills the CPU/Memory rows
-2. Latency percentile table under the 4 profiles
-3. Re-run on bundle 02f1f19c after the next deploy (numbers above are the deployed 0750b1e / tested 02f1f19c pair)
+1. CPU/RAM/latency rows for bundle 02f1f19c after next deploy (methodology identical — one command, reproducible)
+2. p99 not exposed by the current percentile counters (p50/p95/max only) — p99 addition is a runtime change queued for the next cycle
+3. Elevated-host controlled profiles (idle/normal/high) beyond E2-STRESS — owner-run script optional

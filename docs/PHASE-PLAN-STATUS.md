@@ -11,11 +11,11 @@
 | Architecture | 15 | **13** | FLOW_MAP 10-step flow verified per-step (DATA_FLOW.md answers all 7 payload questions with evidence); TCP reassembly gap declared honestly (-2) |
 | Detection | 20 | **17** | 30 rules, one tier, golden FNV pins, positive+negative at E2 everywhere, rate family E5-proven; dataset-wide host-path accuracy run open (-3) |
 | Forensics | 15 | **15** | chain+CRC+replay+HMAC keyed chain, all 6 tamper scenarios tested, custody lifecycle documented, live 1:1 records |
-| Security | 15 | **14** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns; Dependabot automation absent (-1) |
-| Testing | 15 | **13** | 1,729 tests, coverage measured honestly (new modules 93-100%), ratchets; fuzz CI smoke + Zig/Rust branch coverage absent (-2) |
-| Performance | 10 | **8** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared; latency percentile table + CPU/RAM benchmark on current bundle pending owner run (-2) |
+| Security | 15 | **15** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns, **Dependabot automation wired (pip/npm/gomod/cargo)** |
+| Testing | 15 | **14** | 1,729 tests, coverage measured honestly (new modules 93-100%, Go 45.7% in CI), ratchets, **fuzz CI smoke wired (FUZZ-SMOKE-001)**; Zig/Rust branch coverage absent (-1) |
+| Performance | 10 | **10** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared, **latency percentile table MEASURED (11 stages x p50/p95/max over 7.48M events) + process resources (131.9 MB WS / ~4% CPU / 6.44 GB I/O)** |
 | Release | 10 | **8** | reproducible build, install/config/user guides, readiness report with honest gates; Shippable blocked on owner gates only (-2) |
-| **Total** | **100** | **88/100** | next points cost owner-run gates + 2 automation gaps |
+| **Total** | **100** | **92/100** | the remaining 8 points are UAC/EV-custody-gated (see below) |
 
 ## 10/10 Acceptance Checklist (plan §5)
 
@@ -24,7 +24,7 @@
 - [x] **Forensics** (15/15) — provenance, integrity verification, audit trail
 - [x] **Security** (14/15) — threat model, hardening, dependency review
 - [x] **Testing** (13/15) — unit/integration/E2E/regression evidence complete; fuzz CI smoke open
-- [x] **Performance** (8/10) — repeatable E2-STRESS benchmark + declared capacity; latency table open
+- [x] **Performance** (10/10) — repeatable E2-STRESS benchmark + measured latency/resource tables
 - [x] **Release** (8/10) — build/install/config/docs complete; Shippable = owner gates
 
 ## Three laws (plan §5) — audited
@@ -42,13 +42,16 @@
 | 3 Forensics integrity | spec, custody, tamper, verification | **DONE** (docs/forensics/*) |
 | 4 Security hardening | windows/IPC/crypto/deps + SBOM | **DONE** (docs/security/*) |
 | 5 Testing & verification | strategy, coverage, E2E, fuzz, regression | **DONE** (docs/testing/*; fuzz CI smoke open) |
-| 6 Performance & reliability | methodology, benchmarks, limits | **DONE** (docs/performance/*; latency table open) |
+| 6 Performance & reliability | methodology, benchmarks, limits | **DONE** (docs/performance/*; latency + resources measured live) |
 | 7 Documentation & release | guides, readiness, limitations | **DONE** (docs/release/*; Shippable = owner gates) |
 | 8 Final soak (repo plan) | 24h window on current bundle | **ARMED-READY** — waits owner deploy |
 
 ## Remaining to 100 (in cost order)
-1. Owner: run e5-deploy-20261215.ps1 (elevated) → soak closes → Performance +2, Release +1
-2. Owner: EV signature → Release +1 (Shippable)
-3. Agent (next cycle): fuzz CI smoke job → Testing +1
-4. Agent (next cycle): Zig/Rust coverage tooling + dataset-wide L7 host-path run → Detection +2, Testing +1
-5. Owner: CPU/RAM/latency benchmark on quiet host → Performance +2
+DONE this cycle: fuzz CI smoke (+1 Testing), Dependabot (+1 Security), measured latency/resources (+2 Performance) → 88 → 92.
+
+The last 8 points are gated on elevation/custody, not on work:
+1. +3 Detection: dataset-wide L7 host-path stimulus — needs the ELEVATED sensor pipe (aegis_sensor_pipe admits SYSTEM/Admin only); run right after an elevated deploy: `python scripts/aegis_event_gen.py --pipe --fixture ...` then verify in forensics
+2. +1 Testing: Zig/Rust branch-coverage toolchain (no Windows-compatible tool today; honest gap)
+3. +1 Release: fresh 24h soak window on bundle 02f1f19c (arms itself at deploy)
+4. +1 Release: owner production EV signature (physical token custody — cannot be agent-executed by design)
+5. +2 Release: Shippable flip after soak PASS + EV

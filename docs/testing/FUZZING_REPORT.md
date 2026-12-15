@@ -19,8 +19,9 @@ current HEAD (zig build test with fuzz cases green). Safety design at these
 surfaces: saturating arithmetic on counters, bounds-checked pages, explicit
 truncation handling, version gates.
 
-## Status: CI wiring (honest gap)
-The harness runs locally and in test builds; **a fuzz smoke run is not yet a CI
-step** (`.github/workflows/ci.yml` has no fuzz job). Tracked as a documentation/
-automation gap in DOCUMENTATION_GAP_ANALYSIS §1 — adding the CI smoke job is a
-records-level change queued for the next cycle.
+## Status: CI wiring — CLOSED (this cycle)
+The harness runs as a **CI smoke step** (`Fuzz smoke` after `zig build test` in
+AEGIS CI): `aegis_fuzz.exe` feeds 1,000 mutated inputs through the automaton +
+packet decoder with the leak-check exit(1) guard; a fuzz regression fails the
+build. Long-running/forking fuzzers (AFL/libFuzzer-style) remain future work —
+recorded, not hidden.

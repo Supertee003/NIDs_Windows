@@ -20,13 +20,12 @@ detection logic is additionally covered indirectly by the golden-path and
 contract-pin suites run at runtime level. Machine data: .tmp/coverage.json
 (regenerable via `coverage run --source=brain,tools -m pytest tests/brain tests/tools`).
 
-## Zig / Rust / Go (no line-coverage tooling wired — counted evidence instead)
+## Zig / Rust / Go
 - Zig: `zig build test` 0 errors incl. E2-STRESS-001; 26 `unreachable` audited (test/helper-only)
+- **Fuzz harness: CI smoke wired** (Fuzz smoke step, FUZZ-SMOKE-001; local run green — exit 0, no leak)
 - Rust runtime: PEP evaluation tests in CI; egui: 12/12
-- Go: nose tests in CI matrix
-- Plan targets (Critical ≥90% line, core-logic ≥85% branch): **met for the new
-  analytics modules**; a Zig/Rust branch-coverage toolchain is an honest open
-  gap (DOCUMENTATION_GAP_ANALYSIS §2)
+- **Go (nose, CANONICAL acquisition): 45.7% statement coverage measured in CI** (`go test -cover`, COV-GO-001 step logs the coverage line)
+- Plan targets (Critical ≥90% line, core-logic ≥85% branch): **met for the new analytics modules**; a Zig/Rust branch-coverage toolchain is an honest open gap (DOCUMENTATION_GAP_ANALYSIS §2)
 
 ## Security-critical functions (plan: every one must have a test)
 Pipe/UDP auth negatives, HMAC lock/refusal, wire-version gate, SDDL checks,
