@@ -26,7 +26,7 @@ setuptools>=69.5
 Cython>=3.0  # T5b: required to build brain/cython/*.pyx accelerators
 
 # Linting
-ruff>=0.4
+ruff>=0.17.7
 mypy>=1.10
 
 # Config schema
