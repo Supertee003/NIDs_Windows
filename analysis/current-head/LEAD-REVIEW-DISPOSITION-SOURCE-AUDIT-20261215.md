@@ -11,7 +11,7 @@
 
 | # | งาน (ตาม Lead) | สถานะจริง | หลักฐาน |
 |---|---|---|---|
-| 1 | ตรวจ Detection Rules กับ Traffic จริง | **ทำอยู่ — คือหน้าต่าง 24 ชม.** | e5-soak-20261212 ผ่าน PASS 24.03 ชม. (bundle 44d8c01); หน้าต่างใหม่ e5-soak-20261215 รอ owner deploy bundle d0e4f152 + 6 กฎ MITRE ใหม่พร้อม lab scripts (R9110–R9115) |
+| 1 | ตรวจ Detection Rules กับ Traffic จริง | **ทำอยู่ — คือหน้าต่าง 24 ชม.** | e5-soak-20261212 ผ่าน PASS 24.03 ชม. (bundle 44d8c01); หน้าต่างใหม่ e5-soak-20261215 รอ owner deploy bundle 02f1f19c (SourceCommit 9c7ff59) + 6 กฎ MITRE ใหม่พร้อม lab scripts (R9110–R9115) |
 | 2 | ทดสอบ WFP + ETW บน Windows จริง | **ผ่านแล้ว E5** | E5-01..E5-17 PASS 2026-12-11 (signed drivers install/load/unload, observe-only ingress, zero loss) |
 | 3 | แก้ Runtime DEGRADED | **ปิดแล้ว — วัด live วันนี้** | health: runtime_state=RUNNING, degraded=false, 7/7 subsystems, 2.79M packets, ring/queue/nose dropped = 0 ทั้งหมด; DEGRADED ใน screenshot เก่า = console สะท้อน health ของ daemon รุ่นก่อน (มี provenance note ใน README แล้ว) |
 | 4 | ทดสอบ Event Loss / Queue Overflow | **มีหลักฐาน E2/E4/E5** | event_queue 16384 ช่อง (burst-absorbing, chronic-overflow fix), shed/loss counters แยกตามชนิด; E6 burst tests (elevation-gated); BOOT-RING-LOSS-001 บันทึก loss จาก kernel-ring อย่างซื่อสัตย์ |
@@ -25,7 +25,7 @@
 กติกา repo อยู่แนวนี้อยู่แล้ว (UPGRADE-SPEC รอหลังหน้าต่าง; 4 กลไกใหม่ล่าสุดเน้น
 "พิสูจน์ให้แน่น" ไม่ใช่ "ฟีเจอร์ใหม่": HMAC chain, evasion counter, mTLS, reproducible build).
 
-## B. Source Code Audit — 5 ส่วน (วันที่ 2026-12-15, source 399abff)
+## B. Source Code Audit — 5 ส่วน (วันที่ 2026-12-15, source 399abff → ปัจจุบัน 9c7ff59)
 
 ### B1. Zig Runtime — Memory Safety / Concurrency / Event Loss: **สะอาด**
 - `catch unreachable`/`orelse unreachable` ทั้ง 26 จุด: ตรวจรายจุด — **ทุกจุดอยู่ใน
@@ -71,7 +71,7 @@
 |---|---|---|
 | Detection Capability | 6/10 | +6 กฎ MITRE, attack-graph scoring, 30-rule census — ควรขยับขึ้นเมื่อ window ผ่าน |
 | Windows Integration | 6.5/10 | E5-01..17 + 2.79M packets live + zero drops |
-| Production Readiness | 4/10 | = สิ่งที่ E-ladder วัดตรงกัน — หน้าต่าง d0e4f152 คือชิ้นสุดท้ายของข้อนี้ |
+| Production Readiness | 4/10 | = สิ่งที่ E-ladder วัดตรงกัน — หน้าต่าง 02f1f19c คือชิ้นสุดท้ายของข้อนี้ |
 | Forensics | 8/10 | + HMAC-keyed chain option (ปิด weakness ที่ Lead อ้างจาก deep review) |
 
 ## C. 4 ฟีเจอร์อนาคต → ลงทะเบียนใน UPGRADE-SPEC (รอบถัดไป)
