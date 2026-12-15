@@ -1,13 +1,13 @@
 module aegis-nose
 
-go 1.22
+go 1.26.0
 
 require (
 	github.com/charmbracelet/bubbles v0.20.0
 	github.com/charmbracelet/bubbletea v1.2.4
 	github.com/charmbracelet/lipgloss v1.0.0
 	github.com/google/gopacket v1.1.19
-	golang.org/x/sys v0.27.0
+	golang.org/x/sys v0.51.0
 )
 
 require (
