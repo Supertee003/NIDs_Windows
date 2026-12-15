@@ -4,7 +4,7 @@
 # Core runtime
 pyyaml>=6.0.1
 jsonschema>=4.21
-psutil>=5.9
+psutil>=7.2.2
 Flask>=3.0,<4
 
 # Crypto & TLS
