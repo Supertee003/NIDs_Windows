@@ -112,6 +112,21 @@ foreach ($f in @('aegis_ipc.dll', 'aegis_bridge.exe', 'aegis_adapter.dll')) {
     if (Test-Path -LiteralPath $p) { Copy-Item $p (Join-Path $dest $f) -Force; Step "copied optional $f" }
 }
 
+# CONFIG-PARITY-001: the runtime reads rules from the install configs dir,
+# not the repo — a bundle that ships a new exe over a stale Rules.json is
+# a build/runtime mismatch (source of truth = the repo's canonical file).
+$repoRules = Join-Path $PSScriptRoot '..\configs\Rules.json'
+$installConfigs = Join-Path (Split-Path -Parent $dest) 'configs'
+if (Test-Path -LiteralPath $repoRules) {
+    if (-not (Test-Path -LiteralPath $installConfigs)) {
+        New-Item -ItemType Directory -Path $installConfigs -Force | Out-Null
+    }
+    Copy-Item $repoRules (Join-Path $installConfigs 'Rules.json') -Force
+    Step 'copied canonical configs/Rules.json to the install configs dir (CONFIG-PARITY-001)'
+} else {
+    throw 'canonical configs/Rules.json missing from the repo — refusing to deploy with unknown rules'
+}
+
 Step 'starting AegisMinifilter'
 & sc.exe start AegisMinifilter | Out-Null
 if (-not (WaitSvc 'AegisMinifilter' 'RUNNING' 60)) { throw 'AegisMinifilter did not return to RUNNING' }
