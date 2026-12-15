@@ -11,7 +11,7 @@ Flask>=3.0,<4
 cryptography>=42.0
 
 # IPC & RPC
-pywin32>=306 ; sys_platform == "win32"
+pywin32>=312 ; sys_platform == "win32"
 
 # Observability
 prometheus-client>=0.20
