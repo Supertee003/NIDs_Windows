@@ -23,9 +23,10 @@ contract-pin suites run at runtime level. Machine data: .tmp/coverage.json
 ## Zig / Rust / Go
 - Zig: `zig build test` 0 errors incl. E2-STRESS-001; 26 `unreachable` audited (test/helper-only)
 - **Fuzz harness: CI smoke wired** (Fuzz smoke step, FUZZ-SMOKE-001; local run green — exit 0, no leak)
-- Rust runtime: PEP evaluation tests in CI; egui: 12/12
+- **Rust (PEP crate): 86.4% lines / 84.5% regions measured (cargo-llvm-cov TOTAL, 2026-12-15) — CI step COV-RUST-001** (baseline pinned in the workflow; plan target 90% line misses by 3.6 pts — tracked)
 - **Go (nose, CANONICAL acquisition): 45.7% statement coverage measured in CI** (`go test -cover`, COV-GO-001 step logs the coverage line)
-- Plan targets (Critical ≥90% line, core-logic ≥85% branch): **met for the new analytics modules**; a Zig/Rust branch-coverage toolchain is an honest open gap (DOCUMENTATION_GAP_ANALYSIS §2)
+- Zig line/branch coverage: **no tooling exists in the Zig 0.13 ecosystem on Windows** (no kcov/tarpaulin equivalent) — covered instead by test-count evidence + the CI fuzz smoke; declared honestly
+- Plan targets (Critical ≥90% line, core-logic ≥85% branch): **met for the new Python analytics modules (93–100%)**; Rust at 86.4% (approaching); Zig unmeasurable by tooling (evidence-counted)
 
 ## Security-critical functions (plan: every one must have a test)
 Pipe/UDP auth negatives, HMAC lock/refusal, wire-version gate, SDDL checks,

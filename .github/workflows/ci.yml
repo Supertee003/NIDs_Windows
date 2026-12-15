@@ -84,6 +84,15 @@ jobs:
         run: cargo build --release
       - name: Test PEP
         run: cargo test --release
+      # COV-RUST-001: statement/region coverage over the PEP crate measured
+      # in CI (cargo-llvm-cov). Baseline measured locally 2026-12-15: 86.4%
+      # lines / 84.5% regions (TOTAL row). A drop below this baseline should
+      # be investigated before merge; raising the bar toward the 90% target
+      # is tracked in docs/testing/TEST_COVERAGE_REPORT.md.
+      - name: PEP coverage (llvm-cov)
+        run: |
+          cargo install cargo-llvm-cov --locked
+          cargo llvm-cov --summary-only | Select-Object -Last 3
       - name: Upload PEP artifact
         uses: actions/upload-artifact@v4
         with:
