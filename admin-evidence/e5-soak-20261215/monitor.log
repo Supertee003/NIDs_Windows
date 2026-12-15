@@ -1,0 +1,8 @@
+﻿2026-12-15T15:43:46 monitor start=2026-12-15T15:43:45 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+2026-12-15T15:43:51 check verdict=IN_PROGRESS exit=0 elapsed_h=0.0 disk_free=57237958656 file=check-20261215-154347.json
+2026-12-15T16:03:55 check verdict=IN_PROGRESS exit=0 elapsed_h=0.34 disk_free=57230598144 file=check-20261215-160351.json
+2026-12-15T16:24:01 check verdict=FAIL exit=1 elapsed_h=0.67 disk_free=57230913536 file=check-20261215-162355.json
+2026-12-15T16:24:01 SOAK FAIL: checker/guard failure; record D:\NIDs_Windows\admin-evidence\e5-soak-20261215\failure-20261215-162401.json
+2026-12-15T16:34:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+2026-12-15T16:34:05 check verdict=IN_PROGRESS exit=1 elapsed_h=0.0 disk_free=57210777600 file=check-20261215-163401.json
+2026-12-15T16:34:05 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)

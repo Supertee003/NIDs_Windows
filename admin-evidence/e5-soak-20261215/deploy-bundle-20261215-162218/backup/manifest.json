@@ -1,0 +1,91 @@
+{
+    "product":  "AEGIS NIDS",
+    "version":  "6.0.0",
+    "platform":  "windows-x86_64",
+    "created_utc":  "2026-12-15T08:43:21.2129901Z",
+    "canonical_rules":  "configs/Rules.json",
+    "build_source_commit":  "9c7ff598419f23833fe1a90774cd0420562a0465",
+    "head_sha":  "295be6de7ce7004fee55bb041feab64eafecd2b7",
+    "artifacts":  [
+                      {
+                          "path":  "configs/policies.json",
+                          "sha256":  "B7224FA01572A637336AF6629D2A63C44FD9C53854DFD401D6264E5249CA3A4E",
+                          "length":  3367
+                      },
+                      {
+                          "path":  "configs/policies.sig.json",
+                          "sha256":  "809B6CDFC0D662BE2600376887DFDCA61E87319ACBDC2699189FA319BCD151E7",
+                          "length":  280
+                      },
+                      {
+                          "path":  "configs/policy_trust.json",
+                          "sha256":  "704EF2DD656FFD63C00D463AD80BC4DDB7EE67C2DC672F5A3BC81F851C2C60FF",
+                          "length":  163
+                      },
+                      {
+                          "path":  "configs/Rules.json",
+                          "sha256":  "3E397732615B59D0FCD5075D92AB71B67816BB3D9F99274579AE1852C10D29D8",
+                          "length":  9141
+                      },
+                      {
+                          "path":  "drivers/aegis_minifilter.sys",
+                          "sha256":  "C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73",
+                          "length":  11752
+                      },
+                      {
+                          "path":  "drivers/aegis_wfp.sys",
+                          "sha256":  "38EE33DE6650EC825BB88B7D987ADED24BC18056A8AD4E5DD31027265FF1CF84",
+                          "length":  42896
+                      },
+                      {
+                          "path":  "runtime/aegis_adapter.dll",
+                          "sha256":  "0E4FC4621EBB20E3D9C1B1010127CE97ED76C1822FF1D8797E9C200E93974756",
+                          "length":  10240
+                      },
+                      {
+                          "path":  "runtime/aegis_bridge.exe",
+                          "sha256":  "300637C365DD9221D9240608A4C37573638C8B5778DFB0110EEAC8AC417E2AA6",
+                          "length":  25600
+                      },
+                      {
+                          "path":  "runtime/aegis_etw_helper.dll",
+                          "sha256":  "5621821D9D66B874DD3697B647F49BFE780A38D785250BC1887D83FAA0EE21EF",
+                          "length":  20992
+                      },
+                      {
+                          "path":  "runtime/aegis_fim_helper.dll",
+                          "sha256":  "6D643EA284E6B12D23A49D73CD5DE9530FE441829A0CB5FD5FE00D6AB1B80714",
+                          "length":  14848
+                      },
+                      {
+                          "path":  "runtime/aegis_ipc.dll",
+                          "sha256":  "9E60BD0B4A62168DFFDB3FA4E5B01324AAC2BCF1AF2582D82536282181A01878",
+                          "length":  15872
+                      },
+                      {
+                          "path":  "runtime/aegis_nids.exe",
+                          "sha256":  "02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC",
+                          "length":  5412864
+                      },
+                      {
+                          "path":  "runtime/aegis_pep.dll",
+                          "sha256":  "72549E044061DE288C3A1C6EDB42F4E43436845661215E0FFDFD32B078AB577B",
+                          "length":  3031040
+                      },
+                      {
+                          "path":  "runtime/aegis_wfp_user.dll",
+                          "sha256":  "1AF3464A081C964A64BB3E393B630ACD93390E2DFCB10F119CA2A167CF80F4FA",
+                          "length":  14336
+                      },
+                      {
+                          "path":  "runtime/aegis-nose.exe",
+                          "sha256":  "1E37FFF093D9D1018A83EDF09DD679E8D99FF7CA9C7B19CEEA18836637303122",
+                          "length":  6994432
+                      },
+                      {
+                          "path":  "runtime/sec_monitor.dll",
+                          "sha256":  "9C7389842C4091717F6B5F6BA669BEB6C2F6B45FD75AE8E630736E7AA9F29DBE",
+                          "length":  112128
+                      }
+                  ]
+}

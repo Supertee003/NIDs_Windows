@@ -1,0 +1,133 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261215162216
+Username: LAPTOP-PPN\User
+RunAs User: LAPTOP-PPN\User
+Configuration Name: 
+Machine: LAPTOP-PPN (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\NIDs_Windows\admin-evidence\e5-soak-20261214\complete-100.ps1
+Process ID: 22908
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is D:\NIDs_Windows\admin-evidence\e5-soak-20261215\complete-100-transcript.txt
+=== [1/4] re-deploy (CONFIG-PARITY-001 ships the 30-rule config) ===
+[16:22:17] running deploy_runtime_bundle.ps1 (fail-closed)
+[16:22:18] stage aegis_nids.exe 5412864 02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC
+[16:22:18] stage aegis_pep.dll 3031040 72549E044061DE288C3A1C6EDB42F4E43436845661215E0FFDFD32B078AB577B
+[16:22:18] stage aegis-nose.exe 6994432 1E37FFF093D9D1018A83EDF09DD679E8D99FF7CA9C7B19CEEA18836637303122
+[16:22:18] stage sec_monitor.dll 112128 9C7389842C4091717F6B5F6BA669BEB6C2F6B45FD75AE8E630736E7AA9F29DBE
+[16:22:18] stage aegis_etw_helper.dll 20992 5621821D9D66B874DD3697B647F49BFE780A38D785250BC1887D83FAA0EE21EF
+[16:22:18] stage aegis_fim_helper.dll 14848 6D643EA284E6B12D23A49D73CD5DE9530FE441829A0CB5FD5FE00D6AB1B80714
+[16:22:18] stage aegis_wfp_user.dll 14336 1AF3464A081C964A64BB3E393B630ACD93390E2DFCB10F119CA2A167CF80F4FA
+[16:22:18] stopping AegisNids
+[16:22:23] stopping the sensor processes
+[16:22:23] stopping AegisMinifilter (reset the driver lifetime drop counter)
+[16:22:23] backing up installed runtime + manifest to D:\NIDs_Windows\admin-evidence\e5-soak-20261215\deploy-bundle-2026
+1215-162218\backup
+[16:22:23] copying the runtime bundle
+[16:22:23] copied canonical configs/Rules.json to the install configs dir (CONFIG-PARITY-001)
+[16:22:23] starting AegisMinifilter
+[16:22:23] starting AegisNids
+[16:22:24] waiting for a non-loopback sensor with zero loss counters
+[16:22:27] regenerating <install>\manifest.json from the installed bytes
+[manifest] 16 artifacts, source_commit=9c7ff598419f23833fe1a90774cd0420562a0465, head_sha=61043e8ed9bdd6d7e8004cbd87a663
+5284118eff
+[manifest]   configs/policies.json 3367 B7224FA01572A637336AF6629D2A63C44FD9C53854DFD401D6264E5249CA3A4E
+[manifest]   configs/policies.sig.json 280 809B6CDFC0D662BE2600376887DFDCA61E87319ACBDC2699189FA319BCD151E7
+[manifest]   configs/policy_trust.json 163 704EF2DD656FFD63C00D463AD80BC4DDB7EE67C2DC672F5A3BC81F851C2C60FF
+[manifest]   configs/Rules.json 13368 A9ED77E7C29C4C07F9D1553A30D9F5880D1FF127D9538BF91AF76A261A2938A6
+[manifest]   drivers/aegis_minifilter.sys 11752 C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73
+[manifest]   drivers/aegis_wfp.sys 42896 38EE33DE6650EC825BB88B7D987ADED24BC18056A8AD4E5DD31027265FF1CF84
+[manifest]   runtime/aegis_adapter.dll 10240 0E4FC4621EBB20E3D9C1B1010127CE97ED76C1822FF1D8797E9C200E93974756
+[manifest]   runtime/aegis_bridge.exe 25600 300637C365DD9221D9240608A4C37573638C8B5778DFB0110EEAC8AC417E2AA6
+[manifest]   runtime/aegis_etw_helper.dll 20992 5621821D9D66B874DD3697B647F49BFE780A38D785250BC1887D83FAA0EE21EF
+[manifest]   runtime/aegis_fim_helper.dll 14848 6D643EA284E6B12D23A49D73CD5DE9530FE441829A0CB5FD5FE00D6AB1B80714
+[manifest]   runtime/aegis_ipc.dll 15872 9E60BD0B4A62168DFFDB3FA4E5B01324AAC2BCF1AF2582D82536282181A01878
+[manifest]   runtime/aegis_nids.exe 5412864 02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC
+[manifest]   runtime/aegis_pep.dll 3031040 72549E044061DE288C3A1C6EDB42F4E43436845661215E0FFDFD32B078AB577B
+[manifest]   runtime/aegis_wfp_user.dll 14336 1AF3464A081C964A64BB3E393B630ACD93390E2DFCB10F119CA2A167CF80F4FA
+[manifest]   runtime/aegis-nose.exe 6994432 1E37FFF093D9D1018A83EDF09DD679E8D99FF7CA9C7B19CEEA18836637303122
+[manifest]   runtime/sec_monitor.dll 112128 9C7389842C4091717F6B5F6BA669BEB6C2F6B45FD75AE8E630736E7AA9F29DBE
+[16:22:28] REPORT D:\NIDs_Windows\admin-evidence\e5-soak-20261215\deploy-bundle-20261215-162218\deploy.json
+[16:22:28]   source_commit 9c7ff598419f23833fe1a90774cd0420562a0465 exe 02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C8
+5179C4D8644684EC
+[16:22:28]   service Running state RUNNING degraded False
+[16:22:28]   nose iface 2037579089 loopback False ring_dropped 0 queue_dropped 0 shed 0
+[16:22:28] recovery policy set for AegisWfp: [SC] ChangeServiceConfig2 FAILED 1080:  Failure actions can only be set for
+ Win32 services, not for drivers.
+[16:22:28] recovery policy set for AegisMinifilter: [SC] ChangeServiceConfig2 FAILED 1080:  Failure actions can only be
+set for Win32 services, not for drivers.
+[16:22:28] bounded-stop sanity round (stop + pipe release + restart)
+[16:22:51] bounded-stop recorded: r1=4.6s r2=4.6s
+[16:22:51] E5 preflight (--expect-from-deploy + --expect-pin minifilter)
+unknown pin name: aegisminifilter
+[16:22:52] preflight written
+[16:22:52] capturing fresh soak baseline
+[16:22:53] baseline written
+[16:22:53] arming AegisSoakMonitor_20261215 start=2026-12-15T16:22:52
+[16:22:53] removed/absent: AegisSoakMonitor_20261214
+[16:22:53] removed/absent: AegisSoakMonitor_20261212
+[16:22:53] removed/absent: AegisSoakMonitor_20261211
+[16:23:33] first check: check-20261215-160351.json
+[16:23:33] pausing Windows Update 7 days (reversible in Settings)
+[16:23:33] Windows Update paused 7 days
+[16:23:34] DEPLOY + ARM COMPLETE â€” window closes itself after 24 h
+=== [2/4] verify deployed rules ===
+deployed rules: 30
+=== [3/4] L7 host-path fixtures through the real sensor pipe ===
+--- fixture: xss ---
+Sending 3 event(s) via named pipe \\.\pipe\aegis_sensor_pipe_t1
+Event template: {"attack_type":"<script> AEGIS_FIXTURE","src_ip":"1.2.3.4","dst_ip":"5.6.7.8","src_port":12345,"dst_port
+":80,"protocol":"TCP","severity":"High","policy":"Alert","rule_id":"R9059","reason":"Gate-B synthetic event for golden-p
+ath verification","source":"aegis_event_gen","timestamp":1797326614}
+
+  [1/3] OK   <script> AEGIS_FIXTURE from 1.2.3.4:12345
+  [2/3] OK   <script> AEGIS_FIXTURE from 1.2.3.4:12346
+  [3/3] OK   <script> AEGIS_FIXTURE from 1.2.3.4:12347
+
+Summary: 3 sent, 0 failed (transport: pipe)
+--- fixture: command-injection ---
+Sending 3 event(s) via named pipe \\.\pipe\aegis_sensor_pipe_t1
+Event template: {"attack_type":";whoami AEGIS_FIXTURE","src_ip":"1.2.3.4","dst_ip":"5.6.7.8","src_port":12345,"dst_port"
+:80,"protocol":"TCP","severity":"Critical","policy":"Alert","rule_id":"R9064","reason":"Gate-B synthetic event for golde
+n-path verification","source":"aegis_event_gen","timestamp":1797326614}
+
+  [1/3] OK   ;whoami AEGIS_FIXTURE from 1.2.3.4:12345
+  [2/3] OK   ;whoami AEGIS_FIXTURE from 1.2.3.4:12346
+  [3/3] OK   ;whoami AEGIS_FIXTURE from 1.2.3.4:12347
+
+Summary: 3 sent, 0 failed (transport: pipe)
+--- fixture: path-traversal ---
+Sending 3 event(s) via named pipe \\.\pipe\aegis_sensor_pipe_t1
+Event template: {"attack_type":"/etc/passwd AEGIS_FIXTURE","src_ip":"1.2.3.4","dst_ip":"5.6.7.8","src_port":12345,"dst_p
+ort":80,"protocol":"TCP","severity":"Critical","policy":"Alert","rule_id":"R0088","reason":"Gate-B synthetic event for g
+olden-path verification","source":"aegis_event_gen","timestamp":1797326615}
+
+  [1/3] OK   /etc/passwd AEGIS_FIXTURE from 1.2.3.4:12345
+  [2/3] OK   /etc/passwd AEGIS_FIXTURE from 1.2.3.4:12346
+  [3/3] OK   /etc/passwd AEGIS_FIXTURE from 1.2.3.4:12347
+
+Summary: 3 sent, 0 failed (transport: pipe)
+=== [4/4] evidence check: fixture rows in the forensic log ===
+PS>TerminatingError(Select-String): "Cannot find path 'C:\AEGIS\logs\aegis_core.ndjson' because it does not exist."
+>> TerminatingError(Select-String): "Cannot find path 'C:\AEGIS\logs\aegis_core.ndjson' because it does not exist."
+Cannot find path 'C:\AEGIS\logs\aegis_core.ndjson' because it does not exist.
+Select-String : Cannot find path 'C:\AEGIS\logs\aegis_core.ndjson' because it does not exist.
+At D:\NIDs_Windows\admin-evidence\e5-soak-20261214\complete-100.ps1:30 char:9
++ $hits = Select-String -Path "$env:SystemDrive\AEGIS\logs\aegis_core.n ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\AEGIS\logs\aegis_core.ndjson:String) [Select-String], ItemNotFoundEx
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SelectStringCommand
+
+**********************
+Windows PowerShell transcript end
+End time: 20261215162340
+**********************

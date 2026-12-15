@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "soak_start": "2026-12-15T15:43:45",
+  "first_failure_at": "2026-12-15T16:24:01+07:00",
+  "first_failure": {
+    "reasons": [
+      "checker reported FAIL"
+    ]
+  }
+}

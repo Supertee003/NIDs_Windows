@@ -1,0 +1,92 @@
+﻿{
+  "verdict": "FAIL",
+  "soak_start": "2026-12-15T15:43:45",
+  "checked_at": "2026-12-15T16:23:55",
+  "elapsed_hours": 0.67,
+  "required_hours": 24.0,
+  "services": {
+    "AegisNids": "RUNNING",
+    "AegisAggregator": "RUNNING",
+    "AegisWfp": "RUNNING",
+    "AegisMinifilter": "RUNNING"
+  },
+  "daemon_uptime_hours": 0.02,
+  "daemon_state": "RUNNING",
+  "daemon_health_state": "RUNNING",
+  "data_integrity": {
+    "queue_dropped_total": 0,
+    "nose_frames_rejected": 0,
+    "nose_frames_dropped": 0,
+    "nose_frames_dropped_framing": 0,
+    "nose_frames_dropped_midframe": 0,
+    "nose_frames_dropped_shape": 0,
+    "nose_frames_dropped_identity": 0,
+    "nose_frames_dropped_capacity": 0,
+    "nose_pipe_errors": 0,
+    "pipeline_processing_errors": 0,
+    "minifilter_ring_dropped": 0,
+    "minifilter_pipeline_dropped": 0,
+    "loss_budget": 3500,
+    "shed_overload": 0,
+    "process_generation_ms": 1797326565306
+  },
+  "shed_overload": 0,
+  "loss_budget": 0,
+  "shed_budget": 0,
+  "scm_restarts": [],
+  "problems": [
+    "daemon uptime 0.02h is shorter than the soak 0.67h (process restarted mid-soak)"
+  ],
+  "baseline": {
+    "recorded_at": "2026-12-15T16:22:52",
+    "data_integrity": {
+      "queue_dropped_total": 0,
+      "nose_frames_rejected": 0,
+      "nose_frames_dropped": 0,
+      "nose_frames_dropped_framing": 0,
+      "nose_frames_dropped_midframe": 0,
+      "nose_frames_dropped_shape": 0,
+      "nose_frames_dropped_identity": 0,
+      "nose_frames_dropped_capacity": 0,
+      "nose_pipe_errors": 0,
+      "pipeline_processing_errors": 0,
+      "minifilter_ring_dropped": 0,
+      "minifilter_pipeline_dropped": 0,
+      "loss_budget": 3500,
+      "shed_overload": 0,
+      "process_generation_ms": 1797326565306
+    },
+    "shed_overload": 0
+  },
+  "counters_absolute": {
+    "queue_dropped_total": 0,
+    "nose_frames_rejected": 0,
+    "nose_frames_dropped": 0,
+    "nose_pipe_errors": 0,
+    "minifilter_ring_dropped": 0,
+    "minifilter_pipeline_dropped": 0,
+    "shed_overload": 0
+  },
+  "counters_delta": {
+    "queue_dropped_total": 0,
+    "nose_frames_rejected": 0,
+    "nose_frames_dropped": 0,
+    "nose_pipe_errors": 0,
+    "minifilter_ring_dropped": 0,
+    "minifilter_pipeline_dropped": 0,
+    "shed_overload": 0
+  }
+}
+checked_at=2026-12-15T16:24:01.1028839+07:00
+gate_exit=3
+start=2026-12-15T15:43:45
+hours=24
+loss_budget=0
+shed_budget=0
+baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+disk_free_bytes=57230913536
+disk_floor_bytes=10737418240
+disk_floor_ok=True
+report=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\check-20261215-162355.json
+guard=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\guard-20261215-162355.json
+latch=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\failure-latch.json

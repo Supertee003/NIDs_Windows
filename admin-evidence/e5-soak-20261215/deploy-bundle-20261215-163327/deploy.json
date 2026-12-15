@@ -1,0 +1,704 @@
+﻿{
+    "kind":  "runtime-bundle-deploy",
+    "stamp":  "20261215-163327",
+    "performed_at":  "2026-12-15T16:33:37.7255000+07:00",
+    "source_commit":  "9c7ff598419f23833fe1a90774cd0420562a0465",
+    "head_sha":  "61043e8ed9bdd6d7e8004cbd87a6635284118eff",
+    "stage":  "D:\\NIDs_Windows\\admin-evidence\\e5-soak-20261214\\stage-02f1f19c",
+    "stage_hashes":  {
+                         "aegis_nids.exe":  {
+                                                "sha256":  "02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC",
+                                                "length":  5412864
+                                            },
+                         "aegis_pep.dll":  {
+                                               "sha256":  "72549E044061DE288C3A1C6EDB42F4E43436845661215E0FFDFD32B078AB577B",
+                                               "length":  3031040
+                                           },
+                         "aegis-nose.exe":  {
+                                                "sha256":  "1E37FFF093D9D1018A83EDF09DD679E8D99FF7CA9C7B19CEEA18836637303122",
+                                                "length":  6994432
+                                            },
+                         "sec_monitor.dll":  {
+                                                 "sha256":  "9C7389842C4091717F6B5F6BA669BEB6C2F6B45FD75AE8E630736E7AA9F29DBE",
+                                                 "length":  112128
+                                             },
+                         "aegis_etw_helper.dll":  {
+                                                      "sha256":  "5621821D9D66B874DD3697B647F49BFE780A38D785250BC1887D83FAA0EE21EF",
+                                                      "length":  20992
+                                                  },
+                         "aegis_fim_helper.dll":  {
+                                                      "sha256":  "6D643EA284E6B12D23A49D73CD5DE9530FE441829A0CB5FD5FE00D6AB1B80714",
+                                                      "length":  14848
+                                                  },
+                         "aegis_wfp_user.dll":  {
+                                                    "sha256":  "1AF3464A081C964A64BB3E393B630ACD93390E2DFCB10F119CA2A167CF80F4FA",
+                                                    "length":  14336
+                                                }
+                     },
+    "installed_hashes":  {
+                             "aegis_nids.exe":  {
+                                                    "sha256":  "02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC",
+                                                    "length":  5412864
+                                                },
+                             "aegis_pep.dll":  {
+                                                   "sha256":  "72549E044061DE288C3A1C6EDB42F4E43436845661215E0FFDFD32B078AB577B",
+                                                   "length":  3031040
+                                               },
+                             "aegis-nose.exe":  {
+                                                    "sha256":  "1E37FFF093D9D1018A83EDF09DD679E8D99FF7CA9C7B19CEEA18836637303122",
+                                                    "length":  6994432
+                                                },
+                             "sec_monitor.dll":  {
+                                                     "sha256":  "9C7389842C4091717F6B5F6BA669BEB6C2F6B45FD75AE8E630736E7AA9F29DBE",
+                                                     "length":  112128
+                                                 },
+                             "aegis_etw_helper.dll":  {
+                                                          "sha256":  "5621821D9D66B874DD3697B647F49BFE780A38D785250BC1887D83FAA0EE21EF",
+                                                          "length":  20992
+                                                      },
+                             "aegis_fim_helper.dll":  {
+                                                          "sha256":  "6D643EA284E6B12D23A49D73CD5DE9530FE441829A0CB5FD5FE00D6AB1B80714",
+                                                          "length":  14848
+                                                      },
+                             "aegis_wfp_user.dll":  {
+                                                        "sha256":  "1AF3464A081C964A64BB3E393B630ACD93390E2DFCB10F119CA2A167CF80F4FA",
+                                                        "length":  14336
+                                                    }
+                         },
+    "manifest":  {
+                     "product":  "AEGIS NIDS",
+                     "version":  "6.0.0",
+                     "platform":  "windows-x86_64",
+                     "created_utc":  "2026-12-15T09:33:37.1589446Z",
+                     "canonical_rules":  "configs/Rules.json",
+                     "build_source_commit":  "9c7ff598419f23833fe1a90774cd0420562a0465",
+                     "head_sha":  "61043e8ed9bdd6d7e8004cbd87a6635284118eff",
+                     "artifacts":  [
+                                       {
+                                           "path":  "configs/policies.json",
+                                           "sha256":  "B7224FA01572A637336AF6629D2A63C44FD9C53854DFD401D6264E5249CA3A4E",
+                                           "length":  3367
+                                       },
+                                       {
+                                           "path":  "configs/policies.sig.json",
+                                           "sha256":  "809B6CDFC0D662BE2600376887DFDCA61E87319ACBDC2699189FA319BCD151E7",
+                                           "length":  280
+                                       },
+                                       {
+                                           "path":  "configs/policy_trust.json",
+                                           "sha256":  "704EF2DD656FFD63C00D463AD80BC4DDB7EE67C2DC672F5A3BC81F851C2C60FF",
+                                           "length":  163
+                                       },
+                                       {
+                                           "path":  "configs/Rules.json",
+                                           "sha256":  "A9ED77E7C29C4C07F9D1553A30D9F5880D1FF127D9538BF91AF76A261A2938A6",
+                                           "length":  13368
+                                       },
+                                       {
+                                           "path":  "drivers/aegis_minifilter.sys",
+                                           "sha256":  "C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73",
+                                           "length":  11752
+                                       },
+                                       {
+                                           "path":  "drivers/aegis_wfp.sys",
+                                           "sha256":  "38EE33DE6650EC825BB88B7D987ADED24BC18056A8AD4E5DD31027265FF1CF84",
+                                           "length":  42896
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_adapter.dll",
+                                           "sha256":  "0E4FC4621EBB20E3D9C1B1010127CE97ED76C1822FF1D8797E9C200E93974756",
+                                           "length":  10240
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_bridge.exe",
+                                           "sha256":  "300637C365DD9221D9240608A4C37573638C8B5778DFB0110EEAC8AC417E2AA6",
+                                           "length":  25600
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_etw_helper.dll",
+                                           "sha256":  "5621821D9D66B874DD3697B647F49BFE780A38D785250BC1887D83FAA0EE21EF",
+                                           "length":  20992
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_fim_helper.dll",
+                                           "sha256":  "6D643EA284E6B12D23A49D73CD5DE9530FE441829A0CB5FD5FE00D6AB1B80714",
+                                           "length":  14848
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_ipc.dll",
+                                           "sha256":  "9E60BD0B4A62168DFFDB3FA4E5B01324AAC2BCF1AF2582D82536282181A01878",
+                                           "length":  15872
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_nids.exe",
+                                           "sha256":  "02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC",
+                                           "length":  5412864
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_pep.dll",
+                                           "sha256":  "72549E044061DE288C3A1C6EDB42F4E43436845661215E0FFDFD32B078AB577B",
+                                           "length":  3031040
+                                       },
+                                       {
+                                           "path":  "runtime/aegis_wfp_user.dll",
+                                           "sha256":  "1AF3464A081C964A64BB3E393B630ACD93390E2DFCB10F119CA2A167CF80F4FA",
+                                           "length":  14336
+                                       },
+                                       {
+                                           "path":  "runtime/aegis-nose.exe",
+                                           "sha256":  "1E37FFF093D9D1018A83EDF09DD679E8D99FF7CA9C7B19CEEA18836637303122",
+                                           "length":  6994432
+                                       },
+                                       {
+                                           "path":  "runtime/sec_monitor.dll",
+                                           "sha256":  "9C7389842C4091717F6B5F6BA669BEB6C2F6B45FD75AE8E630736E7AA9F29DBE",
+                                           "length":  112128
+                                       }
+                                   ]
+                 },
+    "service":  "Running",
+    "drivers":  {
+                    "AegisWfp":  "\r\nSERVICE_NAME: AegisWfp \r\n        TYPE               : 1  KERNEL_DRIVER  \r\n        STATE              : 4  RUNNING \r\n                                (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)\r\n        WIN32_EXIT_CODE    : 0  (0x0)\r\n        SERVICE_EXIT_CODE  : 0  (0x0)\r\n        CHECKPOINT         : 0x0\r\n        WAIT_HINT          : 0x0\r\n",
+                    "AegisMinifilter":  "\r\nSERVICE_NAME: AegisMinifilter \r\n        TYPE               : 2  FILE_SYSTEM_DRIVER  \r\n        STATE              : 4  RUNNING \r\n                                (STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)\r\n        WIN32_EXIT_CODE    : 0  (0x0)\r\n        SERVICE_EXIT_CODE  : 0  (0x0)\r\n        CHECKPOINT         : 0x0\r\n        WAIT_HINT          : 0x0\r\n"
+                },
+    "driver_signature":  {
+                             "aegis_wfp.sys":  "Valid",
+                             "aegis_minifilter.sys":  "Valid"
+                         },
+    "boot_id":  1797327212721970101,
+    "uptime_ms":  4901,
+    "health":  {
+                   "authority_model":  "DETECTION_ONLY_NO_HOST_EFFECT",
+                   "canonical_detection_policy_authority":  "rust_pep",
+                   "capabilities":  {
+                                        "cpp_bridge":  true,
+                                        "udp_brain":  true,
+                                        "wfp":  true
+                                    },
+                   "compatibility_aliases":  {
+                                                 "rust_shield":  "rust_pep"
+                                             },
+                   "component":  "core",
+                   "counters":  {
+                                    "dropped":  0,
+                                    "errors":  0,
+                                    "in_events":  13,
+                                    "out_events":  13
+                                },
+                   "data_integrity":  {
+                                          "loss_budget":  3500,
+                                          "minifilter_pipeline_dropped":  0,
+                                          "minifilter_ring_dropped":  0,
+                                          "nose_frames_dropped":  0,
+                                          "nose_frames_dropped_capacity":  0,
+                                          "nose_frames_dropped_framing":  0,
+                                          "nose_frames_dropped_midframe":  0,
+                                          "nose_frames_dropped_shape":  0,
+                                          "nose_frames_rejected":  0,
+                                          "nose_pipe_errors":  0,
+                                          "pipeline_processing_errors":  0,
+                                          "process_generation_ms":  1797327212797,
+                                          "queue_dropped_total":  0,
+                                          "shed_overload":  0
+                                      },
+                   "data_plane":  {
+                                      "nose_connected":  true,
+                                      "nose_duplicate_event_ids":  0,
+                                      "nose_frames_dropped":  0,
+                                      "nose_frames_read":  13,
+                                      "nose_frames_rejected":  0,
+                                      "nose_frames_submitted":  13,
+                                      "nose_interface_loopback":  false,
+                                      "nose_last_capture_sequence":  13,
+                                      "nose_last_event_id":  13,
+                                      "nose_last_interface_id":  2037579089,
+                                      "nose_last_producer_epoch":  1797327213,
+                                      "nose_last_producer_generation":  88,
+                                      "nose_non_monotonic_event_ids":  0,
+                                      "nose_pipe_errors":  0,
+                                      "nose_producer_duplicate":  0,
+                                      "nose_producer_evictions":  0,
+                                      "nose_producer_gap":  0,
+                                      "nose_producer_invalid":  0,
+                                      "nose_producer_regression":  0,
+                                      "nose_supervisor_pid":  21368
+                                  },
+                   "defcon_critical":  0,
+                   "defcon_high":  0,
+                   "defcon_label":  "SAFE",
+                   "defcon_level":  5,
+                   "defcon_medium":  0,
+                   "degraded":  false,
+                   "deps":  [
+                                {
+                                    "name":  "zig",
+                                    "state":  "RUNNING"
+                                },
+                                {
+                                    "name":  "go",
+                                    "state":  "RUNNING"
+                                },
+                                {
+                                    "name":  "cpp",
+                                    "state":  "RUNNING"
+                                },
+                                {
+                                    "name":  "rust_pep",
+                                    "state":  "RUNNING"
+                                },
+                                {
+                                    "name":  "tier3",
+                                    "state":  "RUNNING"
+                                },
+                                {
+                                    "name":  "control",
+                                    "state":  "RUNNING"
+                                },
+                                {
+                                    "name":  "forensic",
+                                    "state":  "RUNNING"
+                                }
+                            ],
+                   "detector_degradation":  {
+                                                "anomaly_detector_errors":  0,
+                                                "correlator_errors":  0,
+                                                "threat_tracker_errors":  0
+                                            },
+                   "endpoint_ownership":  {
+                                              "findings":  [
+                                                               {
+                                                                   "command_excerpt":  "\"C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python314\\pythonw.exe\" \"D:\\NIDs_Windows\\brain\\windows_brain.py\"",
+                                                                   "detail":  "pythonw.exe",
+                                                                   "endpoint":  "brain channel",
+                                                                   "pid":  4172,
+                                                                   "port":  9999,
+                                                                   "process":  "pythonw.exe",
+                                                                   "status":  "OWNED"
+                                                               },
+                                                               {
+                                                                   "detail":  "responder state RUNNING",
+                                                                   "endpoint":  "control pipe",
+                                                                   "name":  "aegis_control",
+                                                                   "pid":  14228,
+                                                                   "status":  "REACHABLE"
+                                                               }
+                                                           ],
+                                              "foreign_count":  0,
+                                              "status":  "CLEAR"
+                                          },
+                   "exactly_once":  {
+                                        "duplicate_event_ids":  0,
+                                        "last_event_id":  13,
+                                        "non_monotonic_event_ids":  0
+                                    },
+                   "flows_active":  15,
+                   "health_state_disagrees":  false,
+                   "last_event_ms":  81,
+                   "packets_captured":  13,
+                   "pid":  14228,
+                   "policies_loaded":  6,
+                   "resources":  {
+                                     "available":  true,
+                                     "cpu_percent":  null,
+                                     "private_bytes":  887312384,
+                                     "sampled_at_ms":  1797327215761,
+                                     "seeded":  false,
+                                     "working_set_bytes":  638824448
+                                 },
+                   "rules_loaded":  30,
+                   "runtime_state":  "RUNNING",
+                   "rust_pep":  {
+                                    "authority":  "detection_only_policy_authority",
+                                    "authority_model":  "DETECTION_ONLY_NO_HOST_EFFECT",
+                                    "canonical":  true,
+                                    "error":  null,
+                                    "host_effect_capable":  false,
+                                    "pep_ready":  true,
+                                    "policy_authority":  true,
+                                    "provider_capable":  true,
+                                    "provider_ready":  true,
+                                    "state":  "READY",
+                                    "wfp":  "READY"
+                                },
+                   "rust_shield":  {
+                                       "alias_of":  "rust_pep",
+                                       "canonical":  false,
+                                       "error":  null,
+                                       "host_effect_capable":  false,
+                                       "pep_ready":  true,
+                                       "policy_authority":  true,
+                                       "provider_capable":  true,
+                                       "provider_ready":  true,
+                                       "state":  "READY",
+                                       "wfp":  "READY"
+                                   },
+                   "state":  "RUNNING",
+                   "state_machine_disagrees":  false,
+                   "state_machine_state":  "RUNNING",
+                   "subsystems":  {
+                                      "control":  {
+                                                      "error":  null,
+                                                      "last_event_ms":  1797327215761,
+                                                      "pid":  14228,
+                                                      "state":  "RUNNING",
+                                                      "version":  "1.0.0"
+                                                  },
+                                      "cpp":  {
+                                                  "error":  null,
+                                                  "last_event_ms":  1797327215588,
+                                                  "pid":  14228,
+                                                  "state":  "RUNNING",
+                                                  "version":  "1.0.0"
+                                              },
+                                      "forensic":  {
+                                                       "error":  null,
+                                                       "last_event_ms":  1797327215680,
+                                                       "pid":  14228,
+                                                       "state":  "RUNNING",
+                                                       "version":  "1.0.0"
+                                                   },
+                                      "go":  {
+                                                 "error":  null,
+                                                 "last_event_ms":  1797327215680,
+                                                 "pid":  21368,
+                                                 "state":  "RUNNING",
+                                                 "version":  "5.0.0"
+                                             },
+                                      "rust_pep":  {
+                                                       "error":  null,
+                                                       "last_event_ms":  0,
+                                                       "pid":  14228,
+                                                       "state":  "RUNNING",
+                                                       "version":  "1.0.0"
+                                                   },
+                                      "tier3":  {
+                                                    "error":  null,
+                                                    "last_event_ms":  0,
+                                                    "pid":  14228,
+                                                    "state":  "RUNNING",
+                                                    "version":  "1.0.0"
+                                                },
+                                      "zig":  {
+                                                  "error":  null,
+                                                  "last_event_ms":  1797327215680,
+                                                  "pid":  14228,
+                                                  "state":  "RUNNING",
+                                                  "version":  "5.0.0"
+                                              }
+                                  },
+                   "tier3":  {
+                                 "artifact_path":  "D:\\NIDs_Windows\\zig-out\\bin\\aegis_pep.dll",
+                                 "artifact_present":  true,
+                                 "dependency_ready":  true,
+                                 "host_effect_capable":  false,
+                                 "provider_capable":  true,
+                                 "provider_ready":  true,
+                                 "ready":  true,
+                                 "state":  "READY"
+                             },
+                   "uptime_ms":  2596,
+                   "version":  "5.0.0",
+                   "workers":  {
+                                   "etw_ready":  true,
+                                   "failed":  false,
+                                   "failure_mask":  0,
+                                   "failure_reason":  "none",
+                                   "failure_reasons":  [
+
+                                                       ],
+                                   "fim_ready":  true,
+                                   "nose_ready":  true,
+                                   "pipeline_ready":  true,
+                                   "registry_ready":  true,
+                                   "sensor_ready":  true
+                               }
+               },
+    "queue":  {
+                  "boot_id":  1797327212721970101,
+                  "boot_started_ms":  1797327212721,
+                  "by_source":  [
+                                    {
+                                        "active":  0,
+                                        "dropped":  0,
+                                        "name":  "capture_npcap",
+                                        "ordinal":  1,
+                                        "pushed":  14
+                                    },
+                                    {
+                                        "active":  0,
+                                        "dropped":  0,
+                                        "name":  "capture_fim",
+                                        "ordinal":  3,
+                                        "pushed":  84
+                                    },
+                                    {
+                                        "active":  0,
+                                        "dropped":  0,
+                                        "name":  "capture_registry",
+                                        "ordinal":  4,
+                                        "pushed":  5
+                                    },
+                                    {
+                                        "active":  0,
+                                        "dropped":  0,
+                                        "name":  "capture_wfp",
+                                        "ordinal":  21,
+                                        "pushed":  236
+                                    }
+                                ],
+                  "by_source_kind":  [
+                                         {
+                                             "dropped":  0,
+                                             "kind":  "packet_captured",
+                                             "kind_ordinal":  1,
+                                             "pushed":  14,
+                                             "source":  "capture_npcap",
+                                             "source_ordinal":  1
+                                         },
+                                         {
+                                             "dropped":  0,
+                                             "kind":  "etw_process_create",
+                                             "kind_ordinal":  70,
+                                             "pushed":  10,
+                                             "source":  "capture_fim",
+                                             "source_ordinal":  3
+                                         },
+                                         {
+                                             "dropped":  0,
+                                             "kind":  "etw_process_exit",
+                                             "kind_ordinal":  71,
+                                             "pushed":  7,
+                                             "source":  "capture_fim",
+                                             "source_ordinal":  3
+                                         },
+                                         {
+                                             "dropped":  0,
+                                             "kind":  "fim_change",
+                                             "kind_ordinal":  75,
+                                             "pushed":  67,
+                                             "source":  "capture_fim",
+                                             "source_ordinal":  3
+                                         },
+                                         {
+                                             "dropped":  0,
+                                             "kind":  "reg_change",
+                                             "kind_ordinal":  76,
+                                             "pushed":  5,
+                                             "source":  "capture_registry",
+                                             "source_ordinal":  4
+                                         },
+                                         {
+                                             "dropped":  0,
+                                             "kind":  "packet_captured",
+                                             "kind_ordinal":  1,
+                                             "pushed":  236,
+                                             "source":  "capture_wfp",
+                                             "source_ordinal":  21
+                                         }
+                                     ],
+                  "critical_pushed_total":  12,
+                  "critical_slots":  1024,
+                  "depth":  0,
+                  "depth_peak":  237,
+                  "dropped_total":  0,
+                  "etw":  {
+                              "delete_aggregate_events":  0,
+                              "dropped_unmapped":  0,
+                              "events_lost":  0,
+                              "file_name_create":  0,
+                              "file_name_delete":  0,
+                              "file_write":  0,
+                              "file_write_filtered":  0,
+                              "free_buffers":  16,
+                              "name_create_deduped":  0,
+                              "name_delete_filtered":  0,
+                              "pace_waits":  0,
+                              "predecode_dropped":  0,
+                              "process_start":  0,
+                              "realtime_buffers_lost":  0,
+                              "reg_create":  0,
+                              "reg_set":  0,
+                              "shed_exempted":  0
+                          },
+                  "fim_probe":  {
+                                    "batch_duplicates":  18,
+                                    "batch_duplicates_per_pid":  15,
+                                    "batch_overflow":  0,
+                                    "batch_records":  104,
+                                    "minifilter":  {
+                                                       "duplicates":  16,
+                                                       "duplicates_per_pid":  15,
+                                                       "duplicates_same_ts":  0,
+                                                       "records":  92
+                                                   },
+                                    "native_overflow":  0,
+                                    "native_poll":  {
+                                                        "duplicates":  2,
+                                                        "records":  12
+                                                    }
+                                },
+                  "fim_self_filtered":  20,
+                  "host_net":  {
+                                   "emit_deferred":  0,
+                                   "emitted":  0,
+                                   "enabled":  true,
+                                   "last_poll_ms":  1797327215775,
+                                   "overflow":  0,
+                                   "poll_errors":  0,
+                                   "polls":  2,
+                                   "ready":  true,
+                                   "rows_seen":  44,
+                                   "seeded":  true,
+                                   "tracked":  22
+                               },
+                  "ingress_authority":  {
+                                            "claims_stripped":  0,
+                                            "event_type":  0,
+                                            "rule_id":  0,
+                                            "severity":  0
+                                        },
+                  "minifilter":  {
+                                     "dropped":  0,
+                                     "last_bytes":  0,
+                                     "pace_waits":  0,
+                                     "pipeline_dropped":  0,
+                                     "reads":  251,
+                                     "ring_written":  85,
+                                     "rows":  92,
+                                     "state":  "ok"
+                                 },
+                  "minifilter_pipeline_dropped":  0,
+                  "nose_pace_waits":  0,
+                  "pipeline":  [
+                                   {
+                                       "count":  339,
+                                       "max_ns":  7992800,
+                                       "mean_ns":  191012.09439528023,
+                                       "p50_ns":  16384,
+                                       "p95_ns":  524288,
+                                       "p99_ns":  4194304,
+                                       "stage":  "capture_to_decode"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  4600,
+                                       "mean_ns":  230.3834808259587,
+                                       "p50_ns":  64,
+                                       "p95_ns":  512,
+                                       "p99_ns":  2048,
+                                       "stage":  "decode_to_flow"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  25700,
+                                       "mean_ns":  1255.7522123893805,
+                                       "p50_ns":  256,
+                                       "p95_ns":  4096,
+                                       "p99_ns":  8192,
+                                       "stage":  "flow_to_detection"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  45500,
+                                       "mean_ns":  823.598820058997,
+                                       "p50_ns":  64,
+                                       "p95_ns":  2048,
+                                       "p99_ns":  8192,
+                                       "stage":  "detection_to_correlation"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  22200,
+                                       "mean_ns":  254.2772861356932,
+                                       "p50_ns":  1,
+                                       "p95_ns":  512,
+                                       "p99_ns":  2048,
+                                       "stage":  "correlation_to_policy"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  600,
+                                       "mean_ns":  58.11209439528024,
+                                       "p50_ns":  1,
+                                       "p95_ns":  128,
+                                       "p99_ns":  256,
+                                       "stage":  "policy_to_action"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  266600,
+                                       "mean_ns":  22653.68731563422,
+                                       "p50_ns":  16384,
+                                       "p95_ns":  32768,
+                                       "p99_ns":  65536,
+                                       "stage":  "action_to_forensic"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  265700,
+                                       "mean_ns":  22420.94395280236,
+                                       "p50_ns":  16384,
+                                       "p95_ns":  32768,
+                                       "p99_ns":  65536,
+                                       "stage":  "forensic_append"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  800,
+                                       "mean_ns":  16.8141592920354,
+                                       "p50_ns":  1,
+                                       "p95_ns":  128,
+                                       "p99_ns":  256,
+                                       "stage":  "forensic_hash"
+                                   },
+                                   {
+                                       "count":  339,
+                                       "max_ns":  900,
+                                       "mean_ns":  10.32448377581121,
+                                       "p50_ns":  1,
+                                       "p95_ns":  1,
+                                       "p99_ns":  256,
+                                       "stage":  "receipt_issue"
+                                   }
+                               ],
+                  "pushed_total":  339,
+                  "queue_size":  16384,
+                  "reserved_network_slots":  1024,
+                  "reserved_tail_shed":  0,
+                  "rule_fire":  {
+                                    "collisions":  0,
+                                    "confirmed":  0,
+                                    "top":  [
+                                                {
+                                                    "fires":  12,
+                                                    "rule_id":  3813986375
+                                                },
+                                                {
+                                                    "fires":  2,
+                                                    "rule_id":  3847541613
+                                                }
+                                            ]
+                                },
+                  "shed_attribution":  {
+                                           "first_ms":  0,
+                                           "last_ms":  0,
+                                           "peak_depth":  0
+                                       },
+                  "shed_overload":  0,
+                  "source_occupancy_cap":  7168,
+                  "source_quota_shed":  0,
+                  "uptime_ms":  4901,
+                  "wfp":  {
+                              "kernel_owned":  false,
+                              "last_bytes":  0,
+                              "mode":  "npcap_primary",
+                              "nose_shadow_frames":  0,
+                              "reads":  11,
+                              "reason":  "none",
+                              "rows":  236,
+                              "shadow_rows":  110,
+                              "state":  "ok"
+                          }
+              },
+    "evidence_dir":  "D:\\NIDs_Windows\\admin-evidence\\e5-soak-20261215\\deploy-bundle-20261215-163327"
+}

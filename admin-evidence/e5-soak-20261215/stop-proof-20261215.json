@@ -1,0 +1,19 @@
+﻿{
+    "source_commit":  "9c7ff598419f23833fe1a90774cd0420562a0465",
+    "runs":  [
+                 {
+                     "round":  1,
+                     "stop_seconds":  4.6,
+                     "stopped_in_budget":  true,
+                     "pipe_after_stop":  "{\"stage\": \"CreateFileW\", \"error\": 2, \"pipe\": \"\\\\\\\\.\\\\pipe\\\\aegis_control\"}",
+                     "restarted":  true
+                 },
+                 {
+                     "round":  2,
+                     "stop_seconds":  5.1,
+                     "stopped_in_budget":  true,
+                     "pipe_after_stop":  "{\"stage\": \"CreateFileW\", \"error\": 2, \"pipe\": \"\\\\\\\\.\\\\pipe\\\\aegis_control\"}",
+                     "restarted":  true
+                 }
+             ]
+}
