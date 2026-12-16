@@ -4,6 +4,32 @@ All notable changes to AEGIS NIDS Windows are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [6.0.0] — 2026-12-16 — SHIPPABLE (owner-signed)
+
+The first release carrying the full current tree: every qualification gate
+PASS at build source 9c7ff59, soak window e5-soak-20261215 CLOSED PASS
+(24.33/24.0 h, zero problems, zero drops), and the deployed bundle
+(runtime 02F1F19C) owner-signed with ed25519 over its SHA256SUMS
+(digest D339D772...), verified by tools/sign_release.py.
+
+### Highlights
+- 30 detection rules; L7 live-wire fire PROVEN at E5 (R9059 XSS fired on real
+  outbound HTTP, forensic chain verified, detection-only invariant held).
+- Keyed forensic evidence chain (FORENSIC-HMAC-001): attacker-grade tamper
+  now requires the chain key, not just re-hashing.
+- Advisory enrichment seam: IOC provenance + per-host behavioral deviation +
+  multivariate Mahalanobis anomaly scores attached to evidence (verdicts
+  untouched).
+- SOC dashboard v2: 14 KPI cards, live XDR incident correlation, per-source
+  queue health (event-loss visibility).
+- Incident timeline tool; rules 24 -> 30 (MITRE ATT&CK R9110-R9115).
+- Deployment config parity (CONFIG-PARITY-001): deploy_runtime_bundle.ps1
+  now refuses to ship without the canonical 30-rule config.
+- Testing: 2,203 Zig tests + 1,729 pytest + fuzz CI smoke + mutation testing
+  3/3 caught (incl. new linkage-only tamper test MUT-TEST-001).
+- 486 evidence entries, 0 open issues, CI green, docs baseline complete
+  (32 deliverable documents).
+
 ## [Unreleased]
 
 ### Added — current-head cycle (December 2026)
