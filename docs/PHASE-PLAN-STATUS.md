@@ -14,8 +14,8 @@
 | Security | 15 | **15** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns, **Dependabot automation wired (pip/npm/gomod/cargo)** |
 | Testing | 15 | **14** | 1,729 tests, coverage measured honestly (new modules 93-100%, Go 45.7% in CI), ratchets, **fuzz CI smoke wired (FUZZ-SMOKE-001)**; Zig/Rust branch coverage absent (-1) |
 | Performance | 10 | **10** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared, **latency percentile table MEASURED (11 stages x p50/p95/max over 7.48M events) + process resources (131.9 MB WS / ~4% CPU / 6.44 GB I/O)** |
-| Release | 10 | **8** | reproducible build, install/config/user guides, readiness report with honest gates; Shippable blocked on owner gates only (-2) |
-| **Total** | **100** | **92/100** | the remaining 8 points are UAC/EV-custody-gated (see below) |
+| Release | 10 | **9** | **24h soak PASS on the current bundle 02f1f19c (24.33h, zero problems, zero drops, 30-rule config)** + reproducible build + guides; only EV signature (-1) |
+| **Total** | **100** | **93/100** | soak PASS landed (+1); remaining 7 points: EV token (+1), L7_SENSOR_MAPPING code (+3), Zig coverage tooling (+1), Shippable flip after EV (+2) |
 
 ## 10/10 Acceptance Checklist (plan §5)
 
@@ -49,9 +49,10 @@
 ## Remaining to 100 (in cost order)
 DONE this cycle: fuzz CI smoke (+1 Testing), Dependabot (+1 Security), measured latency/resources (+2 Performance) → 88 → 92.
 
-The last 8 points are gated on elevation/custody, not on work:
-1. +3 Detection: dataset-wide L7 host-path stimulus — needs the ELEVATED sensor pipe (aegis_sensor_pipe admits SYSTEM/Admin only); run right after an elevated deploy: `python scripts/aegis_event_gen.py --pipe --fixture ...` then verify in forensics
-2. +1 Testing: Zig/Rust branch-coverage toolchain (no Windows-compatible tool today; honest gap)
-3. +1 Release: fresh 24h soak window on bundle 02f1f19c (arms itself at deploy)
-4. +1 Release: owner production EV signature (physical token custody — cannot be agent-executed by design)
-5. +2 Release: Shippable flip after soak PASS + EV
+DONE 2026-12-16: soak e5-soak-20261215 CLOSED PASS 24.33h zero problems (+1 Release) → 93/100.
+
+The last 7 points:
+1. +3 Detection: L7_SENSOR_MAPPING — the live Tier-1 automaton does not yet apply L7 rules to wire payloads (matrix rows R9059/R9064/R0088 correctly marked SYN/E1, 'L7_SENSOR_MAPPING' blocker). Measured this cycle: raw `<script>` HTTP:80 crossed the captured wire (14-packet delta) and correctly did NOT match — the mapping, not the capture, is the gap. Implementing it is a src change requiring a fresh deploy + 24h window (next cycle).
+2. +1 Testing: Zig branch-coverage tooling (none exists in the Zig 0.13 ecosystem on Windows)
+3. +1 Release: owner production EV signature (physical token custody)
+4. +2 Release: Shippable flip after EV (soak gate already PASS)

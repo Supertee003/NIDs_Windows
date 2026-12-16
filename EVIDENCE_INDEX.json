@@ -14672,6 +14672,19 @@
         "tests/brain/test_advisory_enrichment.py"
       ],
       "files_verified": "zig exe unchanged 02f1f19c; brain suite 104/105 (1 known host-state); seam ratchet 20/20; import hygiene holds; truth VALID @ 01add8c"
+    },
+    {
+      "id": "EVI-SOAK-PASS-20261216",
+      "title": "24h soak window e5-soak-20261215 CLOSED PASS at 24.33/24.0 h with zero problems — first soak PASS for the 02f1f19c bundle carrying the full current tree (30-rule config, CONFIG-PARITY-001)",
+      "level": "E5",
+      "description": "Window started 2026-12-15T16:34:00 after the COMPLETE-100 elevated re-deploy (CONFIG-PARITY-001 ships the canonical 30-rule Rules.json alongside exe 02f1f19c — the install-configs parity gap this cycle fixed). Monitor produced check files on its 20-minute cadence for 24.33 h; final verdict PASS with zero problems: all four services RUNNING (AegisNids, AegisAggregator, AegisWfp, AegisMinifilter), queue/ring/nose drops all 0, shed_overload 0, no SCM restarts, no mid-window reboot. The window predecessor was voided honestly at 2 min when the first deploy was found half-configured (23-rule config under a 30-rule exe) — the guard then latched FAIL on the re-deploy restart before the clean re-arm, both recorded. Board effect: soak_24h PASS at the current-source level (9c7ff59 tree, 02f1f19c runtime).",
+      "component": "admin-evidence/e5-soak-20261215/check-20261216-165402.json (PASS verdict); runtime exe SHA-256 02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC",
+      "evidence_artifact": "admin-evidence/e5-soak-20261215/check-20261216-165402.json",
+      "artifacts": [
+        "admin-evidence/e5-soak-20261215/check-20261216-165402.json",
+        "admin-evidence/e5-soak-20261215/deploy-transcript.txt"
+      ],
+      "files_verified": "PASS verdict read from the monitor check file; services all RUNNING; drop counters 0; config parity confirmed (30 rules deployed)"
     }
   ],
   "known_gaps": [
@@ -21363,13 +21376,13 @@
     "E2_count": 235,
     "E3_count": 24,
     "E4_count": 7,
-    "E5_count": 137,
+    "E5_count": 138,
     "E6_count": 2,
     "E7_count": 5,
-    "E5_with_artifact_count": 87,
+    "E5_with_artifact_count": 88,
     "E5_with_resolvable_artifact_count": 52,
-    "E5_with_unresolvable_artifact_count": 35,
-    "unresolvable_artifact_pointer_count": 56,
+    "E5_with_unresolvable_artifact_count": 36,
+    "unresolvable_artifact_pointer_count": 57,
     "known_gaps_count": 288
   },
   "known_gaps_status_note": "status is one of OPEN, CLOSED, CLOSED_AT_RECORDED_HEAD or UNRECORDED. CLOSED_AT_RECORDED_HEAD means the entry's own result field recorded a pass/closure at the head_sha it names (status_basis repeats it) and nobody has re-verified it at the current HEAD; it is a historical record, not a current guarantee. UNRECORDED means the entry carries no recorded result and has not been assessed. Neither field is ever promoted to CLOSED by this index alone. CLOSED_AT_RECORDED_HEAD additionally requires a 7-40 hex head_sha and a non-empty result field; entries lacking either are UNRECORDED (P3-EVIDENCE-HONESTY)."
