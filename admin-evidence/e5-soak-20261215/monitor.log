@@ -225,3 +225,15 @@
 2026-12-16T16:54:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
 2026-12-16T16:54:05 check verdict=PASS exit=1 elapsed_h=24.33 disk_free=53793140736 file=check-20261216-165402.json
 2026-12-16T16:54:05 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)
+2026-12-16T17:14:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+2026-12-16T17:14:05 check verdict=PASS exit=1 elapsed_h=24.67 disk_free=53601751040 file=check-20261216-171402.json
+2026-12-16T17:14:05 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)
+2026-12-16T17:34:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+2026-12-16T17:34:05 check verdict=PASS exit=1 elapsed_h=25.0 disk_free=53595738112 file=check-20261216-173401.json
+2026-12-16T17:34:05 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)
+2026-12-16T17:54:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+2026-12-16T17:54:05 check verdict=PASS exit=1 elapsed_h=25.33 disk_free=53590630400 file=check-20261216-175402.json
+2026-12-16T17:54:05 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)
+2026-12-16T18:14:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+2026-12-16T18:14:06 check verdict=PASS exit=1 elapsed_h=25.67 disk_free=53534965760 file=check-20261216-181402.json
+2026-12-16T18:14:06 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)

@@ -52,7 +52,7 @@ DONE this cycle: fuzz CI smoke (+1 Testing), Dependabot (+1 Security), measured 
 DONE 2026-12-16: soak e5-soak-20261215 CLOSED PASS 24.33h zero problems (+1 Release) → 93/100.
 
 The last 7 points:
-1. +3 Detection: L7_SENSOR_MAPPING — the live Tier-1 automaton does not yet apply L7 rules to wire payloads (matrix rows R9059/R9064/R0088 correctly marked SYN/E1, 'L7_SENSOR_MAPPING' blocker). Measured this cycle: raw `<script>` HTTP:80 crossed the captured wire (14-packet delta) and correctly did NOT match — the mapping, not the capture, is the gap. Implementing it is a src change requiring a fresh deploy + 24h window (next cycle).
+1. +3 Detection: L7_SENSOR_MAPPING — investigation COMPLETE (analysis/current-head/L7-SENSOR-MAPPING-001-INVESTIGATION-20261216.md): capture/transport/queue/automaton/matcher all ruled out with live probes; remaining suspect = payload lane of the deployed nose→pipe path; fix is one instrumented next-cycle patch + 24h window.
 2. +1 Testing: Zig branch-coverage tooling (none exists in the Zig 0.13 ecosystem on Windows)
 3. +1 Release: owner production EV signature (physical token custody)
 4. +2 Release: Shippable flip after EV (soak gate already PASS)

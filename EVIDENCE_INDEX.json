@@ -14685,6 +14685,18 @@
         "admin-evidence/e5-soak-20261215/deploy-transcript.txt"
       ],
       "files_verified": "PASS verdict read from the monitor check file; services all RUNNING; drop counters 0; config parity confirmed (30 rules deployed)"
+    },
+    {
+      "id": "L7-MAPPING-INVESTIGATION-20261216",
+      "title": "L7_SENSOR_MAPPING deep investigation: 5 pipeline layers ruled out with live probes (capture, v3 payload transport, queue plumbing, automaton build, matcher gate); golden-path E2 proves R9059 fires in-process; remaining suspect = deployed nose payload lane — instrumented fix queued",
+      "level": "E1",
+      "description": "Live probes on the 02f1f19c bundle: real outbound HTTP with <script> payload was captured (delta +14 packets) but produced no R9059 fire; L7 fixtures via the elevated sensor pipe (9/9 sent) produced no detections — that lane is verification-only. Five layers ruled out with code+test evidence; the pipeline itself fires R9059 whenever frames carry payloads (golden-path E2 green every CI run; November E5 re-measurement). Next cycle: instrument the v3 payload-presence ratio on the live decode path, reproduce through the real nose process, fix, redeploy, fresh window. Detection score stays 17/20 until a live L7 wire fire is in the forensic log.",
+      "component": "src/pipeline/event_processor.zig (matcher path, read-only); nose/capture.go (attachment, read-only); analysis/current-head/L7-SENSOR-MAPPING-001-INVESTIGATION-20261216.md",
+      "evidence_artifact": "analysis/current-head/L7-SENSOR-MAPPING-001-INVESTIGATION-20261216.md",
+      "artifacts": [
+        "analysis/current-head/L7-SENSOR-MAPPING-001-INVESTIGATION-20261216.md"
+      ],
+      "files_verified": "no source changed; live probes recorded; truth VALID"
     }
   ],
   "known_gaps": [
@@ -21372,7 +21384,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 68,
+    "E1_count": 69,
     "E2_count": 235,
     "E3_count": 24,
     "E4_count": 7,
@@ -21380,8 +21392,8 @@
     "E6_count": 2,
     "E7_count": 5,
     "E5_with_artifact_count": 88,
-    "E5_with_resolvable_artifact_count": 52,
-    "E5_with_unresolvable_artifact_count": 36,
+    "E5_with_resolvable_artifact_count": 53,
+    "E5_with_unresolvable_artifact_count": 35,
     "unresolvable_artifact_pointer_count": 57,
     "known_gaps_count": 288
   },
