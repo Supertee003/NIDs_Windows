@@ -181,3 +181,8 @@ scripts/kali_attacks/
 forensic_chain.key
 forensic_chain_key*
 tls_client_ca.pem
+
+# PHASE-4-HYGIENE (2026-12-17): test scratch and coverage DBs must never be trackable
+.tmp/
+tmp/
+.coverage

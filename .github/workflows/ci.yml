@@ -64,6 +64,30 @@ jobs:
       # exit(1)) must stay green in CI — a fuzz regression fails the build.
       - name: Fuzz smoke
         run: ./zig-out/bin/aegis_fuzz.exe
+      # MUT-SMOKE-001 (Phase 3): one pinned mutant (FNV-1a prime flip in
+      # rule_loader.hashRuleId) must be KILLED by the suite. Kill criterion is
+      # stricter than a non-zero exit: the golden-table pin tests must be the
+      # failing tests. A COMPILE_FAILURE, harness error or full-green run all
+      # fail this job. Source is restored from git before the job ends.
+      - name: Mutation smoke (FNV prime flip must be killed)
+        shell: pwsh
+        run: |
+          $f = "src/pipeline/rule_loader.zig"
+          Copy-Item $f "$f.mutbak"
+          (Get-Content $f -Raw) -replace [regex]::Escape('h *%= 0x01000193;'), 'h *%= 0x01000197;' | Set-Content $f -NoNewline
+          $out = zig build test 2>&1 | Out-String
+          $out | Out-File -FilePath mutation-smoke.log -Encoding utf8
+          Copy-Item "$f.mutbak" $f -Force; Remove-Item "$f.mutbak" -Force
+          if ($LASTEXITCODE -eq 0) { Write-Output "MUTANT_SURVIVED"; exit 1 }
+          if ($out -match 'golden.*fail|fail.*golden' -or $out -match '\b2 failed\b') { Write-Output "MUTANT_KILLED (pinned tests failed)" } else { Write-Output "MUTANT_AMBIGUOUS - failure not attributed to the pinned tests"; exit 1 }
+          git status --short src/ | Measure-Object -Line | ForEach-Object { if ($_.Lines -ne 0) { Write-Output 'RESTORE FAILURE'; exit 1 } else { Write-Output 'RESTORE VERIFIED (src clean)' } }
+      - name: Upload mutation smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation_smoke_log
+          path: mutation-smoke.log
+          if-no-files-found: warn
       - name: Upload runtime executable
         uses: actions/upload-artifact@v4
         with:
@@ -230,7 +254,7 @@ jobs:
         # 37.3% (tools+brain, 12,254 statements); the ratchet below pins a
         # floor below that so the number can no longer regress silently.
         # Raising the floor is an owner decision (#53).
-        run: python -m pytest tests/ -v -m "not host_live" --cov=tools --cov=brain --cov-report=term --cov-report=xml
+        run: python -m pytest tests/ -v -m "not host_live" --junitxml=pytest-results.xml --cov=tools --cov=brain --cov-report=term --cov-report=xml
       - name: Coverage ratchet (#53)
         # Floor 35% = first measurement 37.3% minus margin for fixture-weight
         # noise between runs; any structural drop fails CI and forces an
@@ -242,6 +266,12 @@ jobs:
         with:
           name: python-coverage
           path: coverage.xml
+      - name: Upload per-test results (Phase 3: collected vs executed evidence)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-results
+          path: pytest-results.xml
           if-no-files-found: ignore
 
   # CI-GAPS (2026-10-19): the Tier-2 brain suite (brain/test_*.py) ran
