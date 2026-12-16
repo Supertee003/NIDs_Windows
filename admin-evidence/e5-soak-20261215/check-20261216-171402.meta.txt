@@ -1,0 +1,90 @@
+﻿{
+  "verdict": "PASS",
+  "soak_start": "2026-12-15T16:34:00",
+  "checked_at": "2026-12-16T17:14:02",
+  "elapsed_hours": 24.67,
+  "required_hours": 24.0,
+  "services": {
+    "AegisNids": "RUNNING",
+    "AegisAggregator": "RUNNING",
+    "AegisWfp": "RUNNING",
+    "AegisMinifilter": "RUNNING"
+  },
+  "daemon_uptime_hours": 24.67,
+  "daemon_state": "RUNNING",
+  "daemon_health_state": "RUNNING",
+  "data_integrity": {
+    "queue_dropped_total": 0,
+    "nose_frames_rejected": 0,
+    "nose_frames_dropped": 0,
+    "nose_frames_dropped_framing": 0,
+    "nose_frames_dropped_midframe": 0,
+    "nose_frames_dropped_shape": 0,
+    "nose_frames_dropped_identity": 0,
+    "nose_frames_dropped_capacity": 0,
+    "nose_pipe_errors": 0,
+    "pipeline_processing_errors": 0,
+    "minifilter_ring_dropped": 0,
+    "minifilter_pipeline_dropped": 0,
+    "loss_budget": 3500,
+    "shed_overload": 0,
+    "process_generation_ms": 1797327233468
+  },
+  "shed_overload": 0,
+  "loss_budget": 0,
+  "shed_budget": 0,
+  "scm_restarts": [],
+  "problems": [],
+  "baseline": {
+    "recorded_at": "2026-12-15T16:33:59",
+    "data_integrity": {
+      "queue_dropped_total": 0,
+      "nose_frames_rejected": 0,
+      "nose_frames_dropped": 0,
+      "nose_frames_dropped_framing": 0,
+      "nose_frames_dropped_midframe": 0,
+      "nose_frames_dropped_shape": 0,
+      "nose_frames_dropped_identity": 0,
+      "nose_frames_dropped_capacity": 0,
+      "nose_pipe_errors": 0,
+      "pipeline_processing_errors": 0,
+      "minifilter_ring_dropped": 0,
+      "minifilter_pipeline_dropped": 0,
+      "loss_budget": 3500,
+      "shed_overload": 0,
+      "process_generation_ms": 1797327233468
+    },
+    "shed_overload": 0
+  },
+  "counters_absolute": {
+    "queue_dropped_total": 0,
+    "nose_frames_rejected": 0,
+    "nose_frames_dropped": 0,
+    "nose_pipe_errors": 0,
+    "minifilter_ring_dropped": 0,
+    "minifilter_pipeline_dropped": 0,
+    "shed_overload": 0
+  },
+  "counters_delta": {
+    "queue_dropped_total": 0,
+    "nose_frames_rejected": 0,
+    "nose_frames_dropped": 0,
+    "nose_pipe_errors": 0,
+    "minifilter_ring_dropped": 0,
+    "minifilter_pipeline_dropped": 0,
+    "shed_overload": 0
+  }
+}
+checked_at=2026-12-16T17:14:05.2764558+07:00
+gate_exit=0
+start=2026-12-15T16:34:00
+hours=24
+loss_budget=0
+shed_budget=0
+baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\soak.baseline.json
+disk_free_bytes=53601751040
+disk_floor_bytes=10737418240
+disk_floor_ok=True
+report=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\check-20261216-171402.json
+guard=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\guard-20261216-171402.json
+latch=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\failure-latch.json

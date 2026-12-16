@@ -1,0 +1,22 @@
+# POST-STOP EVIDENCE MANIFEST — generated after monitor quiescence
+# quiescence proof: last monitor.log entry 2026-12-17T00:54:06+07; next scheduled fire 01:14:01 local
+#   was intercepted by the neutralized launcher (C:/Windows/System32/neutralized-fires.log: 'Thu 12/17/2026 1:14:01.50 monitor-launch invoked (NEUTRALIZED - no action)')
+#   and NO new check-*.json or monitor.log entry followed (verified 01:16:59 and again post-01:14+22min)
+# PREFIX PROPERTY: live monitor.log == frozen snapshot + appended delta only: OK
+# frozen snapshot sha256: 1F04006410D623AA83772126CE34B945E15DFEDA944CF7FAF615D3B9A8EDD47C  (freeze/monitor.log.snapshot-20261216T165924Z)
+# live monitor.log sha256 (quiesced): FE23090CECC901C246B65D4955897B075C5C762C550C65D0EB701B6820F298BB  (monitor.log)
+# appended delta: 1094 bytes, 9 lines (post-T0 cycles 00:14 and 00:54, both checker-PASS/guard-latched)
+#   delta-line: 2026-12-17T00:14:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\so
+#   delta-line: 2026-12-17T00:14:05 check verdict=PASS exit=1 elapsed_h=31.67 disk_free=53816823808 file=check-20261217-001402.json
+#   delta-line: 2026-12-17T00:14:05 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)
+#   delta-line: 2026-12-17T00:34:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\so
+#   delta-line: 2026-12-17T00:34:05 check verdict=PASS exit=1 elapsed_h=32.0 disk_free=53845897216 file=check-20261217-003402.json
+#   delta-line: 2026-12-17T00:34:05 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)
+#   delta-line: 2026-12-17T00:54:01 monitor start=2026-12-15T16:34:00 hours=24 loss_budget=0 shed_budget=0 baseline=D:\NIDs_Windows\admin-evidence\e5-soak-20261215\so
+#   delta-line: 2026-12-17T00:54:06 check verdict=PASS exit=1 elapsed_h=32.33 disk_free=53862350848 file=check-20261217-005402.json
+#   delta-line: 2026-12-17T00:54:06 SOAK FAIL: ops_soak_monitor exited 1 (guard/latch failure)
+# monitor-identify-evidence.json (elevated, 0 soak processes between cycles): 6C033A7EE3483FDB22E4DA60BDBC71FEC66E6D3952C483E0099435DE78D88AA6
+# monitor-stop-evidence.json (v1+v2 attempts, abort records): see stop-evidence below
+# neutralized launcher: freeze/monitor-launch.cmd.original 4ABE9016AB7C4F22159E2D11F84AA12FB2AD9811AB9EE7BFF136215639612CE9
+# live launcher (no-op): 153716504C2A2CC0C7519F18A972E191CF395A210D29B15B0D70AB22DF7BC316
+# fire evidence (SYSTEM context): C:/Windows/System32/neutralized-fires.log

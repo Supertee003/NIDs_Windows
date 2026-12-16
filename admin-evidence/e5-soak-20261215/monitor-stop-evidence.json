@@ -1,0 +1,57 @@
+﻿{
+    "timestamp":  "2026-12-17T00:51:43.9505731+07:00",
+    "initial_count":  2,
+    "initial":  [
+                    {
+                        "pid":  6128,
+                        "ppid":  13604,
+                        "name":  "bash.exe",
+                        "exe_path":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe",
+                        "cmdline":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe -c \"cd /d/NIDs_Windows \u0026\u0026 powershell -NoProfile -Command \\\"try { Start-Process powershell -Verb RunAs -Wait -PassThru -ArgumentList \u0027-NoProfile\u0027,\u0027-ExecutionPolicy\u0027,\u0027Bypass\u0027,\u0027-File\u0027,\u0027D:\\NIDs_Windows\\.tmp\\stop_soak_monitor.ps1\u0027 | Out-Null; Write-Output \u0027ELEVATED-RUN-COMPLETED\u0027 } catch { Write-Output (\u0027ELEVATED-RUN-FAILED: \u0027 + \\$_.Exception.Message) }\\\" 2\u003e\u00261; sleep 3; python -c \\\"\nimport json\nd = json.load(open(\u0027admin-evidence/e5-soak-20261215/monitor-stop-evidence.json\u0027, encoding=\u0027utf-8-sig\u0027))\nprint(\u0027initial_count:\u0027, d[\u0027initial_count\u0027], \u0027| aborted:\u0027, d[\u0027aborted\u0027], \u0027| reason:\u0027, d.get(\u0027abort_reason\u0027))\nprint(\u0027roots:\u0027, d.get(\u0027roots\u0027))\nfor s in d.get(\u0027stopped\u0027, []):\n    print(\u0027stopped PID:\u0027, s.get(\u0027pid\u0027), \u0027| name:\u0027, s.get(\u0027name\u0027), \u0027| stopped:\u0027, s.get(\u0027stopped\u0027))\nfor i in d.get(\u0027initial\u0027, []):\n    print(\u0027initial PID:\u0027, i.get(\u0027pid\u0027), \u0027| ppid:\u0027, i.get(\u0027ppid\u0027), \u0027| name:\u0027, i.get(\u0027name\u0027), \u0027| cmd:\u0027, str(i.get(\u0027cmdline\u0027))[:110])\\\" 2\u003e\u00261 | head -16\"",
+                        "creation":  "2026-12-17T00:51:39.7238120+07:00",
+                        "owner":  "User"
+                    },
+                    {
+                        "pid":  13772,
+                        "ppid":  6128,
+                        "name":  "bash.exe",
+                        "exe_path":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe",
+                        "cmdline":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe -c \"cd /d/NIDs_Windows \u0026\u0026 powershell -NoProfile -Command \\\"try { Start-Process powershell -Verb RunAs -Wait -PassThru -ArgumentList \u0027-NoProfile\u0027,\u0027-ExecutionPolicy\u0027,\u0027Bypass\u0027,\u0027-File\u0027,\u0027D:\\NIDs_Windows\\.tmp\\stop_soak_monitor.ps1\u0027 | Out-Null; Write-Output \u0027ELEVATED-RUN-COMPLETED\u0027 } catch { Write-Output (\u0027ELEVATED-RUN-FAILED: \u0027 + \\$_.Exception.Message) }\\\" 2\u003e\u00261; sleep 3; python -c \\\"\nimport json\nd = json.load(open(\u0027admin-evidence/e5-soak-20261215/monitor-stop-evidence.json\u0027, encoding=\u0027utf-8-sig\u0027))\nprint(\u0027initial_count:\u0027, d[\u0027initial_count\u0027], \u0027| aborted:\u0027, d[\u0027aborted\u0027], \u0027| reason:\u0027, d.get(\u0027abort_reason\u0027))\nprint(\u0027roots:\u0027, d.get(\u0027roots\u0027))\nfor s in d.get(\u0027stopped\u0027, []):\n    print(\u0027stopped PID:\u0027, s.get(\u0027pid\u0027), \u0027| name:\u0027, s.get(\u0027name\u0027), \u0027| stopped:\u0027, s.get(\u0027stopped\u0027))\nfor i in d.get(\u0027initial\u0027, []):\n    print(\u0027initial PID:\u0027, i.get(\u0027pid\u0027), \u0027| ppid:\u0027, i.get(\u0027ppid\u0027), \u0027| name:\u0027, i.get(\u0027name\u0027), \u0027| cmd:\u0027, str(i.get(\u0027cmdline\u0027))[:110])\\\" 2\u003e\u00261 | head -16\"",
+                        "creation":  "2026-12-17T00:51:39.7751520+07:00",
+                        "owner":  "User"
+                    }
+                ],
+    "roots":  [
+                  6128,
+                  13772
+              ],
+    "revalidated":  [
+                        {
+                            "pid":  6128,
+                            "ppid":  13604,
+                            "name":  "bash.exe",
+                            "exe_path":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe",
+                            "cmdline":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe -c \"cd /d/NIDs_Windows \u0026\u0026 powershell -NoProfile -Command \\\"try { Start-Process powershell -Verb RunAs -Wait -PassThru -ArgumentList \u0027-NoProfile\u0027,\u0027-ExecutionPolicy\u0027,\u0027Bypass\u0027,\u0027-File\u0027,\u0027D:\\NIDs_Windows\\.tmp\\stop_soak_monitor.ps1\u0027 | Out-Null; Write-Output \u0027ELEVATED-RUN-COMPLETED\u0027 } catch { Write-Output (\u0027ELEVATED-RUN-FAILED: \u0027 + \\$_.Exception.Message) }\\\" 2\u003e\u00261; sleep 3; python -c \\\"\nimport json\nd = json.load(open(\u0027admin-evidence/e5-soak-20261215/monitor-stop-evidence.json\u0027, encoding=\u0027utf-8-sig\u0027))\nprint(\u0027initial_count:\u0027, d[\u0027initial_count\u0027], \u0027| aborted:\u0027, d[\u0027aborted\u0027], \u0027| reason:\u0027, d.get(\u0027abort_reason\u0027))\nprint(\u0027roots:\u0027, d.get(\u0027roots\u0027))\nfor s in d.get(\u0027stopped\u0027, []):\n    print(\u0027stopped PID:\u0027, s.get(\u0027pid\u0027), \u0027| name:\u0027, s.get(\u0027name\u0027), \u0027| stopped:\u0027, s.get(\u0027stopped\u0027))\nfor i in d.get(\u0027initial\u0027, []):\n    print(\u0027initial PID:\u0027, i.get(\u0027pid\u0027), \u0027| ppid:\u0027, i.get(\u0027ppid\u0027), \u0027| name:\u0027, i.get(\u0027name\u0027), \u0027| cmd:\u0027, str(i.get(\u0027cmdline\u0027))[:110])\\\" 2\u003e\u00261 | head -16\"",
+                            "creation":  "2026-12-17T00:51:39.7238120+07:00",
+                            "owner":  "User"
+                        },
+                        null
+                    ],
+    "stopped":  [
+                    {
+                        "pid":  6128,
+                        "ppid":  13604,
+                        "name":  "bash.exe",
+                        "exe_path":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe",
+                        "cmdline":  "C:\\Users\\User\\AppData\\Local\\Programs\\deepai-code-desktop\\resources\\git\\usr\\bin\\bash.exe -c \"cd /d/NIDs_Windows \u0026\u0026 powershell -NoProfile -Command \\\"try { Start-Process powershell -Verb RunAs -Wait -PassThru -ArgumentList \u0027-NoProfile\u0027,\u0027-ExecutionPolicy\u0027,\u0027Bypass\u0027,\u0027-File\u0027,\u0027D:\\NIDs_Windows\\.tmp\\stop_soak_monitor.ps1\u0027 | Out-Null; Write-Output \u0027ELEVATED-RUN-COMPLETED\u0027 } catch { Write-Output (\u0027ELEVATED-RUN-FAILED: \u0027 + \\$_.Exception.Message) }\\\" 2\u003e\u00261; sleep 3; python -c \\\"\nimport json\nd = json.load(open(\u0027admin-evidence/e5-soak-20261215/monitor-stop-evidence.json\u0027, encoding=\u0027utf-8-sig\u0027))\nprint(\u0027initial_count:\u0027, d[\u0027initial_count\u0027], \u0027| aborted:\u0027, d[\u0027aborted\u0027], \u0027| reason:\u0027, d.get(\u0027abort_reason\u0027))\nprint(\u0027roots:\u0027, d.get(\u0027roots\u0027))\nfor s in d.get(\u0027stopped\u0027, []):\n    print(\u0027stopped PID:\u0027, s.get(\u0027pid\u0027), \u0027| name:\u0027, s.get(\u0027name\u0027), \u0027| stopped:\u0027, s.get(\u0027stopped\u0027))\nfor i in d.get(\u0027initial\u0027, []):\n    print(\u0027initial PID:\u0027, i.get(\u0027pid\u0027), \u0027| ppid:\u0027, i.get(\u0027ppid\u0027), \u0027| name:\u0027, i.get(\u0027name\u0027), \u0027| cmd:\u0027, str(i.get(\u0027cmdline\u0027))[:110])\\\" 2\u003e\u00261 | head -16\"",
+                        "creation":  "2026-12-17T00:51:39.7238120+07:00",
+                        "owner":  "unavailable",
+                        "stopped":  true,
+                        "after_present":  false,
+                        "survivors_cleaned":  1
+                    }
+                ],
+    "aborted":  true,
+    "abort_reason":  "identity mismatch during revalidation for root PID 13772; ABORTED - nothing stopped",
+    "excluded_touched":  false
+}

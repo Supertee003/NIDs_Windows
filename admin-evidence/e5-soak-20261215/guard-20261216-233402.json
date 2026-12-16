@@ -1,0 +1,13 @@
+﻿{
+  "exit_code": 1,
+  "failed": true,
+  "latched": true,
+  "soak_start": "2026-12-15T16:34:00",
+  "checker_exit_code": 0,
+  "checker_verdict": "PASS",
+  "disk_free_bytes": 53833912320,
+  "disk_floor_bytes": 10737418240,
+  "reasons": [],
+  "latch_reason": "failure latch does not identify the active soak window",
+  "latch_file": "D:\\NIDs_Windows\\admin-evidence\\e5-soak-20261215\\failure-latch.json"
+}
