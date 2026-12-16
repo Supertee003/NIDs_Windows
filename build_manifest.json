@@ -3,7 +3,7 @@
   "product": "AEGIS NIDS",
   "version": "5.0.0",
   "source_commit": "9c7ff59",
-  "build_date": "2026-12-16T11:42:28.639500+00:00",
+  "build_date": "2026-12-16T19:09:04.467181+00:00",
   "build_host": "windows",
   "platform": {
     "os": "windows",
@@ -200,8 +200,8 @@
   "artifacts": [
     {
       "path": ".github/workflows/ci.yml",
-      "size": 21539,
-      "sha256": "4c25454fdadc9c3c093d5e9759f0894d7d790effcbaf97f4d7b346ba15800460",
+      "size": 23397,
+      "sha256": "39eae1f84cc94c78c9a9582e334e822bc44453d96596a7c22f05a1c05f20f189",
       "language": "yaml"
     },
     {
@@ -212,8 +212,8 @@
     },
     {
       "path": ".gitignore",
-      "size": 4805,
-      "sha256": "8dc34f2d3eb07ba8e1614817227949823b3636efcb77469ca8618745ddf712de",
+      "size": 4913,
+      "sha256": "3f0177e81209563c3f1a57dfb606ed26cc402de09a66d7b04fbf5360e6a5607e",
       "language": "data"
     },
     {
