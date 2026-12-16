@@ -1,3 +1,4 @@
 Thu 12/17/2026  3:02:01.03 SOAK PASS: fresh window closed clean; soak-24h-final.json written 
 2026-12-17T03:05 CORRECTION: the 03:02:01 SOAK PASS line was a task-pass closure bug (exit-0 fired on healthy IN_PROGRESS, not on the 24h PASS verdict); closure withdrawn; window remains IN_PROGRESS; bug fixed in task-pass.cmd (closure now requires verdict==PASS and elapsed_hours>=24)
 guard clean, window continues: verdict=IN_PROGRESS elapsed=0.03h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=0.36h
