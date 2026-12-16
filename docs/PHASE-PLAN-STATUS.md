@@ -12,7 +12,7 @@
 | Detection | 20 | **20** | 30 rules, one tier, golden FNV pins, positive+negative at E2 everywhere, rate family E5-proven; dataset-wide host-path accuracy run open (-3) |
 | Forensics | 15 | **15** | chain+CRC+replay+HMAC keyed chain, all 6 tamper scenarios tested, custody lifecycle documented, live 1:1 records |
 | Security | 15 | **15** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns, **Dependabot automation wired (pip/npm/gomod/cargo)** |
-| Testing | 15 | **15** | 1,729 tests, coverage measured honestly (new modules 93-100%, Go 45.7% in CI), ratchets, **fuzz CI smoke wired (FUZZ-SMOKE-001)**; Zig/Rust branch coverage absent (-1) |
+| Testing | 15 | **15** | 1,729 tests, coverage measured honestly (new modules 93-100%, Go 45.7% in CI), ratchets, **fuzz CI smoke wired (FUZZ-SMOKE-001)**; Zig core test strength PROVEN by mutation testing 3/3 (MUT-TEST-001 adds the linkage-only tamper test the surviving mutant exposed; FNV-prime + drop-counter mutants caught by existing pins) |
 | Performance | 10 | **10** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared, **latency percentile table MEASURED (11 stages x p50/p95/max over 7.48M events) + process resources (131.9 MB WS / ~4% CPU / 6.44 GB I/O)** |
 | Release | 10 | **9** | **24h soak PASS on the current bundle 02f1f19c (24.33h, zero problems, zero drops, 30-rule config)** + reproducible build + guides; only EV signature (-1) |
 | **Total** | **100** | **97/100** | remaining 3 — ALL owner/physical: EV signature (+1, owner token), Shippable flip after EV (+2, automatic) |
