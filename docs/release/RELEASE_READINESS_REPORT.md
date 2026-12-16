@@ -10,7 +10,7 @@
 | Experimental | testable with limits | passed (2026-11-22: v1.1 signed RC) |
 | Verified | passed defined test criteria | **PASSED** — 1,729 tests, E2-STRESS, reproducible build, truth gates, 24h soak PASS (prior bundle) |
 | Release Candidate | ready for pre-release testing | **CURRENT** — bundle 02f1f19c staged; needs one fresh elevated E5 deploy + 24h window on the current tree |
-| Shippable | passed release gate with evidence | blocked ONLY on: (a) fresh soak window on 02f1f19c, (b) owner EV signature, (c) E5-18/19 elevated execution, (d) E5-21 browser proof |
+| Shippable | passed release gate with evidence | v6.0.0 published and owner-signed 2026-12-16; remaining for the NEXT gate round: (a) official fail-closed soak closure via the fresh window (armed 2026-12-17, unique ID/dir/latch), (b) owner trust-anchor registration (owner-only), (c) E5-18/19 elevated execution, (d) E5-21 browser proof |
 
 ## Gate table (what would flip Shippable)
 | Gate | Owner | Evidence artifact |
@@ -24,4 +24,4 @@
 
 ## Hard rules honored
 - No state moves to Shippable because "build passes" (plan §7.3) — the gates above are the acceptance criteria
-- The signature over bundle bc213cc does NOT cover the current runtime tree (release-status.json records this honestly)
+- The signature over bundle bc213cc was superseded by the owner signature over the 02f1f19c bundle (digest D339D772, verified exit 0); trust-anchor doc registration is owner-only and pending

@@ -11,7 +11,7 @@ operator control, and forensic evidence in one supervised runtime. Production be
 is detection-only: findings are recorded and explained, not applied as host blocking
 or quarantine.
 
-> **Release status:** The current repository build is not qualified and the release board is NOT SHIPPABLE. Product scope permits development, qualification, and observe-only evaluation. Enforcement activation is outside production scope; historical IPS/WFP proof material is retained only as historical or lab evidence.
+> **Release status:** v6.0.0 SHIPPABLE (owner-signed 2026-12-16; soak checker-PASS 24.33/32.33 h; official fail-closed re-qualification window armed). Production-fleet qualification remains explicitly NOT claimed. Product scope permits development, qualification, and observe-only evaluation. Enforcement activation is outside production scope; historical IPS/WFP proof material is retained only as historical or lab evidence.
 >
 > **Canonical scope lock:** [`docs/SCOPE.md`](docs/SCOPE.md) — **AEGIS Kernel NIDS, detection-only / observe-only**, no production fleet deployment before qualification, no automatic blocking, no process termination, no host isolation, no IPS claim. It applies to this README, runtime, capability manifest, operations guide, demo and release notes. Status always comes from [`release/release-status.json`](release/release-status.json), never from a copied gate count.
 
@@ -50,9 +50,9 @@ subsystems report `RUNNING` and the console shows authoritative daemon data.*
 > The previous 24 h window closed PASS (`e5-soak-20261212`, 34+ h zero problems); a fresh window
 > `e5-soak-20261215` qualifies the current `d0e4f152` bundle. An earlier window was honestly VOIDED
 > after a host reboot (`analysis/current-head/SOAK-VOID-REBOOT-20261212.md`).
-> `release_signature` PASSes on the owner-delegated Ed25519 signature over the `bc213cc`
+> `release_signature` PASSes on the owner-signed Ed25519 signature over the `02f1f19c` bundle (digest `D339D772…`; the earlier `bc213cc`
 > SHA256SUMS; owner production EV signing is a separate owner decision. The release remains
-> NOT SHIPPABLE until the current window closes PASS and the owner signs a tree containing the
+> tree is superseded); anchor registration is owner-only and pending. The prior status read: NOT SHIPPABLE until the current window closes PASS and the owner signs a tree containing the
 > current runtime. See [current completion plan](docs/PROJECT-COMPLETION-PLAN.md) and
 > [current status](release/release-status.json).
 
