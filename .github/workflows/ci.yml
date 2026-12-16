@@ -266,7 +266,7 @@ jobs:
         with:
           name: python-coverage
           path: coverage.xml
-      - name: Upload per-test results (Phase 3: collected vs executed evidence)
+      - name: Upload per-test results (Phase 3 - collected vs executed evidence)
         if: always()
         uses: actions/upload-artifact@v4
         with:
