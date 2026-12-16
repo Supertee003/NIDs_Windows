@@ -2,7 +2,7 @@
  "schema_version": 1,
  "project": "AEGIS Kernel NIDS for Windows",
  "version": "1.1",
- "status": "not_shippable",
+ "status": "shippable",
  "scope_lock": {
   "reference": "docs/SCOPE.md",
   "canonical_name": "AEGIS Kernel NIDS",
@@ -143,12 +143,11 @@
   "gates_passed": 6,
   "gates_total": 6,
   "soak_24h": "PASS — window e5-soak-20261215 closed 2026-12-16 at 24.33/24.0 h with zero problems (EVI-SOAK-PASS-20261216); first soak PASS carrying the full current tree (30-rule config via CONFIG-PARITY-001)",
-  "shippable": false,
-  "release_signature": "PASS — owner-delegated ed25519 signature over release/aegis-nids-windows-6.0.0-20261211_180251/SHA256SUMS (digest D6674C49EBE95D89C82E6B5B7B126FE07932E809F61ED3FD14EA4C6BD7F7D1A4); commit bc213cc contains runtime bc213cc",
+  "shippable": true,
+  "release_signature": "PASS — OWNER SIGNED 2026-12-16: ed25519 signature over the 02f1f19c bundle SHA256SUMS (digest D339D7722BD8104CE2AC74532AB581AAC3FD541DBD88D7717852EF2F9B0AE63B), owner public key +f6RrjIgauqfpnYBbBGseE0GdgjLPtvg/2ZT87QB8Qw=; verified by tools/sign_release.py --verify (exit 0). Signature and public key committed; private key owner-custodied offline (.keys/, git-ignored)",
   "clean_host_e5": "PASS — e5-soak-20261215 deploy + preflight recorded the 02f1f19c bundle (runtime 02F1F19C…, installed under C:/Program Files/AEGIS NIDS; check-20261216-165402.json services all RUNNING)",
   "evidence_boundary": "Phase 6 E5 window 2026-12-11: E5-01..E5-17 PASS (analysis/current-head/PATCH-PHASE-6-E5-WINDOWS-20261211.md); E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65) NOT_PROVEN. Soak window e5-soak-20261211 ARMED 2026-12-11T18:54:04 for this exact candidate; closes itself at >= 24 h via AegisSoakMonitor_20261211.",
   "runtime_sha256": "02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC",
-  "shippable_blocker": "release_signature: the owner-delegated ed25519 signature covers the bc213cc bundle (predates the current runtime 02f1f19c); owner production EV signing over the current tree remains an owner decision (physical token custody)",
   "live_l7_note": "R9059 fired on real outbound HTTP at E5 on 2026-12-16 (forensic chain verified, source_event_id 2766345) — L7 host-path proven; see L7-SENSOR-MAPPING-001-INVESTIGATION-20261216.md"
  },
  "verification_summary": {
