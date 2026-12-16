@@ -1,0 +1,13 @@
+﻿{
+  "exit_code": 0,
+  "failed": false,
+  "latched": false,
+  "soak_start": "2026-12-17T03:01:37",
+  "checker_exit_code": 2,
+  "checker_verdict": "IN_PROGRESS",
+  "disk_free_bytes": 54652059648,
+  "disk_floor_bytes": 10737418240,
+  "reasons": [],
+  "latch_reason": null,
+  "latch_file": "D:\\NIDs_Windows\\admin-evidence\\e5-soak-20261217-fresh\\failure-latch.json"
+}
