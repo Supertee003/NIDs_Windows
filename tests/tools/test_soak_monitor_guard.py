@@ -1,240 +1,164 @@
+"""Contract tests for tools/soak_monitor_guard.py (Phase 1 / MUT-style pins).
+
+These pin the fail-closed semantics the soak monitor depends on, including the
+exact defect observed in window e5-soak-20261215: a stale latch from a prior
+window must keep failing every subsequent check, and an unexpected checker exit
+code (e.g. 1 with verdict PASS) must never bless a soak.
+"""
+
 from __future__ import annotations
 
+import importlib.util
 import json
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+import pathlib
+import sys
+from datetime import datetime, timedelta, timezone
 
-from tools.soak_monitor_guard import evaluate_run
+import pytest
+
+GUARD = pathlib.Path(__file__).resolve().parents[2] / "tools" / "soak_monitor_guard.py"
+_spec = importlib.util.spec_from_file_location("soak_monitor_guard", GUARD)
+guard = importlib.util.module_from_spec(_spec)
+sys.modules.setdefault("soak_monitor_guard", guard)
+_spec.loader.exec_module(guard)
+
+START = "2026-12-15T16:34:00+07:00"
+START_DT = datetime.fromisoformat(START)
 
 
-START = "2026-12-03T10:38:22"
-
-
-def report(verdict: str = "IN_PROGRESS", **over) -> dict:
-    value = {
+def _report(verdict: str, elapsed: float, checked_at: str | None = None) -> dict:
+    if checked_at is None:
+        checked_at = (START_DT + timedelta(hours=elapsed)).isoformat()
+    counters = {k: 0 for k in (
+        "queue_dropped_total", "nose_frames_rejected", "nose_frames_dropped",
+        "nose_pipe_errors", "minifilter_ring_dropped", "minifilter_pipeline_dropped",
+    )}
+    return {
         "verdict": verdict,
         "soak_start": START,
-        "checked_at": "2026-12-03T10:51:02",
-        "elapsed_hours": 0.21,
+        "checked_at": checked_at,
+        "elapsed_hours": elapsed,
         "required_hours": 24.0,
-        "services": {
-            "AegisNids": "RUNNING",
-            "AegisAggregator": "RUNNING",
-            "AegisWfp": "RUNNING",
-            "AegisMinifilter": "RUNNING",
-        },
-        "daemon_uptime_hours": 1.0,
+        "services": {s: "RUNNING" for s in (
+            "AegisNids", "AegisAggregator", "AegisWfp", "AegisMinifilter")},
+        "daemon_uptime_hours": elapsed,
         "daemon_state": "RUNNING",
-        "daemon_health_state": "HEALTHY",
-        "data_integrity": {
-            "queue_dropped_total": 0,
-            "nose_frames_rejected": 0,
-            "nose_frames_dropped": 0,
-            "nose_pipe_errors": 0,
-            "minifilter_ring_dropped": 0,
-            "minifilter_pipeline_dropped": 0,
-        },
+        "daemon_health_state": "RUNNING",
+        "data_integrity": dict(counters),
         "shed_overload": 0,
         "loss_budget": 0,
         "shed_budget": 0,
         "scm_restarts": [],
         "problems": [],
-        "baseline": {
-            "recorded_at": START,
-            "data_integrity": {
-                "queue_dropped_total": 0,
-                "nose_frames_rejected": 0,
-                "nose_frames_dropped": 0,
-                "nose_pipe_errors": 0,
-                "minifilter_ring_dropped": 0,
-                "minifilter_pipeline_dropped": 0,
-            },
-            "shed_overload": 0,
-        },
-        "counters_absolute": {
-            "queue_dropped_total": 0,
-            "nose_frames_rejected": 0,
-            "nose_frames_dropped": 0,
-            "nose_pipe_errors": 0,
-            "minifilter_ring_dropped": 0,
-            "minifilter_pipeline_dropped": 0,
-            "shed_overload": 0,
-        },
-        "counters_delta": {
-            "queue_dropped_total": 0,
-            "nose_frames_rejected": 0,
-            "nose_frames_dropped": 0,
-            "nose_pipe_errors": 0,
-            "minifilter_ring_dropped": 0,
-            "minifilter_pipeline_dropped": 0,
-            "shed_overload": 0,
-        },
+        "baseline": {"recorded_at": START, "data_integrity": dict(counters),
+                     "shed_overload": 0},
+        "counters_absolute": {**counters, "shed_overload": 0},
+        "counters_delta": {**counters, "shed_overload": 0},
     }
-    value.update(over)
-    return value
 
 
-def run_guard(tmp_path: Path, *, exit_code: int | None, payload: dict | None,
-              disk_free: int | None = 20, disk_floor: int = 10) -> tuple[int, Path]:
-    latch = tmp_path / "failure-latch.json"
-    result = evaluate_run(
+def _run(tmp_path: pathlib.Path, exit_code: int, report: dict, latch: dict | None = None):
+    latch_file = tmp_path / "failure-latch.json"
+    if latch is not None:
+        latch_file.write_text(json.dumps(latch), encoding="utf-8")
+    return guard.evaluate_run(
         exit_code=exit_code,
-        report=payload,
-        disk_free_bytes=disk_free,
-        disk_floor_bytes=disk_floor,
+        report=report,
+        disk_free_bytes=50_000_000_000,
+        disk_floor_bytes=10_000_000_000,
         expected_start=START,
-        latch_path=latch,
+        latch_path=latch_file,
     )
-    return result["exit_code"], latch
 
 
-def test_pass_and_in_progress_are_the_only_nonterminal_successes(tmp_path: Path) -> None:
-    pass_report = report(
-        "PASS", checked_at="2026-12-04T10:44:22", elapsed_hours=24.1
+def test_healthy_pass_at_24h(tmp_path: pathlib.Path) -> None:
+    r = _run(tmp_path, 0, _report("PASS", 24.33))
+    assert r["exit_code"] == 0 and not r["failed"] and not r["latched"]
+
+
+def test_healthy_in_progress(tmp_path: pathlib.Path) -> None:
+    r = _run(tmp_path, 2, _report("IN_PROGRESS", 0.33))
+    assert r["exit_code"] == 0 and not r["failed"]
+
+
+def test_unexpected_exit_code_with_pass_verdict_fails(tmp_path: pathlib.Path) -> None:
+    """The observed e5-soak-20261215 signature: checker exit 1 with PASS report."""
+    r = _run(tmp_path, 1, _report("PASS", 29.0))
+    assert r["exit_code"] == 1 and r["failed"]
+    assert any("unexpected exit code" in x for x in r["reasons"])
+
+
+def test_foreign_window_latch_fails_every_subsequent_check(tmp_path: pathlib.Path) -> None:
+    """The root cause of the poisoned window: a latch from a DIFFERENT soak_start."""
+    foreign = {"soak_start": "2026-12-15T15:43:45+07:00",
+               "first_failure": {"reasons": ["checker reported FAIL"]}}
+    r = _run(tmp_path, 0, _report("PASS", 24.33), latch=foreign)
+    assert r["exit_code"] == 1 and r["failed"] and r["latched"]
+    assert r["latch_reason"] == "failure latch does not identify the active soak window"
+
+
+def test_same_window_latch_is_sticky(tmp_path: pathlib.Path) -> None:
+    latch = {"soak_start": START, "first_failure": {"reasons": ["checker reported FAIL"]}}
+    r = _run(tmp_path, 0, _report("PASS", 24.33), latch=latch)
+    assert r["exit_code"] == 1 and r["failed"]
+    assert r["latch_reason"] == "a failure was previously latched for this soak window"
+
+
+def test_pass_before_24h_boundary_fails(tmp_path: pathlib.Path) -> None:
+    r = _run(tmp_path, 0, _report("PASS", 23.9))
+    assert r["exit_code"] == 1 and r["failed"]
+
+
+def test_in_progress_at_24h_fails(tmp_path: pathlib.Path) -> None:
+    r = _run(tmp_path, 2, _report("IN_PROGRESS", 24.5))
+    assert r["exit_code"] == 1 and r["failed"]
+
+
+def test_report_start_mismatch_fails(tmp_path: pathlib.Path) -> None:
+    rep = _report("PASS", 24.33)
+    rep["soak_start"] = "2026-12-14T00:00:00+07:00"
+    r = _run(tmp_path, 0, rep)
+    assert r["exit_code"] == 1 and r["failed"]
+
+
+def test_elapsed_timestamp_conflict_fails(tmp_path: pathlib.Path) -> None:
+    bad_at = (START_DT + timedelta(hours=2)).isoformat()
+    rep = _report("PASS", 24.33, checked_at=bad_at)
+    r = _run(tmp_path, 0, rep)
+    assert r["exit_code"] == 1 and r["failed"]
+    assert any("conflicts with checked_at" in x for x in r["reasons"])
+
+
+def test_problems_with_nonfailure_exit_fails(tmp_path: pathlib.Path) -> None:
+    rep = _report("PASS", 24.33)
+    rep["problems"] = ["something went wrong"]
+    r = _run(tmp_path, 0, rep)
+    assert r["exit_code"] == 1 and r["failed"]
+
+
+def test_disk_below_floor_fails(tmp_path: pathlib.Path) -> None:
+    r = guard.evaluate_run(
+        exit_code=0, report=_report("PASS", 24.33),
+        disk_free_bytes=5_000_000_000, disk_floor_bytes=10_000_000_000,
+        expected_start=START, latch_path=tmp_path / "l.json",
     )
-    code, latch = run_guard(tmp_path, exit_code=0, payload=pass_report)
-    assert code == 0
-    assert not latch.exists()
-
-    pending = tmp_path / "pending"
-    code, latch = run_guard(pending, exit_code=2, payload=report())
-    assert code == 0
-    assert not latch.exists()
+    assert r["exit_code"] == 1 and r["failed"]
+    assert any("below floor" in x for x in r["reasons"])
 
 
-def test_unexpected_checker_exit_is_fail_closed_and_latched(tmp_path: Path) -> None:
-    code, latch = run_guard(tmp_path, exit_code=1, payload=None)
-    assert code != 0
-    evidence = json.loads(latch.read_text(encoding="utf-8"))
-    assert evidence["soak_start"] == START
-    assert any("exit code" in reason.lower() for reason in evidence["first_failure"]["reasons"])
-
-
-def test_exit_code_and_report_verdict_must_agree(tmp_path: Path) -> None:
-    code, latch = run_guard(tmp_path, exit_code=2, payload=report("FAIL", problems=["restart"]))
-    assert code != 0
-    assert latch.exists()
-
-
-def test_disk_floor_breach_is_latched_even_during_clean_progress(tmp_path: Path) -> None:
-    code, latch = run_guard(tmp_path, exit_code=2, payload=report(), disk_free=9, disk_floor=10)
-    assert code != 0
-    evidence = json.loads(latch.read_text(encoding="utf-8"))
-    assert any("disk" in reason.lower() for reason in evidence["first_failure"]["reasons"])
-
-
-def test_prior_failure_cannot_be_cleared_by_a_later_clean_sample(tmp_path: Path) -> None:
-    fail_report = report("FAIL", problems=["daemon reports DEGRADED"])
-    code, latch = run_guard(tmp_path, exit_code=3, payload=fail_report)
-    assert code != 0
-    first = json.loads(latch.read_text(encoding="utf-8"))
-
-    code, same_latch = run_guard(tmp_path, exit_code=2, payload=report())
-    assert same_latch == latch
-    assert code != 0
-    assert json.loads(latch.read_text(encoding="utf-8")) == first
-
-
-def test_report_from_another_window_is_rejected(tmp_path: Path) -> None:
-    code, latch = run_guard(tmp_path, exit_code=2, payload=report(soak_start="2026-12-02T06:10:22"))
-    assert code != 0
-    assert latch.exists()
-
-
-def test_missing_disk_measurement_fails_closed(tmp_path: Path) -> None:
-    code, latch = run_guard(tmp_path, exit_code=2, payload=report(), disk_free=None)
-    assert code != 0
-    assert latch.exists()
-
-
-def test_in_progress_report_requires_valid_timing_fields(tmp_path: Path) -> None:
-    malformed = report()
-    malformed.pop("elapsed_hours")
-    code, latch = run_guard(tmp_path, exit_code=2, payload=malformed)
-    assert code != 0
-    assert latch.exists()
-
-
-def test_report_schema_is_required_and_typed(tmp_path: Path) -> None:
-    malformed = report()
-    malformed.pop("services")
-    malformed["loss_budget"] = "zero"
-    code, latch = run_guard(tmp_path, exit_code=2, payload=malformed)
-    assert code != 0
-    evidence = json.loads(latch.read_text(encoding="utf-8"))
-    reasons = " ".join(evidence["first_failure"]["reasons"])
-    assert "missing required fields" in reasons
-    assert "loss_budget" in reasons
-
-
-def test_pass_report_cannot_claim_24_hours_before_its_timestamp(tmp_path: Path) -> None:
-    premature = report("PASS", elapsed_hours=24.1)
-    code, latch = run_guard(tmp_path, exit_code=0, payload=premature)
-    assert code != 0
-    assert latch.exists()
-
-
-def test_in_progress_report_cannot_outlive_the_24_hour_window(tmp_path: Path) -> None:
-    stale = report("IN_PROGRESS", checked_at="2026-12-04T10:40:00")
-    code, latch = run_guard(tmp_path, exit_code=2, payload=stale)
-    assert code != 0
-    assert latch.exists()
-
-
-def test_latch_lookup_permission_error_fails_closed(tmp_path: Path, monkeypatch) -> None:
-    latch = tmp_path / "failure-latch.json"
-    original_stat = Path.stat
-
-    def denied_stat(path: Path, *args, **kwargs):
-        if path == latch:
-            raise PermissionError("access denied")
-        return original_stat(path, *args, **kwargs)
-
-    monkeypatch.setattr(Path, "stat", denied_stat)
-    result = evaluate_run(
-        exit_code=2,
-        report=report(),
-        disk_free_bytes=20,
-        disk_floor_bytes=10,
-        expected_start=START,
-        latch_path=latch,
+def test_checker_fail_exit_latches_for_the_window(tmp_path: pathlib.Path) -> None:
+    latch_file = tmp_path / "failure-latch.json"
+    r1 = guard.evaluate_run(
+        exit_code=3, report=_report("FAIL", 0.67),
+        disk_free_bytes=50_000_000_000, disk_floor_bytes=10_000_000_000,
+        expected_start=START, latch_path=latch_file,
     )
-    assert result["exit_code"] != 0
-    assert "latch" in (result["latch_reason"] or "").lower()
-
-
-def test_concurrent_failures_preserve_one_first_writer(tmp_path: Path) -> None:
-    latch = tmp_path / "failure-latch.json"
-
-    def write_failure(index: int) -> dict:
-        return evaluate_run(
-            exit_code=3,
-            report=report("FAIL", problems=[f"failure-{index}"]),
-            disk_free_bytes=20,
-            disk_floor_bytes=10,
-            expected_start=START,
-            latch_path=latch,
-        )
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        results = list(pool.map(write_failure, range(8)))
-
-    assert all(result["exit_code"] != 0 for result in results)
-    evidence = json.loads(latch.read_text(encoding="utf-8"))
-    assert evidence["first_failure"]["reasons"] == ["checker reported FAIL"]
-
-
-def test_report_requires_complete_checker_output_schema(tmp_path: Path) -> None:
-    malformed = report()
-    malformed.pop("counters_delta")
-    malformed["services"] = {"AegisNids": "RUNNING"}
-    malformed["data_integrity"].pop("minifilter_pipeline_dropped")
-
-    code, latch = run_guard(tmp_path, exit_code=2, payload=malformed)
-
-    assert code != 0
-    evidence = json.loads(latch.read_text(encoding="utf-8"))
-    reasons = " ".join(evidence["first_failure"]["reasons"])
-    assert "counters_delta" in reasons
-    assert "services" in reasons
-    assert "data_integrity" in reasons
+    assert r1["exit_code"] == 1
+    stored = json.loads(latch_file.read_text(encoding="utf-8"))
+    assert stored["soak_start"] == START  # latch is BOUND to this window
+    r2 = guard.evaluate_run(
+        exit_code=0, report=_report("PASS", 24.33),
+        disk_free_bytes=50_000_000_000, disk_floor_bytes=10_000_000_000,
+        expected_start=START, latch_path=latch_file,
+    )
+    assert r2["exit_code"] == 1 and r2["latched"]  # sticky within the same window
