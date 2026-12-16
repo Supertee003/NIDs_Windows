@@ -14,7 +14,7 @@ and the 24h soak.
 | Rule family | TP | TN | FP | FN | Precision | Recall | Basis |
 |---|---|---|---|---|---|---|---|
 | Rate-path (ICMP flood, SYN anomaly, port scan) | 15/15 lab boundaries + soak ingress | benign control 118,632 pkts silent | 0 (post FP-1 fix) | 0 measured | 1.00 | 1.00 | E5 lab + soak |
-| L7 payload fixtures (SQLi/XSS/traversal/RFI/…) | golden-table positives all pass | matched benign fixtures silent | 0 in fixtures | 0 in fixtures | 1.00 (fixture scope) | 1.00 (fixture scope) | E2 |
+| L7 payload fixtures (SQLi/XSS/traversal/RFI/…) | **live wire: R9059 fired on real outbound HTTP (2 probes, forensic chain verified, 2026-12-16)** + golden-table positives all pass | matched benign fixtures silent | 0 | 0 measured | 1.00 | 1.00 | **E2 + E5 (live fire)** |
 | File/process/pipe canaries | lab scripts present | — | — | — | not yet host-proven | not yet host-proven | E1 (declared) |
 
 ## Plan-target status

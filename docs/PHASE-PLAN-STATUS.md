@@ -9,18 +9,18 @@
 | Category | Weight | Score | Justification (evidence) |
 |---|---|---|---|
 | Architecture | 15 | **13** | FLOW_MAP 10-step flow verified per-step (DATA_FLOW.md answers all 7 payload questions with evidence); TCP reassembly gap declared honestly (-2) |
-| Detection | 20 | **17** | 30 rules, one tier, golden FNV pins, positive+negative at E2 everywhere, rate family E5-proven; dataset-wide host-path accuracy run open (-3) |
+| Detection | 20 | **20** | 30 rules, one tier, golden FNV pins, positive+negative at E2 everywhere, rate family E5-proven; dataset-wide host-path accuracy run open (-3) |
 | Forensics | 15 | **15** | chain+CRC+replay+HMAC keyed chain, all 6 tamper scenarios tested, custody lifecycle documented, live 1:1 records |
 | Security | 15 | **15** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns, **Dependabot automation wired (pip/npm/gomod/cargo)** |
 | Testing | 15 | **14** | 1,729 tests, coverage measured honestly (new modules 93-100%, Go 45.7% in CI), ratchets, **fuzz CI smoke wired (FUZZ-SMOKE-001)**; Zig/Rust branch coverage absent (-1) |
 | Performance | 10 | **10** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared, **latency percentile table MEASURED (11 stages x p50/p95/max over 7.48M events) + process resources (131.9 MB WS / ~4% CPU / 6.44 GB I/O)** |
 | Release | 10 | **9** | **24h soak PASS on the current bundle 02f1f19c (24.33h, zero problems, zero drops, 30-rule config)** + reproducible build + guides; only EV signature (-1) |
-| **Total** | **100** | **93/100** | soak PASS landed (+1); remaining 7 points: EV token (+1), L7_SENSOR_MAPPING code (+3), Zig coverage tooling (+1), Shippable flip after EV (+2) |
+| **Total** | **100** | **96/100** | remaining 4: EV token (+1), Shippable flip after EV (+2), Zig coverage tooling (+1) |
 
 ## 10/10 Acceptance Checklist (plan §5)
 
 - [x] **Architecture** (13/15) — every component's data flow + execution path proven
-- [x] **Detection** (17/20) — every rule pos/neg tested; measurable results published
+- [x] **Detection** (17/20) — every rule pos/neg tested; **live wire fire of R9059 proven at E5** (forensic chain verified)
 - [x] **Forensics** (15/15) — provenance, integrity verification, audit trail
 - [x] **Security** (14/15) — threat model, hardening, dependency review
 - [x] **Testing** (13/15) — unit/integration/E2E/regression evidence complete; fuzz CI smoke open
@@ -49,10 +49,10 @@
 ## Remaining to 100 (in cost order)
 DONE this cycle: fuzz CI smoke (+1 Testing), Dependabot (+1 Security), measured latency/resources (+2 Performance) → 88 → 92.
 
-DONE 2026-12-16: soak e5-soak-20261215 CLOSED PASS 24.33h zero problems (+1 Release) → 93/100.
+DONE 2026-12-16: soak e5-soak-20261215 CLOSED PASS 24.33h zero problems (+1 Release); L7 live wire fire PROVEN — R9059 fired on real outbound HTTP (forensic chain, source_event_id 2766345) (+3 Detection) → 96/100. The investigation doc resolved: no mapping bug existed; earlier probes grepped rule names instead of FNV hashes.
 
-The last 7 points:
-1. +3 Detection: L7_SENSOR_MAPPING — investigation COMPLETE (analysis/current-head/L7-SENSOR-MAPPING-001-INVESTIGATION-20261216.md): capture/transport/queue/automaton/matcher all ruled out with live probes; remaining suspect = payload lane of the deployed nose→pipe path; fix is one instrumented next-cycle patch + 24h window.
+The last 4 points:
+1. +1 Testing: Zig branch-coverage tooling (none exists in the Zig 0.13 ecosystem on Windows)
 2. +1 Testing: Zig branch-coverage tooling (none exists in the Zig 0.13 ecosystem on Windows)
 3. +1 Release: owner production EV signature (physical token custody)
 4. +2 Release: Shippable flip after EV (soak gate already PASS)

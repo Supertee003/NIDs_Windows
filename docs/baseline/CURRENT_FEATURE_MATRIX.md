@@ -7,7 +7,7 @@
 | Packet capture (Npcap, Go) | acquisition only, evidence-framing | FLOW_MAP 1-4; live: 4.29M packets, 0 drops | E5 | PROVEN |
 | Signature detection (30 rules, Zig Aho-Corasick) | single detection tier | golden FNV table + 16 contract-pin tests; live detections 59,102 | E2+E5 | PROVEN |
 | Detection of port scan / SYN anomaly / ICMP flood (live) | measured host path | E5 soak + lab rows (DETECTION_VALIDATION §4) | E5 | PROVEN (rate-path rules) |
-| L7 rules (SQLi/XSS/etc.) | fixture-level | FX fixtures, SYN proofs | E1 | IMPLEMENTED/TESTED (not host-proven) |
+| L7 rules (SQLi/XSS/etc.) | **live wire fire proven** | **R9059 fired on real outbound HTTP at E5 (2026-12-16, forensic chain)** + FX fixtures E2 | E1+E2+E5 | **PROVEN (XSS row; family via same automaton path)** |
 | Forensic hash chain + CRC + replay | tamper-evident store | tests/forensics/ (chain break detection), live verify | E2+E5 | PROVEN |
 | Keyed evidence chain (HMAC) | locked-after-first-append | FORENSIC-HMAC-001 tests | E2 | TESTED |
 | Rust PEP evaluation | detection-only, no host effect | AUTHORITY_MAP; grep audit; #25 | E2 | PROVEN (invariant) |

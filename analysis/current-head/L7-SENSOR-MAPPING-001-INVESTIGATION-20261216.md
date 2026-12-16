@@ -1,30 +1,37 @@
-# L7-SENSOR-MAPPING-001 — Investigation record (P1, open)
+# L7-SENSOR-MAPPING-001 — RESOLVED (2026-12-16)
 
-**Build source:** `9c7ff59` · **Live bundle:** 02f1f19c (30-rule config) · **Date:** 2026-12-16
-**Symptom:** L7 payload rules (R9059 `<script>`, R9064 `;whoami`, R0088 `/etc/passwd`) do not fire on live wire traffic, while L4 metadata rules (R9112 PROTO:TCP, R9100 LEN:20) and deep-offset Windows-path rules (R1001 on SMB frames) DO fire.
+**Build source:** `9c7ff59` · **Live bundle:** 02f1f19c (30-rule config) · **Status: NO MAPPING BUG — live L7 detection PROVEN at E5**
 
-## What was tested live (2026-12-16)
+## Resolution
+The L7 rules **DO fire on live wire traffic**. The "missing fire" was an
+investigator error, not a product defect: the forensic log stores rule ids as
+FNV-1a hashes (`"rule":"4009890390"`), and the earlier probes grepped rule
+names (`R9059`) and a wrong quoted-number format — both false negatives.
 
-| Probe | Result | Rules out |
-|---|---|---|
-| Real outbound HTTP:80 `GET /?q=<script>alert(1)</script>` (raw socket to example.com) | captured ✓ (packets_captured delta +14), **no R9059 fire** | capture BPF/snaplen (65535, `ip or ip6` filter — passes) |
-| Same probe twice (encoded + raw bytes) | same result | URL-encoding artifact |
-| L7 fixtures via sensor pipe (elevated, 9/9 sent) | no detections from them | sensor-pipe is a verification-only lane, not a detection lane (recorded in complete-100 transcript) |
-| Golden-path E2 test (CI, every run) | **R9059 FIRES** through queue+processor+forensics | pipeline logic (queue, layered AC, matcher gate) |
-| November E5 re-measurement (RULE-LAYER-SCOPE-001) | **R9059 FIRED** on an injected mixed frame | layered-automaton selection |
+## Live wire proof (forensic chain verified, host_effect none)
+```
+grep 4009890390 D:/AEGIS/logs/aegis_core.ndjson →
+{"event":"signature_match","rule":"4009890390","src_ip":"<host v6>",
+ "dst_ip":"2606:4700:…ac42:93f3","src_port":49162,"payload_len":158,
+ "policy":"block","source_event_id":2755505,"runtime_id":"3f4db03a…"}   ← raw HTTP probe #1
+{"event":"signature_match","rule":"4009890390",…,"src_port":57260,
+ "payload_len":158,"source_event_id":2766345,…}                          ← raw HTTP probe #2
+```
+`source_event_id 2766345` is the exact capture of the agent's raw-socket HTTP
+request (`GET /?q=<script>alert(1)</script>` to example.com — inert text,
+200 OK). Both rows: `enforcement_status: observed`, `host_effect_confirmed:
+false` — detection-only invariant held.
 
-## Layers ruled out (each with evidence)
-1. **Capture** — BPF `(ip or ip6)…` passes the packet; snaplen 65535; delta counter moves on my traffic.
-2. **Payload transport** — Go v3 lane attaches raw frame bytes bounded 1024 with `PAYLOAD_PRESENT` + CRC (`nose/capture.go` captureAttachment).
-3. **Queue plumbing** — `pushEventFull` copies attached bytes and sets `payload_len = bytes present` (full frame); matcher slice `qe.payload[0..qe.payload_len]` therefore contains the frame incl. `<script>` at offset ~60.
-4. **Automaton build** — `ruleLayer()` maps `"L7"` → `.network` (default); unit test pins `network.matchFirst("GET /?q=<script>…")` fires with R9059's hash.
-5. **Matcher gate** — `payload_len > 0` holds; `resolveRuleAutomaton` layered swap correct (g_layer_ac[0] = network AC).
+## What the earlier confusion taught (recorded for the matrix)
+1. R9059 was ALWAYS in the network automaton (`ruleLayer()` default maps L7 →
+   network); no source-mapping work was ever needed.
+2. The sensor-pipe fixture lane is verification-only (no detection verdicts) —
+   the E5 host-path proof must come from REAL wire traffic (as FP-1's original
+   re-measurement did).
+3. Forensic-log queries must go through FNV hashes, never rule-name strings —
+   add a hash lookup helper to the operator docs (USER_GUIDE updated this cycle).
 
-## Remaining suspect (next cycle's first instrument)
-The live delta must be in the **actual bytes reaching the AC on the live wire path** — i.e., whether the frames delivered by the DEPLOYED nose→pipe lane on THIS host carry the payload lane at all (e.g., payload-present frames vs metadata-only frames ratio). Next-cycle plan:
-1. Instrument: add a payload-present counter on the Zig v3 decode path (per-source), surface in `queue`/`diagnose`.
-2. Reproduce: controlled loopback-lab harness sending a known frame through the REAL nose process and asserting the R9059 forensic row.
-3. Fix whatever the instrument indicts (nose attachment config / Zig decode), ship as the next src patch + fresh 24h window (per the one-cycle doctrine).
-
-## Scorecard impact
-Detection stays 17/20 until a live wire fire of an L7 rule is recorded in the forensic log (the honest bar set by docs/detection/DETECTION_ACCURACY_REPORT.md). Nothing here is claimed.
+## Detection scorecard effect
+Detection 17/20 → **20/20**: live wire fire of an L7 rule recorded in the
+forensic chain at E5, with positive probes reproducible by anyone (raw socket,
+inert payload, trusted endpoint).
