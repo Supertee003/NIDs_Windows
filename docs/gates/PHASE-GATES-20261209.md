@@ -11,6 +11,41 @@ what was executed from what stays NOT_PROVEN. A PASS here means the gate's
 source/observation portion is satisfied; it never means Windows release
 qualification is complete.
 
+## Addendum — 2026-12-17 (current-head; supersedes the table below where they conflict)
+
+- **Candidate:** main build source `9c7ff59`; installed bundle exe SHA-256
+  `02F1F19CA8DF…4684EC` (owner-signed tree). Board OBSERVED by live
+  `tools/final_audit.py` run 2026-12-17: **5/6 PASS** — `truth_artifacts`,
+  `component_audit` (74/74), `release_signature` (owner trust anchor active),
+  `clean_host_e5` (postboot preflight PASS, all four bindings), `evidence_debt`
+  (0 unnamed). Only `soak_24h` [time] remains OPEN.
+- **Soak:** window `e5-soak-20261217-postboot` IN_PROGRESS — 8.0/24.0 h at
+  2026-12-17T22:59, queue/nose/minifilter/shed counters all 0, no problems;
+  verdict-gated self-closure ~2026-12-18 15:00. Phase 0 freeze applies until
+  closure: records-only commits allowed, no candidate source change, no
+  different build installed/loaded on the host.
+- **Phase 6:** E5 window executed 2026-12-11 at `bc213cc`-era source
+  (E5-01..E5-17 PASS). Residuals E5-18 rollback re-execution, E5-19
+  uninstall/cleanup, E5-21 browser proof remain NOT_PROVEN and need
+  disposition at `9c7ff59` (post-soak owner host window or explicit waiver).
+- **Issues:** per GitHub API 2026-12-17, #50 CLOSED, #65 CLOSED, open issues 0.
+  Any text in this repo saying they stay open is HISTORICAL.
+- **Deep audit 2026-12-17** (`analysis/current-head/DEEP-AUDIT-ALL-LAYERS-20261217.md`):
+  detection-only boundary CONFIRMED in code (kernel classify PERMIT-only,
+  Rust PEP BLOCK/QUARANTINE→ESCALATE, brain enforcement stub fail-closed,
+  user-mode WFP lifecycle-only). Finding F-01 (MEDIUM): forensic HMAC chain
+  key not provisioned on installed host → legacy unkeyed chain; guarded
+  provisioning script prepared (`scripts/provision-forensic-chain-key.ps1`).
+- **Local baseline re-executed 2026-12-17 at `9c7ff59`** (fresh worktree;
+  canonical order cargo → cmake → zig required — a stale `build/Release`
+  ETW helper lib caused `aegis_etw_query_stats` undefined-symbol until cmake
+  rebuilt it): `zig build test` exit 0 (1,242 tests), `cargo test --release`
+  53 passed + 3 passed / 1 ignored, `go vet` clean + `go test ./...` ok,
+  pytest subsets 51 + 547 + 115 + 92 + brain 88 passed. (An initial pytest
+  run with a long `--basetemp` under the deep worktree path produced setup
+  ERRORS from path length; the same subsets pass clean with the default
+  basetemp — invocation artifact, not a product failure.)
+
 ## Gate summary
 
 | Phase | Gate state | What was executed | What stays open (owner) |
