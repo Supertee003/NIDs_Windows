@@ -28,6 +28,37 @@ REPO = Path(__file__).resolve().parents[1]
 DEFAULT_TREE = REPO / "release" / "T20-final" / "9ebee9b"
 
 
+def complete_trees() -> list[Path]:
+    """Tracked/local release trees carrying both SHA256SUMS and signatures."""
+    root = REPO / "release" / "T20-final"
+    if not root.is_dir():
+        return []
+    return [
+        d for d in sorted(root.iterdir())
+        if d.is_dir() and (d / "SHA256SUMS").is_file() and (d / "signatures.json").is_file()
+    ]
+
+
+def default_tree() -> Path:
+    """Newest complete signed tree by signed_at (no hardcoded candidate that
+    may exist only on the signing host). Falls back to the legacy path so the
+    error message still names the historical default."""
+    trees = complete_trees()
+    if not trees:
+        return DEFAULT_TREE
+
+    def _key(d: Path) -> tuple[str, str]:
+        try:
+            signed_at = str(
+                json.loads((d / "signatures.json").read_text(encoding="utf-8")).get("signed_at") or ""
+            )
+        except (OSError, ValueError):
+            signed_at = ""
+        return (signed_at, str(d))
+
+    return max(trees, key=_key)
+
+
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest().upper()
 
@@ -93,7 +124,7 @@ def verify_tree(tree: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="verify a signed SHA256SUMS digest")
-    ap.add_argument("--tree", default=str(DEFAULT_TREE),
+    ap.add_argument("--tree", default=str(default_tree()),
                     help="release tree containing SHA256SUMS and signatures.json")
     ap.add_argument("--json", action="store_true", help="emit the result as JSON")
     args = ap.parse_args(argv)

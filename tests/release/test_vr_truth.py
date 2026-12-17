@@ -199,10 +199,13 @@ def test_release_status_separates_repository_source_from_active_soak_artifact() 
     repo = status["repository_worktree_disposition"]
     assert repo["build_source"] == repo_source
     assert repo["release"] == "NOT_SHIPPABLE"
-    # release_signature is PASS because release/T20-final carries a verifying
-    # ed25519 signature for this runtime commit; soak_24h stays OPEN until its
-    # own window closes.
-    assert repo["release_signature"] == "PASS"
+    # Coherent-state pin (see release-status.json repository_worktree_disposition):
+    # at the branch source the owner-signed tree predates this runtime, so
+    # the signature gate is OPEN until a fresh tree is signed over the new
+    # runtime; soak_24h stays OPEN until its own window closes on the new
+    # candidate. Re-pin these values only together with a final_audit run
+    # that recomputes them at the then-current source.
+    assert repo["release_signature"] == "OPEN"
     assert repo["soak_24h"] == "OPEN"
     assert repo["current_head_windows_e5"] == "NOT_PROVEN"
 

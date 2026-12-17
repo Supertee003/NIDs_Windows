@@ -136,9 +136,18 @@ def test_driver_file_lines_use_owner_signed_candidate():
     assert "drivers\\wfp_callout\\aegis_wfp.sys" not in tpl
     sources = dict(mod.signed_driver_sources())
     assert set(sources) == {"wfp", "minifilter"}
-    for tag, rel in sources.items():
-        assert (REPO / rel.replace("\\", "/")).is_file(), (tag, rel)
-    assert mod.signed_drivers_available() is True
+    if mod.signed_drivers_available():
+        # A complete owner-signed candidate is present in this checkout:
+        # payloads must exist and be the signed sources, never build output.
+        for tag, rel in sources.items():
+            assert (REPO / rel.replace("\\", "/")).is_file(), (tag, rel)
+            assert "signed-drivers" not in rel.replace("\\", "/")
+    else:
+        # Fresh checkout without a complete local signed candidate: the
+        # fail-closed fallback (non-existent staging paths) is the contract
+        # — packaging must refuse, never fall back to unsigned build output.
+        assert sources == dict(mod.SIGNED_DRIVER_FALLBACK)
+        assert mod.signed_drivers_available() is False
 
 
 def test_package_fails_closed_without_a_verified_signed_candidate(tmp_path, monkeypatch):
