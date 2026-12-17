@@ -1,5 +1,5 @@
 {
-  "verdict": "FAIL",
+  "verdict": "PASS",
   "checked_at_facts": {
     "service": {
       "start_type": "DEMAND_START",
@@ -30,21 +30,21 @@
       "version": "5.0.0",
       "state": "RUNNING",
       "runtime_state": "RUNNING",
-      "last_transition_ms": 1797327233934,
+      "last_transition_ms": 1797493895134,
       "reason": "none",
       "impact": "none",
       "recovery_state": "NOT_RECOVERING",
-      "pid": 3908,
-      "uptime_ms": 163873895,
-      "last_event_ms": 63,
+      "pid": 21688,
+      "uptime_ms": 358969,
+      "last_event_ms": 35,
       "degraded": false,
       "rules_loaded": 30,
       "policies_loaded": 6,
-      "defcon_level": 3,
-      "defcon_label": "HIGH",
+      "defcon_level": 4,
+      "defcon_label": "ELEVATED",
       "defcon_critical": 0,
       "defcon_high": 0,
-      "defcon_medium": 14664,
+      "defcon_medium": 12,
       "capabilities": {
         "wfp": true,
         "cpp_bridge": true,
@@ -52,12 +52,12 @@
       },
       "data_plane": {
         "nose_connected": true,
-        "nose_frames_read": 11221618,
+        "nose_frames_read": 22826,
         "nose_frames_rejected": 0,
-        "nose_frames_submitted": 11221618,
+        "nose_frames_submitted": 22826,
         "nose_frames_dropped": 0,
         "nose_pipe_errors": 0,
-        "nose_last_event_id": 11221618,
+        "nose_last_event_id": 22826,
         "nose_duplicate_event_ids": 0,
         "nose_non_monotonic_event_ids": 0,
         "nose_producer_invalid": 0,
@@ -65,18 +65,18 @@
         "nose_producer_regression": 0,
         "nose_producer_gap": 0,
         "nose_producer_evictions": 0,
-        "nose_last_capture_sequence": 11221618,
-        "nose_last_producer_epoch": 1797327233,
-        "nose_last_producer_generation": 90,
+        "nose_last_capture_sequence": 22826,
+        "nose_last_producer_epoch": 1797493895,
+        "nose_last_producer_generation": 92,
         "nose_last_interface_id": 2037579089,
         "nose_interface_loopback": false,
-        "nose_supervisor_pid": 10100
+        "nose_supervisor_pid": 9524
       },
-      "packets_captured": 11221618,
-      "flows_active": 1964,
+      "packets_captured": 22826,
+      "flows_active": 570,
       "counters": {
-        "in_events": 11221618,
-        "out_events": 11221618,
+        "in_events": 22826,
+        "out_events": 22826,
         "errors": 0,
         "dropped": 0
       },
@@ -95,7 +95,7 @@
         "minifilter_pipeline_dropped": 0,
         "loss_budget": 3500,
         "shed_overload": 0,
-        "process_generation_ms": 1797327233468
+        "process_generation_ms": 1797493894647
       },
       "detector_degradation": {
         "correlator_errors": 0,
@@ -105,10 +105,10 @@
       "resources": {
         "available": true,
         "seeded": true,
-        "cpu_percent": 3.7251741355000685,
-        "working_set_bytes": 126750720,
-        "private_bytes": 887382016,
-        "sampled_at_ms": 1797491107642
+        "cpu_percent": 4.774580759937668,
+        "working_set_bytes": 144547840,
+        "private_bytes": 885321728,
+        "sampled_at_ms": 1797494253904
       },
       "deps": [
         {
@@ -124,43 +124,43 @@
         {
           "name": "zig",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "5.0.0",
-          "started_at_ms": 1797327233407,
-          "last_heartbeat_ms": 1797327233407,
-          "last_event_ms": 1797491107579,
+          "started_at_ms": 1797493894572,
+          "last_heartbeat_ms": 1797493894572,
+          "last_event_ms": 1797494253869,
           "error": null,
           "capabilities": "core,detection,correlation"
         },
         {
           "name": "go",
           "state": "RUNNING",
-          "pid": 10100,
+          "pid": 9524,
           "version": "5.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
-          "last_event_ms": 1797491107501,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
+          "last_event_ms": 1797494253070,
           "error": null,
           "capabilities": "capture,nose"
         },
         {
           "name": "cpp",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
-          "last_event_ms": 1797491107579,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
+          "last_event_ms": 1797494253869,
           "error": null,
           "capabilities": "etw,fim,registry,wfp"
         },
         {
           "name": "rust_pep",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "enforcement,crypto"
@@ -168,10 +168,10 @@
         {
           "name": "tier3",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "authorization,pep"
@@ -179,22 +179,22 @@
         {
           "name": "control",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
-          "last_event_ms": 1797491107642,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
+          "last_event_ms": 1797494253904,
           "error": null,
           "capabilities": "pipe,audit"
         },
         {
           "name": "forensic",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
-          "last_event_ms": 1797491107579,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
+          "last_event_ms": 1797494253869,
           "error": null,
           "capabilities": "ring,hash,replay"
         }
@@ -215,17 +215,17 @@
       "state": "RUNNING",
       "version": "5.0.0",
       "build": "zig-0.13.0",
-      "uptime_ms": 163873960,
-      "packets_captured": 11221618,
-      "flows_active": 1964,
+      "uptime_ms": 359008,
+      "packets_captured": 22826,
+      "flows_active": 570,
       "subsystems": [
         {
           "name": "zig",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "5.0.0",
-          "started_at_ms": 1797327233407,
-          "last_heartbeat_ms": 1797327233407,
+          "started_at_ms": 1797493894572,
+          "last_heartbeat_ms": 1797493894572,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "core,detection,correlation"
@@ -233,10 +233,10 @@
         {
           "name": "go",
           "state": "RUNNING",
-          "pid": 10100,
+          "pid": 9524,
           "version": "5.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "capture,nose"
@@ -244,10 +244,10 @@
         {
           "name": "cpp",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "etw,fim,registry,wfp"
@@ -255,10 +255,10 @@
         {
           "name": "rust_pep",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "enforcement,crypto"
@@ -266,10 +266,10 @@
         {
           "name": "tier3",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "authorization,pep"
@@ -277,10 +277,10 @@
         {
           "name": "control",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "pipe,audit"
@@ -288,10 +288,10 @@
         {
           "name": "forensic",
           "state": "RUNNING",
-          "pid": 3908,
+          "pid": 21688,
           "version": "1.0.0",
-          "started_at_ms": 1797327233934,
-          "last_heartbeat_ms": 1797327233934,
+          "started_at_ms": 1797493895134,
+          "last_heartbeat_ms": 1797493895134,
           "last_event_ms": 0,
           "error": null,
           "capabilities": "ring,hash,replay"
@@ -300,8 +300,8 @@
     },
     "images": {
       "runtime": "02f1f19ca8dfa2b49970311c416b665809f299e0bc44d2c85179c4d8644684ec",
-      "wfp": "de6bc40b6bb36d1966b11ba325409dd62b089242cdfc3d92c0c9beaeba14b788",
-      "minifilter": "2db4e7e38be9aae27dc45e356277b68768c685ed1845e6051b44885434c89a4b",
+      "wfp": "38ee33de6650ec825bb88b7d987aded24bc18056a8ad4e5dd31027265ff1cf84",
+      "minifilter": "c1cfa83d0b0b5a42c816a5146a31fb08184749dbcec60a464b20494df4aa7b73",
       "installer": "f5ea211ce2416126f82bcbff825d2d62803bc1d4f33dec48b7e87ecb3e8e730c"
     }
   },
@@ -324,8 +324,8 @@
   },
   "binding_checks": {
     "image_hash_runtime": true,
-    "image_hash_wfp": false,
-    "image_hash_minifilter": false,
+    "image_hash_wfp": true,
+    "image_hash_minifilter": true,
     "installer_hash": true
   },
   "runtime_sha256": "02f1f19ca8dfa2b49970311c416b665809f299e0bc44d2c85179c4d8644684ec",
@@ -399,7 +399,7 @@
     {
       "id": "nose_sensor_pid",
       "ok": true,
-      "detail": "go subsystem pid is 10100"
+      "detail": "go subsystem pid is 9524"
     },
     {
       "id": "image_hash_runtime",
@@ -408,13 +408,13 @@
     },
     {
       "id": "image_hash_wfp",
-      "ok": false,
-      "detail": "C:\\Windows\\System32\\drivers\\aegis_wfp.sys sha256 is de6bc40b6bb36d1966b11ba325409dd62b089242cdfc3d92c0c9beaeba14b788 (expected 38ee33de6650ec825bb88b7d987aded24bc18056a8ad4e5dd31027265ff1cf84)"
+      "ok": true,
+      "detail": "C:\\Windows\\System32\\drivers\\aegis_wfp.sys sha256 is 38ee33de6650ec825bb88b7d987aded24bc18056a8ad4e5dd31027265ff1cf84 (expected 38ee33de6650ec825bb88b7d987aded24bc18056a8ad4e5dd31027265ff1cf84)"
     },
     {
       "id": "image_hash_minifilter",
-      "ok": false,
-      "detail": "C:\\Windows\\System32\\drivers\\aegis_minifilter.sys sha256 is 2db4e7e38be9aae27dc45e356277b68768c685ed1845e6051b44885434c89a4b (expected c1cfa83d0b0b5a42c816a5146a31fb08184749dbcec60a464b20494df4aa7b73)"
+      "ok": true,
+      "detail": "C:\\Windows\\System32\\drivers\\aegis_minifilter.sys sha256 is c1cfa83d0b0b5a42c816a5146a31fb08184749dbcec60a464b20494df4aa7b73 (expected c1cfa83d0b0b5a42c816a5146a31fb08184749dbcec60a464b20494df4aa7b73)"
     },
     {
       "id": "installer_hash",
@@ -424,11 +424,8 @@
     {
       "id": "daemon_uptime",
       "ok": true,
-      "detail": "daemon uptime 2731.2 min (minimum 0.0)"
+      "detail": "daemon uptime 6.0 min (minimum 0.0)"
     }
   ],
-  "failed": [
-    "image_hash_wfp",
-    "image_hash_minifilter"
-  ]
+  "failed": []
 }
