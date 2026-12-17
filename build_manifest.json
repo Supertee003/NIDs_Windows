@@ -4022,8 +4022,8 @@
     },
     {
       "path": "tools/host_preflight.py",
-      "size": 26679,
-      "sha256": "260b737811f96a34efadc568c9eea156b7004f2655da5bf2c998aaa130dbe87a",
+      "size": 27488,
+      "sha256": "6944731bf492d440fecede57bb59f4b2a9f6147426640a721cd86a36f034aa1c",
       "language": "python/cython"
     },
     {
