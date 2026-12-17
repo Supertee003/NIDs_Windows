@@ -14774,6 +14774,27 @@
           "role": "scheduled-task definition"
         }
       ]
+    },
+    {
+      "id": "EVI-TRUST-ANCHOR-CLOSED-20261217",
+      "head_sha": "d4dc0f5",
+      "timestamp": "2026-12-17T15:45:05.037477",
+      "title": "release_signature gate CLOSED — owner trust anchor active in the host environment",
+      "level": "E5",
+      "component": "release",
+      "flow_id": "PHASE-7-RELEASE",
+      "description": "The owner set AEGIS_RELEASE_TRUSTED_PUBLIC_KEY in their user environment (registry-verified value matches the key recorded from the owner's real signing event, fingerprint FFFB38270E2C6D3C6F66359778A958647FF13506B508D3D8507BB312AAD46494 — see the trust-anchor doc and admin-evidence/release-6.0.0-trust-anchor-20261217.md). tools/final_audit.py re-run on this host: release_signature PASS — signatures.json cryptographically signs SHA256SUMS (D339D7722BD8104C...) with the owner-approved ed25519 key; commit 9c7ff59 is an ancestor of HEAD and contains the runtime commit. Full board: 5/6 PASS, soak_24h [time] the only gate open (window e5-soak-20261217-postboot IN_PROGRESS).",
+      "artifacts": [
+        {
+          "path": "release/aegis-nids-windows-6.0.0-20261216_02f1f19c/signatures.json",
+          "role": "owner-signed bundle manifest (commit field records build source 9c7ff59)"
+        },
+        {
+          "path": "admin-evidence/release-6.0.0-trust-anchor-20261217.md",
+          "role": "descriptive record of the owner's signing event and key fingerprint"
+        }
+      ],
+      "artifact_status": "unrecorded"
     }
   ],
   "known_gaps": [
@@ -21465,7 +21486,7 @@
     "E2_count": 235,
     "E3_count": 26,
     "E4_count": 8,
-    "E5_count": 139,
+    "E5_count": 140,
     "E6_count": 2,
     "E7_count": 5,
     "E5_with_artifact_count": 88,
