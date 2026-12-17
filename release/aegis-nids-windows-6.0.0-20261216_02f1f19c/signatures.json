@@ -1,8 +1,10 @@
 {
-  "signature": "wi9kk1I0xHqob3zC2bJVhGxttZGmn0+FMMZyfttUFJG1F99cKTcpCkh/MfVyBoRf86yJXsEaaa/4z4let8VeDQ==",
-  "public_key": "+f6RrjIgauqfpnYBbBGseE0GdgjLPtvg/2ZT87QB8Qw=",
-  "algorithm": "ed25519",
-  "signed_digest": "D339D7722BD8104CE2AC74532AB581AAC3FD541DBD88D7717852EF2F9B0AE63B",
-  "signed_file": "SHA256SUMS",
-  "signed_at": "2026-12-16T20:27:07+07:00"
+ "signature": "wi9kk1I0xHqob3zC2bJVhGxttZGmn0+FMMZyfttUFJG1F99cKTcpCkh/MfVyBoRf86yJXsEaaa/4z4let8VeDQ==",
+ "public_key": "+f6RrjIgauqfpnYBbBGseE0GdgjLPtvg/2ZT87QB8Qw=",
+ "algorithm": "ed25519",
+ "signed_digest": "D339D7722BD8104CE2AC74532AB581AAC3FD541DBD88D7717852EF2F9B0AE63B",
+ "signed_file": "SHA256SUMS",
+ "signed_at": "2026-12-16T20:27:07+07:00",
+ "commit": "9c7ff598419f23833fe1a90774cd0420562a0465",
+ "commit_note": "build source the signed tree was produced from (records-only commits since; runtime byte-verified installed)"
 }
