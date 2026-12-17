@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-17T16:44:49.388113+00:00",
+  "generated_at": "2026-12-17T18:19:55.768281+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2588,
+  "total_files": 2590,
   "by_role": {
-    "documentation": 897,
+    "documentation": 898,
     "build-config": 478,
     "source": 470,
     "other": 30,
     "lockfile": 6,
     "rust-build": 4,
     "architecture-decision": 13,
-    "test-artifact": 310,
+    "test-artifact": 311,
     "config-data": 38,
     "step-document": 2,
     "go-source": 8,
@@ -5537,6 +5537,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/runbooks/RB-025-secrets-provisioning.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/runbooks/README.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -9806,6 +9810,10 @@
       "role": "test-artifact"
     },
     "tests/security/test_helper_staging.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/security/test_host_preflight_secrets.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },

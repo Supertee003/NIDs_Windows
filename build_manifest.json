@@ -1274,8 +1274,8 @@
     },
     {
       "path": "scripts/build_all.bat",
-      "size": 8820,
-      "sha256": "d656b41e7f81c7fd510d061c09ba4ea243c4c5fde4253fb2b6c7ba2073fa6b1f",
+      "size": 9369,
+      "sha256": "c7adb461e34821114311f6e46b1c178a174a08ebaa69123535ed5ba8f4e3f701",
       "language": "script"
     },
     {
@@ -4022,8 +4022,8 @@
     },
     {
       "path": "tools/host_preflight.py",
-      "size": 21440,
-      "sha256": "eda12480ee1ed6129bf949d8fd556c742da00d4a19f2cc9e0a209fdba0ddb383",
+      "size": 26679,
+      "sha256": "260b737811f96a34efadc568c9eea156b7004f2655da5bf2c998aaa130dbe87a",
       "language": "python/cython"
     },
     {

@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-17T16:44:49.383882+00:00",
+  "generated_at": "2026-12-17T18:19:55.761289+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2588,
+  "total_files": 2590,
   "by_class": {
-    "canonical-docs": 912,
+    "canonical-docs": 913,
     "canonical-build": 489,
     "canonical-source": 775,
     "unclassified": 30,
-    "canonical-test": 310,
+    "canonical-test": 311,
     "canonical-config": 38,
     "legacy": 34
   },
@@ -2250,13 +2250,13 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 15414
+      "size": 15519
     },
     {
       "path": "AI_CONTEXT.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 69867
+      "size": 70962
     },
     {
       "path": "analysis/AEGIS_DEEP_ANALYSIS_REPORT_2026-09-21.md",
@@ -2934,7 +2934,7 @@
       "path": "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 18942
+      "size": 21470
     },
     {
       "path": "analysis/current-head/FULL-BOUNDARY-001-20261109.json",
@@ -3822,7 +3822,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9966
+      "size": 10225
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -5562,7 +5562,7 @@
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 22750
+      "size": 23335
     },
     {
       "path": "brain/__init__.py",
@@ -5952,13 +5952,13 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 145727
+      "size": 150267
     },
     {
       "path": "build_truth.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 4944
+      "size": 5073
     },
     {
       "path": "Cargo.lock",
@@ -6180,7 +6180,7 @@
       "path": "CONTRACT_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26852
+      "size": 27325
     },
     {
       "path": "contracts/fixtures/abi/event_boundaries.json",
@@ -7416,7 +7416,7 @@
       "path": "docs/OWNER-ACTIONS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6904
+      "size": 6949
     },
     {
       "path": "docs/P0_P2_OPERATOR_ACCEPTANCE.md",
@@ -7821,6 +7821,12 @@
       "size": 13478
     },
     {
+      "path": "docs/runbooks/RB-025-secrets-provisioning.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3638
+    },
+    {
       "path": "docs/runbooks/README.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -7968,7 +7974,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4979
+      "size": 5022
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -8448,13 +8454,13 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1976397
+      "size": 1979516
     },
     {
       "path": "FLOW_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64245
+      "size": 65644
     },
     {
       "path": "go/aggregator/alert.go",
@@ -8556,7 +8562,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 503415
+      "size": 410238
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8844,7 +8850,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 411614
+      "size": 334669
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -10242,7 +10248,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 25723
+      "size": 26320
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -10440,7 +10446,7 @@
       "path": "scripts/build_all.bat",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 8820
+      "size": 9369
     },
     {
       "path": "scripts/build_and_check.ps1",
@@ -13212,7 +13218,7 @@
       "path": "SYSTEM_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 29022
+      "size": 29769
     },
     {
       "path": "tests/__init__.py",
@@ -14229,6 +14235,12 @@
       "size": 3197
     },
     {
+      "path": "tests/security/test_host_preflight_secrets.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 5148
+    },
+    {
       "path": "tests/security/test_l4_rate_config.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -15024,7 +15036,7 @@
       "path": "tools/host_preflight.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 21440
+      "size": 26679
     },
     {
       "path": "tools/host_soak_check.py",
