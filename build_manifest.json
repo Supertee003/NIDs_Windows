@@ -1910,8 +1910,8 @@
     },
     {
       "path": "scripts/verify_release.ps1",
-      "size": 5546,
-      "sha256": "2eb1b24696c71d152ed0ccd0b01f3457569e29707051f1bc8a4f416b583b41ae",
+      "size": 6241,
+      "sha256": "18863a5ef80393b10dfc4e71eb3b222c41a2e92569e9f95079e68b8fdf829244",
       "language": "script"
     },
     {
