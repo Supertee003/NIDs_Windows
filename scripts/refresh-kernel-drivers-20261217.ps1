@@ -30,7 +30,7 @@ $expect = @{ 'aegis_wfp.sys'      = '38EE33DE6650EC825BB88B7D987ADED24BC18056A8A
              'aegis_minifilter.sys' = 'C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73' }
 foreach ($k in $expect.Keys) {
     $got = Sha (Join-Path $src $k)
-    if ($got -ne $expect[$k]) { throw "signed source mismatch for $k: $got" }
+    if ($got -ne $expect[$k]) { throw "signed source mismatch for ${k}: $got" }
 }
 Step 'signed driver sources verified against the owner-signed SHA256SUMS'
 
