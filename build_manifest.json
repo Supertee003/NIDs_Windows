@@ -4400,8 +4400,8 @@
     },
     {
       "path": "tools/verify_release_digest.py",
-      "size": 4092,
-      "sha256": "60caa33a712a6db3ee8e676ef0d4fa32f83352a6903d86a4657b712abfa9144e",
+      "size": 5103,
+      "sha256": "df1f41f80c1a579afbc7f7b5a65a9b013e336401f0488a5c7939348e998c26ef",
       "language": "python/cython"
     },
     {

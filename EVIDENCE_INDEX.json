@@ -14872,6 +14872,25 @@
         "scripts/build_all.bat",
         "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
       ]
+    },
+    {
+      "id": "EVI-S6-S8-TEST-HYGIENE-20261217",
+      "head_sha": "994e041",
+      "timestamp": "2026-12-18T02:00:24.102072",
+      "title": "S6 import-graph census pin + S8 un-shadow tests/release (245 tests now collected by CI)",
+      "level": "E2",
+      "component": "full-stack",
+      "flow_id": "PHASE-6-RUNTIME",
+      "description": "S6: tests/security/test_import_graph_census.py recomputes Zig @import closures (production from src/main.zig = 95 files, test graph from src/all_tests.zig) and pins the classification: files outside src/tests/ in neither graph must equal the named LEGACY_NEITHER set (18 alternate-entry/legacy files); the legacy dispatcher pair stays unreachable while src/policy/action_dispatcher.zig stays linked. S8/N-08: pytest.ini norecursedirs contained a bare `release` token that silently excluded the entire tests/release directory from CI collection (patterns match basenames at any depth) - discovered while a shadowed test (test_vr_truth) appeared to pass on main despite contradictory recorded values. Fixes: removed the token; made fixtures era/environment-independent (verify_release_digest.default_tree() discovers the newest complete signed tree instead of the host-only 9ebee9b; digest EOL test covers both line-ending forms form-agnostically; installer-template driver test branches on signed-candidate availability while pinning the fail-closed fallback in both environments; release-status disposition converted to honest short enums at branch source 2bb8668 - release NOT_SHIPPABLE, release_signature OPEN (signed tree predates this runtime), soak_24h OPEN, current_head_windows_e5 NOT_PROVEN - with the previous prose preserved in *_note fields; test_vr_truth re-pinned accordingly; SCOPE.md stamps aligned, active candidate sha retained). Result: tests/release 245 passed locally on a fresh worktree checkout (after tools/stage_helpers.py --stage, mirroring CI staging steps) and the directory is now collected by `pytest tests/` in CI for the first time.",
+      "artifacts": [
+        "pytest.ini",
+        "tests/security/test_import_graph_census.py",
+        "tools/verify_release_digest.py",
+        "tests/release/test_release_digest_eol.py",
+        "tests/release/test_installer_template.py",
+        "tests/release/test_vr_truth.py",
+        "release/release-status.json"
+      ]
     }
   ],
   "known_gaps": [
@@ -21560,7 +21579,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 71,
-    "E2_count": 240,
+    "E2_count": 241,
     "E3_count": 26,
     "E4_count": 8,
     "E5_count": 140,
