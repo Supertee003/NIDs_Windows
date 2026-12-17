@@ -33,12 +33,19 @@ int aegis_wfp_open(void) {
     DWORD rc = FwpmEngineOpen0(NULL, RPC_C_AUTHN_WINNT, NULL, NULL, &g_engine_handle);
     if (rc != ERROR_SUCCESS) return (int)rc;
 
-    // Register provider
+    // Register provider (F-03: propagate failure instead of reporting
+    // success with a half-registered provider; same convention as the
+    // FwpmEngineOpen0 check above).
     FWPM_PROVIDER0 provider = {0};
     provider.providerKey = AEGIS_WFP_PROVIDER_KEY;
     provider.displayData.name = AEGIS_WFP_PROVIDER_NAME;
     provider.displayData.description = L"AEGIS NIDS WFP Provider";
-    FwpmProviderAdd0(g_engine_handle, &provider, NULL);
+    DWORD rc_provider = FwpmProviderAdd0(g_engine_handle, &provider, NULL);
+    if (rc_provider != ERROR_SUCCESS) {
+        FwpmEngineClose0(g_engine_handle);
+        g_engine_handle = NULL;
+        return (int)rc_provider;
+    }
 
     // Add sublayer
     FWPM_SUBLAYER0 sublayer = {0};
@@ -46,7 +53,12 @@ int aegis_wfp_open(void) {
     sublayer.displayData.name = AEGIS_WFP_SUBLAYER_NAME;
     sublayer.providerKey = (GUID*)&AEGIS_WFP_PROVIDER_KEY;
     sublayer.weight = 0xEE;
-    FwpmSubLayerAdd0(g_engine_handle, &sublayer, NULL);
+    DWORD rc_sublayer = FwpmSubLayerAdd0(g_engine_handle, &sublayer, NULL);
+    if (rc_sublayer != ERROR_SUCCESS) {
+        FwpmEngineClose0(g_engine_handle);
+        g_engine_handle = NULL;
+        return (int)rc_sublayer;
+    }
     return 0;
 }
 
