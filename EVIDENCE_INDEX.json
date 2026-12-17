@@ -1,7 +1,7 @@
 {
  "head_sha": "9c7ff598419f23833fe1a90774cd0420562a0465",
  "created_at": "2026-09-24",
- "last_updated_at": "2026-12-17T03:27:03.383531",
+ "last_updated_at": "2026-12-17T13:31:06.134780",
  "generator_version": "3.0",
  "artifact_retention": {
   "admin_evidence": "Local-only. Removed from published git history on 2026-11-06; tracked files were retained in the operator archive and restored to the ignored admin-evidence/ directory. At the 2026-11-24 audit, 48 primary evidence_artifact pointers do not resolve in a fresh worktree (18 have exact operator-archive locators recorded as artifact_locator, 30 are marked artifact_status=missing and are not independently auditable from this tree). 61 entries cite admin-evidence paths in files_verified, 133 mention them anywhere, and only primary evidence_artifact pointers are validator-checked. The 3,229 clean / 4,009 lossy rate bracketing and all other historical host claims remain records, not current-source verification.",
@@ -14711,6 +14711,20 @@
    "files_verified": "scripts/arm-soak-20261217-fresh.ps1; admin-evidence/e5-soak-20261217-fresh/task-pass.cmd; tools/ops_soak_monitor.ps1; tools/soak_monitor_guard.py; tests/tools/test_soak_monitor_guard.py",
    "commands": "python tools/host_soak_check.py --start 2026-12-17T03:01:37 --hours 24 --loss-budget 0 --shed-budget 0 --baseline auto --baseline-out admin-evidence/e5-soak-20261217-fresh/soak.baseline.json --json admin-evidence/e5-soak-20261217-fresh/soak-first-pass.json; schtasks /Create /TN AegisSoakMonitor_20261217F /TR \"cmd /c task-pass.cmd\" /SC MINUTE /MO 20; schtasks /Run /TN AegisSoakMonitor_20261217F",
    "status": "IMPLEMENTED+TESTED (window IN_PROGRESS; official closure evidence = soak-24h-final.json at >=24h, expected 2026-12-18 ~03:02)"
+  },
+  {
+   "id": "EVI-PHASE5-8-REVERIFICATION-20261217",
+   "head_sha": "c5240dd",
+   "timestamp": "2026-12-17T13:31:06.134673",
+   "title": "Phase 5-8 re-verification battery on the live host (soak window in progress)",
+   "level": "E4",
+   "component": "full-stack",
+   "flow_id": "PHASE-5-SOURCE; PHASE-6-RUNTIME; PHASE-8-PERF",
+   "description": "Ran during soak window e5-soak-20261217-fresh (elapsed ~10.5h, guard clean, zero problems): zig build test exit 0 (2,203 tests; run during the window from build outputs only — no source change, build source remains 9c7ff59); pytest tests/+brain/ 1,794 passed 1 failed 2 skipped — the single failure is the known environmental test_bridge_ipc (live daemon locks aegis_ipc.dll; resolves on restart, not a product defect); cargo test --release 56 passed 0 failed; go build + go vet clean; aegisctl diagnose live: state RUNNING, degraded False, subsystems ZIG/GO/CPP/RUST_PEP/TIER3/CONTROL/FORENSIC all RUNNING, deployed exe still 02F1F19C (byte-verified). Detection 30/30 rules deployed, L7 live-wire fire documented (EVI entry 2026-12-16). Performance evidence stands on the committed performance reports (docs/performance/) — local bench binary prints a menu (interactive); cited as REPORTED. Trust anchor doc now records the owner's own 2026-12-16 signing act (c5240dd); env-var owner step pending.",
+   "evidence_artifact": "command transcripts in session; docs/performance/; admin-evidence/e5-soak-20261217-fresh/ (live window)",
+   "files_verified": "src/; brain/; nose/; rust-src/; docs/gates/RELEASE_TRUST_ANCHOR.md; release/aegis-nids-windows-6.0.0-20261216_02f1f19c/",
+   "commands": "zig build test; python -m pytest tests/ brain/ -q -m 'not host_live'; cargo test --release; go build ./... + go vet; python tools/aegisctl.py diagnose; sha256sum 'C:/Program Files/AEGIS NIDS/runtime/aegis_nids.exe'",
+   "status": "VERIFIED (all executed commands exit 0 except the documented environmental IPC test)"
   }
  ],
  "known_gaps": [
@@ -21401,7 +21415,7 @@
   "E1_count": 69,
   "E2_count": 235,
   "E3_count": 25,
-  "E4_count": 7,
+  "E4_count": 8,
   "E5_count": 138,
   "E6_count": 2,
   "E7_count": 5,
