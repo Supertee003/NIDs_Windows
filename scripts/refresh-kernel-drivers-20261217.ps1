@@ -40,13 +40,14 @@ Step 'signed driver sources verified against the owner-signed SHA256SUMS'
 & sc.exe stop AegisMinifilter | Out-Null
 Start-Sleep -Seconds 4
 
-# 3. preserve stale bytes + replace
+# 3. preserve stale bytes + replace (rename works on NTFS even while the
+#    driver image is mapped; copy-over of a mapped image would fail)
 New-Item -ItemType Directory -Force -Path $keep | Out-Null
 $log = @()
 foreach ($k in $expect.Keys) {
     $target = Join-Path $dst $k
     $old = Sha $target
-    Copy-Item $target (Join-Path $keep $k) -Force
+    Move-Item $target (Join-Path $keep $k) -Force
     Copy-Item (Join-Path $src $k) $target -Force
     $new = Sha $target
     $log += [ordered]@{ file = $k; old_sha256 = $old; new_sha256 = $new; preserved = $keep }

@@ -2,3 +2,37 @@ Thu 12/17/2026  3:02:01.03 SOAK PASS: fresh window closed clean; soak-24h-final.
 2026-12-17T03:05 CORRECTION: the 03:02:01 SOAK PASS line was a task-pass closure bug (exit-0 fired on healthy IN_PROGRESS, not on the 24h PASS verdict); closure withdrawn; window remains IN_PROGRESS; bug fixed in task-pass.cmd (closure now requires verdict==PASS and elapsed_hours>=24)
 guard clean, window continues: verdict=IN_PROGRESS elapsed=0.03h
 guard clean, window continues: verdict=IN_PROGRESS elapsed=0.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=0.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=1.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=1.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=1.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=2.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=2.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=2.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=3.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=3.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=3.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=4.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=4.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=4.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=5.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=5.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=5.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=6.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=6.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=6.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=7.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=7.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=7.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=8.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=8.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=8.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=9.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=9.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=9.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=10.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=10.36h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=10.69h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=11.02h
+guard clean, window continues: verdict=IN_PROGRESS elapsed=11.36h
+2026-12-17T14:10 DISPOSITION: window SUPERSEDED by kernel-refresh reboot (stale kernel drivers found by preflight — a closure of this window would qualify a mixed stack); task removed; NOT_COMPLETED; the fresh window re-arms after the clean boot
