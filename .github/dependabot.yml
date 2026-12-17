@@ -1,26 +1,31 @@
-# DEPENDENCY-AUTOMATION-001: close the manual-audit gap flagged in
-# docs/baseline/DEPENDENCY_AUDIT.md. Weekly version bumps; every PR still
-# passes the full CI matrix (1,729+ tests, reproducible-build check, drift
-# gate) before merge — automation proposes, evidence disposes.
+# Dependabot is suspended while the tree is under the 6.0.0 release lock
+# (source pinned at 9c7ff59 through the final E5 soak; see
+# docs/PROJECT-COMPLETION-PLAN.md). Set open-pull-requests-limit > 0 to
+# resume scheduled dependency updates after release closure.
 version: 2
 updates:
-  - package-ecosystem: pip
-    directory: /
+  - package-ecosystem: cargo
+    directory: "/aegis_dashboard"
+    open-pull-requests-limit: 0
+    schedule:
+      interval: weekly
+  - package-ecosystem: cargo
+    directory: "/"
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
   - package-ecosystem: npm
-    directory: /ts_policy
+    directory: "/ts_policy"
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
-  - package-ecosystem: gomod
-    directory: /nose
+  - package-ecosystem: pip
+    directory: "/"
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
-  - package-ecosystem: cargo
-    directory: /
-    schedule:
-      interval: weekly
-  - package-ecosystem: cargo
-    directory: /aegis_dashboard
+  - package-ecosystem: go_modules
+    directory: "/nose"
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
