@@ -14842,6 +14842,36 @@
         "src/control/handler_registry.zig",
         "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
       ]
+    },
+    {
+      "id": "EVI-S3-SECRETS-PREFLIGHT-20261217",
+      "head_sha": "e37cb3f",
+      "timestamp": "2026-12-18T01:19:47.758472",
+      "title": "S3: preflight secret-provisioning warnings + RB-025 runbook (booleans only, values never reported)",
+      "level": "E2",
+      "component": "ops",
+      "flow_id": "PHASE-6-RUNTIME",
+      "description": "tools/host_preflight.py gained secret_facts() and three warn-level checks (secret_forensic_chain_key, secret_brain_hmac, secret_rules_hmac): the forensic key file is format-checked (64 hex) without its content entering facts/report, and env-secret presence is reported per source (process/machine/user) as booleans only. Warn-level checks never fail the verdict (new verdict_for() helper; final_audit binding contract unchanged). Tests: tests/security/test_host_preflight_secrets.py (6 tests incl. sentinel-value leak proofs for env secrets and the key file, format variants, backward compatibility when facts carry no secrets key) plus the existing tests/release/test_host_preflight.py suite - 20 passed locally. Live first run: forensic_chain.key absent and AEGIS_RULES_HMAC_KEY unset -> both warnings fire as designed; AEGIS_BRAIN_SECRET present in the preflight process environment. Runbook docs/runbooks/RB-025-secrets-provisioning.md documents provisioning (scripts/provision-forensic-chain-key.ps1 for the chain key), rotation (restart both ends), verification, and rollback.",
+      "artifacts": [
+        "tools/host_preflight.py",
+        "tests/security/test_host_preflight_secrets.py",
+        "docs/runbooks/RB-025-secrets-provisioning.md",
+        "scripts/provision-forensic-chain-key.ps1"
+      ]
+    },
+    {
+      "id": "EVI-S4-REPRO-PIN-20261217",
+      "head_sha": "e37cb3f",
+      "timestamp": "2026-12-18T01:19:47.758472",
+      "title": "S4/PATCH-REPRO-001 spike+slice: SOURCE_DATE_EPOCH pin makes canonical zig builds byte-identical",
+      "level": "E2",
+      "component": "release",
+      "flow_id": "PHASE-7-RELEASE",
+      "description": "Reproducibility spike at 9c7ff59 lineage: a fresh worktree build vs the installed exe differed in only 14 bytes (PE TimeDateStamp at offset 128 + debug-directory timestamp/GUID). Zig 0.13 std.Build.Step.Compile exposes no linker-flag passthrough, but its bundled linker honors SOURCE_DATE_EPOCH: with a fixed value both builds write that exact PE timestamp (verified 0), and two consecutive FRESH-CACHE canonical zig builds under SOURCE_DATE_EPOCH=0 produced byte-identical aegis_nids.exe (same SHA-256 twice). An apparent 8-byte GUID difference in an intermediate probe was traced to using different --cache-dir values per build (method artifact), not to canonical builds. Slice: scripts/build_all.bat step 5 now pins SOURCE_DATE_EPOCH=0 unless the caller already set it (e.g. CI source-commit time), with the proof recorded in the batch comments. MSVC-side /Brepro for the CMake DLLs remains a follow-up and is not claimed here.",
+      "artifacts": [
+        "scripts/build_all.bat",
+        "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
+      ]
     }
   ],
   "known_gaps": [
@@ -21530,7 +21560,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 71,
-    "E2_count": 238,
+    "E2_count": 240,
     "E3_count": 26,
     "E4_count": 8,
     "E5_count": 140,
