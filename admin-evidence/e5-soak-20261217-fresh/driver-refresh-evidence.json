@@ -1,6 +1,6 @@
 ﻿{
     "mechanism":  "PendingFileRenameOperations (boot-time swap before driver load)",
-    "timestamp":  "2026-12-17T14:43:15.3385953+07:00",
+    "timestamp":  "2026-12-17T14:49:39.5224362+07:00",
     "reboot":  "requested in 60s",
     "preserved":  [
                       {
