@@ -35,15 +35,16 @@ foreach ($k in $expect.Keys) {
 }
 
 # 3. stage the signed drivers + schedule the boot-time swap
+#    MoveFileEx deferred pair: (source = staged signed image, target = '!' + live
+#    path) — the '!' on the TARGET forces delete-then-rename at boot, BEFORE
+#    any service loads the image. One pair per file.
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 $ops = New-Object System.Collections.Generic.List[string]
 foreach ($k in $expect.Keys) {
     Copy-Item (Join-Path $src $k) (Join-Path $stage $k) -Force
     if ((Sha (Join-Path $stage $k)) -ne $expect[$k]) { throw ("staged copy mismatch for ${k}") }
-    $ops.Add('!\??\C:\Windows\System32\drivers\' + $k)      # delete the stale image at boot
-    $ops.Add('\??\C:\AEGIS-driver-stage\' + $k)             # then rename staged -> target
-    $ops.Add('\??\C:\AEGIS-driver-stage\' + $k)
-    $ops.Add('\??\C:\Windows\System32\drivers\' + $k)
+    $ops.Add('\??\C:\AEGIS-driver-stage\' + $k)                 # source
+    $ops.Add('!\??\C:\Windows\System32\drivers\' + $k)         # target ('!' = replace)
 }
 $sm = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager'
 $existing = (Get-ItemProperty -Path $sm -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations

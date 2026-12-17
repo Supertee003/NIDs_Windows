@@ -1,0 +1,25 @@
+﻿{
+    "mechanism":  "PendingFileRenameOperations (boot-time swap before driver load)",
+    "timestamp":  "2026-12-17T14:43:15.3385953+07:00",
+    "reboot":  "requested in 60s",
+    "preserved":  [
+                      {
+                          "file":  "aegis_wfp.sys",
+                          "stale_sha256":  "DE6BC40B6BB36D1966B11BA325409DD62B089242CDFC3D92C0C9BEAEBA14B788"
+                      },
+                      {
+                          "file":  "aegis_minifilter.sys",
+                          "stale_sha256":  "2DB4E7E38BE9AAE27DC45E356277B68768C685ED1845E6051B44885434C89A4B"
+                      }
+                  ],
+    "staged":  [
+                   {
+                       "sha256":  "38EE33DE6650EC825BB88B7D987ADED24BC18056A8AD4E5DD31027265FF1CF84",
+                       "file":  "aegis_wfp.sys"
+                   },
+                   {
+                       "sha256":  "C1CFA83D0B0B5A42C816A5146A31FB08184749DBCEC60A464B20494DF4AA7B73",
+                       "file":  "aegis_minifilter.sys"
+                   }
+               ]
+}
