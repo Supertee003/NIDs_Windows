@@ -132,3 +132,24 @@ If this key is ever lost or compromised: generate a new one with
 record the new public key here in a commit that also re-signs the candidate,
 and update CI. The old key keeps verifying old trees — signatures do not
 expire — so rotation is a forward operation, not a rewrite.
+### Release-6.0.0 anchor (2026-12-16, additive)
+
+The owner personally generated and used this key to sign the deployed
+soak-PASS bundle on 2026-12-16 (generate + sign commands run interactively by
+the owner; private key written to the owner-custodied `.keys/` path, never
+committed). This record documents that event; it does not itself grant trust
+— trust is established exclusively by the owner-controlled
+`AEGIS_RELEASE_TRUSTED_PUBLIC_KEY` environment variable (fail-closed).
+
+```
++f6RrjIgauqfpnYBbBGseE0GdgjLPtvg/2ZT87QB8Qw=
+```
+
+| Field | Value |
+|---|---|
+| Algorithm | Ed25519, raw 32-byte public key, base64 |
+| SHA-256 fingerprint (of raw key) | `FFFB38270E2C6D3C6F66359778A958647FF13506B508D3D8507BB312AAD46494` |
+| Owner act | generate + sign, 2026-12-16 ~20:27 +07 (owner-run commands) |
+| Signed tree | `release/aegis-nids-windows-6.0.0-20261216_02f1f19c` (SHA256SUMS digest `D339D7722BD8104CE2AC74532AB581AAC3FD541DBD88D7717852EF2F9B0AE63B`) |
+| Verification | `tools/sign_release.py --verify` PASS exit 0 (re-verified in Phase 0.1); owner-identity check requires the env anchor (owner-only step) |
+| Runtime covered | `runtime/aegis_nids.exe` = `02F1F19CA8DFA2B49970311C416B665809F299E0BC44D2C85179C4D8644684EC` (byte-verified against the deployed install) |
