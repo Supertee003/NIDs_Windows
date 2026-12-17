@@ -1089,7 +1089,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25723,
-      "sha256": "40d41527f1448d971bd349324d22adda37f0ce1fbe6b360cce35a64b167860e3",
+      "sha256": "df62053fc200fda39326d589ef2e26419a2ca1ff647a119020876f716ae8d94b",
       "language": "json"
     },
     {
@@ -1982,8 +1982,8 @@
     },
     {
       "path": "src/capture/flow_engine.zig",
-      "size": 32104,
-      "sha256": "0d4abdc6146d012ef9a0edcbd0c6c5d092ef839b9272a9b85b9ecde917d4b801",
+      "size": 32769,
+      "sha256": "585f1319848b3a1fae2876b9f0297d8abfd3829df8278474b5398c0942aa5597",
       "language": "zig"
     },
     {
@@ -2180,8 +2180,8 @@
     },
     {
       "path": "src/control/handler_registry.zig",
-      "size": 191216,
-      "sha256": "56c91c46fef478a7ce9ef816a671bcd8602c2c432ecb1a07d273e9b786ab3003",
+      "size": 191495,
+      "sha256": "9ef4507804283bae75d0edca083177b19ebb787b4f7c3880f5a8fac18757fe82",
       "language": "zig"
     },
     {
@@ -3650,8 +3650,8 @@
     },
     {
       "path": "src/windows/aegis_wfp.c",
-      "size": 2620,
-      "sha256": "f2e1aa73352c8a5bae7179a1080ccab7a30249b6f3ecfc92a7ba6f97648474f6",
+      "size": 3122,
+      "sha256": "d20e2f3f1913d3c0bc5da4fcbca3d2f670d1d6394487b54ade4c3be52be4103c",
       "language": "c/c++"
     },
     {
