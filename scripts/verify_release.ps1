@@ -86,6 +86,22 @@ foreach ($rel in $requiredFiles) {
     else { Add-Failure "missing required file: $rel" }
 }
 
+function Get-Sha256Hex([string]$FilePath) {
+    # Get-FileHash is missing on some minimal PowerShell environments (seen
+    # on hosted CI runners, 2026-12-17): fall back to the .NET SHA256 API,
+    # which produces the identical uppercase hex digest.
+    $cmd = Get-Command Get-FileHash -ErrorAction SilentlyContinue
+    if ($cmd) { return (Get-FileHash $FilePath -Algorithm SHA256).Hash }
+    $stream = [System.IO.File]::OpenRead($FilePath)
+    try {
+        $sha = [System.Security.Cryptography.SHA256]::Create()
+        try { $bytes = $sha.ComputeHash($stream) }
+        finally { $sha.Dispose() }
+        return ([System.BitConverter]::ToString($bytes) -replace '-', '')
+    }
+    finally { $stream.Dispose() }
+}
+
 # Step 4: artifact digests + lengths
 Write-Host "[4/4] Verifying manifest artifacts (SHA256 + length)..." -ForegroundColor Yellow
 $verified = 0
@@ -93,7 +109,7 @@ foreach ($artifact in $manifest.artifacts) {
     $rel = $artifact.path
     $filePath = Join-Path $BundleRoot ($rel -replace '/', '\')
     if (-not (Test-Path $filePath -PathType Leaf)) { Add-Failure "artifact missing: $rel"; continue }
-    $actualHash = (Get-FileHash $filePath -Algorithm SHA256).Hash
+    $actualHash = Get-Sha256Hex $filePath
     $actualLength = (Get-Item $filePath).Length
     if ($actualHash -ne $artifact.sha256) { Add-Failure "SHA256 mismatch: $rel"; continue }
     if ($actualLength -ne $artifact.length) { Add-Failure "length mismatch: $rel"; continue }
