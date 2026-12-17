@@ -1,18 +1,18 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-14T18:38:10.435750+00:00",
+  "generated_at": "2026-12-17T16:44:49.388113+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 3095,
+  "total_files": 2588,
   "by_role": {
-    "documentation": 777,
-    "build-config": 631,
-    "source": 734,
+    "documentation": 897,
+    "build-config": 478,
+    "source": 470,
+    "other": 30,
     "lockfile": 6,
     "rust-build": 4,
     "architecture-decision": 13,
-    "other": 210,
-    "test-artifact": 326,
-    "config-data": 52,
+    "test-artifact": 310,
+    "config-data": 38,
     "step-document": 2,
     "go-source": 8,
     "makefile": 1,
@@ -341,6 +341,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    ".github/dependabot.yml": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
     ".github/ISSUE_TEMPLATE/bug_report.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -377,9 +381,1433 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "admin-evidence/e5-soak-20261214/complete-100.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "admin-evidence/e5-soak-20261214/e5-uninstall-rollback.ps1": {
       "class": "canonical-source",
       "role": "source"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-154347.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-154347.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-160351.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-160351.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-162355.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-162355.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-163401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-163401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-165402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-165402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-171402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-171402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-173402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-173402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-175402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-175402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-181402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-181402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-183402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-183402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-185402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-185402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-191402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-191402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-193402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-193402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-195402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-195402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-201402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-201402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-203402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-203402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-205402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-205402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-211402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-211402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-213402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-213402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-215402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-215402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-221402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-221402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-223402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-223402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-225402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-225402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-231402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-231402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-233402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-233402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-235402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261215-235402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-001402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-001402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-003402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-003402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-005402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-005402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-011402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-011402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-013402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-013402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-015402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-015402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-021402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-021402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-023402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-023402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-025402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-025402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-031402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-031402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-033402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-033402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-035402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-035402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-041402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-041402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-043402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-043402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-045402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-045402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-051402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-051402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-053402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-053402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-055402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-055402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-061402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-061402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-063402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-063402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-065402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-065402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-071402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-071402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-073401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-073401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-075401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-075401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-081401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-081401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-083401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-083401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-085401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-085401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-091401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-091401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-093401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-093401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-095401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-095401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-101401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-101401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-103401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-103401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-105401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-105401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-111401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-111401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-113401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-113401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-115401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-115401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-121401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-121401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-123401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-123401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-125401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-125401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-131401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-131401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-133401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-133401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-135402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-135402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-141402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-141402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-143402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-143402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-145403.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-145403.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-151402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-151402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-153401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-153401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-155402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-155402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-161401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-161401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-163402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-163402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-165402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-165402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-171402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-171402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-173401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-173401.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-175402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-175402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-181402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-181402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-183402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-183402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-185402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-185402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-191402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-191402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-193402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-193402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-195402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-195402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-201402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-201402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-203402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-203402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-205402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-205402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-211402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-211402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-213402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-213402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-215402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-215402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-221402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-221402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-223402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-223402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-225402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-225402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-231402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-231402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-233402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-233402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-235402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261216-235402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261217-001402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261217-001402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261217-003402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261217-003402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261217-005402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/check-20261217-005402.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/complete-100-transcript.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-154309/backup/aegis-nose.exe.pre-bpf-fix-20261209214905": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-154309/backup/manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-154309/deploy.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-162218/backup/aegis-nose.exe.pre-bpf-fix-20261209214905": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-162218/backup/manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-162218/deploy.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-163327/backup/aegis-nose.exe.pre-bpf-fix-20261209214905": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-163327/backup/manifest.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-bundle-20261215-163327/deploy.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/deploy-transcript.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/failure-20261215-162401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/failure-latch.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/evidence-manifest-poststop.sha256": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/evidence-manifest-T0.sha256": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/make_manifest.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/make_poststop_manifest.py": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/monitor-launch.cmd.original": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/monitor.log.snapshot-20261216T165818Z": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/monitor.log.snapshot-20261216T165855Z": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/freeze/monitor.log.snapshot-20261216T165924Z": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-154347.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-160351.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-162355.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-163401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-165402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-171402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-173402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-175402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-181402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-183402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-185402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-191402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-193402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-195402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-201402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-203402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-205402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-211402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-213402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-215402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-221402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-223402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-225402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-231402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-233402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261215-235402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-001402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-003402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-005402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-011402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-013402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-015402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-021402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-023402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-025402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-031402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-033402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-035402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-041402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-043402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-045402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-051402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-053402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-055402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-061402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-063402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-065402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-071402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-073401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-075401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-081401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-083401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-085401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-091401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-093401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-095401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-101401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-103401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-105401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-111401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-113401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-115401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-121401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-123401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-125401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-131401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-133401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-135402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-141402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-143402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-145403.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-151402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-153401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-155402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-161401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-163402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-165402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-171402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-173401.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-175402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-181402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-183402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-185402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-191402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-193402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-195402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-201402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-203402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-205402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-211402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-213402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-215402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-221402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-223402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-225402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-231402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-233402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261216-235402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261217-001402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261217-003402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/guard-20261217-005402.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/identify_soak_procs.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "admin-evidence/e5-soak-20261215/monitor-identify-evidence.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/monitor-launch.cmd": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/monitor-stop-evidence.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/SOAK-VOID-20261215-1546.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/SOAK-WINDOW-DISPOSITION-20261217.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261215/soak.baseline.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/stop-proof-20261215.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261215/stop_soak_monitor.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/check-20261217-030157.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/check-20261217-030157.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/check-20261217-030339.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/check-20261217-030339.meta.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/driver-refresh-evidence.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/false-closure-artifacts/soak-24h-final.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/guard-20261217-030157.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/guard-20261217-030339.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/preflight-postboot.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/soak-first-pass.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/soak.baseline.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-fresh/task-pass.cmd": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/check-20261217-164427.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/check-20261217-164636.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/check-20261217-164840.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/guard-20261217-164427.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/guard-20261217-164636.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/guard-20261217-164840.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/soak-first-pass.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/soak.baseline.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/task-definition.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/task-pass.cmd": {
+      "class": "canonical-build",
+      "role": "build-config"
     },
     "aegis_dashboard/Cargo.lock": {
       "class": "canonical-build",
@@ -713,6 +2141,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/DEEP-AUDIT-ALL-LAYERS-20261217.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/DEEP-PROJECT-AUDIT-20261210.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -845,6 +2277,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/FULL-BOUNDARY-001-20261109.json": {
       "class": "canonical-build",
       "role": "build-config"
@@ -962,6 +2398,10 @@
       "role": "documentation"
     },
     "analysis/current-head/L7-PATH-001-20261114.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/L7-SENSOR-MAPPING-001-INVESTIGATION-20261216.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -1334,6 +2774,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-PHASE-7-RELEASE-SIGNATURE-20261211.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-PLAN-F02-F03-POSTSOAK-20261217.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -3277,6 +4721,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/architecture/DATA_FLOW.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/architecture/dependency-map.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -3393,6 +4841,26 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/baseline/BASELINE_AUDIT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/baseline/CURRENT_FEATURE_MATRIX.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/baseline/DEPENDENCY_AUDIT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/baseline/DOCUMENTATION_GAP_ANALYSIS.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/baseline/SOURCE_CODE_INVENTORY.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/BASELINE_20260906.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -3445,7 +4913,27 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/detection/DETECTION_ACCURACY_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/detection/DETECTION_COVERAGE.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/detection/DETECTION_RULE_MATRIX.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/detection/DETECTION_TEST_PLAN.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/detection/FALSE_POSITIVE_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/detection/PROTOCOL_COVERAGE.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -3477,7 +4965,23 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/forensics/EVIDENCE_INTEGRITY_SPEC.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/forensics/EVIDENCE_VERIFICATION_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/forensics/FORENSIC_CHAIN_OF_CUSTODY.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/forensics/FORENSIC_CHAIN_STATUS.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/forensics/TAMPER_DETECTION_TEST.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -3781,7 +5285,27 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/performance/BENCHMARK_METHODOLOGY.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/performance/CAPACITY_LIMITS.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/performance/PERFORMANCE_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/performance/RELIABILITY_TEST_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/PHASE-1-CLOSEOUT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/PHASE-PLAN-STATUS.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -3894,6 +5418,26 @@
       "role": "documentation"
     },
     "docs/protocol/WIRE_FORMAT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/release/CONFIGURATION_GUIDE.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/release/INSTALLATION_GUIDE.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/release/KNOWN_LIMITATIONS.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/release/RELEASE_READINESS_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/release/USER_GUIDE.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -4057,6 +5601,18 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/security/DEPENDENCY_SECURITY_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/security/SBOM.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "docs/security/SECURITY_HARDENING.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/security/THREAT_MODEL.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -4093,7 +5649,15 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/testing/E2E_TEST_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/testing/FAULT_INJECTION_INVENTORY.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/testing/FUZZING_REPORT.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -4101,7 +5665,19 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/testing/REGRESSION_TEST_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/testing/RESULTS.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/testing/TEST_COVERAGE_REPORT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "docs/testing/TEST_STRATEGY.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -4722,6 +6298,26 @@
       "role": "other"
     },
     "release/aegis-nids-windows-6.0.0-20261211_180251/signatures.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "release/aegis-nids-windows-6.0.0-20261216_02f1f19c/configs/policies.json": {
+      "class": "canonical-config",
+      "role": "config-data"
+    },
+    "release/aegis-nids-windows-6.0.0-20261216_02f1f19c/configs/Rules.json": {
+      "class": "canonical-config",
+      "role": "config-data"
+    },
+    "release/aegis-nids-windows-6.0.0-20261216_02f1f19c/README.txt": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "release/aegis-nids-windows-6.0.0-20261216_02f1f19c/SHA256SUMS": {
+      "class": "unclassified",
+      "role": "other"
+    },
+    "release/aegis-nids-windows-6.0.0-20261216_02f1f19c/signatures.json": {
       "class": "canonical-build",
       "role": "build-config"
     },
@@ -5669,6 +7265,14 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "scripts/arm-soak-20261217-fresh.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "scripts/arm-soak-20261217-postboot.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "scripts/attack_demo.py": {
       "class": "canonical-source",
       "role": "source"
@@ -5949,6 +7553,10 @@
       "class": "canonical-source",
       "role": "source"
     },
+    "scripts/provision-forensic-chain-key.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "scripts/rb021_current_source_preflight.ps1": {
       "class": "canonical-source",
       "role": "source"
@@ -5958,6 +7566,10 @@
       "role": "source"
     },
     "scripts/redeploy-20261209.ps1": {
+      "class": "canonical-source",
+      "role": "source"
+    },
+    "scripts/refresh-kernel-drivers-20261217.ps1": {
       "class": "canonical-source",
       "role": "source"
     },
@@ -8601,3646 +10213,6 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
-    "tmp/pytest-batch2/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_generate_nsi_annotates_dr0/drivers.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_generate_nsi_carries_exis0/pathguard.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_generate_nsi_embeds_build0/source-stamp.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_generate_nsi_splices_mani0/t.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_generate_nsi_substitutes_0/signed.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_missing_build_is_reported0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_snapshot_is_written_with_0/census-test.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-batch2/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-batch2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-batch2/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-batch2/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-board2/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-board2/test_verify_sums_passes_both_d0/SHA256SUMS-lower": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-board2/test_verify_sums_passes_both_d0/SHA256SUMS-upper": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-board3/test_verify_sums_passes_both_d0/SHA256SUMS-lower": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-board3/test_verify_sums_passes_both_d0/SHA256SUMS-upper": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-board4/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-board4/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-board4/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_a_config_that_is_not_an_o0/list.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_alert_feed_reads_local_fi0/alerts.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_anchors_are_additive_so_r0/policy_trust.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_build_renders_receipt_col0/threat_graph.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_check_fails_when_staged_c0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_check_fails_when_staged_c0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_cli_allow_http_refuses_no0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_cli_file_mode_writes_vali0/out.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_cli_file_mode_writes_vali0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_cli_loopback_push_end_to_0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_cli_never_leaks_password_0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_cli_rejects_non_json_outp0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_cli_requires_https_url_wi0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_cli_stderr_failclosed_on_0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_concurrent_failures_prese0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_disk_floor_breach_is_latc0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/artifact-digests.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/command.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/decision-trace.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/environment.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/forensic-export.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/health-after.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/health-before.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/result.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_evidence_bundle_has_the_p0/phase8-test/test-output.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-cov3/test_exit_code_and_report_verd0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_fp_count_prints_advisory_0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_graph_json_is_machine_rea0/g.json.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_in_progress_report_cannot0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_in_progress_report_requir0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_mark_fp_appends_one_valid0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_mark_fp_never_contacts_th0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_mark_fp_postcondition_pro0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_missing_build_is_reported0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_missing_build_is_reported0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_missing_build_is_reported0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_missing_build_is_reported0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_missing_disk_measurement_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_pass_report_cannot_claim_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_prior_failure_cannot_be_c0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_read_records_respects_lim0/feed.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_read_rows_since_handles_m0/rotated.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_read_rows_since_only_retu0/aegis_core.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_reason_is_bounded_and_con0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_release_gates_read_board_0/release-status.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_report_from_another_windo0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_report_requires_complete_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_report_schema_is_required0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_rotation_keeps_a_bounded_0/anomalous.json.1": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_rotation_keeps_a_bounded_0/anomalous.json.2": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_runner_passes_and_reports0/results.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_runner_passes_and_reports0/results.md": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-cov3/test_select_event_log_prefers_0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_select_event_log_prefers_0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_select_event_log_skips_mi0/live.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_select_evidence_log_prefe0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_select_evidence_log_prefe0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_select_log_prefers_newest0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_select_log_prefers_newest0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_sign_refuses_an_empty_doc0/policies.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_signature_verifies_over_t0/policies.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_signature_verifies_over_t0/policies.sig.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_signing_preserves_the_ref0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_signing_preserves_the_ref0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_size_cap_disabled_or_miss0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_size_cap_rotates_so_the_f0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_size_cap_rotates_so_the_f0/anomalous.json.1": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_size_cap_without_backups_0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_snapshot_is_written_with_0/census-test.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_stage_copies_release_buil0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_stage_copies_release_buil0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_stage_copies_release_buil0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_stage_refuses_a_build_old0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_stage_refuses_a_build_old0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov3/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_unexpected_checker_exit_i0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_a_drift0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_a_forbi0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_a_live_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_a_marke0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_a_rate_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_a_wfp_b0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_active_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_an_unbo0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_an_unkn0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_dropped0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_non_syn0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_validator_rejects_opened_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_verified_evidence_renders0/graph.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_verify_rejects_a_tampered0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_verify_rejects_a_tampered0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov3/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov3/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_a_config_that_is_not_an_o0/list.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_alert_feed_reads_local_fi0/alerts.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_anchors_are_additive_so_r0/policy_trust.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_build_renders_receipt_col0/threat_graph.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_check_fails_when_staged_c0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_check_fails_when_staged_c0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_cli_allow_http_refuses_no0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_cli_file_mode_writes_vali0/out.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_cli_file_mode_writes_vali0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_cli_loopback_push_end_to_0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_cli_never_leaks_password_0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_cli_rejects_non_json_outp0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_cli_requires_https_url_wi0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_cli_stderr_failclosed_on_0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_concurrent_failures_prese0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_disk_floor_breach_is_latc0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/artifact-digests.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/command.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/decision-trace.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/environment.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/forensic-export.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/health-after.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/health-before.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/result.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_evidence_bundle_has_the_p0/phase8-test/test-output.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-cov4/test_exit_code_and_report_verd0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_fp_count_prints_advisory_0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_graph_json_is_machine_rea0/g.json.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_in_progress_report_cannot0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_in_progress_report_requir0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_mark_fp_appends_one_valid0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_mark_fp_never_contacts_th0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_mark_fp_postcondition_pro0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_missing_build_is_reported0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_missing_build_is_reported0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_missing_build_is_reported0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_missing_build_is_reported0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_missing_disk_measurement_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_pass_report_cannot_claim_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_prior_failure_cannot_be_c0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_read_records_respects_lim0/feed.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_read_rows_since_handles_m0/rotated.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_read_rows_since_only_retu0/aegis_core.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_reason_is_bounded_and_con0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_release_gates_read_board_0/release-status.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_report_from_another_windo0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_report_requires_complete_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_report_schema_is_required0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_rotation_keeps_a_bounded_0/anomalous.json.1": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_rotation_keeps_a_bounded_0/anomalous.json.2": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_runner_passes_and_reports0/results.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_runner_passes_and_reports0/results.md": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-cov4/test_select_event_log_prefers_0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_select_event_log_prefers_0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_select_event_log_skips_mi0/live.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_select_evidence_log_prefe0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_select_evidence_log_prefe0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_select_log_prefers_newest0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_select_log_prefers_newest0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_sign_refuses_an_empty_doc0/policies.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_signature_verifies_over_t0/policies.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_signature_verifies_over_t0/policies.sig.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_signing_preserves_the_ref0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_signing_preserves_the_ref0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_size_cap_disabled_or_miss0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_size_cap_rotates_so_the_f0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_size_cap_rotates_so_the_f0/anomalous.json.1": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_size_cap_without_backups_0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_snapshot_is_written_with_0/census-test.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_stage_copies_release_buil0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_stage_copies_release_buil0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_stage_copies_release_buil0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_stage_refuses_a_build_old0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_stage_refuses_a_build_old0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-cov4/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_unexpected_checker_exit_i0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_a_drift0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_a_forbi0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_a_live_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_a_marke0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_a_rate_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_a_wfp_b0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_active_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_an_unbo0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_an_unkn0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_dropped0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_non_syn0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_validator_rejects_opened_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_verified_evidence_renders0/graph.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_verify_rejects_a_tampered0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_verify_rejects_a_tampered0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-cov4/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-cov4/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-final2/test_alert_feed_reads_local_fi0/alerts.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-final2/test_release_gates_read_board_0/release-status.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-final2/test_select_evidence_log_prefe0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-final2/test_select_evidence_log_prefe0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-final2/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_a_config_that_is_not_an_o0/list.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_alert_feed_reads_local_fi0/alerts.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_anchors_are_additive_so_r0/policy_trust.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_build_renders_receipt_col0/threat_graph.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_check_fails_when_staged_c0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_check_fails_when_staged_c0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_cli_allow_http_refuses_no0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_cli_file_mode_writes_vali0/out.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_cli_file_mode_writes_vali0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_cli_loopback_push_end_to_0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_cli_never_leaks_password_0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_cli_rejects_non_json_outp0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_cli_requires_https_url_wi0/b.stix.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_cli_stderr_failclosed_on_0/xdr.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_concurrent_failures_prese0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_disk_floor_breach_is_latc0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/artifact-digests.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/command.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/decision-trace.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/environment.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/forensic-export.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/health-after.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/health-before.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/result.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_evidence_bundle_has_the_p0/phase8-test/test-output.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-full/test_exit_code_and_report_verd0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_fp_count_prints_advisory_0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_graph_json_is_machine_rea0/g.json.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_in_progress_report_cannot0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_in_progress_report_requir0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_mark_fp_appends_one_valid0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_mark_fp_never_contacts_th0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_mark_fp_postcondition_pro0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_missing_build_is_reported0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_missing_build_is_reported0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_missing_build_is_reported0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_missing_build_is_reported0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_missing_disk_measurement_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_pass_report_cannot_claim_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_prior_failure_cannot_be_c0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_read_records_respects_lim0/feed.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_read_rows_since_handles_m0/rotated.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_read_rows_since_only_retu0/aegis_core.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_reason_is_bounded_and_con0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_release_gates_read_board_0/release-status.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_report_from_another_windo0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_report_requires_complete_0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_report_schema_is_required0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_rotation_keeps_a_bounded_0/anomalous.json.1": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_rotation_keeps_a_bounded_0/anomalous.json.2": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_runner_passes_and_reports0/results.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_runner_passes_and_reports0/results.md": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-full/test_select_event_log_prefers_0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_select_event_log_prefers_0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_select_event_log_skips_mi0/live.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_select_evidence_log_prefe0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_select_evidence_log_prefe0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_select_log_prefers_newest0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_select_log_prefers_newest0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_sign_refuses_an_empty_doc0/policies.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_signature_verifies_over_t0/policies.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_signature_verifies_over_t0/policies.sig.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_signing_preserves_the_ref0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_signing_preserves_the_ref0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_size_cap_disabled_or_miss0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_size_cap_rotates_so_the_f0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_size_cap_rotates_so_the_f0/anomalous.json.1": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_size_cap_without_backups_0/anomalous.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_snapshot_is_written_with_0/census-test.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_stage_copies_release_buil0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_stage_copies_release_buil0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_stage_copies_release_buil0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_stage_refuses_a_build_old0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_stage_refuses_a_build_old0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-full/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_unexpected_checker_exit_i0/failure-latch.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_a_drift0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_a_forbi0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_a_live_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_a_marke0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_a_rate_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_a_wfp_b0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_active_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_an_unbo0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_an_unkn0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_dropped0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_non_syn0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_validator_rejects_opened_0/tampered.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_verified_evidence_renders0/graph.html": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_verify_rejects_a_tampered0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_verify_rejects_a_tampered0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-full/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-full/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_alert_feed_reads_local_fi0/alerts.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-gates/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-gates/test_release_gates_read_board_0/release-status.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_select_evidence_log_prefe0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_select_evidence_log_prefe0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-gates/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-gates/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-gates/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-idr/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rel/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rel/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel2/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel4/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel5/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel5/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rel6/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_generate_nsi_annotates_dr0/drivers.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_generate_nsi_carries_exis0/pathguard.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_generate_nsi_embeds_build0/source-stamp.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_generate_nsi_splices_mani0/t.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_generate_nsi_substitutes_0/signed.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel6/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel6/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel6/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rel6/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel6/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rel6/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rel6/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rel6/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_generate_nsi_annotates_dr0/drivers.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_generate_nsi_carries_exis0/pathguard.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_generate_nsi_embeds_build0/source-stamp.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_generate_nsi_splices_mani0/t.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_generate_nsi_substitutes_0/signed.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr2/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_generate_nsi_annotates_dr0/drivers.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_generate_nsi_carries_exis0/pathguard.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_generate_nsi_embeds_build0/source-stamp.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_generate_nsi_splices_mani0/t.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_generate_nsi_substitutes_0/signed.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr2/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr2/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr2/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr2/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr3/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_generate_nsi_annotates_dr0/drivers.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_generate_nsi_carries_exis0/pathguard.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_generate_nsi_embeds_build0/source-stamp.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_generate_nsi_splices_mani0/t.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_generate_nsi_substitutes_0/signed.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr3/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr3/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr3/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr3/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_a_boot_where_a_service_ne0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_a_boot_where_a_service_ne0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_a_boot_where_every_servic0/harness.ps1": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_a_boot_where_every_servic0/programdata/AEGIS/post-boot-probe.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_a_closed_gate_is_not_mark0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_a_future_expiry_is_accept0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_a_waiver_never_turns_a_ga0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_adopt_missing_adds_exactl0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_adopt_missing_adds_exactl0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_adopt_missing_adds_exactl0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_adopt_missing_is_idempote0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_adopt_missing_is_idempote0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_adopt_missing_is_idempote0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_an_expired_waiver_is_igno0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_an_unwaived_open_gate_blo0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_assemble_never_deletes_an0/release/abc1234/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/__init__.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_adapter_selftest_main.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_ctypes.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_main.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_bridge_test.cpp": {
-      "class": "canonical-test",
-      "role": "test-artifact"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_ipc.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.cpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/aegis_packet_parser.hpp": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/bridge_status.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_bridge_builds_into_dist0/repo/bridge/CMakeLists.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr4/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_check_fails_when_staged_c0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_check_fails_when_staged_c0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_copytree_keeps_runtime_fi0/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_copytree_keeps_runtime_fi0/out/brain/pkg/module.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_generate_nsi_annotates_dr0/drivers.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_generate_nsi_carries_exis0/pathguard.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_generate_nsi_embeds_build0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_generate_nsi_embeds_build0/source-stamp.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_generate_nsi_splices_mani0/t.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_generate_nsi_substitutes_0/signed.nsi": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_incomplete_waivers_are_ig0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_lf_checkout_verifies_as_c0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_lf_checkout_verifies_as_c0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_main_exit_code_reflects_t0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_main_exit_code_reflects_t0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_missing_build_is_reported0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_missing_build_is_reported0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_missing_build_is_reported0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_missing_build_is_reported0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_missing_signature_is_an_e0/bare/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_refresh_without_flag_neve0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_refresh_without_flag_neve0/src/new.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_refresh_without_flag_neve0/src/old.zig": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_snapshot_is_written_with_0/census-test.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_stage_copies_release_buil0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_stage_copies_release_buil0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_stage_copies_release_buil0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_stage_refuses_a_build_old0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_stage_refuses_a_build_old0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-rr4/test_tampered_line_fails0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_tampered_line_fails0/tree/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_the_verdict_separates_shi0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/policies.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr4/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/configs/Rules.json": {
-      "class": "canonical-config",
-      "role": "config-data"
-    },
-    "tmp/pytest-rr4/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-rr4/test_verify_release_functional0/aegis-nids-windows-6.0.0-synthetic/README.txt": {
-      "class": "canonical-docs",
-      "role": "documentation"
-    },
-    "tmp/pytest-rr4/test_verify_requires_nose_and_0/candidate/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-rr4/test_waiver_mode_is_never_a_gr0/waivers.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_missing_build_is_reported0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_refresh_restamps_componen0/build_manifest.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-scope/test_snapshot_is_written_with_0/census-test.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-scope/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr/test_signing_preserves_the_ref0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_signing_preserves_the_ref0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr/test_verify_rejects_a_tampered0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_verify_rejects_a_tampered0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_a_signed_tree_passes_the_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_check_fails_when_staged_c0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_gate_rejects_a_valid_sign0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_missing_build_is_reported0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_signing_preserves_the_ref0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_signing_preserves_the_ref0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_snapshot_is_written_with_0/census-test.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_stage_copies_release_buil0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/aegis_wfp.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/etw_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/fim_native.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_stage_refuses_a_build_old0/src/windows/wfp_ioctl.c": {
-      "class": "canonical-source",
-      "role": "source"
-    },
-    "tmp/pytest-sr3/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_the_gate_rejects_the_unsi0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_verify_accepts_a_good_sig0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_verify_rejects_a_flipped_0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_verify_rejects_a_tampered0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_verify_rejects_a_tampered0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_verify_rejects_an_unsigne0/release/T99-final/deadbee/signatures.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-sr3/test_verify_sums_fails_on_a_ta0/tree/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_verify_sums_passes_both_d0/lower/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-sr3/test_verify_sums_passes_both_d0/upper/SHA256SUMS": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-tmp/test_alert_feed_reads_local_fi0/alerts.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-tmp/test_release_gates_read_board_0/release-status.json": {
-      "class": "canonical-build",
-      "role": "build-config"
-    },
-    "tmp/pytest-tmp/test_select_evidence_log_prefe0/new.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-tmp/test_select_evidence_log_prefe0/old.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/pytest-tmp/test_snapshot_carries_advisory0/fp_feedback.ndjson": {
-      "class": "unclassified",
-      "role": "other"
-    },
-    "tmp/serve_dashboard.py": {
-      "class": "canonical-source",
-      "role": "source"
-    },
     "tools/aegisctl/__init__.py": {
       "class": "canonical-source",
       "role": "source"
@@ -12714,5 +10686,5 @@
       "role": "build-config"
     }
   },
-  "source_commit": "9c7ff59"
+  "source_commit": "2bb8668"
 }
