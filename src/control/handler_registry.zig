@@ -2094,7 +2094,9 @@ const handlers = struct {
         var file_open = true;
         errdefer {
             if (file_open) file.close();
-            std.fs.deleteFileAbsolute(abs_path) catch {};
+            std.fs.deleteFileAbsolute(abs_path) catch |del_err| {
+                std.log.warn("forensic export: partial file cleanup failed for {s}: {}", .{ abs_path, del_err });
+            };
         }
         var hasher = std.crypto.hash.sha2.Sha256.init(.{});
         var written: u64 = 0;
@@ -2146,7 +2148,9 @@ const handlers = struct {
         // Postcondition: re-read, recount, rehash. A short write, a
         // concurrent mutation, or a disk lie fails here — never OK.
         const back = std.fs.cwd().readFileAlloc(a, abs_path, 2 * 1024 * 1024) catch {
-            std.fs.deleteFileAbsolute(abs_path) catch {};
+            std.fs.deleteFileAbsolute(abs_path) catch |del_err| {
+                std.log.warn("forensic export: unverifiable file cleanup failed for {s}: {}", .{ abs_path, del_err });
+            };
             return ExportError.PostconditionFailed;
         };
         defer a.free(back);

@@ -423,10 +423,18 @@ pub const FlowEngine = struct {
         defer to_remove.deinit();
 
         var it = self.flows.iterator();
+        var append_failed = false;
         while (it.next()) |kv| {
             if (kv.value_ptr.isIdle(self.now_ns)) {
-                to_remove.append(kv.key_ptr.*) catch {};
+                to_remove.append(kv.key_ptr.*) catch {
+                    append_failed = true;
+                };
             }
+        }
+        if (append_failed) {
+            // F-02: OOM here only defers eviction to the next sweep, but it
+            // must stay observable instead of being swallowed silently.
+            std.log.warn("flow_engine: evictIdle removal-list append failed (OOM); eviction deferred to next sweep", .{});
         }
 
         const evicted_count = to_remove.items.len;
@@ -463,10 +471,16 @@ pub const FlowEngine = struct {
         defer to_remove.deinit();
 
         var it = self.flows.iterator();
+        var append_failed = false;
         while (it.next()) |kv| {
             if (kv.value_ptr.isIdle(now_ns)) {
-                to_remove.append(kv.key_ptr.*) catch {};
+                to_remove.append(kv.key_ptr.*) catch {
+                    append_failed = true;
+                };
             }
+        }
+        if (append_failed) {
+            std.log.warn("flow_engine: sweepExpired removal-list append failed (OOM); eviction deferred to next sweep", .{});
         }
 
         const count_evicted = to_remove.items.len;
