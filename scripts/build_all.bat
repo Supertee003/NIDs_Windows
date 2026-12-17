@@ -149,6 +149,14 @@ if not exist "target\release\aegis_pep.dll.lib" (
     echo   [FAIL] Step 3 artifact missing - run Steps 1-3 first
     exit /b 1
 )
+REM Reproducible-build pin (PATCH-REPRO-001): a fixed SOURCE_DATE_EPOCH makes
+REM the linker write a deterministic PE TimeDateStamp. Proven 2026-12-17:
+REM two fresh-cache canonical builds are byte-identical under a fixed value
+REM (a rebuild differed from the installed exe in only those header bytes).
+REM A caller-provided SOURCE_DATE_EPOCH (e.g. the source commit time in CI)
+REM is respected; unset means pin to 0.
+if not defined SOURCE_DATE_EPOCH set "SOURCE_DATE_EPOCH=0"
+echo   SOURCE_DATE_EPOCH=%SOURCE_DATE_EPOCH% (reproducible-build pin)
 zig build
 if %errorlevel% neq 0 (
     echo   [FAIL] Zig build failed
