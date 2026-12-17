@@ -14813,6 +14813,35 @@
         "analysis/current-head/PATCH-PLAN-F02-F03-POSTSOAK-20261217.md",
         "analysis/current-head/DEEP-AUDIT-ALL-LAYERS-20261217.md"
       ]
+    },
+    {
+      "id": "EVI-FRESH-EYES-ANALYSIS-20261217",
+      "head_sha": "2bb8668",
+      "timestamp": "2026-12-17T23:44:40.087244",
+      "title": "Fresh-eyes full-system analysis from scratch (boot sequence, import census, IPC/auth, secrets, version, reproducibility)",
+      "level": "E2",
+      "component": "full-stack",
+      "flow_id": "PHASE-1-CENSUS; PHASE-6-RUNTIME",
+      "description": "Independent re-analysis from first principles at build source 9c7ff59 (soak explicitly out of scope per owner direction): import-graph census of src/ (303 zig files: 95 reachable from main.zig production graph, 130 test-graph only, 78 in neither graph including legacy dispatcher variants and alternate test/bench/fuzz binaries); runDaemon boot sequence read in full (fail-closed security self-check and zero-rule refusal vs policies.json missing -> warn-and-continue asymmetry N-06); production thread-spawn census (26 sites); IPC/auth inventory (control pipe SDDL SY+BA+AU with impersonated-token elevation roles and privileged-only mutations; brain UDP 9999 HMAC only when AEGIS_BRAIN_SECRET is set on both ends); host secret-provisioning check (boolean presence only): AEGIS_BRAIN_SECRET NOT SET, AEGIS_RULES_HMAC_KEY NOT SET, forensic_chain.key absent (F-01), trust anchor set; live processes: aegis_nids + aegis-nose RUNNING, Tier-2 brain not running (opt-in AEGIS_BRAIN default off in daemon.zig:421-431); version-authority drift N-01 (code/banner/manifest say 5.0.0, release tree named 6.0.0); reproducibility byte-diff probe: worktree-built aegis_nids.exe vs installed exe are identical in size (5,412,864 bytes) and differ in only 14 bytes across 3 ranges (PE timestamp at offset 128 and debug-directory timestamp/GUID near offset 4869124) - content-reproducible, linker-header nondeterminism only (N-02, PATCH-REPRO-001 proposed). Forensic file sink verified in code: absolute NDJSON path via core/log_paths.zig (post C:-fill root cause), 100MBx7 rotation, fsync on Critical/Block, bounded init retry with failure counters, receipt fields only with a verified EnforcementReceipt. Kernel teardown verified present in both drivers. Report defines a per-subsystem 100/100 acceptance matrix and an ordered vertical-slice roadmap (S1..S10). No source changes in this entry; the F-02/F-03 slices are recorded separately.",
+      "artifacts": [
+        "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
+      ]
+    },
+    {
+      "id": "EVI-F03-F02-HYGIENE-SLICES-20261217",
+      "head_sha": "2bb8668",
+      "timestamp": "2026-12-17T23:44:40.087244",
+      "title": "Branch dev/fresh-eyes-100 slices S1/S2: F-03 WFP registration error propagation + F-02 production-path warn logging",
+      "level": "E2",
+      "component": "windows-native",
+      "flow_id": "FFI-002; CONTROL-001",
+      "description": "Two bounded slices implemented on branch dev/fresh-eyes-100 (not merged to main; merging advances the candidate and requires owner re-sign -> redeploy -> fresh soak): S1/F-03 src/windows/aegis_wfp.c aegis_wfp_open now checks FwpmProviderAdd0 and FwpmSubLayerAdd0 returns, closes the engine and propagates the Win32 error (same convention as the existing FwpmEngineOpen0 check; export list unchanged). S2/F-02 production-path empty-catch sites instrumented with warn logging and unchanged control flow: flow_engine evictIdle/sweepExpired removal-append failures (one warn per sweep, eviction deferred to next sweep), handler_registry forensic-export partial-file cleanup and unverifiable-export cleanup failures (warn with path + error). Verification on this host: cmake --build Release recompiled aegis_wfp_user.dll exit 0, zig build exit 0, zig build test exit 0. Behavior at host level (registration-failure injection) remains for the next E5 window; no detection-only boundary is touched (no classify/enforcement code changed).",
+      "artifacts": [
+        "src/windows/aegis_wfp.c",
+        "src/capture/flow_engine.zig",
+        "src/control/handler_registry.zig",
+        "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
+      ]
     }
   ],
   "known_gaps": [
@@ -21501,7 +21530,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 71,
-    "E2_count": 236,
+    "E2_count": 238,
     "E3_count": 26,
     "E4_count": 8,
     "E5_count": 140,
