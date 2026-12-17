@@ -20,7 +20,12 @@ way the installer claims it will?
   * `AegisWfp` and `AegisMinifilter` are RUNNING,
   * the daemon reports RUNNING, not degraded, with the same loss budget, and
   * `minifilter_ring_dropped` is 0 — the ring is drained by a reader that was
-    running before the minifilter started.
+    running before the minifilter started,
+  * secret provisioning is reported as WARNINGS (RB-025): the forensic-chain
+    key file format and the *presence* (never the values) of
+    `AEGIS_BRAIN_SECRET` / `AEGIS_RULES_HMAC_KEY`. Unset secrets degrade
+    tamper-evidence/authentication silently today; warnings surface that
+    without changing the fail-closed verdict.
 
 Every check is fail-closed: an unreadable value is a failure, never a pass.
 
@@ -37,6 +42,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -257,6 +263,79 @@ def image_hashes(repo_root: pathlib.Path | None = None) -> dict:
     return found
 
 
+SECRET_ENV_NAMES = ("AEGIS_BRAIN_SECRET", "AEGIS_RULES_HMAC_KEY")
+
+
+def _registry_env_presence(hive_path: str, names: tuple[str, ...]) -> dict[str, bool]:
+    """Presence-only view of a registry Environment key. Values are never
+    returned, logged, or written into the report."""
+    out = _run(["reg", "query", hive_path])
+    return {
+        name: bool(re.search(rf"^{re.escape(name)}\s+REG\w+", out, re.MULTILINE))
+        for name in names
+    }
+
+
+def _presence_map(source: dict, names: tuple[str, ...]) -> dict[str, bool]:
+    """name -> set?, from a name->value-or-bool mapping. Values are dropped."""
+    return {name: bool(source.get(name)) for name in names}
+
+
+def secret_facts(
+    install_dir: str,
+    *,
+    environ: dict | None = None,
+    machine_env: dict | None = None,
+    user_env: dict | None = None,
+) -> dict:
+    """Secret-provisioning facts WITHOUT any secret value (RB-025, N-03/F-01).
+
+    Returns booleans only: whether the forensic chain key file exists and has
+    the daemon's expected 64-hex format, and whether each env secret is set
+    in the process environment, the machine environment, or the user
+    environment. The key file content is read only to validate its format;
+    neither the key nor any env value can appear in the returned dict."""
+    key_path = pathlib.Path(install_dir) / "configs" / "forensic_chain.key"
+    key_present = False
+    key_valid = False
+    try:
+        if key_path.is_file():
+            key_present = True
+            trimmed = key_path.read_text(encoding="ascii", errors="ignore").strip()
+            key_valid = len(trimmed) == 64 and all(c in "0123456789abcdefABCDEF" for c in trimmed)
+    except OSError:
+        key_present, key_valid = False, False
+    if environ is None:
+        environ = dict(os.environ)
+    if machine_env is None:
+        machine_env = _registry_env_presence(
+            r"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager", SECRET_ENV_NAMES
+        )
+    if user_env is None:
+        user_env = _registry_env_presence(r"HKCU\Environment", SECRET_ENV_NAMES)
+    proc = _presence_map(environ, SECRET_ENV_NAMES)
+    mach = _presence_map(machine_env, SECRET_ENV_NAMES)
+    usr = _presence_map(user_env, SECRET_ENV_NAMES)
+    return {
+        "forensic_chain_key": {"present": key_present, "valid_format": key_valid},
+        "env": {
+            name: {
+                "process": proc[name],
+                "machine": mach[name],
+                "user": usr[name],
+            }
+            for name in SECRET_ENV_NAMES
+        },
+    }
+
+
+def verdict_for(checks: list[dict]) -> tuple[str, list[dict], list[dict]]:
+    """(verdict, failed, warnings): warn-level checks never fail the verdict."""
+    failed = [c for c in checks if not c["ok"] and c.get("level") != "warn"]
+    warnings = [c for c in checks if not c["ok"] and c.get("level") == "warn"]
+    return ("PASS" if not failed else "FAIL"), failed, warnings
+
+
 # ── verdict ────────────────────────────────────────────────────────────────
 
 def evaluate(
@@ -271,8 +350,11 @@ def evaluate(
     """Return one record per check: {id, ok, detail}. Pure, so it is testable."""
     checks: list[dict] = []
 
-    def add(check_id: str, ok: bool, detail: str) -> None:
-        checks.append({"id": check_id, "ok": bool(ok), "detail": detail})
+    def add(check_id: str, ok: bool, detail: str, level: str = "fail") -> None:
+        record: dict = {"id": check_id, "ok": bool(ok), "detail": detail}
+        if level != "fail":
+            record["level"] = level
+        checks.append(record)
 
     service = facts.get("service") or {}
     start_type = service.get("start_type")
@@ -409,6 +491,45 @@ def evaluate(
         f"(expected {expected_installer})",
     )
 
+    # RB-025/N-03: secret provisioning is WARNING-level by design. Unset
+    # secrets degrade tamper-evidence (forensic chain falls back to unkeyed)
+    # and brain-wire authentication (legacy-accept) silently; the preflight
+    # must name that without turning the E5 verdict into a secrets gate —
+    # final_audit binds PASS + the four image bindings, none of which change.
+    secrets = facts.get("secrets")
+    if isinstance(secrets, dict):
+        chain_key = secrets.get("forensic_chain_key") or {}
+        add(
+            "secret_forensic_chain_key",
+            bool(chain_key.get("present") and chain_key.get("valid_format")),
+            f"forensic_chain.key present={chain_key.get('present')} "
+            f"valid_format={chain_key.get('valid_format')} "
+            "— legacy unkeyed chain until provisioned (RB-025)",
+            level="warn",
+        )
+        env_presence = secrets.get("env") or {}
+        for name, check_id, why in (
+            (
+                "AEGIS_BRAIN_SECRET",
+                "secret_brain_hmac",
+                "brain UDP offers stay in legacy-accept mode while unset",
+            ),
+            (
+                "AEGIS_RULES_HMAC_KEY",
+                "secret_rules_hmac",
+                "rules HMAC tamper check stays off while unset",
+            ),
+        ):
+            pres = env_presence.get(name) or {}
+            is_set = bool(pres.get("process") or pres.get("machine") or pres.get("user"))
+            add(
+                check_id,
+                is_set,
+                f"{name} set(process={pres.get('process')}, machine={pres.get('machine')}, "
+                f"user={pres.get('user')}) — {why} (RB-025; values never reported)",
+                level="warn",
+            )
+
     status = facts.get("status") or {}
     uptime_ms = status.get("uptime_ms")
     if not isinstance(uptime_ms, (int, float)):
@@ -470,6 +591,7 @@ def main(argv: list[str] | None = None) -> int:
         "health": daemon_health(),
         "status": daemon_status(),
         "images": images,
+        "secrets": secret_facts(args.install_dir),
     }
     expect_pins: dict[str, str] = {}
     if args.expect_from_deploy:
@@ -491,14 +613,15 @@ def main(argv: list[str] | None = None) -> int:
         images=images,
         expect_pins=expect_pins or None,
     )
-    failed = [c for c in checks if not c["ok"]]
+    verdict, failed, warnings = verdict_for(checks)
     # PREFLIGHT-BINDING-EMIT-001: final_audit's clean_host_e5 binds a PASS
     # preflight to the deployed bytes via these three fields. They were
     # required by the audit but never emitted by this tool (the 2026-12-11
     # artifact predates the binding logic) — emit them now, derived from the
     # same checks, so a PASS is structurally machine-bound.
     report = {
-        "verdict": "PASS" if not failed else "FAIL",
+        "verdict": verdict,
+        "warnings": [{"id": c["id"], "detail": c["detail"]} for c in warnings],
         "checked_at_facts": facts,
         "loss_budget": args.loss_budget,
         "install_dir": args.install_dir,
