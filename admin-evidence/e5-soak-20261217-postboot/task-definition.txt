@@ -1,0 +1,30 @@
+﻿
+Folder: \
+HostName:                             LAPTOP-PPN
+TaskName:                             \AegisSoakMonitor_20261217PB
+Next Run Time:                        17/12/2569 15:19:00
+Status:                               Ready
+Logon Mode:                           Interactive/Background
+Last Run Time:                        30/11/2542 0:00:00
+Last Result:                          267011
+Author:                               LAPTOP-PPN\User
+Task To Run:                          cmd /c D:\NIDs_Windows\admin-evidence\e5-soak-20261217-postboot\task-pass.cmd
+Start In:                             N/A
+Comment:                              N/A
+Scheduled Task State:                 Enabled
+Idle Time:                            Disabled
+Power Management:                     Stop On Battery Mode, No Start On Batteries
+Run As User:                          SYSTEM
+Delete Task If Not Rescheduled:       Disabled
+Stop Task If Runs X Hours and X Mins: 72:00:00
+Schedule:                             Scheduling data is not available in this format.
+Schedule Type:                        One Time Only, Minute 
+Start Time:                           14:59:00
+Start Date:                           17/12/2569
+End Date:                             N/A
+Days:                                 N/A
+Months:                               N/A
+Repeat: Every:                        0 Hour(s), 20 Minute(s)
+Repeat: Until: Time:                  None
+Repeat: Until: Duration:              Disabled
+Repeat: Stop If Still Running:        Disabled

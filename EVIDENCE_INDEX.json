@@ -14725,6 +14725,55 @@
       "files_verified": "src/; brain/; nose/; rust-src/; docs/gates/RELEASE_TRUST_ANCHOR.md; release/aegis-nids-windows-6.0.0-20261216_02f1f19c/",
       "commands": "zig build test; python -m pytest tests/ brain/ -q -m 'not host_live'; cargo test --release; go build ./... + go vet; python tools/aegisctl.py diagnose; sha256sum 'C:/Program Files/AEGIS NIDS/runtime/aegis_nids.exe'",
       "status": "VERIFIED (all executed commands exit 0 except the documented environmental IPC test)"
+    },
+    {
+      "id": "EVI-KERNEL-REFRESH-20261217",
+      "head_sha": "3bc7f61",
+      "timestamp": "2026-12-17T15:03:38.747630",
+      "title": "Kernel driver refresh to the owner-signed bundle (boot-time swap)",
+      "level": "E5",
+      "component": "windows-kernel",
+      "flow_id": "PHASE-6-RUNTIME",
+      "description": "tools/host_preflight.py on the live host found AegisWfp/AegisMinifilter loading STALE driver images from C:\\Windows\\System32\\drivers (wfp DE6BC40B, minifilter 2DB4E7E3) while the user-mode runtime was the current 02F1F19C bundle. scripts/refresh-kernel-drivers-20261217.ps1 (elevated, owner-authorized): verified the signed sources against the owner-signed SHA256SUMS, preserved the stale bytes (admin-evidence/e5-soak-20261217-fresh/stale-drivers-preserved/), staged the signed images and scheduled a MoveFileEx boot-time swap (v3 correct pair format: source=stage, target='!'+live path; v2's malformed ops were consumed with no effect and are archived in the evidence JSON history). After the 14:50:58 reboot the swap consumed cleanly and System32\\drivers hashes equal the owner-signed tree exactly (38EE33DE / C1CFA83D); all four services RUNNING.",
+      "artifacts": [
+        {
+          "path": "scripts/refresh-kernel-drivers-20261217.ps1",
+          "role": "refresh procedure (v3, parser-checked, elevated, owner-authorized)"
+        },
+        {
+          "path": "admin-evidence/e5-soak-20261217-fresh/driver-refresh-evidence.json",
+          "role": "stale-byte preservation + staged-hash evidence"
+        },
+        {
+          "path": "admin-evidence/e5-soak-20261217-fresh/preflight-postboot.json",
+          "role": "postboot preflight PASS — image_hash_runtime/wfp/minifilter + installer_hash all true, bound to deploy admin-evidence/e5-soak-20261215/deploy-bundle-20261215-163327/deploy.json from source 9c7ff59"
+        }
+      ],
+      "artifact_status": "unrecorded"
+    },
+    {
+      "id": "EVI-SOAK-ARM-POSTBOOT-20261217",
+      "head_sha": "3bc7f61",
+      "timestamp": "2026-12-17T15:03:38.747630",
+      "title": "Postboot E5 soak window armed on the full current stack",
+      "level": "E3",
+      "component": "ops",
+      "flow_id": "PHASE-6-RUNTIME",
+      "description": "scripts/arm-soak-20261217-postboot.ps1 armed window e5-soak-20261217-postboot at 2026-12-17T14:59:17 (unique ID/dir/latch/task AegisSoakMonitor_20261217PB; explicit start; 20-min fail-closed passes with the guard semantics pinned by tests/tools/test_soak_monitor_guard.py). The previous window e5-soak-20261217-fresh was superseded honestly (kernel/user stack was mixed; disposition line in its monitor.log; task removed before the reboot). Closure is verdict-gated: a pass needs exit 0 AND verdict=PASS in the log tail, then writes soak-24h-final.json + SOAK PASS line and self-deletes the task. First pass at 14:59:18: all four services RUNNING, queue_dropped_total 0, minifilter_pipeline_dropped 0, shed_overload 0.",
+      "artifacts": [
+        {
+          "path": "scripts/arm-soak-20261217-postboot.ps1",
+          "role": "arm procedure (verdict-gated closure)"
+        },
+        {
+          "path": "admin-evidence/e5-soak-20261217-postboot/soak-first-pass.json",
+          "role": "baseline pass at arm time"
+        },
+        {
+          "path": "admin-evidence/e5-soak-20261217-postboot/task-definition.txt",
+          "role": "scheduled-task definition"
+        }
+      ]
     }
   ],
   "known_gaps": [
@@ -21414,9 +21463,9 @@
     "E0_count": 6,
     "E1_count": 69,
     "E2_count": 235,
-    "E3_count": 25,
+    "E3_count": 26,
     "E4_count": 8,
-    "E5_count": 138,
+    "E5_count": 139,
     "E6_count": 2,
     "E7_count": 5,
     "E5_with_artifact_count": 88,
