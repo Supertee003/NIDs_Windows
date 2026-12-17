@@ -35,6 +35,7 @@ Canonical companion documents (current HEAD): `docs/DETECTION_VALIDATION.md` (pe
 | [RB-022](RB-022-wifi-bridged-lab.md) | Lab Proof | Wi-Fi LAN proof (bridged Kali → this host, no restart) | detection_chain | OPERATOR ACTION |
 | [RB-023](RB-023-capture-segment-selection.md) | Reference | Capture segment selection (which device the sensor reads) | capture_selection | procedure |
 | [RB-024](RB-024-final-release-window.md) | Deployment | Final release window: install → prove → 24 h soak | release_closeout | OPERATOR ACTION |
+| [RB-025](RB-025-secrets-provisioning.md) | Deployment | Provision forensic-chain key + brain/rules HMAC secrets (presence-verified by preflight) | host_preflight | OPERATOR ACTION |
 
 ## Runbook Types
 
