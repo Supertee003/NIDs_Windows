@@ -116,6 +116,37 @@ def test_forensic_key_format_detection(tmp_path: Path) -> None:
     assert facts["forensic_chain_key"]["valid_format"] is False
 
 
+def test_policies_loaded_zero_warns_and_positive_passes() -> None:
+    """S7/N-06: an empty policy set (missing policies.json at daemon start)
+    runs on with rules-only detection; preflight must name it as a warning,
+    and daemons that do not report the field stay backward compatible."""
+    tool = load_tool()
+    base_health = {
+        "state": "RUNNING",
+        "degraded": False,
+        "data_integrity": {"loss_budget": 3500, "minifilter_ring_dropped": 0},
+        "data_plane": {"nose_connected": True, "nose_interface_loopback": False},
+        "subsystems": {"go": {"pid": 4321}},
+    }
+    zero = tool.evaluate(
+        {"health": dict(base_health, policies_loaded=0)}, loss_budget=3500
+    )
+    found = by_id(zero)
+    assert found["policies_loaded_nonzero"]["ok"] is False
+    assert found["policies_loaded_nonzero"].get("level") == "warn"
+    _verdict, failed, warnings = tool.verdict_for(zero)
+    assert "policies_loaded_nonzero" in {c["id"] for c in warnings}
+    assert "policies_loaded_nonzero" not in {c["id"] for c in failed}
+
+    positive = tool.evaluate(
+        {"health": dict(base_health, policies_loaded=3)}, loss_budget=3500
+    )
+    assert by_id(positive)["policies_loaded_nonzero"]["ok"] is True
+
+    absent = tool.evaluate({"health": dict(base_health)}, loss_budget=3500)
+    assert "policies_loaded_nonzero" not in by_id(absent)
+
+
 def test_verdict_for_warn_level_never_fails() -> None:
     tool = load_tool()
     checks = [

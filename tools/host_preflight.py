@@ -463,6 +463,23 @@ def evaluate(
             isinstance(go_pid, int) and go_pid > 0,
             f"go subsystem pid is {go_pid if go_pid is not None else 'unreadable'}",
         )
+        # S7/N-06: rules fail closed at startup (0 rules = refuse to start)
+        # but a missing policies.json only warns and runs with an empty
+        # policy set. Surface that asymmetry as a warning when the daemon
+        # reports the count; older daemons without the field are skipped.
+        policies_loaded = health.get("policies_loaded")
+        if isinstance(policies_loaded, int):
+            add(
+                "policies_loaded_nonzero",
+                policies_loaded > 0,
+                f"policies_loaded is {policies_loaded}"
+                + (
+                    ""
+                    if policies_loaded > 0
+                    else " — empty policy set (check configs/policies.json; daemon logs a startup warning)"
+                ),
+                level="warn",
+            )
 
     # PREFLIGHT-BINDING-001: service state alone cannot distinguish the correct
     # signed payload from an old installer's unsigned images. Bind the verdict
