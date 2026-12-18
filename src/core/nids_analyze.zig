@@ -6,6 +6,14 @@
 //!
 //! Bridge loading is handled by bridge_init.initAll() in nids_main.zig.
 //! This module only uses bridge_init re-exports for runtime operations.
+//!
+//! LEGACY NOTICE (S6 census, 2026-12-18): this file carries a second
+//! Aho-Corasick implementation that is NOT in the production import graph
+//! (src/main.zig closure) — the shipped detector is
+//! src/detection/signature_engine.zig. Kept reachable only from test/legacy
+//! harnesses and pinned unreachable-from-production by
+//! tests/security/test_import_graph_census.py. Do not wire back into the
+//! pipeline without an ADR reconciling the two matcher semantics.
 
 const std = @import("std");
 const net = std.net;

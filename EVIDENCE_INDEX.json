@@ -14952,6 +14952,22 @@
       "artifacts": [
         "analysis/current-head/CURRICULUM-MAPPING-AND-DEEP-AUDIT-20261218.md"
       ]
+    },
+    {
+      "id": "EVI-DEEP-DIVE-SUBSYSTEMS-20261218",
+      "head_sha": "3c6c993",
+      "timestamp": "2026-12-18T16:24:06.415428",
+      "title": "Deep dive round 2: subsystem internals read in code + D2 legacy-detector quarantine label",
+      "level": "E2",
+      "component": "full-stack",
+      "flow_id": "PHASE-1-CENSUS; PHASE-3-INTEGRATION",
+      "description": "Second-pass code-level dive beyond the fresh-eyes audit: event_processor.processEvent stage order verified (immutable queue copy, FLOW-ID-051 flow stamping, layer-scoped fail-closed AC selection, matchFirst equivalence-pinned, host_net payload excluded from AC anti-fabrication, upstream rule_id never promoted per ADR-0001); duplicate Aho-Corasick in src/core/nids_analyze.zig proven outside the production import closure (daemon uses src/detection/signature_engine.zig) and header-labeled LEGACY by this slice (D2) with the S6 census pin as guard; the two correlation systems distinguished (slot-window correlator.zig on the hot path vs entity/incident correlation_engine.zig in the XDR runtime); forensic write path pinpointed (ring.append in-processor, NDJSON projection + alerts with live 100MBx7 rotation observed on the host at D:\\AEGIS\\logs); WFP classify fields and rundown gating, minifilter IRP coverage (CREATE pre/post, WRITE pre, SET_INFORMATION pre with FIM write-intent filtering); brain chunk geometry (64KB windows, 1024 overlap) and file-based IOC store (json.load, no DB - feeds the DB gap plan); control protocol census (35 commands, enforcement domain present but PEP-converted to ESCALATE, mutations privileged-only); web dashboard route census (20 routes, 4 mutating POSTs behind daemon roles + CSRF origin); aggregator purge route verified retired in code (410 + loopback-only bind); mouth DEFCON strictly parsed from daemon health with labeled log fallback (file verified valid UTF-8 Thai, 242 codepoints - earlier console rendering artifact cleared); TS compiler surface and bridge 76-byte static_assert ABI pin; shield single advisory predicate with PEP-001 removal documented in-module. Explicitly not line-read this round: ml/anomaly detector internals, every packet-decoder protocol parser, federation handshake details, xdr incident-graph merging internals.",
+      "artifacts": [
+        "analysis/current-head/DEEP-DIVE-SUBSYSTEMS-20261218.md",
+        "src/core/nids_analyze.zig",
+        "src/pipeline/event_processor.zig",
+        "drivers/wfp_callout/aegis_wfp_callout.c"
+      ]
     }
   ],
   "known_gaps": [
@@ -21640,7 +21656,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 72,
-    "E2_count": 244,
+    "E2_count": 245,
     "E3_count": 26,
     "E4_count": 8,
     "E5_count": 140,
