@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T08:23:32.451906+00:00",
+  "generated_at": "2026-12-18T09:24:07.783530+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2594,
+  "total_files": 2596,
   "by_class": {
-    "canonical-docs": 915,
+    "canonical-docs": 917,
     "canonical-build": 489,
     "canonical-source": 775,
     "unclassified": 31,
@@ -2691,6 +2691,12 @@
       "size": 17182
     },
     {
+      "path": "analysis/current-head/CURRICULUM-MAPPING-AND-DEEP-AUDIT-20261218.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 18962
+    },
+    {
       "path": "analysis/current-head/d3-burst-attribution-20261109.json",
       "class": "canonical-build",
       "role": "build-config",
@@ -2731,6 +2737,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 18525
+    },
+    {
+      "path": "analysis/current-head/DEEP-DIVE-SUBSYSTEMS-20261218.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 11916
     },
     {
       "path": "analysis/current-head/DEEP-PROJECT-AUDIT-20261210.md",
@@ -3828,7 +3840,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10182
+      "size": 10231
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -8466,7 +8478,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1987293
+      "size": 1991671
     },
     {
       "path": "FLOW_MAP.json",
@@ -11688,7 +11700,7 @@
       "path": "src/core/nids_analyze.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 104150
+      "size": 104628
     },
     {
       "path": "src/core/nids_capture.zig",
@@ -15579,5 +15591,5 @@
       "size": 6
     }
   ],
-  "source_commit": "021bf62"
+  "source_commit": "43dd1d2"
 }

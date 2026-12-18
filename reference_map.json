@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T08:23:32.456280+00:00",
+  "generated_at": "2026-12-18T09:24:07.788414+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2594,
+  "total_files": 2596,
   "by_role": {
-    "documentation": 900,
+    "documentation": 902,
     "build-config": 478,
     "source": 470,
     "other": 31,
@@ -2117,6 +2117,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/CURRICULUM-MAPPING-AND-DEEP-AUDIT-20261218.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/d3-burst-attribution-20261109.json": {
       "class": "canonical-build",
       "role": "build-config"
@@ -2142,6 +2146,10 @@
       "role": "documentation"
     },
     "analysis/current-head/DEEP-AUDIT-ALL-LAYERS-20261217.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/DEEP-DIVE-SUBSYSTEMS-20261218.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -10710,5 +10718,5 @@
       "role": "other"
     }
   },
-  "source_commit": "021bf62"
+  "source_commit": "43dd1d2"
 }
