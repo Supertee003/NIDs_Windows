@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T07:04:43.714673+00:00",
+  "generated_at": "2026-12-18T08:23:32.456280+00:00",
   "generator": "generate_truth_artifacts.py",
   "total_files": 2594,
   "by_role": {
@@ -10710,5 +10710,5 @@
       "role": "other"
     }
   },
-  "source_commit": "882198d"
+  "source_commit": "021bf62"
 }

@@ -47,7 +47,7 @@ lab evidence only; it does not describe production behavior.
 | Term | Meaning | Current value |
 |---|---|---|
 | Published release identity | Immutable `v1.1` / signed candidate `466a226` / build source `a53eda8` | SHIPPABLE, 6/6 gates PASS, `open=0` — **HISTORICAL relative to current source** |
-| Current repository build source | `882198db17e0b21725a6afdabcdb97a1591ae4a7` | **NOT SHIPPABLE** until `soak_24h` closes; current-head board 5/6 PASS (truth, component audit, release_signature owner-delegated ed25519, clean_host_e5, evidence_debt); `soak_24h` OPEN on the armed `e5-soak-20261211` window; E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65) NOT_PROVEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2 |
+| Current repository build source | `021bf62f04f5a0be1997c5d70854fdc23c6839ea` | **NOT SHIPPABLE** until `soak_24h` closes; current-head board 5/6 PASS (truth, component audit, release_signature owner-delegated ed25519, clean_host_e5, evidence_debt); `soak_24h` OPEN on the armed `e5-soak-20261211` window; E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65) NOT_PROVEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2 |
 | Active deployed soak candidate | `9c7ff598419f23833fe1a90774cd0420562a0465` | deployed bundle exe `02F1F19C…` from source `9c7ff59`; postboot soak window `e5-soak-20261217-postboot` armed 2026-12-17 (the `bc213cc`-era voided window history is in git log) |
 | Product scope | Detection-only / Observe-only | unchanged by either board |
 

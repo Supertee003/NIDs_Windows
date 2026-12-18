@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T07:04:43.709888+00:00",
+  "generated_at": "2026-12-18T08:23:32.451906+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
   "total_files": 2594,
@@ -8574,7 +8574,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 410981
+      "size": 411135
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8862,7 +8862,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 335244
+      "size": 335364
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -11592,7 +11592,7 @@
       "path": "src/control/state_machine.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 60396
+      "size": 60461
     },
     {
       "path": "src/control.zig",
@@ -12672,7 +12672,7 @@
       "path": "src/tests/fuzz_main.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 1351
+      "size": 2330
     },
     {
       "path": "src/tests/integration/brain_integration.zig",
@@ -14634,7 +14634,7 @@
       "path": "tests/tools/test_soak_monitor_guard.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 6530
+      "size": 7323
     },
     {
       "path": "tests/tools/test_soak_rate.py",
@@ -15366,7 +15366,7 @@
       "path": "tools/soak_monitor_guard.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 13596
+      "size": 14320
     },
     {
       "path": "tools/soak_rate.py",
@@ -15579,5 +15579,5 @@
       "size": 6
     }
   ],
-  "source_commit": "882198d"
+  "source_commit": "021bf62"
 }
