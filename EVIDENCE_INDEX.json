@@ -14939,6 +14939,19 @@
         "docs/runbooks/README.md",
         "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
       ]
+    },
+    {
+      "id": "EVI-CURRICULUM-AUDIT-20261218",
+      "head_sha": "928d3cb",
+      "timestamp": "2026-12-18T16:00:23.285845",
+      "title": "Curriculum mapping deep audit: project checked against all 53 listed subjects (52 unique) with code evidence",
+      "level": "E1",
+      "component": "full-stack",
+      "flow_id": "PHASE-1-CENSUS",
+      "description": "Owner-directed deep inspection (nothing excluded) of the whole project against the listed coursework subjects. Method: code/docs/test evidence per subject (greps for linux/kali, docker/cloud/vm, sqlite/redis/mongo/postgres, voip/rtp/sip, wireless, merkle/blockchain, license/privacy, dataclass/class censuses; rule-name inventory; SIEM forwarder formats; forensic file-sink state on the live host). Verdicts: 33 STRONG (production code evidence), 15 PARTIAL (concept/lab/partial implementation), 4 GAP (Linux enterprise - Windows-only product with Kali lab hosts only; on-premise relational DB - no relational engine anywhere, file/JSON stores only; cloud engineering - federation TLS concept only, no cloud/IaC; VoIP/streaming - no RTP/SIP decoding). Notable honesty pins: no YARA engine (malware analysis is behavioral rules + STIX/TAXII IOC), no classes anywhere (brain uses dataclasses in 12 files; Zig data-oriented design), hash-chain only (no Merkle/blockchain), detection-only legal posture with LICENSE present but retention/redaction not yet productized. Report closes with an ordered gap-closure development plan (retention/redaction slice, SQLite IOC store behind an ADR, VoIP parser, Merkle mountain range design, paradigm guide, lab infra-as-code, wireless inventory). Alignment index (STRONG=1/PARTIAL=0.5/GAP=0) = 78% descriptive, not a grade claim.",
+      "artifacts": [
+        "analysis/current-head/CURRICULUM-MAPPING-AND-DEEP-AUDIT-20261218.md"
+      ]
     }
   ],
   "known_gaps": [
@@ -21626,7 +21639,7 @@
   ],
   "evidence_level_summary": {
     "E0_count": 6,
-    "E1_count": 71,
+    "E1_count": 72,
     "E2_count": 244,
     "E3_count": 26,
     "E4_count": 8,
