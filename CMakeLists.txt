@@ -19,6 +19,15 @@ add_compile_options(
     /DUNICODE /D_UNICODE
 )
 
+# PATCH-REPRO-001 (MSVC side): deterministic builds. Without /Brepro every
+# fresh build differs (verified 2026-12-18: all three DLL hashes change
+# between back-to-back fresh builds); with it, repeated fresh builds are
+# byte-identical on the same toolchain.
+if(MSVC)
+    add_compile_options(/Brepro)
+    add_link_options(/Brepro)
+endif()
+
 # ----- WFP User-mode Helper Library (links to aegis_nids.exe) -----
 add_library(aegis_wfp_user SHARED
     src/windows/aegis_wfp.c
