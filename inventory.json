@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T09:46:48.562004+00:00",
+  "generated_at": "2026-12-18T12:28:05.587838+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2597,
+  "total_files": 2598,
   "by_class": {
-    "canonical-docs": 918,
+    "canonical-docs": 919,
     "canonical-build": 489,
     "canonical-source": 775,
     "unclassified": 31,
@@ -2953,6 +2953,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 24996
+    },
+    {
+      "path": "analysis/current-head/FRONTEND-BACKEND-DESIGN-AUDIT-20261218.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 10423
     },
     {
       "path": "analysis/current-head/FULL-BOUNDARY-001-20261109.json",
@@ -8484,7 +8490,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1994083
+      "size": 1996477
     },
     {
       "path": "FLOW_MAP.json",
@@ -8496,19 +8502,19 @@
       "path": "go/aggregator/alert.go",
       "class": "canonical-source",
       "role": "go-source",
-      "size": 4524
+      "size": 4728
     },
     {
       "path": "go/aggregator/alert_test.go",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 4061
+      "size": 4240
     },
     {
       "path": "go/aggregator/collector.go",
       "class": "canonical-source",
       "role": "go-source",
-      "size": 5203
+      "size": 5892
     },
     {
       "path": "go/aggregator/console_main.go",
@@ -8544,13 +8550,13 @@
       "path": "go/aggregator/main.go",
       "class": "canonical-source",
       "role": "go-source",
-      "size": 9248
+      "size": 9227
     },
     {
       "path": "go/aggregator/main_test.go",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 11001
+      "size": 11573
     },
     {
       "path": "go/aggregator/README.md",
@@ -8592,7 +8598,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 411486
+      "size": 411664
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8664,7 +8670,7 @@
       "path": "mouth/windows_sec_monitor.rs",
       "class": "canonical-source",
       "role": "source",
-      "size": 62295
+      "size": 66214
     },
     {
       "path": "nose/canonical.go",
@@ -8880,7 +8886,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 335645
+      "size": 335788
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -11262,7 +11268,7 @@
       "path": "shared/protocol/control_protocol.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 10727
+      "size": 11070
     },
     {
       "path": "shared/protocol/mouth_health_v1.md",
@@ -11580,7 +11586,7 @@
       "path": "src/control/authorization.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 3659
+      "size": 3973
     },
     {
       "path": "src/control/defcon.zig",
@@ -11592,7 +11598,7 @@
       "path": "src/control/handler_registry.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 191927
+      "size": 199163
     },
     {
       "path": "src/control/protocol.zig",
@@ -14964,7 +14970,7 @@
       "path": "tools/aegisctl/web_dashboard/app.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 112294
+      "size": 113014
     },
     {
       "path": "tools/aegisctl/web_dashboard/capabilities.py",
@@ -15597,5 +15603,5 @@
       "size": 6
     }
   ],
-  "source_commit": "490d589"
+  "source_commit": "de2b47c"
 }

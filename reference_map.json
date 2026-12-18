@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T09:46:48.568476+00:00",
+  "generated_at": "2026-12-18T12:28:05.591996+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2597,
+  "total_files": 2598,
   "by_role": {
-    "documentation": 903,
+    "documentation": 904,
     "build-config": 478,
     "source": 470,
     "other": 31,
@@ -2290,6 +2290,10 @@
       "role": "documentation"
     },
     "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/FRONTEND-BACKEND-DESIGN-AUDIT-20261218.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -10722,5 +10726,5 @@
       "role": "other"
     }
   },
-  "source_commit": "490d589"
+  "source_commit": "de2b47c"
 }
