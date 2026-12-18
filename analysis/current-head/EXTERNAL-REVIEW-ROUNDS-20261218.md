@@ -14,9 +14,19 @@ Reviewer route: free ChatGPT web, no identity. Review base commit: `de2b47c`
 
 ## Round W1 — web backend (`tools/aegisctl/web_dashboard/app.py`, PROMPT-W1)
 
-- Status: NOT RUN
-- Findings: (none recorded yet)
-- STATE block: (none yet)
+- Status: ATTEMPTED 2026-12-18 — BLOCKED (no identity, per owner constraint)
+- Detail: automated the free ChatGPT **web** page (chatgpt.com, logged-out,
+  default browser profile, no identity disclosure). The landing composer
+  accepted the full PROMPT-W1 (9,857 chars) and submitted it, but the server
+  refuses to generate for the anonymous route:
+  `POST /backend-anon/conversation/prepare -> 401`,
+  `POST /unauth-mweb/conversation/prepare -> 401`,
+  `POST /unauth-mweb/sentinel/chat-requirements/prepare -> 401`; UI shows
+  "Chat stopped unexpectedly", Retry reproduces it. Structural, not transient.
+  The plan's premise "no login required to get a response" is disproven by the
+  live page as of 2026-12-18.
+- Findings: (none — no response produced)
+- STATE block: (none)
 - Dispositions: —
 
 ## Round W2 — native egui dashboard (`aegis_dashboard/src/main.rs`, PROMPT-W2)
