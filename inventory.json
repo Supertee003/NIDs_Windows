@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T12:28:05.587838+00:00",
+  "generated_at": "2026-12-18T13:16:19.089934+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2598,
+  "total_files": 2599,
   "by_class": {
-    "canonical-docs": 919,
+    "canonical-docs": 920,
     "canonical-build": 489,
     "canonical-source": 775,
     "unclassified": 31,
@@ -2250,7 +2250,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 15838
+      "size": 15931
     },
     {
       "path": "AI_CONTEXT.md",
@@ -2887,6 +2887,12 @@
       "class": "canonical-build",
       "role": "build-config",
       "size": 208
+    },
+    {
+      "path": "analysis/current-head/EXTERNAL-REVIEW-CHATGPT-WEB-PLAN-20261218.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 7920
     },
     {
       "path": "analysis/current-head/FIM-NATIVE-OVERFLOW-001-20261118.md",
@@ -5982,7 +5988,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 150267
+      "size": 145727
     },
     {
       "path": "build_truth.json",
@@ -8598,7 +8604,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 411664
+      "size": 411842
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8886,7 +8892,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 335788
+      "size": 335931
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

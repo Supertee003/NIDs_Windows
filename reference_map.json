@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T12:28:05.591996+00:00",
+  "generated_at": "2026-12-18T13:16:19.094342+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2598,
+  "total_files": 2599,
   "by_role": {
-    "documentation": 904,
+    "documentation": 905,
     "build-config": 478,
     "source": 470,
     "other": 31,
@@ -2248,6 +2248,10 @@
     "analysis/current-head/evidence-debt-baseline.json": {
       "class": "canonical-build",
       "role": "build-config"
+    },
+    "analysis/current-head/EXTERNAL-REVIEW-CHATGPT-WEB-PLAN-20261218.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
     },
     "analysis/current-head/FIM-NATIVE-OVERFLOW-001-20261118.md": {
       "class": "canonical-docs",
