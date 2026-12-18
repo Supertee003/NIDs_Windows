@@ -39,6 +39,13 @@
 //!   if (det.flushWindow()) |v| handle(v);     // score + baseline update
 //!
 //! Zig 0.13.0 - zig test ml_detector.zig (26 unit tests, no deps).
+//!
+//! PRODUCTION STATUS (deep-dive 2026-12-18): implemented and unit-tested
+//! but NOT wired into the production pipeline — event_processor's live
+//! anomaly path is AnomalyDetector (per-entity metric z-scores);
+//! EventSource ml_detector (11) exists in the canonical contract with no
+//! producer. Wiring this detector in is a detection-behavior decision
+//! (needs FP/FN validation on labeled traffic), not a cleanup task.
 //! ============================================================
 
 const std = @import("std");

@@ -30,7 +30,7 @@ pub fn main() !void {
             try stdout.print("\x1b[96m╔═════════════════════════════════════════════════════════════╗\x1b[0m\n", .{});
             try stdout.print("\x1b[96m║ \x1b[1mAEGIS NIDS v{s} [Zig Core] shield=0.1.0                          ║\x1b[0m\n", .{build_options.product_version});
             try stdout.print("\x1b[96m║  Detection Engine: Active   |   Control Pipe: \\.\\pipe\\aegis_control   ║\x1b[0m\n", .{});
-            try stdout.print("\x1b[96m║  Threads: 5 (ETW/FIM/Registry/Telemetry/Packet)   |   DEFCON: 5 (SAFE) ║\x1b[0m\n", .{});
+            try stdout.print("\x1b[96m║  Lanes: ETW/FIM/Registry/Telemetry/Packet         |   DEFCON: 5 (SAFE) ║\x1b[0m\n", .{});
             try stdout.print("\x1b[96m╚═════════════════════════════════════════════════════════════╝\x1b[0m\n", .{});
             return;
         }

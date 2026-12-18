@@ -14968,6 +14968,22 @@
         "src/pipeline/event_processor.zig",
         "drivers/wfp_callout/aegis_wfp_callout.c"
       ]
+    },
+    {
+      "id": "EVI-DEEP-STRUCTURE-MAP-20261218",
+      "head_sha": "2e4a3c1",
+      "timestamp": "2026-12-18T16:46:46.308596",
+      "title": "Deep structure & connection map: every cross-system hop traced in code + doc-vs-code discrepancy register + D-A/D-B/D-C honesty labels",
+      "level": "E2",
+      "component": "full-stack",
+      "flow_id": "PHASE-1-CENSUS; PHASE-3-INTEGRATION",
+      "description": "Owner-directed full-system opening (code over docs wherever they differ). Traced and verified in code: packet path nose->pipe_writer->nose_pipe_reader (v1/v2/v3 frames, absurd-length resync NOSE-DISC-042)->event_queue atomic counters->pipelineLoop/processEvent (layer-scoped fail-closed AC selection, matchFirst, upstream verdicts never promoted, host payloads never AC-matched)->policy assess branch (evidence-only; lab gate only behind compile-time opt-in)->forensic ring->NDJSON projection+alerts (live 100MBx7 rotation observed on host) and operator surfaces; control path aegisctl->pipe (SDDL+impersonated roles)->35-command dispatch with audit; brain advisory path UDP 9999 CONTRACT-11 v2 (currently opt-in off, brain_enabled now in health). Internals opened this round: ml_detector (logistic over 8 standardized flow features + EWMA baseline, kill-switch default off, offline model via scripts/ml_train.py - implemented/tested but NOT wired into production pipeline; live anomaly path is AnomalyDetector), anomaly_detector per-entity metrics, packet_decoder IPv4/IPv6-ext-walk + TCP/UDP/ICMP, proto parsers DNS/HTTP/TLS-SNI/SMB/RDP/Kerberos (no RTP/SIP), federation_tcp (CRC-framed lab transport, no auth/TLS, kill-switch off, not daemon-wired; production status is read-only cluster_uplink standalone, TLS surface is Rust aegis_fed_*), xdr incident graph vs slot-window correlator role split, telemetry ETW token-bucket pacing/shedding. Doc-vs-code discrepancies registered (banner thread count FIXED, federation/ml status labels FIXED, mouth/brain wording sweep and subsystem-label wording remain). Ordered S12-S19 development sequence to 100/100 recorded with per-step acceptance evidence; final merge->sign->deploy->soak last per owner direction.",
+      "artifacts": [
+        "analysis/current-head/DEEP-STRUCTURE-CONNECTION-MAP-20261218.md",
+        "src/main.zig",
+        "src/federation/federation_tcp.zig",
+        "src/detection/ml_detector.zig"
+      ]
     }
   ],
   "known_gaps": [
@@ -21656,7 +21672,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 72,
-    "E2_count": 245,
+    "E2_count": 246,
     "E3_count": 26,
     "E4_count": 8,
     "E5_count": 140,

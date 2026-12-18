@@ -23,6 +23,12 @@
 //!   - Bounded memory: fixed-size frame reassembly buffer
 //!   - Graceful degradation: connection drop -> TransportError.NotConnected;
 //!     caller (FederationFacade) handles reconnect via ConnectionManager
+//!   - SECURITY (deep-dive 2026-12-18): framed transport with CRC integrity
+//!     only — NO authentication and NO TLS in this module. Lab/test
+//!     transport (cli/bench/tests only, kill-switch OFF by default);
+//!     production federation status is read-only via cluster_uplink and
+//!     the TLS surface is the Rust aegis_fed_* exports. Never expose this
+//!     listener beyond loopback/test networks.
 //!
 //! Build:
 //!   zig test federation_tcp.zig -lc
