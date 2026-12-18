@@ -1130,7 +1130,10 @@ function renderBanner(){
   b.textContent=msg;b.classList.toggle('off',!!msg);
 }
 
-function kpi(label,value,cls,sub){return `<div class="card"><div class="k">${esc(label)}</div><div class="v ${cls||''}">${value}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`}
+// kpi contract: label and sub are plain text (escaped here); value is
+// trusted HTML by convention (statePill() output or esc()/num()-built
+// strings at every call site) and must never carry raw daemon strings.
+function kpi(label,value,cls,sub){return `<div class="card"><div class="k">${esc(label)}</div><div class="v ${cls||''}">${value}</div>${sub?`<div class="s">${esc(sub)}</div>`:''}</div>`}
 
 function renderOverview(){
   const h=snap.health||{},m=snap.metrics||{},ic=snap.incident_counters||{},f=snap.forensic||{},t=snap.threat||{},o=snap.operator||{};

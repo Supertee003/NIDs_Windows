@@ -14984,6 +14984,20 @@
         "src/federation/federation_tcp.zig",
         "src/detection/ml_detector.zig"
       ]
+    },
+    {
+      "id": "EVI-FRONTEND-BACKEND-AUDIT-20261218",
+      "head_sha": "df3da33",
+      "timestamp": "2026-12-18T17:34:15.033316",
+      "title": "Frontend/backend design audit (web console, egui, mouth, control/web/aggregator APIs) + kpi sub-param escape fix",
+      "level": "E2",
+      "component": "operator",
+      "flow_id": "PHASE-5-OPERATOR",
+      "description": "Design-level audit of all four API surfaces and four presenters, code-verified: control pipe envelope is single-construction with a 35-code UPPER_SNAKE error taxonomy; web mutations are defense-in-depth (custom header + Origin host check + Sec-Fetch-Site + strict JSON, app.py:61-114) with daemon-side role enforcement behind them; SSE generator handles disconnect (GeneratorExit) and per-tick snapshot failure without dying, snapshot() has a 5s TTL cache shared across routes; brain wire v2 negotiation matrix is explicit and fail-closed when secreted. Frontend: INDEX_HTML is one 997-line inline template (lang/viewport present, CSS-variable design system), esc() discipline covers sampled innerHTML sites (35 innerHTML vs 39 textContent assignments, no eval/document.write), egui sensor commands run on background threads with mpsc try_recv and CREATE_NO_WINDOW spawning, mouth DEFCON strictly parses daemon health with labeled log fallback. Finding FB-1 (LOW, fixed this slice): kpi() sub parameter was interpolated unescaped - all current callers pass plain numerics/labels so no live XSS, but the sub channel is now escaped and the value channel documented as trusted-HTML-by-convention. Backlog findings recorded in the report: web error-string taxonomy inconsistency (codes mixed with prose), egui perpetual 100ms repaint, app.py/main.rs monoliths, aggregator envelope-less loopback JSON (by design, purge verified 410-retired in code). An independent external-model review was commissioned in parallel per owner approval (GPT-5.6-Sol failed on API billing credits, Codex gpt-6-luna on usage limit, paid DeepAI model rejected by platform policy requiring user-named model; free-tier round launched async - result to be reconciled next round if it lands). Verified locally: tests/tools/test_web_dashboard.py 53 passed after the kpi fix.",
+      "artifacts": [
+        "analysis/current-head/FRONTEND-BACKEND-DESIGN-AUDIT-20261218.md",
+        "tools/aegisctl/web_dashboard/app.py"
+      ]
     }
   ],
   "known_gaps": [
@@ -21672,7 +21686,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 72,
-    "E2_count": 246,
+    "E2_count": 247,
     "E3_count": 26,
     "E4_count": 8,
     "E5_count": 140,
