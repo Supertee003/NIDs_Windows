@@ -1089,7 +1089,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25778,
-      "sha256": "82359b61f1780ef554d310b62e7224173efb007d0a0307388ee5219c872c5bf2",
+      "sha256": "56d3a4f7b92f2fb3842d3fb8521b7e30e3fcb7ebc0587ded3b9a4e86b4a66764",
       "language": "json"
     },
     {
@@ -2396,8 +2396,8 @@
     },
     {
       "path": "src/detection/ml_detector.zig",
-      "size": 41129,
-      "sha256": "eea78c4e70d454c3fee8a1f36807fda4d48d6f5e4c42f5574036656820fd498c",
+      "size": 41561,
+      "sha256": "a0a470249a423922669f76a1825d008dbcb519d0719a74041a72217991aa3af3",
       "language": "zig"
     },
     {
@@ -2486,8 +2486,8 @@
     },
     {
       "path": "src/federation/federation_tcp.zig",
-      "size": 43558,
-      "sha256": "1884d70255f3040142b986ead11efd5f0f5b1daee3c991c8f6c5a76d4a916982",
+      "size": 43972,
+      "sha256": "885c6927fea1a40d4c95930a756f04b4e39e417b093d3a2fb273d20f181ec6d8",
       "language": "zig"
     },
     {
@@ -2649,7 +2649,7 @@
     {
       "path": "src/main.zig",
       "size": 5297,
-      "sha256": "eb63c346d703dfaa686897681faab0d9e81eaeb50524d14b88e19ed2183aa5cf",
+      "sha256": "ea4deca00cb6298db0f52241ae0bb47c9cd41063bdc7a3d058c66f364cdde660",
       "language": "zig"
     },
     {
