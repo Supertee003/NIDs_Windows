@@ -120,12 +120,14 @@ func TestEvictOldest(t *testing.T) {
 
 func TestPurgeOlder(t *testing.T) {
 	agg := NewAlertAggregator(100)
-	agg.AddAlert(&Alert{Rule: "R1", SrcIP: "10.0.0.1", Event: "BLOCK"})
+	// Keep the pointer handed to AddAlert: GetAll now returns copies
+	// (F-02 race fix), so mutating a GetAll result no longer ages the
+	// stored alert - age the stored object directly instead.
+	stored := &Alert{Rule: "R1", SrcIP: "10.0.0.1", Event: "BLOCK"}
+	agg.AddAlert(stored)
 
 	// Manually set LastSeen to 2 hours ago
-	for _, a := range agg.GetAll() {
-		a.LastSeen = time.Now().Add(-2 * time.Hour)
-	}
+	stored.LastSeen = time.Now().Add(-2 * time.Hour)
 
 	purged := agg.PurgeOlder(1 * time.Hour)
 	if purged != 1 {

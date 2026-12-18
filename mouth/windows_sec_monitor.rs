@@ -765,35 +765,151 @@ impl AlertFeed {
     }
 }
 
-fn extract_json_field(line: &str, field: &str) -> Option<String> {
-    // Simple JSON string field extraction (no serde dependency for rustc compat)
-    let search = format!("\"{}\":\"", field);
-    if let Some(start) = line.find(&search) {
-        let val_start = start + search.len();
-        if let Some(end) = line[val_start..].find('"') {
-            return Some(line[val_start..val_start + end].to_string());
+fn unescape_json_string(token: &str) -> Option<String> {
+    // token includes the surrounding quotes. Handles the standard escapes;
+    // \uXXXX decodes BMP code points (surrogates become U+FFFD).
+    let inner = token.strip_prefix('"')?.strip_suffix('"')?;
+    let mut out = String::with_capacity(inner.len());
+    let mut chars = inner.chars();
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            out.push(c);
+            continue;
         }
-    }
-    // Try numeric field
-    let search_num = format!("\"{}\":", field);
-    if let Some(start) = line.find(&search_num) {
-        let val_start = start + search_num.len();
-        let val_slice = line[val_start..].trim_start();
-        if let Some(end) = val_slice.find(|c: char| !c.is_ascii_digit()) {
-            if end > 0 {
-                return Some(val_slice[..end].to_string());
+        match chars.next()? {
+            '"' => out.push('"'),
+            '\\' => out.push('\\'),
+            '/' => out.push('/'),
+            'b' => out.push('\u{8}'),
+            'f' => out.push('\u{c}'),
+            'n' => out.push('\n'),
+            'r' => out.push('\r'),
+            't' => out.push('\t'),
+            'u' => {
+                let hex: String = chars.by_ref().take(4).collect();
+                let cp = u32::from_str_radix(&hex, 16).ok()?;
+                out.push(char::from_u32(cp).unwrap_or('\u{fffd}'));
             }
+            _ => return None,
         }
     }
-    // Try JSON boolean fields such as host_effect_confirmed.
-    let search_bool = format!("\"{}\":", field);
-    if let Some(start) = line.find(&search_bool) {
-        let val_slice = line[start + search_bool.len()..].trim_start();
-        if val_slice.starts_with("true") {
-            return Some("true".to_string());
+    Some(out)
+}
+
+fn parse_json_value_top(s: &str) -> Option<String> {
+    let first = s.chars().next()?;
+    if first == '"' {
+        // escape-aware scan for the closing quote
+        let bytes = s.as_bytes();
+        let mut esc = false;
+        let mut j = 1usize;
+        while j < bytes.len() {
+            let c = bytes[j];
+            if esc {
+                esc = false;
+            } else if c == b'\\' {
+                esc = true;
+            } else if c == b'"' {
+                return unescape_json_string(&s[..=j]);
+            }
+            j += 1;
         }
-        if val_slice.starts_with("false") {
-            return Some("false".to_string());
+        return None;
+    }
+    if s.starts_with("true") {
+        return Some("true".to_string());
+    }
+    if s.starts_with("false") {
+        return Some("false".to_string());
+    }
+    // number token
+    let end = s
+        .find(|c: char| !(c.is_ascii_digit() || matches!(c, '-' | '+' | '.' | 'e' | 'E')))
+        .unwrap_or(s.len());
+    if end > 0 {
+        return Some(s[..end].to_string());
+    }
+    None
+}
+
+fn extract_json_field(line: &str, field: &str) -> Option<String> {
+    // F-08: escape-aware PATH-AWARE scan (std-only by design - no serde).
+    // Tracks nesting depth and the key path, so a key inside a nested
+    // object or a string value is never mistaken for the envelope field.
+    // Accepted locations: top level (`field`) and the control envelope's
+    // `data` object (`data.field`) - the daemon health/record shapes.
+    // String values with escaped quotes no longer truncate early.
+    let bytes = line.as_bytes();
+    let mut depth: i32 = 0;
+    let mut path: Vec<Option<String>> = Vec::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'{' | b'[' => {
+                depth += 1;
+                i += 1;
+            }
+            b'}' | b']' => {
+                depth -= 1;
+                if depth >= 0 {
+                    path.truncate(depth as usize);
+                }
+                i += 1;
+            }
+            b'"' => {
+                // scan one string token (escape-aware)
+                let mut j = i + 1;
+                let mut esc = false;
+                while j < bytes.len() {
+                    let c = bytes[j];
+                    if esc {
+                        esc = false;
+                    } else if c == b'\\' {
+                        esc = true;
+                    } else if c == b'"' {
+                        break;
+                    }
+                    j += 1;
+                }
+                if j >= bytes.len() {
+                    return None; // unterminated string
+                }
+                let token = &line[i..=j];
+                let text = unescape_json_string(token);
+                i = j + 1;
+                if depth >= 1 {
+                    // key context? next non-ws char must be ':'
+                    let mut k = i;
+                    while k < bytes.len() && (bytes[k] == b' ' || bytes[k] == b'\t') {
+                        k += 1;
+                    }
+                    if k < bytes.len() && bytes[k] == b':' {
+                        let d = depth as usize;
+                        if path.len() < d {
+                            path.resize(d, None);
+                        }
+                        let is_match = match (d, text.as_deref()) {
+                            (1, Some(t)) => t == field,
+                            (2, Some(t)) => path[0].as_deref() == Some("data") && t == field,
+                            _ => false,
+                        };
+                        path[d - 1] = text;
+                        if is_match {
+                            k += 1;
+                            while k < bytes.len() && (bytes[k] == b' ' || bytes[k] == b'\t') {
+                                k += 1;
+                            }
+                            if k >= bytes.len() {
+                                return None;
+                            }
+                            return parse_json_value_top(&line[k..]);
+                        }
+                    }
+                }
+            }
+            _ => {
+                i += 1;
+            }
         }
     }
     None

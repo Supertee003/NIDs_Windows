@@ -6,8 +6,12 @@
 //!   2. Mutation commands require operate or privileged role
 //!   3. Shutdown/restart require privileged role
 //!
-//! Default ACL: local named pipe connections get "operate" role.
-//! Remote connections (TCP) get "read" role.
+//! Production role derivation (deep-dive 2026-12-18): the role is NEVER
+//! caller-supplied — win32_pipe.zig impersonates the pipe client token and
+//! passes its elevation-derived role into authorize(). The Authorizer
+//! default_local_role/default_remote_role fields below are legacy defaults
+//! retained for tests/compat; no production path reads them (there is no
+//! remote TCP control transport in the active path).
 
 const std = @import("std");
 const protocol = @import("protocol.zig");

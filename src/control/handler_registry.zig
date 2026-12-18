@@ -52,6 +52,9 @@ pub const HandlerContext = struct {
     failure_code: ?[]const u8 = null,
     failure_state: ?[]const u8 = null,
     failure_message: ?[]const u8 = null,
+    /// Client-supplied envelope request_id (32 hex), echoed back for
+    /// correlation only — never part of the replay key (nonce is).
+    client_request_id: ?[]const u8 = null,
 };
 
 pub const DispatchResult = struct {
@@ -65,7 +68,7 @@ fn eventKindName(ordinal: u8, buf: []u8) []const u8 {
     return std.fmt.bufPrint(buf, "unknown_{d}", .{ordinal}) catch "unknown";
 }
 
-fn successEnvelope(a: std.mem.Allocator, data: []const u8, request_id: u64) ![]u8 {
+fn successEnvelope(a: std.mem.Allocator, data: []const u8, request_id: u64, client_request_id: ?[]const u8) ![]u8 {
     var data_parsed = std.json.parseFromSlice(std.json.Value, a, data, .{}) catch |err| {
         std.log.err("control health payload JSON validation failed: bytes={d} error={} payload={s}", .{ data.len, err, data });
         return err;
@@ -76,6 +79,10 @@ fn successEnvelope(a: std.mem.Allocator, data: []const u8, request_id: u64) ![]u
     try writer.writeAll("{\"ok\":true,\"code\":\"OK\",\"state\":\"OK\",\"data\":");
     try writer.writeAll(data);
     try writer.print(",\"audit_id\":{}", .{request_id});
+    if (client_request_id) |cid| {
+        try writer.writeAll(",\"client_request_id\":");
+        try std.json.stringify(cid, .{}, writer);
+    }
     try writer.writeByte('}');
     const result = try out.toOwnedSlice();
     var parsed = std.json.parseFromSlice(std.json.Value, a, result, .{}) catch |err| {
@@ -91,18 +98,34 @@ fn successEnvelope(a: std.mem.Allocator, data: []const u8, request_id: u64) ![]u
     return result;
 }
 
-fn errorEnvelope(a: std.mem.Allocator, code: []const u8, state_str: []const u8, message: []const u8, request_id: u64) ![]u8 {
+fn errorEnvelope(a: std.mem.Allocator, code: []const u8, state_str: []const u8, message: []const u8, request_id: u64, client_request_id: ?[]const u8) ![]u8 {
+    // F-03: serialize every string field with std.json.stringify (escaped)
+    // and parse-validate the result, mirroring successEnvelope. The old
+    // raw concatenation produced invalid JSON for any message containing
+    // quotes/backslashes/control chars - latent while all messages were
+    // static literals, one dynamic message away from breaking clients.
     var out = std.ArrayList(u8).init(a);
     var writer = out.writer();
-    try writer.writeAll("{\"ok\":false,\"code\":\"");
-    try writer.writeAll(code);
-    try writer.writeAll("\",\"state\":\"");
-    try writer.writeAll(state_str);
-    try writer.writeAll("\",\"data\":{\"message\":\"");
-    try writer.writeAll(message);
-    try writer.print("\"}},\"audit_id\":{}", .{request_id});
+    try writer.writeAll("{\"ok\":false,\"code\":");
+    try std.json.encodeJsonString(code, .{}, writer);
+    try writer.writeAll(",\"state\":");
+    try std.json.encodeJsonString(state_str, .{}, writer);
+    try writer.writeAll(",\"data\":{\"message\":");
+    try std.json.encodeJsonString(message, .{}, writer);
+    try writer.print("}},\"audit_id\":{}", .{request_id});
+    if (client_request_id) |cid| {
+        try writer.writeAll(",\"client_request_id\":");
+        try std.json.stringify(cid, .{}, writer);
+    }
     try writer.writeByte('}');
-    return out.toOwnedSlice();
+    const result = try out.toOwnedSlice();
+    var parsed = std.json.parseFromSlice(std.json.Value, a, result, .{}) catch |err| {
+        std.log.err("control error envelope validation failed: bytes={d} error={}", .{ result.len, err });
+        a.free(result);
+        return err;
+    };
+    parsed.deinit();
+    return result;
 }
 
 /// Write a complete response to the byte-mode named pipe.  A single Win32
@@ -148,6 +171,7 @@ var g_handlers: [64]HandlerEntry = undefined;
 pub var g_handler_count: usize = 0;
 
 pub fn registerHandler(cmd: protocol.Command, handler: HandlerFn) void {
+    std.debug.assert(g_handler_count < g_handlers.len);
     g_handlers[g_handler_count] = .{ .command = cmd, .handler = handler };
     g_handler_count += 1;
 }
@@ -177,11 +201,11 @@ pub fn dispatch(
 
     // Parse envelope
     const parsed = std.json.parseFromSlice(std.json.Value, a, raw_json, .{}) catch {
-        return sendError(a, pipe, "INVALID_JSON", "PARSE_ERROR", "Invalid JSON envelope", ctx.request_id);
+        return sendError(a, pipe, "INVALID_JSON", "PARSE_ERROR", "Invalid JSON envelope", ctx.request_id, ctx.client_request_id);
     };
     const root = parsed.value;
     if (root != .object) {
-        return sendError(a, pipe, "INVALID_ENVELOPE", "PARSE_ERROR", "Envelope must be a JSON object", ctx.request_id);
+        return sendError(a, pipe, "INVALID_ENVELOPE", "PARSE_ERROR", "Envelope must be a JSON object", ctx.request_id, ctx.client_request_id);
     }
 
     // CONTROL-REPLAY-001: the active v2 control envelope must carry a version,
@@ -191,19 +215,40 @@ pub fn dispatch(
     // than silently downgraded. No key/HMAC is involved by design (see
     // replay_guard.zig).
     const version_val = root.object.get("protocol_version") orelse
-        return sendError(a, pipe, "VERSION_UNSUPPORTED", "INVALID_INPUT", "Missing protocol_version", ctx.request_id);
+        return sendError(a, pipe, "VERSION_UNSUPPORTED", "INVALID_INPUT", "Missing protocol_version", ctx.request_id, ctx.client_request_id);
     if (version_val != .integer or version_val.integer != protocol.CONTROL_PROTOCOL_VERSION) {
-        return sendError(a, pipe, "VERSION_UNSUPPORTED", "INVALID_INPUT", "Unsupported protocol_version", ctx.request_id);
+        return sendError(a, pipe, "VERSION_UNSUPPORTED", "INVALID_INPUT", "Unsupported protocol_version", ctx.request_id, ctx.client_request_id);
     }
     const nonce_val = root.object.get("nonce") orelse
-        return sendError(a, pipe, "INVALID_NONCE", "INVALID_INPUT", "Missing nonce", ctx.request_id);
+        return sendError(a, pipe, "INVALID_NONCE", "INVALID_INPUT", "Missing nonce", ctx.request_id, ctx.client_request_id);
     if (nonce_val != .string) {
-        return sendError(a, pipe, "INVALID_NONCE", "INVALID_INPUT", "Nonce must be a string", ctx.request_id);
+        return sendError(a, pipe, "INVALID_NONCE", "INVALID_INPUT", "Nonce must be a string", ctx.request_id, ctx.client_request_id);
     }
     const issued_val = root.object.get("issued_at_ms") orelse
-        return sendError(a, pipe, "STALE_REQUEST", "REPLAY_DENIED", "Missing issued_at_ms", ctx.request_id);
+        return sendError(a, pipe, "STALE_REQUEST", "REPLAY_DENIED", "Missing issued_at_ms", ctx.request_id, ctx.client_request_id);
     if (issued_val != .integer) {
-        return sendError(a, pipe, "STALE_REQUEST", "REPLAY_DENIED", "issued_at_ms must be an integer", ctx.request_id);
+        return sendError(a, pipe, "STALE_REQUEST", "REPLAY_DENIED", "issued_at_ms must be an integer", ctx.request_id, ctx.client_request_id);
+    }
+    // F-05: client request_id is a correlation echo only (the single-use
+    // nonce above is the replay key). When present it must be the client's
+    // 32-hex id; echo it in envelopes so callers can correlate responses
+    // without guessing. Validated before replay recording so a malformed
+    // echo never consumes a nonce.
+    if (root.object.get("request_id")) |rid| {
+        var rid_ok = false;
+        if (rid == .string and rid.string.len == 32) {
+            rid_ok = true;
+            for (rid.string) |c| {
+                if (!std.ascii.isHex(c)) {
+                    rid_ok = false;
+                    break;
+                }
+            }
+        }
+        if (!rid_ok) {
+            return sendError(a, pipe, "INVALID_REQUEST_ID", "INVALID_INPUT", "request_id must be 32 hex characters when present", ctx.request_id, ctx.client_request_id);
+        }
+        ctx.client_request_id = rid.string;
     }
     const replay_verdict = replay_guard.g_guard.checkAndRecord(
         nonce_val.string,
@@ -212,7 +257,7 @@ pub fn dispatch(
     );
     switch (replay_verdict) {
         .ok => {},
-        .invalid_nonce => return sendError(a, pipe, "INVALID_NONCE", "INVALID_INPUT", "Nonce must be 32 hex characters", ctx.request_id),
+        .invalid_nonce => return sendError(a, pipe, "INVALID_NONCE", "INVALID_INPUT", "Nonce must be 32 hex characters", ctx.request_id, ctx.client_request_id),
         .stale => {
             audit_log.record(.{
                 .timestamp_ms = std.time.milliTimestamp(),
@@ -226,7 +271,7 @@ pub fn dispatch(
                 .latency_ms = @intCast(@divTrunc(std.time.nanoTimestamp() - start, std.time.ns_per_ms)),
                 .payload_len = raw_json.len,
             });
-            return sendError(a, pipe, "STALE_REQUEST", "REPLAY_DENIED", "issued_at_ms outside freshness window", ctx.request_id);
+            return sendError(a, pipe, "STALE_REQUEST", "REPLAY_DENIED", "issued_at_ms outside freshness window", ctx.request_id, ctx.client_request_id);
         },
         .replay => {
             audit_log.record(.{
@@ -241,21 +286,21 @@ pub fn dispatch(
                 .latency_ms = @intCast(@divTrunc(std.time.nanoTimestamp() - start, std.time.ns_per_ms)),
                 .payload_len = raw_json.len,
             });
-            return sendError(a, pipe, "REPLAY_DENIED", "REPLAY_DENIED", "Nonce already used", ctx.request_id);
+            return sendError(a, pipe, "REPLAY_DENIED", "REPLAY_DENIED", "Nonce already used", ctx.request_id, ctx.client_request_id);
         },
     }
 
     // Extract command
     const cmd_val = root.object.get("command") orelse root.object.get("op") orelse {
-        return sendError(a, pipe, "MISSING_COMMAND", "INVALID_INPUT", "Missing 'command' field", ctx.request_id);
+        return sendError(a, pipe, "MISSING_COMMAND", "INVALID_INPUT", "Missing 'command' field", ctx.request_id, ctx.client_request_id);
     };
     if (cmd_val != .string) {
-        return sendError(a, pipe, "INVALID_COMMAND", "INVALID_INPUT", "Command must be a string", ctx.request_id);
+        return sendError(a, pipe, "INVALID_COMMAND", "INVALID_INPUT", "Command must be a string", ctx.request_id, ctx.client_request_id);
     }
 
     const cmd = protocol.Command.fromString(cmd_val.string) orelse {
         std.log.err("control dispatch: unknown command={s}", .{cmd_val.string});
-        return sendError(a, pipe, "UNKNOWN_COMMAND", "INVALID_INPUT", "Unknown command", ctx.request_id);
+        return sendError(a, pipe, "UNKNOWN_COMMAND", "INVALID_INPUT", "Unknown command", ctx.request_id, ctx.client_request_id);
     };
 
     std.log.info("control dispatch: command={s} request_id={}", .{
@@ -281,13 +326,13 @@ pub fn dispatch(
             .latency_ms = elapsed,
             .payload_len = raw_json.len,
         });
-        return sendError(a, pipe, "AUTH_DENIED", "UNAUTHORIZED", auth_result.reason, ctx.request_id);
+        return sendError(a, pipe, "AUTH_DENIED", "UNAUTHORIZED", auth_result.reason, ctx.request_id, ctx.client_request_id);
     }
 
     // Find handler
     const handler_fn = findHandler(cmd) orelse {
         std.log.err("control dispatch: handler missing command={s}", .{protocol.contract(cmd).name});
-        return sendError(a, pipe, "NOT_IMPLEMENTED", "UNAVAILABLE", "Command handler not implemented", ctx.request_id);
+        return sendError(a, pipe, "NOT_IMPLEMENTED", "UNAVAILABLE", "Command handler not implemented", ctx.request_id, ctx.client_request_id);
     };
 
     // Call handler
@@ -306,7 +351,7 @@ pub fn dispatch(
         .caller_role = ctx.caller_role,
         .caller_pid = ctx.caller_pid,
         .ok = result != null,
-        .code = if (result != null) "OK" else "HANDLER_ERROR",
+        .code = if (result != null) "OK" else (ctx.failure_code orelse "HANDLER_ERROR"),
         .latency_ms = elapsed,
         .payload_len = raw_json.len,
     });
@@ -318,8 +363,8 @@ pub fn dispatch(
             protocol.contract(cmd).name,
             data.len,
         });
-        const envelope = successEnvelope(a, data, ctx.request_id) catch {
-            return sendError(a, pipe, "INTERNAL_ERROR", "ERROR", "Failed to serialize response", ctx.request_id);
+        const envelope = successEnvelope(a, data, ctx.request_id, ctx.client_request_id) catch {
+            return sendError(a, pipe, "INTERNAL_ERROR", "ERROR", "Failed to serialize response", ctx.request_id, ctx.client_request_id);
         };
         _ = writePipeResponse(pipe, envelope);
     } else if (ctx.failure_code) |code| {
@@ -328,17 +373,17 @@ pub fn dispatch(
             code,
             ctx.failure_state orelse "ERROR",
         });
-        _ = sendError(a, pipe, code, ctx.failure_state orelse "ERROR", ctx.failure_message orelse "Handler failed", ctx.request_id);
+        _ = sendError(a, pipe, code, ctx.failure_state orelse "ERROR", ctx.failure_message orelse "Handler failed", ctx.request_id, ctx.client_request_id);
     } else {
         std.log.err("control dispatch: handler returned null without failure command={s}", .{protocol.contract(cmd).name});
-        _ = writePipeResponse(pipe, "{\"ok\":false,\"code\":\"HANDLER_ERROR\",\"state\":\"ERROR\"}");
+        _ = sendError(a, pipe, "HANDLER_ERROR", "ERROR", "Handler failed", ctx.request_id, ctx.client_request_id);
     }
 
     return .{ .shutdown = is_shutdown };
 }
 
-fn sendError(a: std.mem.Allocator, pipe: std.os.windows.HANDLE, code: []const u8, state_str: []const u8, message: []const u8, request_id: u64) DispatchResult {
-    const body = errorEnvelope(a, code, state_str, message, request_id) catch {
+fn sendError(a: std.mem.Allocator, pipe: std.os.windows.HANDLE, code: []const u8, state_str: []const u8, message: []const u8, request_id: u64, client_request_id: ?[]const u8) DispatchResult {
+    const body = errorEnvelope(a, code, state_str, message, request_id, client_request_id) catch {
         _ = std.os.windows.WriteFile(pipe, "{\"ok\":false,\"code\":\"INTERNAL_ERROR\",\"state\":\"ERROR\"}", null) catch {};
         return .{ .shutdown = false };
     };
@@ -3690,7 +3735,7 @@ test "CONTROL-REPLAY-001: error envelope is valid JSON with code and audit_id" {
     // Replay denials rely on clients parsing an explicit code, so the error
     // envelope's escaped JSON brace and audit_id field are pinned here.
     const a = std.testing.allocator;
-    const body = try errorEnvelope(a, "REPLAY_DENIED", "REPLAY_DENIED", "Nonce already used", 77);
+    const body = try errorEnvelope(a, "REPLAY_DENIED", "REPLAY_DENIED", "Nonce already used", 77, null);
     defer a.free(body);
     const parsed = try std.json.parseFromSlice(std.json.Value, a, body, .{});
     defer parsed.deinit();
@@ -3699,4 +3744,14 @@ test "CONTROL-REPLAY-001: error envelope is valid JSON with code and audit_id" {
     try std.testing.expectEqualStrings("REPLAY_DENIED", root.object.get("code").?.string);
     try std.testing.expectEqualStrings("REPLAY_DENIED", root.object.get("state").?.string);
     try std.testing.expectEqual(@as(i64, 77), root.object.get("audit_id").?.integer);
+
+    // F-03 (external review): messages with quotes/backslashes/control
+    // chars must round-trip as valid JSON (stringify + parse-validate).
+    const tricky = "path \"C:\\odd\\file\" failed\nline2";
+    const body2 = try errorEnvelope(a, "CONFIG_INVALID", "ERROR", tricky, 78, "0123456789abcdef0123456789abcdef");
+    defer a.free(body2);
+    const parsed2 = try std.json.parseFromSlice(std.json.Value, a, body2, .{});
+    defer parsed2.deinit();
+    try std.testing.expectEqualStrings(tricky, parsed2.value.object.get("data").?.object.get("message").?.string);
+    try std.testing.expectEqualStrings("0123456789abcdef0123456789abcdef", parsed2.value.object.get("client_request_id").?.string);
 }

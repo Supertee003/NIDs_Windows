@@ -13,22 +13,22 @@ import (
 
 // Alert represents a normalized alert from any source (Zig/Python/Brain)
 type Alert struct {
-	ID           string    `json:"id"`
-	Timestamp    int64     `json:"timestamp_ms"`     // epoch ms
-	MonoNs       int64     `json:"mono_ns"`          // monotonic ns
-	Level       string    `json:"level"`            // info/warn/error/critical
-	Event        string    `json:"event"`            // BLOCK/MATCH/FORWARD/IP_BLOCKED
-	Rule         string    `json:"rule,omitempty"`
-	SrcIP        string    `json:"src_ip,omitempty"`
-	SrcPort      int       `json:"src_port,omitempty"`
-	SessionID    int64     `json:"session_id,omitempty"`
-	RulesetVer   int64     `json:"ruleset_version,omitempty"`
-	PayloadLen   int       `json:"payload_len,omitempty"`
-	Source       string    `json:"source"`           // zig/python/brain
-	Hash         string    `json:"hash"`             // dedup hash
-	Count        int       `json:"count"`            // aggregation count
-	FirstSeen    time.Time `json:"first_seen"`
-	LastSeen     time.Time `json:"last_seen"`
+	ID         string    `json:"id"`
+	Timestamp  int64     `json:"timestamp_ms"` // epoch ms
+	MonoNs     int64     `json:"mono_ns"`      // monotonic ns
+	Level      string    `json:"level"`        // info/warn/error/critical
+	Event      string    `json:"event"`        // BLOCK/MATCH/FORWARD/IP_BLOCKED
+	Rule       string    `json:"rule,omitempty"`
+	SrcIP      string    `json:"src_ip,omitempty"`
+	SrcPort    int       `json:"src_port,omitempty"`
+	SessionID  int64     `json:"session_id,omitempty"`
+	RulesetVer int64     `json:"ruleset_version,omitempty"`
+	PayloadLen int       `json:"payload_len,omitempty"`
+	Source     string    `json:"source"` // zig/python/brain
+	Hash       string    `json:"hash"`   // dedup hash
+	Count      int       `json:"count"`  // aggregation count
+	FirstSeen  time.Time `json:"first_seen"`
+	LastSeen   time.Time `json:"last_seen"`
 }
 
 // AlertAggregator manages alert dedup and correlation
@@ -118,23 +118,31 @@ func (aa *AlertAggregator) evictOldest() {
 	}
 }
 
-// GetAll returns all alerts as a slice
+// GetAll returns value copies of all alerts (F-02: never hand interior
+// mutable pointers to HTTP handlers - AddAlert mutates under aa.mu while
+// encoders read concurrently).
 func (aa *AlertAggregator) GetAll() []*Alert {
 	aa.mu.RLock()
 	defer aa.mu.RUnlock()
 
 	alerts := make([]*Alert, 0, len(aa.alerts))
 	for _, a := range aa.alerts {
-		alerts = append(alerts, a)
+		cp := *a
+		alerts = append(alerts, &cp)
 	}
 	return alerts
 }
 
-// GetByHash returns a specific alert by hash
+// GetByHash returns a copy of a specific alert by hash
 func (aa *AlertAggregator) GetByHash(hash string) *Alert {
 	aa.mu.RLock()
 	defer aa.mu.RUnlock()
-	return aa.alerts[hash]
+	a := aa.alerts[hash]
+	if a == nil {
+		return nil
+	}
+	cp := *a
+	return &cp
 }
 
 // GetCritical returns only critical-level alerts
@@ -145,7 +153,8 @@ func (aa *AlertAggregator) GetCritical() []*Alert {
 	var critical []*Alert
 	for _, a := range aa.alerts {
 		if a.Level == "critical" {
-			critical = append(critical, a)
+			cp := *a // F-02: copy under lock, never leak interior pointers
+			critical = append(critical, &cp)
 		}
 	}
 	return critical

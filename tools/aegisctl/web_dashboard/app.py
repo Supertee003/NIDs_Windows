@@ -26,6 +26,7 @@ from __future__ import annotations
 # suite pins that (tests/tools/test_web_dashboard.py).
 
 import json
+import threading
 import time
 from pathlib import Path
 from typing import Any, Iterator
@@ -649,6 +650,10 @@ def _build_snapshot() -> dict[str, Any]:
 # 5s build always exceed the TTL, so the cache never hit.
 _SNAPSHOT_TTL_S = 5.0
 _snapshot_cache: dict[str, Any] = {"at": 0.0, "doc": None}
+# F-09: Flask runs threaded=True; without a lock concurrent polls each ran a
+# full snapshot build (thundering herd on the single control pipe). The lock
+# makes the build single-flight: waiters re-check the TTL after acquiring.
+_SNAPSHOT_LOCK = threading.Lock()
 
 # forensics.verify is the snapshot's dominant cost (~4.5s: a full ring
 # hash-chain check). It is slow-moving integrity data -- re-verifying on
@@ -825,14 +830,17 @@ def _reset_snapshot_cache() -> None:
 
 
 def snapshot() -> dict[str, Any]:
-    now = time.time()
     cached = _snapshot_cache
-    if cached["doc"] is not None and now - cached["at"] < _SNAPSHOT_TTL_S:
+    if cached["doc"] is not None and time.time() - cached["at"] < _SNAPSHOT_TTL_S:
         return cached["doc"]
-    doc = _build_snapshot()
-    cached["at"] = time.time()  # completion time: a slow build must not
-    cached["doc"] = doc         # instantly age past its own TTL
-    return doc
+    with _SNAPSHOT_LOCK:
+        # Re-check under the lock: another thread may have just built it.
+        if cached["doc"] is not None and time.time() - cached["at"] < _SNAPSHOT_TTL_S:
+            return cached["doc"]
+        doc = _build_snapshot()
+        cached["at"] = time.time()  # completion time: a slow build must not
+        cached["doc"] = doc         # instantly age past its own TTL
+        return doc
 
 
 INDEX_HTML = """<!doctype html>

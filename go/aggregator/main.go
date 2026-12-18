@@ -20,13 +20,14 @@
 package main
 
 import (
-        "encoding/json"
-        "fmt"
-        "log"
-        "net/http"
-        "os"
-        "strconv"
-        "time"
+	"encoding/json"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"time"
 )
 
 const (
@@ -36,60 +37,64 @@ const (
 	// The daemon's canonical evidence log is D:\AEGIS\logs\aegis_core.ndjson
 	// (src/core/log_paths.zig). AEGIS_LOG_PATH still overrides this default.
 	DEFAULT_LOG_PATH    = `D:\AEGIS\logs\aegis_core.ndjson`
-        DEFAULT_API_PORT    = 9200
-        DEFAULT_MAX_ALERTS  = 10000
-        DEFAULT_MAX_AGE_HRS = 24
+	DEFAULT_API_PORT    = 9200
+	DEFAULT_MAX_ALERTS  = 10000
+	DEFAULT_MAX_AGE_HRS = 24
 )
 
 // Server holds all components
 type Server struct {
-        aggregator *AlertAggregator
-        collector  *Collector
-        correlator *Correlator
-        httpServer *http.Server
-        // G35: track start time for uptime_ms in /api/health response.
-        startTime time.Time
+	aggregator *AlertAggregator
+	collector  *Collector
+	correlator *Correlator
+	httpServer *http.Server
+	// G35: track start time for uptime_ms in /api/health response.
+	startTime time.Time
 }
-
 
 // correlateAlerts feeds alerts to the correlator
 func (s *Server) correlateAlerts() {
-        // Poll aggregator for new alerts and feed to correlator
-        ticker := time.NewTicker(1 * time.Second)
-        defer ticker.Stop()
+	// Poll aggregator for new alerts and feed to correlator
+	ticker := time.NewTicker(1 * time.Second)
+	defer ticker.Stop()
 
-        seen := make(map[string]bool)
+	seen := make(map[string]bool)
 
-        for range ticker.C {
-                alerts := s.aggregator.GetAll()
-                for _, a := range alerts {
-                        if !seen[a.Hash] {
-                                seen[a.Hash] = true
-                                s.correlator.AddEvent(a)
-                        }
-                }
-        }
+	for range ticker.C {
+		alerts := s.aggregator.GetAll()
+		for _, a := range alerts {
+			if !seen[a.Hash] {
+				seen[a.Hash] = true
+				s.correlator.AddEvent(a)
+			}
+		}
+	}
 }
 
 // purgeLoop periodically purges old alerts and sessions
 func (s *Server) purgeLoop() {
-        ticker := time.NewTicker(5 * time.Minute)
-        defer ticker.Stop()
+	ticker := time.NewTicker(5 * time.Minute)
+	defer ticker.Stop()
 
-        for range ticker.C {
-                purgedAlerts := s.aggregator.PurgeOlder(DEFAULT_MAX_AGE_HRS * time.Hour)
-                purgedSessions := s.correlator.PurgeOlder()
-                if purgedAlerts > 0 || purgedSessions > 0 {
-                        log.Printf("[AGGREGATOR] Purged %d alerts, %d sessions", purgedAlerts, purgedSessions)
-                }
-        }
+	for range ticker.C {
+		purgedAlerts := s.aggregator.PurgeOlder(DEFAULT_MAX_AGE_HRS * time.Hour)
+		purgedSessions := s.correlator.PurgeOlder()
+		if purgedAlerts > 0 || purgedSessions > 0 {
+			log.Printf("[AGGREGATOR] Purged %d alerts, %d sessions", purgedAlerts, purgedSessions)
+		}
+	}
 }
 
 // HTTP Handlers
 
 func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
-        w.Header().Set("Content-Type", "text/html")
-        fmt.Fprintf(w, `<html><body>
+	// F-07: unknown /api/* paths are JSON 404s, not the HTML index with 200.
+	if strings.HasPrefix(r.URL.Path, "/api/") {
+		writeJSONError(w, http.StatusNotFound, "not found")
+		return
+	}
+	w.Header().Set("Content-Type", "text/html")
+	fmt.Fprintf(w, `<html><body>
 <h1>AEGIS NIDS Alert Aggregator</h1>
 <ul>
 <li><a href="/api/alerts">/api/alerts</a> - All alerts</li>
@@ -102,98 +107,123 @@ func (s *Server) handleRoot(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleAlerts(w http.ResponseWriter, r *http.Request) {
-        alerts := s.aggregator.GetAll()
-        writeJSON(w, alerts)
+	if !requireGet(w, r) {
+		return
+	}
+	alerts := s.aggregator.GetAll()
+	writeJSON(w, alerts)
 }
 
 func (s *Server) handleCriticalAlerts(w http.ResponseWriter, r *http.Request) {
-        alerts := s.aggregator.GetCritical()
-        writeJSON(w, alerts)
+	if !requireGet(w, r) {
+		return
+	}
+	alerts := s.aggregator.GetCritical()
+	writeJSON(w, alerts)
 }
 
 func (s *Server) handleAlertByHash(w http.ResponseWriter, r *http.Request) {
-        hash := r.URL.Path[len("/api/alerts/"):]
-        if hash == "" {
-                http.Error(w, "Hash required", http.StatusBadRequest)
-                return
-        }
-        alert := s.aggregator.GetByHash(hash)
-        if alert == nil {
-                http.Error(w, "Alert not found", http.StatusNotFound)
-                return
-        }
-        writeJSON(w, alert)
+	if !requireGet(w, r) {
+		return
+	}
+	hash := r.URL.Path[len("/api/alerts/"):]
+	if hash == "" {
+		http.Error(w, "Hash required", http.StatusBadRequest)
+		return
+	}
+	alert := s.aggregator.GetByHash(hash)
+	if alert == nil {
+		http.Error(w, "Alert not found", http.StatusNotFound)
+		return
+	}
+	writeJSON(w, alert)
 }
 
 func (s *Server) handleSessions(w http.ResponseWriter, r *http.Request) {
-        sessions := s.correlator.GetTopSessions(20)
-        writeJSON(w, sessions)
+	if !requireGet(w, r) {
+		return
+	}
+	sessions := s.correlator.GetTopSessions(20)
+	writeJSON(w, sessions)
 }
 
 func (s *Server) handleSessionByID(w http.ResponseWriter, r *http.Request) {
-        idStr := r.URL.Path[len("/api/sessions/"):]
-        id, err := strconv.ParseInt(idStr, 10, 64)
-        if err != nil {
-                http.Error(w, "Invalid session ID", http.StatusBadRequest)
-                return
-        }
-        timeline := s.correlator.FormatTimeline(id)
-        w.Header().Set("Content-Type", "text/plain")
-        fmt.Fprint(w, timeline)
+	if !requireGet(w, r) {
+		return
+	}
+	idStr := r.URL.Path[len("/api/sessions/"):]
+	id, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, "invalid session id")
+		return
+	}
+	if s.correlator.GetSession(id) == nil {
+		writeJSONError(w, http.StatusNotFound, "session not found")
+		return
+	}
+	timeline := s.correlator.FormatTimeline(id)
+	w.Header().Set("Content-Type", "text/plain")
+	fmt.Fprint(w, timeline)
 }
 
 func (s *Server) handleStats(w http.ResponseWriter, r *http.Request) {
-        stats := map[string]interface{}{
-                "total_alerts":   s.aggregator.Count(),
-                "total_sessions": s.correlator.GetSessionCount(),
-                "timestamp":      time.Now().Unix(),
-        }
-        writeJSON(w, stats)
+	if !requireGet(w, r) {
+		return
+	}
+	stats := map[string]interface{}{
+		"total_alerts":   s.aggregator.Count(),
+		"total_sessions": s.correlator.GetSessionCount(),
+		"timestamp":      time.Now().Unix(),
+	}
+	writeJSON(w, stats)
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
-        w.Header().Set("Content-Type", "application/json")
-        // G35: respond with full RUNTIME_CONTRACT.md §4.1 schema so the
-        // supervisor and tests/runtime/test_health.py can validate the
-        // response (was: {"status":"healthy","timestamp":...}).
-        uptimeMs := time.Since(s.startTime).Milliseconds()
-        // DEADCODE-QUARANTINE: real ingest accounting instead of hardcoded
-        // zeros. in_events = NDJSON lines parsed since start; errors = parse
-        // failures; last_event_ms = age of the last successful ingest
-        // (0 = none yet, honest "never"). out_events/dropped stay 0: this
-        // is a pull-only REST surface (no event egress, no drop path).
-        var inEvents, errors uint64
-        lastEventMs := int64(0)
-        if s.collector != nil {
-                ingested, parseErrors, lastIngestMs := s.collector.Stats()
-                inEvents = ingested
-                errors = parseErrors
-                if lastIngestMs > 0 {
-                        lastEventMs = time.Now().UnixMilli() - lastIngestMs
-                }
-        }
-        response := map[string]interface{}{
-                "op":             "HEALTH",
-                "state":          "RUNNING",
-                "status":         "OK",
-                "component":      "aggregator",
-                "subsystem":      "aggregator",
-                "version":        "0.1.0",
-                "pid":            os.Getpid(),
-                "uptime_ms":      uptimeMs,
-                "last_event_ms":  lastEventMs,
-                "counters": map[string]interface{}{
-                        "in_events":  inEvents,
-                        "out_events": 0,
-                        "errors":     errors,
-                        "dropped":    0,
-                },
-                "deps": []map[string]string{
-                        {"name": "core", "state": "RUNNING"},
-                },
-                "timestamp": time.Now().Unix(),
-        }
-        writeJSON(w, response)
+	if !requireGet(w, r) {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	// G35: respond with full RUNTIME_CONTRACT.md §4.1 schema so the
+	// supervisor and tests/runtime/test_health.py can validate the
+	// response (was: {"status":"healthy","timestamp":...}).
+	uptimeMs := time.Since(s.startTime).Milliseconds()
+	// DEADCODE-QUARANTINE: real ingest accounting instead of hardcoded
+	// zeros. in_events = NDJSON lines parsed since start; errors = parse
+	// failures; last_event_ms = age of the last successful ingest
+	// (0 = none yet, honest "never"). out_events/dropped stay 0: this
+	// is a pull-only REST surface (no event egress, no drop path).
+	var inEvents, errors uint64
+	lastEventMs := int64(0)
+	if s.collector != nil {
+		ingested, parseErrors, lastIngestMs := s.collector.Stats()
+		inEvents = ingested
+		errors = parseErrors
+		if lastIngestMs > 0 {
+			lastEventMs = time.Now().UnixMilli() - lastIngestMs
+		}
+	}
+	response := map[string]interface{}{
+		"op":            "HEALTH",
+		"state":         "RUNNING",
+		"status":        "OK",
+		"component":     "aggregator",
+		"subsystem":     "aggregator",
+		"version":       "0.1.0",
+		"pid":           os.Getpid(),
+		"uptime_ms":     uptimeMs,
+		"last_event_ms": lastEventMs,
+		"counters": map[string]interface{}{
+			"in_events":  inEvents,
+			"out_events": 0,
+			"errors":     errors,
+			"dropped":    0,
+		},
+		"deps": []map[string]string{
+			{"name": "core", "state": "RUNNING"},
+		},
+		"timestamp": time.Now().Unix(),
+	}
+	writeJSON(w, response)
 }
 
 // handlePurge is intentionally retired. The loopback HTTP API has no caller
@@ -201,7 +231,7 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 // let any local process erase operator-visible evidence. Scheduled cleanup
 // remains internal in purgeLoop.
 func (s *Server) handlePurge(w http.ResponseWriter, r *http.Request) {
-        http.Error(w, "purge API retired; retention is managed internally", http.StatusGone)
+	http.Error(w, "purge API retired; retention is managed internally", http.StatusGone)
 }
 
 // apiAddr builds the aggregator listen address. Loopback only (T1-NET-019):
@@ -212,31 +242,53 @@ func (s *Server) handlePurge(w http.ResponseWriter, r *http.Request) {
 // authentication, so bare ":port" is never constructed. The purge endpoint
 // is separately retired because loopback does not authenticate local callers.
 func apiAddr(apiPort int) string {
-        return fmt.Sprintf("127.0.0.1:%d", apiPort)
+	return fmt.Sprintf("127.0.0.1:%d", apiPort)
 }
 
 // writeJSON writes a JSON response
+// writeJSONError emits a structured JSON error (F-07 subset): one shape for
+// every aggregator REST failure instead of bare text with assorted statuses.
+func writeJSONError(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]string{"error": message})
+}
+
+// requireGet guards read-only routes (F-07): anything but GET is 405 JSON.
+func requireGet(w http.ResponseWriter, r *http.Request) bool {
+	if r.Method != http.MethodGet {
+		writeJSONError(w, http.StatusMethodNotAllowed, "method not allowed")
+		return false
+	}
+	return true
+}
+
 func writeJSON(w http.ResponseWriter, data interface{}) {
-        w.Header().Set("Content-Type", "application/json")
-        if err := json.NewEncoder(w).Encode(data); err != nil {
-                http.Error(w, "Failed to encode JSON", http.StatusInternalServerError)
-        }
+	// Buffer first (F-07): a marshal failure must not half-write a 200
+	// body before the 500 text lands.
+	payload, err := json.Marshal(data)
+	if err != nil {
+		http.Error(w, "Failed to encode JSON", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write(payload)
 }
 
 // getEnv gets env var or returns default
 func getEnv(key, defaultVal string) string {
-        if val := os.Getenv(key); val != "" {
-                return val
-        }
-        return defaultVal
+	if val := os.Getenv(key); val != "" {
+		return val
+	}
+	return defaultVal
 }
 
 // getEnvInt gets env var as int or returns default
 func getEnvInt(key string, defaultVal int) int {
-        if val := os.Getenv(key); val != "" {
-                if i, err := strconv.Atoi(val); err == nil {
-                        return i
-                }
-        }
-        return defaultVal
+	if val := os.Getenv(key); val != "" {
+		if i, err := strconv.Atoi(val); err == nil {
+			return i
+		}
+	}
+	return defaultVal
 }

@@ -73,7 +73,7 @@ READ < OPERATE < PRIVILEGED
 
 ### Security
 - Request freshness: `now_ms` within `[issued_at_ms, issued_at_ms + timeout_ms]`
-- Replay protection: `(request_id, nonce)` pair consumed once
+- Replay protection: single-use `nonce` consumed once (bounded 1024-entry ring); `request_id` is a validated correlation echo (32 hex when present, echoed as `client_request_id`), not part of the replay key
 - Audit trail: every decision logged
 
 ## Protocol Version
@@ -205,7 +205,10 @@ Every v2 request on `\\.\pipe\aegis_control` MUST be one JSON object with:
 `protocol_version`, a malformed `nonce`, and an `issued_at_ms` outside the
 symmetric 60-second freshness window. `src/control/replay_guard.zig` consumes
 each nonce once in a bounded 1024-entry ring; an exact replay answers
-`REPLAY_DENIED`. Caller role is **never** read from JSON — it comes from the
+`REPLAY_DENIED`. `request_id`, when present, must be 32 hex chars (validated
+before replay recording, `INVALID_REQUEST_ID` otherwise) and is echoed in
+success/error envelopes as `client_request_id` for correlation.
+Caller role is **never** read from JSON — it comes from the
 impersonated Windows token. The ring is process-local: a daemon restart resets
 it, which is an explicit limitation until a persisted replay ledger exists.
 No HMAC is used: the pipe ACL plus token impersonation authenticate the caller,

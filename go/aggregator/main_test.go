@@ -270,10 +270,20 @@ func TestSessionByIDRejectsNonNumericAndFormatsTimeline(t *testing.T) {
 		t.Fatalf("non-numeric session id must answer 400, got %d", bad.Code)
 	}
 
+	// F-07: unknown numeric session is a JSON 404, not 200 text. The old
+	// expectation encoded the pre-fix semantics (FormatTimeline's
+	// "Session 7 not found" string answered with 200).
+	missing := httptest.NewRecorder()
+	srv.handleSessionByID(missing, httptest.NewRequest("GET", "/api/sessions/7", nil))
+	if missing.Code != 404 {
+		t.Fatalf("unknown numeric session id must answer 404, got %d", missing.Code)
+	}
+
+	srv.correlator.AddEvent(&Alert{Level: "warning", Event: "signature_match", Rule: "R1", SrcIP: "10.0.0.1", SessionID: 7, MonoNs: 500, Source: "zig"})
 	rec := httptest.NewRecorder()
 	srv.handleSessionByID(rec, httptest.NewRequest("GET", "/api/sessions/7", nil))
 	if rec.Code != 200 {
-		t.Fatalf("numeric session id must answer 200, got %d", rec.Code)
+		t.Fatalf("known numeric session id must answer 200, got %d", rec.Code)
 	}
 	if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "text/plain") {
 		t.Fatalf("timeline must be text/plain, got %q", ct)
