@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T06:26:24.649649+00:00",
+  "generated_at": "2026-12-18T07:04:43.709888+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2593,
+  "total_files": 2594,
   "by_class": {
-    "canonical-docs": 914,
+    "canonical-docs": 915,
     "canonical-build": 489,
     "canonical-source": 775,
     "unclassified": 31,
@@ -2934,7 +2934,7 @@
       "path": "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 24516
+      "size": 24996
     },
     {
       "path": "analysis/current-head/FULL-BOUNDARY-001-20261109.json",
@@ -3828,7 +3828,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 10319
+      "size": 10182
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -6000,7 +6000,7 @@
       "path": "CMakeLists.txt",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2476
+      "size": 2817
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -7833,10 +7833,16 @@
       "size": 3975
     },
     {
+      "path": "docs/runbooks/RB-026-phase6-residuals.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3839
+    },
+    {
       "path": "docs/runbooks/README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5308
+      "size": 5503
     },
     {
       "path": "docs/runtime/COMPONENT-LIFECYCLE-CENSUS.md",
@@ -8460,7 +8466,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1915095
+      "size": 1987293
     },
     {
       "path": "FLOW_MAP.json",
@@ -8568,7 +8574,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 410980
+      "size": 410981
     },
     {
       "path": "lib/bindings/utils.js",
@@ -15573,5 +15579,5 @@
       "size": 6
     }
   ],
-  "source_commit": "efd5785"
+  "source_commit": "882198d"
 }

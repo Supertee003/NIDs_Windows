@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T06:26:24.654821+00:00",
+  "generated_at": "2026-12-18T07:04:43.714673+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2593,
+  "total_files": 2594,
   "by_role": {
-    "documentation": 899,
+    "documentation": 900,
     "build-config": 478,
     "source": 470,
     "other": 31,
@@ -5545,6 +5545,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "docs/runbooks/RB-026-phase6-residuals.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "docs/runbooks/README.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -10706,5 +10710,5 @@
       "role": "other"
     }
   },
-  "source_commit": "efd5785"
+  "source_commit": "882198d"
 }
