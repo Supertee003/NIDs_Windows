@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T06:26:02.262057+00:00",
+  "generated_at": "2026-12-18T06:26:24.649649+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
   "total_files": 2593,
@@ -3828,7 +3828,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9877
+      "size": 10319
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -8568,7 +8568,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 410556
+      "size": 410980
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8856,7 +8856,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 334918
+      "size": 335244
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -10254,7 +10254,7 @@
       "path": "runtime_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 26320
+      "size": 26379
     },
     {
       "path": "rust-src/bin/aegis_keygen.rs",
@@ -15573,5 +15573,5 @@
       "size": 6
     }
   ],
-  "source_commit": "e04b50a"
+  "source_commit": "efd5785"
 }
