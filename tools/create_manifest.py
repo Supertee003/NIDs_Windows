@@ -233,8 +233,14 @@ def main() -> int:
         'fail-closed: no production path can request a host effect; the WFP block IOCTL returns STATUS_NOT_SUPPORTED, the Rust PEP reports block/quarantine requests as ESCALATE reason 8, and capture callouts only permit (BLOCKED_CONFIRMED is never emitted without a receipt, and no receipt can now be minted)',
     ]
 
+    # S5/N-01: product version comes from the repo-root VERSION file.
+    try:
+        runtime_version = (repo / 'VERSION').read_text(encoding='utf-8').strip() or '6.0.0'
+    except OSError:
+        runtime_version = '6.0.0'
+
     manifest = {
-        'runtime_version': '5.0.0',
+        'runtime_version': runtime_version,
         'head_sha': source_full,
         'entrypoint': 'src/main.zig',
         'production_binary': 'zig-out/bin/aegis_nids.exe',

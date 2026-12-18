@@ -8,6 +8,7 @@
 //! them in the structured envelope: {"ok":true,"code":"OK","data":{...}}.
 
 const std = @import("std");
+const build_options = @import("build_options");
 const protocol = @import("protocol.zig");
 const authorization = @import("authorization.zig");
 const audit = @import("audit.zig");
@@ -474,10 +475,16 @@ const handlers = struct {
     }
 
     fn version(a: std.mem.Allocator, _: std.json.Value, _: *HandlerContext) ?[]const u8 {
-        // VER-TRUTH-032: every value mirrors its component's own source of
-        // truth — core/nose 5.0.0 (product line), pep 5.0.0 (Cargo package
-        // aegis_pep), brain 2.0.0 (windows_brain --version/banner).
-        return a.dupe(u8, "{\"core\":\"5.0.0\",\"nose\":\"5.0.0\",\"pep\":\"5.0.0\",\"brain\":\"2.0.0\"}") catch null;
+        // VER-TRUTH-032 + S5/N-01: core/nose/pep mirror the single product
+        // version (repo-root VERSION file via build_options; nose Go const
+        // and Cargo aegis_pep version are pinned to it by
+        // tests/security/test_version_truth.py), brain 2.0.0
+        // (windows_brain --version/banner).
+        return std.fmt.allocPrint(a, "{{\"core\":\"{s}\",\"nose\":\"{s}\",\"pep\":\"{s}\",\"brain\":\"2.0.0\"}}", .{
+            build_options.product_version,
+            build_options.product_version,
+            build_options.product_version,
+        }) catch null;
     }
 
     fn diagnose(a: std.mem.Allocator, payload: std.json.Value, ctx: *HandlerContext) ?[]const u8 {
@@ -3302,16 +3309,19 @@ test "enforcementSimulate never claims a host effect" {
 }
 
 test "version handler mirrors each component's own source of truth" {
-    // VER-TRUTH-032: core/nose 5.0.0 (product line), pep 5.0.0 (Cargo
-    // package aegis_pep), brain 2.0.0 (windows_brain --version). A stale
-    // hardcoded version here misleads operators into debugging the wrong
-    // binary, so the exact values are pinned.
+    // VER-TRUTH-032 + S5: core/nose/pep are the single product version from
+    // the repo-root VERSION file (surfaced via build_options; nose Go const
+    // and Cargo aegis_pep are pinned to it by the Python version-truth
+    // tests), brain 2.0.0 (windows_brain --version).
     var ctx = HandlerContext{ .start_ns = 0, .request_id = 24, .caller_role = .read, .caller_pid = 0 };
     // LIT-FREE-096: version() output is allocator-owned like every handler
     // (uniform caller-frees contract), so it is freed here.
     const out = handlers.version(std.testing.allocator, .{ .null = {} }, &ctx).?;
     defer std.testing.allocator.free(out);
-    try std.testing.expectEqualStrings("{\"core\":\"5.0.0\",\"nose\":\"5.0.0\",\"pep\":\"5.0.0\",\"brain\":\"2.0.0\"}", out);
+    try std.testing.expectEqualStrings(
+        "{\"core\":\"" ++ build_options.product_version ++ "\",\"nose\":\"" ++ build_options.product_version ++ "\",\"pep\":\"" ++ build_options.product_version ++ "\",\"brain\":\"2.0.0\"}",
+        out,
+    );
 }
 
 test "BE-EXP-099: export writes chain-verified records and proves the file" {

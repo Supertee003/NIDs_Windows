@@ -29,6 +29,17 @@ from .api.control_api import bridge_diagnostic
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+
+def _product_version() -> str:
+    """S5/N-01: repo-root VERSION is the single product-version authority."""
+    try:
+        return (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "6.0.0"
+    except OSError:
+        return "6.0.0"
+
+
+_PRODUCT_VERSION = _product_version()
+
 COMPONENTS: List[Dict[str, Any]] = [
     {
         "id": "core",
@@ -36,7 +47,7 @@ COMPONENTS: List[Dict[str, Any]] = [
         "language": "Zig",
         "role": "runtime spine: event fabric, flow, detection, forensics",
         "owns": ["event", "flow", "detection", "correlation", "forensics"],
-        "version": "5.0.0",
+        "version": _PRODUCT_VERSION,
         "entrypoint": "src/main.zig -> aegis_nids.exe (service AegisNids)",
         "required": True,
     },
@@ -56,7 +67,7 @@ COMPONENTS: List[Dict[str, Any]] = [
         "language": "Go",
         "role": "packet acquisition: this-host traffic -> daemon pipe",
         "owns": ["capture", "collectors"],
-        "version": "5.0.0",
+        "version": _PRODUCT_VERSION,
         "entrypoint": "nose/main.go -> aegis-nose.exe",
         "required": True,
     },

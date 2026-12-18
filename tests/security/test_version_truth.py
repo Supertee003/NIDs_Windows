@@ -19,10 +19,18 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 CLI = REPO / "tools" / "aegisctl.py"
 
+
+def _product_version() -> str:
+    """S5/N-01: repo-root VERSION is the single product-version authority."""
+    return (REPO / "VERSION").read_text(encoding="utf-8").strip()
+
+
+PRODUCT_VERSION = _product_version()
+
 EXPECTED = {
-    "core": "5.0.0",
-    "nose": "5.0.0",
-    "pep": "5.0.0",
+    "core": PRODUCT_VERSION,
+    "nose": PRODUCT_VERSION,
+    "pep": PRODUCT_VERSION,
     "brain": "2.0.0",
     "shield": "0.1.0",
     "bridge": "1.0.0",
@@ -90,12 +98,18 @@ def test_cli_aggregator_matches_binary_version():
 
 
 def test_daemon_version_handler_matches_contract():
+    # S5: the handler builds its payload from build_options.product_version
+    # (repo-root VERSION via build.zig) instead of hardcoded literals; the
+    # Zig unit test inside handler_registry.zig pins the exact runtime
+    # output against the same source. Pin the mechanism here in Python.
     src = (REPO / "src" / "control" / "handler_registry.zig").read_text(encoding="utf-8")
-    m = re.search(r'fn version\(.*?return (?:a\.dupe\(u8, )?"((?:[^"\\]|\\.)*)"', src, re.DOTALL)
-    assert m, "daemon version handler payload not found"
-    payload = json.loads(m.group(1).encode().decode("unicode_escape"))
-    for key in ("core", "nose", "pep", "brain"):
-        assert payload[key] == EXPECTED[key], (key, payload[key])
+    start = src.index("fn version(")
+    end = src.index("\n    fn ", start)
+    region = src[start:end]
+    assert region.count("build_options.product_version") >= 3
+    assert '"5.0.0"' not in region and '"6.0.0"' not in region
+    # Brain keeps its own component version (escaped quotes in Zig source).
+    assert '\\"brain\\":\\"2.0.0\\"' in region
 
 
 def test_mouth_binary_version_matches_cargo():

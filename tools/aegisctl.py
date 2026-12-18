@@ -496,16 +496,26 @@ def _print_control_query(command: str, as_json: bool = True, payload: dict | Non
     return 0
 
 
+def _product_version() -> str:
+    """S5/N-01: repo-root VERSION is the single product-version authority."""
+    try:
+        return (TOOLS_DIR.parent / "VERSION").read_text(encoding="utf-8").strip() or "6.0.0"
+    except OSError:
+        return "6.0.0"
+
+
 def cmd_version(args) -> int:
     """Show component versions from the control-plane contract."""
-    # VER-TRUTH-032: every value mirrors its component's own source of truth:
-    # core/nose 5.0.0 (product line; nose/main.go AEGIS_NOSE_VERSION), pep
-    # 5.0.0 (Cargo package aegis_pep), brain 2.0.0 (windows_brain --version),
+    # VER-TRUTH-032 + S5: core/nose/pep mirror the single product version
+    # (repo-root VERSION; nose/main.go AEGIS_NOSE_VERSION and Cargo package
+    # aegis_pep are pinned to it by tests/security/test_version_truth.py),
+    # brain 2.0.0 (windows_brain --version),
     # shield 0.1.0 (shield/Cargo.toml), aggregator 0.1.0 (its --version).
+    _pv = _product_version()
     versions = {
-        "core": "5.0.0",
-        "nose": "5.0.0",
-        "pep": "5.0.0",
+        "core": _pv,
+        "nose": _pv,
+        "pep": _pv,
         "brain": "2.0.0",
         "shield": "0.1.0",
         "bridge": "1.0.0",

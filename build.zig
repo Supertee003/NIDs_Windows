@@ -36,6 +36,16 @@ pub fn build(b: *std.Build) void {
     // SLICE-C-LAB: surfaced to src/daemon.zig only (main.zig graph).
     const gate_build_opts = b.addOptions();
     gate_build_opts.addOption(bool, "lab_prevention_gate", lab_prevention_gate);
+    // S5/N-01: the VERSION file at the repo root is the single product-version
+    // authority (packaging identity, currently 6.0.0). Banner, subsystem
+    // registrations and the version handler read it from here; the Python
+    // surfaces read the same file. Missing VERSION fails the build closed.
+    const product_version_raw = std.fs.cwd().readFileAlloc(b.allocator, "VERSION", 64) catch {
+        std.debug.print("error: VERSION file missing at repo root (single product-version source)\n", .{});
+        std.process.exit(1);
+    };
+    const product_version = std.mem.trim(u8, product_version_raw, " \t\r\n");
+    gate_build_opts.addOption([]const u8, "product_version", product_version);
     exe.root_module.addOptions("build_options", gate_build_opts);
 
     // Link Windows system libraries
@@ -152,6 +162,9 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     tests.root_module.addOptions("core_test_configs", opts);
+    // S5: modules in the test graph (daemon/state_machine/handler_registry)
+    // import the same build_options as the exe root; attach it here too.
+    tests.root_module.addOptions("build_options", gate_build_opts);
     tests.linkLibC();
 
     // Windows system libs used by test modules (ETW via tdh)
@@ -193,6 +206,7 @@ pub fn build(b: *std.Build) void {
         .optimize = optimize,
     });
     compile_only_tests.root_module.addOptions("core_test_configs", opts);
+    compile_only_tests.root_module.addOptions("build_options", gate_build_opts);
     compile_only_tests.linkLibC();
     compile_only_tests.linkSystemLibrary("tdh");
     compile_only_tests.linkSystemLibrary("advapi32");

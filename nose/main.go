@@ -30,7 +30,9 @@ import (
 
 // AEGIS_NOSE_VERSION is the SEMVER reported by `aegis-nose --version`.
 // Parsed by tests/runtime/test_version.py.
-const AEGIS_NOSE_VERSION = "5.0.0"
+// S5/N-01: mirrors the repo-root VERSION file (pinned by
+// tests/security/test_version_truth.py); keep in sync when re-versioning.
+const AEGIS_NOSE_VERSION = "6.0.0"
 
 // RB-021: the daemon's direct-Npcap guard verifies the exact selector owned by
 // this process. Publish only an explicitly selected interface; auto-selection

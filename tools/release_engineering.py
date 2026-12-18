@@ -54,7 +54,16 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from truth import git_source  # noqa: E402 — tools/ is the script directory
 
-VERSION = "5.0.0"
+def _product_version() -> str:
+    """S5/N-01: the repo-root VERSION file is the single product-version
+    authority; packaging copies without it fall back to the current pin."""
+    try:
+        return (ROOT / "VERSION").read_text(encoding="utf-8").strip() or "6.0.0"
+    except OSError:
+        return "6.0.0"
+
+
+VERSION = _product_version()
 MANIFEST_PATH = ROOT / "build_manifest.json"
 
 # Path fragments that never become release artifacts (build/tool caches).

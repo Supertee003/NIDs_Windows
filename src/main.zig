@@ -13,6 +13,7 @@
 //   - daemon.zig                   runDaemon() startup orchestration
 
 const std = @import("std");
+const build_options = @import("build_options");
 const service = @import("platform/win32_service.zig");
 const control = @import("platform/win32_pipe.zig");
 const rules = @import("pipeline/rule_loader.zig");
@@ -27,7 +28,7 @@ pub fn main() !void {
             const stdout = std.io.getStdOut().writer();
             // G27 Gate-A: print SEMVER so the supervisor can verify the binary.
             try stdout.print("\x1b[96m╔═════════════════════════════════════════════════════════════╗\x1b[0m\n", .{});
-            try stdout.print("\x1b[96m║ \x1b[1mAEGIS NIDS v5.0.0 [Zig Core] shield=0.1.0                          ║\x1b[0m\n", .{});
+            try stdout.print("\x1b[96m║ \x1b[1mAEGIS NIDS v{s} [Zig Core] shield=0.1.0                          ║\x1b[0m\n", .{build_options.product_version});
             try stdout.print("\x1b[96m║  Detection Engine: Active   |   Control Pipe: \\.\\pipe\\aegis_control   ║\x1b[0m\n", .{});
             try stdout.print("\x1b[96m║  Threads: 5 (ETW/FIM/Registry/Telemetry/Packet)   |   DEFCON: 5 (SAFE) ║\x1b[0m\n", .{});
             try stdout.print("\x1b[96m╚═════════════════════════════════════════════════════════════╝\x1b[0m\n", .{});

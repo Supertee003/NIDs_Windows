@@ -27,6 +27,8 @@ import types
 from pathlib import Path
 
 TOOLS_DIR = Path(__file__).resolve().parents[2] / "tools"
+# S5/N-01: fixture mirrors the daemon's single-sourced product version.
+PRODUCT_VERSION = (TOOLS_DIR.parent / "VERSION").read_text(encoding="utf-8").strip()
 
 
 def _load_cli():
@@ -60,7 +62,7 @@ def _payload(**worker_overrides):
     }
     workers.update(worker_overrides)
     return {
-        "version": "5.0.0",
+        "version": PRODUCT_VERSION,
         "state": "RUNNING",
         "degraded": False,
         "subsystems": {"zig": {"state": "RUNNING"}},

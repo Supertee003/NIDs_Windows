@@ -10,6 +10,7 @@
 //! last_event, error, capabilities.
 
 const std = @import("std");
+const build_options = @import("build_options");
 const runtime_state = @import("../pipeline/runtime_state.zig");
 const nose_supervisor = @import("../capture/nose_supervisor.zig");
 const telemetry = @import("../pipeline/telemetry_threads.zig");
@@ -176,7 +177,7 @@ pub const RuntimeState = struct {
     /// health fact only; it does not create a new lifecycle state or authority.
     last_transition_ms: i64 = 0,
     uptime_ms: i64 = 0,
-    version: []const u8 = "5.0.0",
+    version: []const u8 = build_options.product_version,
     build: []const u8 = "zig-0.13.0",
     mutex: std.Thread.Mutex = .{},
 

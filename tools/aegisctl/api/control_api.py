@@ -33,6 +33,17 @@ if str(TOOLS_DIR) not in sys.path:
 # Repository root (three levels up from tools/aegisctl/api/)
 REPO_ROOT = TOOLS_DIR.parent.parent.parent
 
+
+def _product_version() -> str:
+    """S5/N-01: repo-root VERSION is the single product-version authority."""
+    try:
+        return (REPO_ROOT / "VERSION").read_text(encoding="utf-8").strip() or "6.0.0"
+    except OSError:
+        return "6.0.0"
+
+
+PRODUCT_VERSION = _product_version()
+
 # Subsystem configuration
 SUBSYSTEMS: Dict[str, Dict[str, Any]] = {
     "zig": {"language": "Zig", "start_cmd": "zig build", "pid_file": "pid/zig.pid"},
@@ -1437,7 +1448,7 @@ def get_health_payload() -> Dict[str, Any]:
             "defcon_high": daemon_health.get("defcon_high") if isinstance(daemon_health.get("defcon_high"), int) else None,
             "defcon_medium": daemon_health.get("defcon_medium") if isinstance(daemon_health.get("defcon_medium"), int) else None,
             "pid": daemon_health.get("pid"),
-            "version": daemon_health.get("version", "5.0.0"),
+            "version": daemon_health.get("version", PRODUCT_VERSION),
             "uptime_ms": daemon_health.get("uptime_ms", 0),
             "last_event_ms": int(daemon_health.get("last_event_ms", 0) or max((v["last_event_ms"] for v in subsystem_payload.values()), default=0)),
             # CTRL-SHIM-150: the daemon owns the RUNTIME_CONTRACT 4.1 shape
@@ -1506,7 +1517,7 @@ def _diagnostic_health_payload(reason: str) -> Dict[str, Any]:
         "compatibility_aliases": {"rust_shield": "rust_pep"},
         "state": "DEGRADED",
         "pid": os.getpid(),
-        "version": "5.0.0",
+        "version": PRODUCT_VERSION,
         "uptime_ms": max(0, time.monotonic_ns() // 1_000_000 - _PROCESS_START_MONOTONIC_MS),
         "last_event_ms": 0,
         # CLI-SHOP-158: traffic gauges are present even when the daemon is

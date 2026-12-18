@@ -38,6 +38,18 @@ STATIC_FILES = {
 # bytes carried by the owner-signed release candidate (see
 # DRIVER-SIGN-PAYLOAD-001), verified below before they are referenced.
 RELEASE_ROOT = ROOT / "release"
+
+
+def _product_version() -> str:
+    """S5/N-01: repo-root VERSION is the single product-version authority."""
+    try:
+        return (ROOT / "VERSION").read_text(encoding="utf-8").strip() or "6.0.0"
+    except OSError:
+        return "6.0.0"
+
+
+APP_VERSION = _product_version()
+APP_VERSION_4 = APP_VERSION if APP_VERSION.count(".") >= 3 else f"{APP_VERSION}.0"
 OWNER_PUBLIC_KEY = "txigrGWzVRf/zJ3OGdrctW2eBqqy18LOJv6dY5keJ6o="
 SIGNED_DRIVER_FALLBACK = (
     ("wfp", "release\\signed-drivers\\aegis_wfp.sys"),
@@ -618,6 +630,9 @@ def generate_nsi(nsi_path: Path) -> None:
         )
     sources = dict(signed_driver_sources())
     body = NSIS_TEMPLATE.replace("@AEGIS_COMMIT@", head)
+    # S5/N-01: the template carries the packaging-era literals; substitute
+    # the single-sourced product version at generation time (4-part first).
+    body = body.replace("6.0.0.0", APP_VERSION_4).replace("6.0.0", APP_VERSION)
     body = body.replace("@WFP_DRIVER_SOURCE@", sources["wfp"])
     body = body.replace("@FIM_DRIVER_SOURCE@", sources["minifilter"])
     # Manifest-derived runtime outputs (DEPLOY-119). The File lines MUST be
@@ -694,13 +709,13 @@ def main() -> int:
         generate_nsi(out)
         print(f"Generated {out.name}")
         print(f"Build with: makensis {out.name}")
-        print("Output: aegis-installer-6.0.0.exe")
+        print(f"Output: aegis-installer-{APP_VERSION}.exe")
         return 0
 
     generate_nsi(ROOT / "installer.generated.nsi")
     print("Generated installer.generated.nsi")
     print("Build with: makensis installer.generated.nsi")
-    print("Output: aegis-installer-6.0.0.exe")
+    print(f"Output: aegis-installer-{APP_VERSION}.exe")
     return 0
 
 

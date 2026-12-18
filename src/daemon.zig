@@ -334,8 +334,8 @@ pub fn runDaemon() !void {
         state.bootId(),
         state.bootStartedMs(),
     });
-    runtime_sm.g_runtime.registerSubsystem(.zig, "zig", "5.0.0", "core,detection,correlation");
-    runtime_sm.g_runtime.registerSubsystem(.go, "go", "5.0.0", "capture,nose");
+    runtime_sm.g_runtime.registerSubsystem(.zig, "zig", build_options.product_version, "core,detection,correlation");
+    runtime_sm.g_runtime.registerSubsystem(.go, "go", build_options.product_version, "capture,nose");
     runtime_sm.g_runtime.registerSubsystem(.cpp, "cpp", "1.0.0", "etw,fim,registry,wfp");
     runtime_sm.g_runtime.registerSubsystem(.rust_pep, "rust_pep", "1.0.0", "enforcement,crypto");
     runtime_sm.g_runtime.registerSubsystem(.tier3, "tier3", "1.0.0", "authorization,pep");

@@ -1,10 +1,15 @@
 """AEGIS NIDS Control Plane CLI (aegisctl)
 
 Modular CLI for managing the AEGIS NIDS service. Version tracks the
-product release (5.0.0); component versions are reported per-subsystem
-by the daemon and never inferred here.
+single product version (repo-root VERSION file, S5/N-01); component
+versions are reported per-subsystem by the daemon and never inferred here.
 """
-__version__ = "5.0.0"
+from pathlib import Path as _Path
+
+try:
+    __version__ = (_Path(__file__).resolve().parents[2] / "VERSION").read_text(encoding="utf-8").strip() or "6.0.0"
+except OSError:
+    __version__ = "6.0.0"
 
 # P0.3: Exit codes — every command must return one of these.
 # 0 = command succeeded
