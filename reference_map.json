@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T09:24:07.788414+00:00",
+  "generated_at": "2026-12-18T09:46:48.568476+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2596,
+  "total_files": 2597,
   "by_role": {
-    "documentation": 902,
+    "documentation": 903,
     "build-config": 478,
     "source": 470,
     "other": 31,
@@ -2154,6 +2154,10 @@
       "role": "documentation"
     },
     "analysis/current-head/DEEP-PROJECT-AUDIT-20261210.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/DEEP-STRUCTURE-CONNECTION-MAP-20261218.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -10718,5 +10722,5 @@
       "role": "other"
     }
   },
-  "source_commit": "43dd1d2"
+  "source_commit": "490d589"
 }

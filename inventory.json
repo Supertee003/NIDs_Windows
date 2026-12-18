@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T09:24:07.783530+00:00",
+  "generated_at": "2026-12-18T09:46:48.562004+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2596,
+  "total_files": 2597,
   "by_class": {
-    "canonical-docs": 917,
+    "canonical-docs": 918,
     "canonical-build": 489,
     "canonical-source": 775,
     "unclassified": 31,
@@ -2749,6 +2749,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 14790
+    },
+    {
+      "path": "analysis/current-head/DEEP-STRUCTURE-CONNECTION-MAP-20261218.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 12902
     },
     {
       "path": "analysis/current-head/DEEP-TECHNICAL-AUDIT-AA3B7B0-20261127.md",
@@ -8478,7 +8484,7 @@
       "path": "EVIDENCE_INDEX.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 1991671
+      "size": 1994083
     },
     {
       "path": "FLOW_MAP.json",
@@ -8586,7 +8592,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 411135
+      "size": 411486
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8874,7 +8880,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 335364
+      "size": 335645
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -11808,7 +11814,7 @@
       "path": "src/detection/ml_detector.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 41129
+      "size": 41561
     },
     {
       "path": "src/detection/proto_anomaly.zig",
@@ -11898,7 +11904,7 @@
       "path": "src/federation/federation_tcp.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 43558
+      "size": 43972
     },
     {
       "path": "src/federation/node_registry.zig",
@@ -15591,5 +15597,5 @@
       "size": 6
     }
   ],
-  "source_commit": "43dd1d2"
+  "source_commit": "490d589"
 }
