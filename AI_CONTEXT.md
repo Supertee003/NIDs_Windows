@@ -4,13 +4,13 @@
 
 
 
-**HEAD:** `2bb8668f8d62bccd676d9d4a720126c00d3dcfbb` (build source commit — ADR-0008)
+**HEAD:** `e04b50adb5ce6d5c1702f71d88960dbb8ca981a7` (build source commit — ADR-0008)
 
 **RECORDS TIP:** moves with records-only commits — read `git rev-parse HEAD` for the live value (the 2026-11-27 reconciliation began at `c7603f7`); a commit cannot contain its own SHA. **START HERE:** `docs/START-HERE.md` (onboarding index, no new proof)
 
 **BRANCH:** `dev/fresh-eyes-100`
 
-**GENERATED:** 2026-12-17 (UTC; tools/rebuild_truth.py)
+**GENERATED:** 2026-12-18 (UTC; tools/rebuild_truth.py)
 
 ## Current source overlay — 2026-12-09
 
