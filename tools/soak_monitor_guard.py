@@ -17,6 +17,14 @@ from typing import Any
 
 
 _EXPECTED_VERDICTS = {0: "PASS", 2: "IN_PROGRESS", 3: "FAIL"}
+# Boundary grace (2026-12-18, twice-observed contract void): the pass that
+# first crosses 24.0h can still report IN_PROGRESS (checker/verdict and
+# guard/elapsed are computed at slightly different instants), and the next
+# pass reports a clean PASS. Latching on that first boundary pass voided
+# two checker-PASS windows (e5-soak-20261215 and e5-soak-20261217-postboot,
+# both PASS at 24.33h). One monitor interval (20 min) of grace keeps the
+# stuck-window protection: IN_PROGRESS persisting past required+grace latches.
+_BOUNDARY_GRACE_HOURS = 1.0 / 3.0
 _REQUIRED_SERVICES = {
     "AegisNids", "AegisAggregator", "AegisWfp", "AegisMinifilter"
 }
@@ -193,8 +201,11 @@ def evaluate_run(
                 reasons.append("checker report has invalid elapsed_hours or required_hours")
             elif exit_code == 0 and elapsed < required:
                 reasons.append("PASS report elapsed_hours is shorter than required_hours")
-            elif exit_code == 2 and elapsed >= required:
-                reasons.append("IN_PROGRESS report elapsed_hours reached required_hours")
+            elif exit_code == 2 and elapsed >= required + _BOUNDARY_GRACE_HOURS:
+                reasons.append(
+                    "IN_PROGRESS report elapsed_hours past required_hours plus "
+                    "one monitor interval (boundary grace exhausted)"
+                )
             checked_at = report.get("checked_at")
             if not isinstance(checked_at, str):
                 reasons.append("checker report has no valid checked_at timestamp")
@@ -212,8 +223,8 @@ def evaluate_run(
                             )
                         if exit_code == 0 and timestamp_elapsed < 24.0:
                             reasons.append("PASS report checked_at is before the 24-hour boundary")
-                        elif exit_code == 2 and timestamp_elapsed >= 24.0:
-                            reasons.append("IN_PROGRESS report checked_at reached the 24-hour boundary")
+                        elif exit_code == 2 and timestamp_elapsed >= 24.0 + _BOUNDARY_GRACE_HOURS:
+                            reasons.append("IN_PROGRESS report checked_at past the 24-hour boundary plus grace")
                 except (TypeError, ValueError):
                     reasons.append("checker report has invalid checked_at or soak_start timestamp")
 

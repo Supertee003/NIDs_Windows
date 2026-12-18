@@ -114,6 +114,22 @@ def test_in_progress_at_24h_fails(tmp_path: pathlib.Path) -> None:
     assert r["exit_code"] == 1 and r["failed"]
 
 
+def test_in_progress_at_boundary_grace_no_latch(tmp_path: pathlib.Path) -> None:
+    # 2026-12-18 double occurrence: the first pass crossing 24.0h can still
+    # read IN_PROGRESS while the next pass reports a clean PASS. The guard
+    # must not latch that boundary pass (one 20-min monitor interval grace).
+    for elapsed in (24.0, 24.1, 24.33):
+        r = _run(tmp_path, 2, _report("IN_PROGRESS", elapsed))
+        assert r["exit_code"] == 0 and not r["failed"], (elapsed, r)
+
+
+def test_in_progress_past_boundary_grace_fails(tmp_path: pathlib.Path) -> None:
+    # Stuck protection preserved: IN_PROGRESS persisting past required+grace
+    # (24.0 + 1/3h) still latches fail-closed.
+    r = _run(tmp_path, 2, _report("IN_PROGRESS", 24.34))
+    assert r["exit_code"] == 1 and r["failed"]
+
+
 def test_report_start_mismatch_fails(tmp_path: pathlib.Path) -> None:
     rep = _report("PASS", 24.33)
     rep["soak_start"] = "2026-12-14T00:00:00+07:00"
