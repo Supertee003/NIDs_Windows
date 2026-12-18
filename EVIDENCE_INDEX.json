@@ -14923,6 +14923,22 @@
         "analysis/current-head/PERF-BASELINE-20261218.md",
         "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
       ]
+    },
+    {
+      "id": "EVI-S4B-MSVC-REPRO-RB026-20261218",
+      "head_sha": "882198d",
+      "timestamp": "2026-12-18T14:04:00.742100",
+      "title": "S4b MSVC /Brepro deterministic DLL builds proven + RB-026 Phase-6 residual window runbook",
+      "level": "E2",
+      "component": "release",
+      "flow_id": "PHASE-7-RELEASE; PHASE-6-RUNTIME",
+      "description": "MSVC side of PATCH-REPRO-001: CMakeLists.txt now passes /Brepro to compiler and linker (MSVC-guarded). Spike on this host: back-to-back fresh CMake Release builds WITHOUT the flag produced different SHA-256 for all three DLLs (aegis_wfp_user C09E264F->A4544D72, aegis_etw_helper D74623E3->CA1A0E70, aegis_fim_helper 133E9D93->16EBC0A6); WITH /Brepro both fresh builds are byte-identical (36D6EE37 / FC1C35EC / 867EFFDF). Helpers re-staged (tools/stage_helpers.py) and zig build exit 0. RB-026 (docs/runbooks/RB-026-phase6-residuals.md + index row) prepares the Phase 6 residual E5 window - E5-18 rollback re-execution both directions, E5-19 uninstall/cleanup via the registered uninstaller, E5-21 browser proof through the loopback dashboard with daemon-side role/CSRF enforcement, and a bounded file-sink rotation sanity check - each with per-item evidence requirements and honest rollback; NOT executed (owner host window; the running soak window was at 23.0/24h with all counters 0 when prepared and was not disturbed).",
+      "artifacts": [
+        "CMakeLists.txt",
+        "docs/runbooks/RB-026-phase6-residuals.md",
+        "docs/runbooks/README.md",
+        "analysis/current-head/FRESH-EYES-ANALYSIS-20261217.md"
+      ]
     }
   ],
   "known_gaps": [
@@ -21611,7 +21627,7 @@
   "evidence_level_summary": {
     "E0_count": 6,
     "E1_count": 71,
-    "E2_count": 243,
+    "E2_count": 244,
     "E3_count": 26,
     "E4_count": 8,
     "E5_count": 140,

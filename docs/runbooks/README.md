@@ -36,6 +36,7 @@ Canonical companion documents (current HEAD): `docs/DETECTION_VALIDATION.md` (pe
 | [RB-023](RB-023-capture-segment-selection.md) | Reference | Capture segment selection (which device the sensor reads) | capture_selection | procedure |
 | [RB-024](RB-024-final-release-window.md) | Deployment | Final release window: install → prove → 24 h soak | release_closeout | OPERATOR ACTION |
 | [RB-025](RB-025-secrets-provisioning.md) | Deployment | Provision forensic-chain key + brain/rules HMAC secrets (presence-verified by preflight) | host_preflight | OPERATOR ACTION |
+| [RB-026](RB-026-phase6-residuals.md) | Deployment | Phase 6 residual E5 window: rollback re-execution, uninstall/cleanup, browser proof, file-sink sanity | release_closeout | OPERATOR ACTION |
 
 ## Runbook Types
 
