@@ -786,7 +786,16 @@ fn unescape_json_string(token: &str) -> Option<String> {
             'r' => out.push('\r'),
             't' => out.push('\t'),
             'u' => {
-                let hex: String = chars.by_ref().take(4).collect();
+                // W3-02: a \u escape is exactly four hex digits. Accepting a
+                // short run (chars.by_ref().take(4)) let `\u41` decode as `A`.
+                let mut hex = String::with_capacity(4);
+                for _ in 0..4 {
+                    let digit = chars.next()?;
+                    if !digit.is_ascii_hexdigit() {
+                        return None;
+                    }
+                    hex.push(digit);
+                }
                 let cp = u32::from_str_radix(&hex, 16).ok()?;
                 out.push(char::from_u32(cp).unwrap_or('\u{fffd}'));
             }
@@ -816,11 +825,19 @@ fn parse_json_value_top(s: &str) -> Option<String> {
         }
         return None;
     }
-    if s.starts_with("true") {
-        return Some("true".to_string());
-    }
-    if s.starts_with("false") {
-        return Some("false".to_string());
+    // W3-03: literals need a JSON token boundary after them (`truex` is not
+    // `true`), and `null` is parsed explicitly instead of falling through to
+    // the number arm where it became indistinguishable from a missing field.
+    for literal in ["true", "false", "null"] {
+        if let Some(rest) = s.strip_prefix(literal) {
+            let boundary = match rest.chars().next() {
+                None => true,
+                Some(c) => c.is_ascii_whitespace() || matches!(c, ',' | '}' | ']'),
+            };
+            if boundary {
+                return Some(literal.to_string());
+            }
+        }
     }
     // number token
     let end = s
@@ -839,10 +856,14 @@ fn extract_json_field(line: &str, field: &str) -> Option<String> {
     // Accepted locations: top level (`field`) and the control envelope's
     // `data` object (`data.field`) - the daemon health/record shapes.
     // String values with escaped quotes no longer truncate early.
+    // W3-04 precedence is fixed and independent of key order: a top-level
+    // `field` always wins over `data.field`; the nested value is used only
+    // when no top-level key exists.
     let bytes = line.as_bytes();
     let mut depth: i32 = 0;
     let mut path: Vec<Option<String>> = Vec::new();
     let mut i = 0usize;
+    let mut nested_value: Option<Option<String>> = None;
     while i < bytes.len() {
         match bytes[i] {
             b'{' | b'[' => {
@@ -902,7 +923,13 @@ fn extract_json_field(line: &str, field: &str) -> Option<String> {
                             if k >= bytes.len() {
                                 return None;
                             }
-                            return parse_json_value_top(&line[k..]);
+                            let value = parse_json_value_top(&line[k..]);
+                            if d == 1 {
+                                return value;
+                            }
+                            if nested_value.is_none() {
+                                nested_value = Some(value);
+                            }
                         }
                     }
                 }
@@ -912,7 +939,7 @@ fn extract_json_field(line: &str, field: &str) -> Option<String> {
             }
         }
     }
-    None
+    nested_value.flatten()
 }
 
 fn extract_json_number(line: &str, field: &str) -> Option<u64> {
@@ -1373,6 +1400,39 @@ mod receipt_tests {
     fn parses_boolean_host_effect_confirmation() {
         let line = r#"{"status":"SIMULATED","host_effect_confirmed":false}"#;
         assert_eq!(extract_json_field(line, "host_effect_confirmed"), Some("false".to_string()));
+    }
+
+    #[test]
+    fn unicode_escape_requires_four_hex_digits() {
+        assert_eq!(extract_json_field(r#"{"x":"\u0041"}"#, "x"), Some("A".to_string()));
+        assert_eq!(extract_json_field(r#"{"x":"\u41"}"#, "x"), None);
+        assert_eq!(extract_json_field(r#"{"x":"\uZZZZ"}"#, "x"), None);
+    }
+
+    #[test]
+    fn literals_require_token_boundary_and_null_is_explicit() {
+        assert_eq!(extract_json_field(r#"{"x":true}"#, "x"), Some("true".to_string()));
+        assert_eq!(extract_json_field(r#"{"x":truex}"#, "x"), None);
+        assert_eq!(extract_json_field(r#"{"x":falsex}"#, "x"), None);
+        assert_eq!(extract_json_field(r#"{"x":null}"#, "x"), Some("null".to_string()));
+        assert_eq!(extract_json_field(r#"{"x":nullx}"#, "x"), None);
+    }
+
+    #[test]
+    fn top_level_field_precedes_nested_data_field() {
+        assert_eq!(
+            extract_json_field(r#"{"data":{"x":"nested"},"x":"top"}"#, "x"),
+            Some("top".to_string())
+        );
+        assert_eq!(
+            extract_json_field(r#"{"x":"top","data":{"x":"nested"}}"#, "x"),
+            Some("top".to_string())
+        );
+        assert_eq!(
+            extract_json_field(r#"{"data":{"x":"nested"}}"#, "x"),
+            Some("nested".to_string())
+        );
+        assert_eq!(extract_json_field(r#"{"other":{"x":"wrong"}}"#, "x"), None);
     }
 
     #[test]

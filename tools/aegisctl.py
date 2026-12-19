@@ -490,8 +490,17 @@ def _print_control_query(command: str, as_json: bool = True, payload: dict | Non
                 "audit_id": refusal.get("audit_id"),
             }, sort_keys=True))
             return 3
-        print(f"\nControl query failed: {command} (daemon unreachable or pipe contention)")
-        return 3
+        # W3-05: a refused command (the daemon answered, above) and an
+        # unreachable daemon are different operator actions. Keep rc 3 for
+        # refusal and use rc 4 (Control API/local transport unavailable) with
+        # the same JSON shape so scripts never have to parse prose.
+        print(json.dumps({
+            "available": False,
+            "command": command,
+            "reason": "daemon_unreachable",
+            "error": "daemon unreachable or pipe contention",
+        }, sort_keys=True))
+        return 4
     print(json.dumps(result, indent=2 if as_json else None, sort_keys=True))
     return 0
 
@@ -731,27 +740,48 @@ def cmd_snapshot(args) -> int:
             "enforcement": enforcement,
         }, sort_keys=True))
         return 3
+    if not isinstance(health, dict) or not isinstance(enforcement, dict):
+        # Fail closed on an unexpected envelope instead of letting dict()/get()
+        # escape as a raw traceback and non-JSON stdout.
+        print(json.dumps({
+            "available": False,
+            "reason": "control_query_shape",
+            "health_type": type(health).__name__,
+            "enforcement_type": type(enforcement).__name__,
+        }, sort_keys=True))
+        return 3
 
     enforcement = dict(enforcement)
     enforcement.setdefault("host_effect_confirmed", False)
 
+    authority_status = "HELD"
+    authority_error = None
     try:
-        authority_held = bool(verify_authority_invariant())
-    except Exception:
-        authority_held = False
+        if not verify_authority_invariant():
+            authority_status = "VIOLATED"
+    except Exception as exc:
+        # W3-06: a verifier error is not evidence of a breach. Report the
+        # third state and keep the presentation fail-closed (no confirmation,
+        # no controlled-enforcement label).
+        authority_status = "CHECK_ERROR"
+        authority_error = f"{type(exc).__name__}: {exc}"
 
     gate = str(
         enforcement.get("prevention_gate", "closed")
     ).lower()
 
     operator = project_operator_state(health, enforcement)
+    components = None
+    components_error = None
     try:
         # EVT-163: the five components as concepts for native dashboards.
         # Fast path only (health-derived + path checks): the GUI polls this
         # every 30s, so no process probes here -- see `aegisctl components`.
-        components = components_status(health if isinstance(health, dict) else {})
-    except Exception:
-        components = []
+        components = components_status(health)
+    except Exception as exc:
+        # W3-07: a probe exception must not look like an empty component set.
+        components = None
+        components_error = f"{type(exc).__name__}: {exc}"
     document = {
         "available": True,
         "health": health,
@@ -759,6 +789,7 @@ def cmd_snapshot(args) -> int:
         "forensic": forensic,
         "enforcement": enforcement,
         "components": components,
+        "components_error": components_error,
         "authority": {
             "canonical": health.get(
                 "canonical_detection_policy_authority",
@@ -768,20 +799,23 @@ def cmd_snapshot(args) -> int:
                 "authority_model",
                 "DETECTION_ONLY_NO_HOST_EFFECT",
             ),
-            "invariant": "HELD" if authority_held else "VIOLATED",
+            "invariant": authority_status,
+            "error": authority_error,
         },
         "operator": operator,
         "presentation": {
             "mode": (
                 "CONTRACT_VIOLATION"
-                if operator["contract_errors"]
-                else "CONTROLLED_ENFORCEMENT"
-                if gate == "open"
+                if operator["contract_errors"] or authority_status == "VIOLATED"
                 else "OBSERVE_ONLY"
+                if authority_status != "HELD" or gate != "open"
+                else "CONTROLLED_ENFORCEMENT"
             ),
             "host_effect": (
                 "CONFIRMED"
-                if enforcement.get("host_effect_confirmed") is True and not operator["contract_errors"]
+                if (enforcement.get("host_effect_confirmed") is True
+                    and not operator["contract_errors"]
+                    and authority_status == "HELD")
                 else "NOT_PROVEN"
             ),
             "contract_errors": operator["contract_errors"],

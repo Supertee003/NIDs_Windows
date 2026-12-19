@@ -1329,7 +1329,11 @@ async function ruleMutation(op){
       body:JSON.stringify({op,id,rule,confirm:true})});
     res=await r.json();
   }catch(e){note.textContent='request failed: '+e;return}
-  if(res.ok&&res.result&&res.result.ok){
+  if(res.partial){
+    const rl=res.reload||{};
+    note.textContent=op+' '+id+' written to config, but live reload failed (exit '+(rl.exit??'?')+') — '+(rl.stderr||rl.stdout||'').slice(0,160);
+    editingRule='';ruleMode='add';refresh();
+  }else if(res.ok&&res.result&&res.result.ok){
     const rl=res.reload||{};
     note.textContent=op+' '+id+' written · reload '+(rl.ok?'OK (exit '+rl.exit+')':'failed (exit '+(rl.exit??'?')+') — '+(rl.stderr||rl.stdout||'').slice(0,160));
     editingRule='';ruleMode='add';refresh();
@@ -2014,15 +2018,28 @@ def api_rules_mutate():
             return jsonify({"ok": False, "error": "missing_name", "message": "a rule needs a name"}), 400
         args += ["--rule-json", json.dumps(rule, ensure_ascii=False)]
     result = _run_cli(args)
-    reload_result = _run_cli(["rules", "reload"]) if result.get("ok") else None
+    mutation_ok = bool(result.get("ok"))
+    reload_result = _run_cli(["rules", "reload"]) if mutation_ok else None
+    reload_ok = bool(reload_result and reload_result.get("ok"))
+    partial = mutation_ok and not reload_ok
     payload = {
         "schema": "aegis.rules.mutation.v1",
+        "ok": mutation_ok and reload_ok,
+        "partial": partial,
         "op": op,
         "rule_id": rule_id,
         "result": result,
         "reload": reload_result,
     }
-    return jsonify(payload), (200 if result.get("ok") else 409)
+    if partial:
+        # W1-01: the file write succeeded but the live reload did not. Never
+        # report this as a clean 200; make the partial-success state explicit.
+        payload["error"] = "reload_failed"
+        payload["message"] = (
+            "rule change was written but the live rules reload failed; "
+            "the running rules may be stale"
+        )
+    return jsonify(payload), (200 if mutation_ok and reload_ok else 409)
 
 
 # EVIDENCE-VIEW-001: the chain-of-custody surfaces existed only as CLI text

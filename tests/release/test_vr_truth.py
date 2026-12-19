@@ -107,6 +107,95 @@ def test_collect_release_facts_carries_soak_start(tmp_path: Path) -> None:
     assert final_audit.evaluate_soak(facts["soaks"])["ok"] is False
 
 
+def test_collect_release_facts_reads_checker_samples_and_latch(tmp_path: Path) -> None:
+    final_audit = _load("final_audit_soak_checks_vr", "tools/final_audit.py")
+    directory = tmp_path / "admin-evidence" / "window"
+    directory.mkdir(parents=True)
+    start = "2026-12-17T14:59:17"
+    (directory / "soak-first-pass.json").write_text(json.dumps({
+        "verdict": "IN_PROGRESS", "soak_start": start,
+        "checked_at": "2026-12-17T14:59:17", "elapsed_hours": 0.0,
+        "required_hours": 24.0, "problems": [],
+    }), encoding="utf-8")
+    (directory / "check-20261219-125902.json").write_text(json.dumps({
+        "verdict": "FAIL", "soak_start": start,
+        "checked_at": "2026-12-19T12:59:02", "elapsed_hours": 46.0,
+        "required_hours": 24.0,
+        "problems": ["minifilter_ring_dropped grew by 5961"],
+    }), encoding="utf-8")
+    (directory / "failure-latch.json").write_text(json.dumps({
+        "schema_version": 1, "soak_start": start,
+        "first_failure_at": "2026-12-18T14:59:05+07:00",
+        "first_failure": {"reasons": ["window latched failure"]},
+    }), encoding="utf-8")
+
+    facts = final_audit.collect_release_facts(tmp_path)
+    paths = {a["path"].replace("\\", "/") for a in facts["soaks"]}
+    assert "admin-evidence/window/check-20261219-125902.json" in paths
+    latest = max(facts["soaks"], key=lambda a: a["checked_at"])
+    assert latest["verdict"] == "FAIL"
+    assert latest["checked_at"] == "2026-12-19T12:59:02"
+
+    latches = facts["soak_latches"]
+    assert len(latches) == 1
+    assert latches[0]["soak_start"] == start
+    assert latches[0]["reasons"] == ["window latched failure"]
+
+    latched = final_audit.evaluate_soak(facts["soaks"], latches)
+    assert latched["ok"] is False
+    assert "FAILED" in latched["detail"]
+    assert "failure-latch.json" in latched["detail"]
+    assert "window latched failure" in latched["detail"]
+    assert "check-20261219-125902.json" in latched["detail"]
+    assert "0.0/24.0" not in latched["detail"]
+
+    unlatched = final_audit.evaluate_soak(facts["soaks"], [])
+    assert unlatched["ok"] is False
+    assert "check-20261219-125902.json is FAIL at 46.0/24.0 h" in unlatched["detail"]
+    assert "minifilter_ring_dropped grew by 5961" in unlatched["detail"]
+
+
+def test_latched_failure_is_sticky_and_fails_closed() -> None:
+    final_audit = _load("final_audit_soak_latch_vr", "tools/final_audit.py")
+    start = "2026-12-17T14:59:17"
+    passing = [{
+        "path": "admin-evidence/window/check-20261220-150000.json",
+        "verdict": "PASS",
+        "required_hours": 24.0,
+        "elapsed_hours": 24.4,
+        "problems": [],
+        "soak_start": start,
+        "checked_at": "2026-12-20T15:00:00",
+        "stale": False,
+    }]
+    assert final_audit.evaluate_soak(passing)["ok"] is True
+
+    latch = {
+        "path": "admin-evidence/window/failure-latch.json",
+        "soak_start": start,
+        "first_failure_at": "2026-12-19T12:59:02",
+        "reasons": ["daemon DEGRADED"],
+        "unreadable": False,
+    }
+    failed = final_audit.evaluate_soak(passing, [latch])
+    assert failed["ok"] is False
+    assert "failure latch" in failed["detail"]
+    assert "daemon DEGRADED" in failed["detail"]
+
+    old_window = {**latch, "soak_start": "2026-11-01T00:00:00"}
+    assert final_audit.evaluate_soak(passing, [old_window])["ok"] is True
+
+    unreadable = {"path": "admin-evidence/window/failure-latch.json", "unreadable": True}
+    broken = final_audit.evaluate_soak(passing, [unreadable])
+    assert broken["ok"] is False
+    assert "is unreadable" in broken["detail"]
+
+    no_identity = {**latch, "soak_start": None}
+    orphan = final_audit.evaluate_soak(passing, [no_identity])
+    assert orphan["ok"] is False
+    assert "failure latch" in orphan["detail"]
+
+
 def test_build_manifest_component_commits_match_source_commit() -> None:
     manifest = json.loads(_read("build_manifest.json"))
     source = manifest["source_commit"]

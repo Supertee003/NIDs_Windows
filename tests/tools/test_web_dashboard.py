@@ -662,6 +662,71 @@ def test_rules_mutation_delegates_to_the_cli(monkeypatch):
     assert calls[1] == ["rules", "reload"]  # file write then live swap
 
 
+def test_rules_mutation_reports_partial_success_when_reload_fails(monkeypatch):
+    """W1-01: a written rule whose live reload failed is not HTTP 200."""
+    calls: list[list[str]] = []
+
+    def fake_run(args, timeout=45.0):
+        calls.append(args)
+        if args == ["rules", "reload"]:
+            return {"ok": False, "exit": 3, "stdout": "", "stderr": "reload refused"}
+        return {"ok": True, "exit": 0, "stdout": "written", "stderr": ""}
+
+    monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: True)
+    monkeypatch.setattr(app_module, "_run_cli", fake_run)
+    client = app_module.app.test_client()
+    response = client.post(
+        "/api/rules/mutate",
+        headers=CONSOLE,
+        json={
+            "op": "delete",
+            "id": "R9001",
+            "confirm": True,
+        },
+    )
+    body = response.get_json()
+    assert response.status_code != 200
+    assert body["ok"] is False
+    assert body["partial"] is True
+    assert body["error"] == "reload_failed"
+    assert body["result"]["ok"] is True
+    assert body["reload"]["ok"] is False
+    assert calls == [["rules", "delete", "--id", "R9001"], ["rules", "reload"]]
+
+
+def test_rules_mutation_success_and_failed_write_are_distinct(monkeypatch):
+    """W1-01: only written + reloaded is ok/partial=False/HTTP 200."""
+    monkeypatch.setattr(app_module.capabilities, "is_elevated", lambda: True)
+    monkeypatch.setattr(app_module, "_run_cli", lambda args, timeout=45.0: {
+        "ok": True, "exit": 0, "stdout": "ok", "stderr": "",
+    })
+    client = app_module.app.test_client()
+    ok = client.post(
+        "/api/rules/mutate",
+        headers=CONSOLE,
+        json={"op": "delete", "id": "R9002", "confirm": True},
+    )
+    body = ok.get_json()
+    assert ok.status_code == 200
+    assert body["ok"] is True
+    assert body["partial"] is False
+    assert "error" not in body
+
+    monkeypatch.setattr(app_module, "_run_cli", lambda args, timeout=45.0: {
+        "ok": False, "exit": 1, "stdout": "", "stderr": "validation failed",
+    })
+    failed = client.post(
+        "/api/rules/mutate",
+        headers=CONSOLE,
+        json={"op": "delete", "id": "R9002", "confirm": True},
+    )
+    failed_body = failed.get_json()
+    assert failed.status_code == 409
+    assert failed_body["ok"] is False
+    assert failed_body["partial"] is False
+    assert failed_body["reload"] is None
+
+
 def test_threat_posture_is_severity_weighted_not_volume():
     """DEFCON-SEVERITY-001: raw record volume must never move the level.
 

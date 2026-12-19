@@ -20,7 +20,7 @@ The web dashboard is a presentation/control client. `aegisctl` and the Zig contr
 ## Request and result behavior
 
 - GET routes are projections, liveness/readiness views, or SSE. Unavailable sources must remain unavailable/unknown rather than being represented as healthy.
-- POST `/api/policy/reload`, `/api/rules/reload`, and `/api/rules/mutate` dispatch selected `aegisctl` subprocesses. `_run_cli` returns `ok`, exit code, command label, bounded stdout/stderr; exceptions return an error object.
+- POST `/api/policy/reload`, `/api/rules/reload`, and `/api/rules/mutate` dispatch selected `aegisctl` subprocesses. `_run_cli` returns `ok`, exit code, command label, bounded stdout/stderr; exceptions return an error object. `/api/rules/mutate` returns 200 only when the write and the following live `rules reload` both succeed; a written rule whose reload fails returns 409 with `ok: false`, `partial: true`, and `error: reload_failed`.
 - POST `/api/sensor/bind` submits `sensor.bind` through `AegisClient` and reports the daemon result.
 - `_admin_gate` checks whether the dashboard process token is elevated. Runtime requests sent through the pipe are subject to the daemon's active authorization rules. Process elevation is not browser-origin authentication.
 - Every state-changing request is rejected unless it carries `X-Aegis-Console: 1`, has a same-origin `Origin` when supplied, has `Sec-Fetch-Site` equal to `same-origin` or `none` when supplied, and uses `application/json` for a body-bearing request. These are request-provenance guards, not user authentication.

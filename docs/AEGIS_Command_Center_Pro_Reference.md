@@ -142,8 +142,8 @@ python tools\aegisctl.py start --component core
 | 0 | คำสั่งสำเร็จ หรือ health query สำเร็จในโหมดไม่ strict |
 | 1 | readiness/degraded gate ไม่ผ่าน หรือไม่พบ record/rule |
 | 2 | syntax หรือ option ไม่ถูกต้อง |
-| 3 | Control Center query ไม่สำเร็จ |
-| 4 | Control API หรือ local dependency ใช้งานไม่ได้ |
+| 3 | Control Center ปฏิเสธคำขอ (daemon ตอบกลับ refusal envelope) |
+| 4 | Control API/pipe ไม่พร้อม, daemon unreachable หรือ local dependency ใช้งานไม่ได้ |
 
 ## การวิเคราะห์ปัญหาในผลล่าสุด
 

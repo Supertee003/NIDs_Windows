@@ -27,7 +27,9 @@ now split, and the second half is computed from recorded artifacts:
   * `soak_24h`          — a soak artifact declaring `required_hours >= 24`,
     observing `elapsed_hours >= required_hours`, ordered `soak_start`/
     `checked_at`, verdict PASS and no problems (V&R-03/V&R-08: a declared
-    24 h rule is not proof that 24 h were observed),
+    24 h rule is not proof that 24 h were observed). Periodic `check-*.json`
+    samples and the sticky `failure-latch.json` are read too: a latched
+    failure keeps the gate closed even if a later artifact claims PASS,
   * `evidence_debt`     — the unnamed-product-file ratchet has not grown.
 
 Every gate is fail-closed: an absent artifact is an open gate, never a pass, and
@@ -582,8 +584,46 @@ def evaluate_clean_host(artifacts: list[dict],
     }
 
 
-def evaluate_soak(artifacts: list[dict]) -> dict:
-    """A 24 h claim needs 24 observed hours on an artifact covering this build."""
+def _soak_latch_notes(latches: list[dict], window_start) -> list[str]:
+    """Return failure notes for latches that bind the window being judged.
+
+    A latch is written once by the soak guard when a window fails and is
+    never removed for that window, so it outranks later samples: a stale
+    PASS cannot resurrect a latched window. Latches whose recorded soak_start
+    differs from the newest artifact belong to an older, separate window and
+    are ignored. A latch with no readable window identity, or an unreadable
+    latch entry, fails closed instead of being skipped.
+    """
+    notes: list[str] = []
+    for latch in latches:
+        if not isinstance(latch, dict):
+            notes.append("failure latch entry is unreadable")
+            continue
+        if latch.get("unreadable"):
+            notes.append(f"failure latch {latch.get('path')} is unreadable")
+            continue
+        latch_start = latch.get("soak_start")
+        if (window_start is not None
+                and isinstance(latch_start, str) and latch_start
+                and latch_start != window_start):
+            continue
+        reasons = "; ".join(str(r) for r in (latch.get("reasons") or [])) or "no reasons recorded"
+        notes.append(
+            f"failure latch {latch.get('path')} recorded at "
+            f"{latch.get('first_failure_at')} for window start {latch_start} "
+            f"(reasons: {reasons})"
+        )
+    return notes
+
+
+def evaluate_soak(artifacts: list[dict], latches: list[dict] | None = None) -> dict:
+    """A 24 h claim needs 24 observed hours on an artifact covering this build.
+
+    `latches` carries `failure-latch.json` records from the soak director(ies).
+    A latched failure is sticky for its soak_start and keeps the gate closed
+    even if a later artifact claims PASS.
+    """
+    latches = latches or []
     candidates = [
         art for art in artifacts
         if isinstance(art.get("required_hours"), (int, float))
@@ -591,12 +631,25 @@ def evaluate_soak(artifacts: list[dict]) -> dict:
         and art["required_hours"] >= SOAK_HOURS
     ]
     if not candidates:
+        latch_notes = _soak_latch_notes(latches, None)
+        if latch_notes:
+            return {
+                "ok": False,
+                "detail": ("soak window FAILED: " + "; ".join(latch_notes) +
+                           "; no soak artifact declares a 24 h requirement"),
+            }
         return {"ok": False, "detail": "no soak artifact declares a 24 h requirement"}
     ordered = sorted(candidates, key=lambda a: str(a.get("checked_at") or ""), reverse=True)
     newest = ordered[0]
     label = (f"{newest.get('path')} is {newest.get('verdict')} at "
              f"{newest.get('elapsed_hours')}/{newest.get('required_hours')} h")
     problems = newest.get("problems") or []
+    latch_notes = _soak_latch_notes(latches, newest.get("soak_start"))
+    if latch_notes:
+        detail = "soak window FAILED: " + "; ".join(latch_notes) + f"; newest artifact {label}"
+        if problems:
+            detail += f", problems {problems}"
+        return {"ok": False, "detail": detail}
 
     if str(newest.get("verdict")).upper() == "PASS" and not problems:
         elapsed = newest.get("elapsed_hours")
@@ -675,7 +728,8 @@ def release_gates(facts: dict) -> list[dict]:
     add_owned("release_signature", "owner", evaluate_signature(facts.get("signatures") or []))
     add_owned("clean_host_e5", "owner", evaluate_clean_host(
         facts.get("preflights") or [], facts.get("deploys"), facts.get("runtime_commit")))
-    add_owned("soak_24h", "time", evaluate_soak(facts.get("soaks") or []))
+    add_owned("soak_24h", "time", evaluate_soak(
+        facts.get("soaks") or [], facts.get("soak_latches") or []))
     add_owned("evidence_debt", "none", evaluate_debt(facts.get("debt") or {}))
     return gates
 
@@ -842,7 +896,8 @@ def collect_release_facts(repo: Path = REPO) -> dict:
     try:
         proc = subprocess.run(
             [sys.executable, str(repo / "tools" / "truth.py"), "verify"],
-            capture_output=True, text=True, timeout=300, cwd=str(repo),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=300, cwd=str(repo),
         )
         tail = (proc.stdout or proc.stderr).strip().splitlines()
         facts["truth"] = {
@@ -858,7 +913,8 @@ def collect_release_facts(repo: Path = REPO) -> dict:
     try:
         proc = subprocess.run(
             [sys.executable, str(repo / "scripts" / "check_summary.py")],
-            capture_output=True, text=True, timeout=300, cwd=str(repo),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=300, cwd=str(repo),
         )
         tail = (proc.stdout or proc.stderr).strip().splitlines()
         verdict = next(
@@ -964,7 +1020,16 @@ def collect_release_facts(repo: Path = REPO) -> dict:
     facts["deploys"] = deploys
 
     soaks = []
-    for path in sorted((repo / "admin-evidence").glob("**/soak-*.json")):
+    # The monitor writes three artifact families: the arm snapshot
+    # (soak-first-pass.json), periodic checker samples (check-*.json) and the
+    # sticky failure latch (failure-latch.json). Reading only soak-*.json let a
+    # failed window be reported as "IN_PROGRESS at 0.0/24.0 h" from its arm
+    # snapshot while the live checks and latch said FAIL.
+    soak_paths = sorted(
+        list((repo / "admin-evidence").glob("**/soak-*.json"))
+        + list((repo / "admin-evidence").glob("**/check-*.json"))
+    )
+    for path in soak_paths:
         if path.name.endswith(".baseline.json"):
             continue
         data = _read_json(path)
@@ -988,6 +1053,24 @@ def collect_release_facts(repo: Path = REPO) -> dict:
             "stale": stale,
         })
     facts["soaks"] = soaks
+
+    latches = []
+    for path in sorted((repo / "admin-evidence").glob("**/failure-latch.json")):
+        data = _read_json(path)
+        rel = str(path.relative_to(repo))
+        if data is None:
+            latches.append({"path": rel, "unreadable": True})
+            continue
+        failure = data.get("first_failure")
+        reasons = failure.get("reasons") if isinstance(failure, dict) else None
+        latches.append({
+            "path": rel,
+            "soak_start": data.get("soak_start"),
+            "first_failure_at": data.get("first_failure_at"),
+            "reasons": reasons if isinstance(reasons, list) else [],
+            "unreadable": not isinstance(failure, dict) or not isinstance(reasons, list),
+        })
+    facts["soak_latches"] = latches
     facts["runtime_source_time"] = source_time.isoformat() if source_time else None
 
     baseline_path = repo / "analysis" / "current-head" / "evidence-debt-baseline.json"
@@ -996,7 +1079,8 @@ def collect_release_facts(repo: Path = REPO) -> dict:
     try:
         proc = subprocess.run(
             [sys.executable, str(repo / "tools" / "evidence_debt.py")],
-            capture_output=True, text=True, timeout=300, cwd=str(repo),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=300, cwd=str(repo),
         )
         match = re.search(r"never named by evidence:\s*(\d+)", proc.stdout or "")
         unnamed = int(match.group(1)) if match else None
