@@ -32,6 +32,17 @@ PASS at build source 9c7ff59, soak window e5-soak-20261215 CLOSED PASS
 
 ## [Unreleased]
 
+### Fixed — 2026-12-19 (source `4bbac96`)
+- **External review remediation:** W1-01 dashboard rule mutation now reports partial
+  success with HTTP 409 when reload fails; W3-02/03/04 Mouth JSON parser strictness
+  and top-level precedence; W3-05/06/07 aegisctl snapshot exit codes, `CHECK_ERROR`
+  authority state, and `components_error`; W3-01 rejected as unreachable.
+- **Fail-closed soak gate:** `tools/final_audit.py` reads `check-*.json` samples and
+  sticky `failure-latch.json` (unreadable/orphan latch fails closed); live window
+  `e5-soak-20261217-postboot` correctly reports FAILED/latched (daemon DEGRADED,
+  `minifilter_ring_dropped` 5961 above loss budget 0). Release status reconciled to
+  NOT SHIPPABLE (2/6 PASS, 4/6 OPEN).
+
 ### Added — current-head cycle (December 2026)
 - **Advisory enrichment seam** (`brain/advisory_enrichment.py`): IOC
   provenance + per-host behavioral deviation attached to anomaly-log

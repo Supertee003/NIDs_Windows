@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:10:54.493414+00:00",
+  "generated_at": "2026-12-19T07:15:30.650932+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2601,
+  "total_files": 2610,
   "by_role": {
-    "documentation": 906,
-    "build-config": 478,
+    "documentation": 912,
+    "build-config": 481,
     "source": 470,
     "other": 31,
     "lockfile": 6,
@@ -1781,6 +1781,14 @@
       "class": "canonical-build",
       "role": "build-config"
     },
+    "admin-evidence/e5-soak-20261217-postboot/check-20261219-135902.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/failure-latch.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
     "admin-evidence/e5-soak-20261217-postboot/guard-20261217-164427.json": {
       "class": "canonical-build",
       "role": "build-config"
@@ -1790,6 +1798,10 @@
       "role": "build-config"
     },
     "admin-evidence/e5-soak-20261217-postboot/guard-20261217-164840.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/guard-20261219-135902.json": {
       "class": "canonical-build",
       "role": "build-config"
     },
@@ -3533,6 +3545,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "analysis/current-head/SOAK-FAIL-20261219.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "analysis/current-head/SOAK-GATE-002-20261110.md": {
       "class": "canonical-docs",
       "role": "documentation"
@@ -4057,6 +4073,10 @@
       "class": "canonical-docs",
       "role": "documentation"
     },
+    "ARCHITECTURE.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "AUTHORITY_MAP.json": {
       "class": "canonical-build",
       "role": "build-config"
@@ -4530,6 +4550,10 @@
       "role": "build-config"
     },
     "CONTRIBUTING.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "DEVELOPMENT_LOG.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -6244,6 +6268,10 @@
     "nose/verdict_authority_test.go": {
       "class": "canonical-test",
       "role": "test-artifact"
+    },
+    "PROJECT_PLAN.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
     },
     "pytest.ini": {
       "class": "canonical-build",
@@ -9169,6 +9197,10 @@
       "class": "canonical-build",
       "role": "build-config"
     },
+    "TECHNICAL_SPECIFICATION.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
     "tests/__init__.py": {
       "class": "canonical-source",
       "role": "source"
@@ -10260,6 +10292,10 @@
     "tests/wfp/wfp_payload_slice_test.c": {
       "class": "canonical-test",
       "role": "test-artifact"
+    },
+    "TODO.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
     },
     "tools/aegisctl/__init__.py": {
       "class": "canonical-source",

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:10:54.485363+00:00",
+  "generated_at": "2026-12-19T07:15:30.639289+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2601,
+  "total_files": 2610,
   "by_class": {
-    "canonical-docs": 921,
-    "canonical-build": 489,
+    "canonical-docs": 927,
+    "canonical-build": 492,
     "canonical-source": 775,
     "unclassified": 31,
     "canonical-test": 313,
@@ -2187,6 +2187,18 @@
       "size": 2178
     },
     {
+      "path": "admin-evidence/e5-soak-20261217-postboot/check-20261219-135902.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 2368
+    },
+    {
+      "path": "admin-evidence/e5-soak-20261217-postboot/failure-latch.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 229
+    },
+    {
       "path": "admin-evidence/e5-soak-20261217-postboot/guard-20261217-164427.json",
       "class": "canonical-build",
       "role": "build-config",
@@ -2203,6 +2215,12 @@
       "class": "canonical-build",
       "role": "build-config",
       "size": 373
+    },
+    {
+      "path": "admin-evidence/e5-soak-20261217-postboot/guard-20261219-135902.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 461
     },
     {
       "path": "admin-evidence/e5-soak-20261217-postboot/soak-first-pass.json",
@@ -2250,7 +2268,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 15931
+      "size": 16028
     },
     {
       "path": "AI_CONTEXT.md",
@@ -3864,7 +3882,7 @@
       "path": "analysis/current-head/PHASE_0_TRUTH_REBUILD_REPORT.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 9883
+      "size": 10231
     },
     {
       "path": "analysis/current-head/PIPE-READER-SHUTDOWN-E5-AA3B7B0-20261126.md",
@@ -4815,6 +4833,12 @@
       "size": 2727
     },
     {
+      "path": "analysis/current-head/SOAK-FAIL-20261219.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3646
+    },
+    {
       "path": "analysis/current-head/SOAK-GATE-002-20261110.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -5601,6 +5625,12 @@
       "size": 27942
     },
     {
+      "path": "ARCHITECTURE.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 1183
+    },
+    {
       "path": "AUTHORITY_MAP.json",
       "class": "canonical-build",
       "role": "build-config",
@@ -5994,7 +6024,7 @@
       "path": "build_manifest.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 150267
+      "size": 145727
     },
     {
       "path": "build_truth.json",
@@ -6018,7 +6048,7 @@
       "path": "CHANGELOG.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5671
+      "size": 6413
     },
     {
       "path": "ci_coverage.json",
@@ -6313,6 +6343,12 @@
       "class": "canonical-docs",
       "role": "documentation",
       "size": 2614
+    },
+    {
+      "path": "DEVELOPMENT_LOG.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 4277
     },
     {
       "path": "docs/adr/0001-architecture-lock.md",
@@ -7050,7 +7086,7 @@
       "path": "docs/gates/PRODUCTION_READINESS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 13961
+      "size": 14611
     },
     {
       "path": "docs/gates/RELEASE_TRUST_ANCHOR.md",
@@ -7068,13 +7104,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 62894
+      "size": 64937
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2015
+      "size": 2416
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -7518,7 +7554,7 @@
       "path": "docs/PHASE-PLAN-STATUS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5172
+      "size": 5715
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -7968,7 +8004,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3939
+      "size": 4099
     },
     {
       "path": "docs/security/DEPENDENCY_SECURITY_REPORT.md",
@@ -8022,7 +8058,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5022
+      "size": 5223
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -8610,7 +8646,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 412022
+      "size": 412354
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8883,6 +8919,12 @@
       "size": 3657
     },
     {
+      "path": "PROJECT_PLAN.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 7735
+    },
+    {
       "path": "pytest.ini",
       "class": "canonical-build",
       "role": "build-config",
@@ -8892,13 +8934,13 @@
       "path": "README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 48291
+      "size": 48781
     },
     {
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 336077
+      "size": 336339
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -9054,7 +9096,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 14452
+      "size": 14377
     },
     {
       "path": "release/T20-final/7234d7a/brain/__init__.py",
@@ -13269,6 +13311,12 @@
       "size": 29769
     },
     {
+      "path": "TECHNICAL_SPECIFICATION.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 9041
+    },
+    {
       "path": "tests/__init__.py",
       "class": "canonical-source",
       "role": "source",
@@ -13986,7 +14034,7 @@
       "path": "tests/release/test_vr_truth.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 12512
+      "size": 12573
     },
     {
       "path": "tests/reliability/test_t15_reliability_config.py",
@@ -14905,6 +14953,12 @@
       "class": "canonical-test",
       "role": "test-artifact",
       "size": 4754
+    },
+    {
+      "path": "TODO.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 3152
     },
     {
       "path": "tools/aegisctl/__init__.py",
