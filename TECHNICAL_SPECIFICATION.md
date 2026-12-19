@@ -70,7 +70,7 @@ cargo test --manifest-path mouth/Cargo.toml
 - `component_audit` OPEN (Part II Windows-Verified 4/5: requires recorded current-source host preflight/deploy; ignored `build/x64/*.sys` files are not evidence).
 - `release_signature` OPEN (signed `02f1f19c` tree from `9c7ff59` predates current source).
 - `clean_host_e5` OPEN (no deploy/preflight from current source).
-- `soak_24h` **FAILED** — window `e5-soak-20261217-postboot` latched `2026-12-18T14:59:05+07:00`; latest recorded `check-20261219-141902.json` FAIL at 47.33/24.0 h: daemon `DEGRADED`, services RUNNING, `minifilter_ring_dropped` 5961 > loss budget 0. See `analysis/current-head/SOAK-FAIL-20261219.md`.
+- `soak_24h` **FAILED** — window `e5-soak-20261217-postboot` latched `2026-12-18T14:59:05+07:00`; latest recorded `check-20261219-143902.json` FAIL at 47.66/24.0 h: daemon `DEGRADED`, services RUNNING, `minifilter_ring_dropped` 5961 > loss budget 0. See `analysis/current-head/SOAK-FAIL-20261219.md`.
 - `evidence_debt` PASS.
 
 ## 6. Known limitations / open technical items

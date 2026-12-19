@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "c34f18a",
+  "commit": "c3c15f4",
   "declaration": {
     "component_audit": "INCOMPLETE",
     "release": "NOT SHIPPABLE"
@@ -69,7 +69,7 @@
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "soak window FAILED: failure latch admin-evidence\\e5-soak-20261217-postboot\\failure-latch.json recorded at 2026-12-18T14:59:05+07:00 for window start 2026-12-17T14:59:17 (reasons: IN_PROGRESS report elapsed_hours reached required_hours); newest artifact admin-evidence\\e5-soak-20261217-postboot\\check-20261219-141902.json is FAIL at 47.33/24.0 h, problems ['daemon reports DEGRADED (state=DEGRADED, runtime_state=RUNNING)', 'minifilter_ring_dropped grew by 5961 inside the window (baseline 0, now 5961) exceeding the loss budget 0']"
+        "detail": "soak window FAILED: failure latch admin-evidence\\e5-soak-20261217-postboot\\failure-latch.json recorded at 2026-12-18T14:59:05+07:00 for window start 2026-12-17T14:59:17 (reasons: IN_PROGRESS report elapsed_hours reached required_hours); newest artifact admin-evidence\\e5-soak-20261217-postboot\\check-20261219-143902.json is FAIL at 47.66/24.0 h, problems ['daemon reports DEGRADED (state=DEGRADED, runtime_state=RUNNING)', 'minifilter_ring_dropped grew by 5961 inside the window (baseline 0, now 5961) exceeding the loss budget 0']"
       },
       {
         "id": "evidence_debt",

@@ -1,0 +1,15 @@
+﻿{
+  "exit_code": 1,
+  "failed": true,
+  "latched": true,
+  "soak_start": "2026-12-17T14:59:17",
+  "checker_exit_code": 3,
+  "checker_verdict": "FAIL",
+  "disk_free_bytes": 53131317248,
+  "disk_floor_bytes": 10737418240,
+  "reasons": [
+    "checker reported FAIL"
+  ],
+  "latch_reason": "a failure was previously latched for this soak window",
+  "latch_file": "D:\\NIDs_Windows\\admin-evidence\\e5-soak-20261217-postboot\\failure-latch.json"
+}

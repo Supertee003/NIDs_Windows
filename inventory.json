@@ -1,12 +1,12 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:48:10.865763+00:00",
+  "generated_at": "2026-12-19T07:49:29.470641+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2616,
+  "total_files": 2618,
   "by_class": {
     "canonical-docs": 928,
-    "canonical-build": 494,
+    "canonical-build": 496,
     "canonical-source": 776,
     "unclassified": 31,
     "canonical-test": 315,
@@ -2199,6 +2199,12 @@
       "size": 2369
     },
     {
+      "path": "admin-evidence/e5-soak-20261217-postboot/check-20261219-143902.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 2369
+    },
+    {
       "path": "admin-evidence/e5-soak-20261217-postboot/failure-latch.json",
       "class": "canonical-build",
       "role": "build-config",
@@ -2230,6 +2236,12 @@
     },
     {
       "path": "admin-evidence/e5-soak-20261217-postboot/guard-20261219-141902.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 461
+    },
+    {
+      "path": "admin-evidence/e5-soak-20261217-postboot/guard-20261219-143902.json",
       "class": "canonical-build",
       "role": "build-config",
       "size": 461
@@ -2280,7 +2292,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 16509
+      "size": 16190
     },
     {
       "path": "AI_CONTEXT.md",
@@ -4854,7 +4866,7 @@
       "path": "analysis/current-head/SOAK-FAIL-20261219.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4715
+      "size": 4958
     },
     {
       "path": "analysis/current-head/SOAK-GATE-002-20261110.md",
@@ -8022,7 +8034,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4330
+      "size": 4252
     },
     {
       "path": "docs/security/DEPENDENCY_SECURITY_REPORT.md",
@@ -8076,7 +8088,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5667
+      "size": 5623
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -8664,7 +8676,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 414690
+      "size": 414689
     },
     {
       "path": "lib/bindings/utils.js",

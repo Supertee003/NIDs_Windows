@@ -2,7 +2,7 @@
 
 **Current repository build source:** `73dfa9104204a0ddcdb744f5ef8feb1473eb1148` (branch `dev/fresh-eyes-100`; ADR-0008; verify live with `python tools/truth.py verify`).
 **Records tip:** read `git rev-parse HEAD`; records-only commits can move without changing the build source.
-**Release:** **NOT SHIPPABLE** (head board 2/6 PASS, 4/6 OPEN). `component_audit` (Windows-Verified requires a recorded current-source preflight/deploy), `release_signature`, `clean_host_e5` are open at this source and `soak_24h` is **FAILED** (window `e5-soak-20261217-postboot` latched 2026-12-18T14:59:05+07:00; latest recorded check-20261219-141902.json FAIL 47.33/24.0 h, daemon DEGRADED, minifilter ring dropped 5961 > loss budget 0). `RING-DYNAMIC-001` is implemented at E2 (host harness only); no driver load, deploy or soak PASS is claimed at this source.
+**Release:** **NOT SHIPPABLE** (head board 2/6 PASS, 4/6 OPEN). `component_audit` (Windows-Verified requires a recorded current-source preflight/deploy), `release_signature`, `clean_host_e5` are open at this source and `soak_24h` is **FAILED** (window `e5-soak-20261217-postboot` latched 2026-12-18T14:59:05+07:00; latest recorded check-20261219-143902.json FAIL 47.66/24.0 h, daemon DEGRADED, minifilter ring dropped 5961 > loss budget 0). `RING-DYNAMIC-001` is implemented at E2 (host harness only); no driver load, deploy or soak PASS is claimed at this source.
 **Authority:** detection-only / observe-only; no component authorizes a production host effect.
 
 This page is an onboarding index, not evidence. Do not promote test or host results from older source commits to current proof. The active soak/T20 records are owner-maintained; preserve their contents and follow their stated boundaries. Final soak remains the last qualification stage after code, integration, Windows qualification, packaging and signing.
@@ -20,7 +20,7 @@ This page is an onboarding index, not evidence. Do not promote test or host resu
 ## Current development state
 
 - Repository build source is `73dfa91` (RING-DYNAMIC-001 dynamic chunked minifilter ring + host E2 harness; `c9632e5` Windows-Verified recorded-preflight rule; branch `dev/fresh-eyes-100`). No WDK rebuild, driver load, host deploy/preflight, owner signature or soak PASS is claimed at this source.
-- Live window `e5-soak-20261217-postboot` (deployed `02f1f19c` bundle from `9c7ff59`) is FAILED and latched: latest check-20261219-141902.json FAIL at 47.33/24.0 h, daemon `DEGRADED` (services RUNNING), `minifilter_ring_dropped` 5961 > loss budget 0; all other loss/shed counters 0.
+- Live window `e5-soak-20261217-postboot` (deployed `02f1f19c` bundle from `9c7ff59`) is FAILED and latched: latest check-20261219-143902.json FAIL at 47.66/24.0 h, daemon `DEGRADED` (services RUNNING), `minifilter_ring_dropped` 5961 > loss budget 0; all other loss/shed counters 0.
 - Phase 1 gate: PASS (census). Phase 2 repository proof is PASS at E2/E3; Windows file-sink qualification remains open under Phase 6; Phases 3–5 are historical source-level records only. Phase 6 is partial: current source has no E5; E5-18/E5-19/E5-21 remain NOT_PROVEN. Phase 7 `release_signature` is OPEN at current source. Phase 8 soak is last and currently FAILED/latched pending a fixed deploy and fresh window.
 - Work follows the order and gate criteria in the project completion plan. A later Windows/host proof never moves backwards into an earlier gate: it is recorded under Phase 6 or the release board.
 

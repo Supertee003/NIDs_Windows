@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:48:10.871399+00:00",
+  "generated_at": "2026-12-19T07:49:29.477963+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2616,
+  "total_files": 2618,
   "by_role": {
     "documentation": 913,
-    "build-config": 483,
+    "build-config": 485,
     "source": 471,
     "other": 31,
     "lockfile": 6,
@@ -1789,6 +1789,10 @@
       "class": "canonical-build",
       "role": "build-config"
     },
+    "admin-evidence/e5-soak-20261217-postboot/check-20261219-143902.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
     "admin-evidence/e5-soak-20261217-postboot/failure-latch.json": {
       "class": "canonical-build",
       "role": "build-config"
@@ -1810,6 +1814,10 @@
       "role": "build-config"
     },
     "admin-evidence/e5-soak-20261217-postboot/guard-20261219-141902.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/guard-20261219-143902.json": {
       "class": "canonical-build",
       "role": "build-config"
     },

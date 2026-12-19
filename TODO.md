@@ -1,6 +1,6 @@
 # TODO — AEGIS NIDS Windows
 
-**As of:** 2026-12-19 · **Source:** `73dfa91` · **Release:** NOT SHIPPABLE (2/6 PASS, 4/6 OPEN; soak FAILED/latched at 47.33/24.0 h on the deployed 9c7ff59 bundle)
+**As of:** 2026-12-19 · **Source:** `73dfa91` · **Release:** NOT SHIPPABLE (2/6 PASS, 4/6 OPEN; soak FAILED/latched at 47.66/24.0 h on the deployed 9c7ff59 bundle)
 
 ## P0 — Blocking release (must fix and re-qualify)
 

@@ -90,7 +90,7 @@ write-intent records before the reader drained them. See
   `python tools/truth.py verify` reports `TRUTH_VALID`.
 - The live soak window `e5-soak-20261217-postboot` remains FAILED/latched on the
   deployed `9c7ff59`/`02f1f19c` bundle (latest recorded
-  `check-20261219-141902.json`: FAIL at 47.33/24.0 h, `minifilter_ring_dropped`
+  `check-20261219-143902.json`: FAIL at 47.66/24.0 h, `minifilter_ring_dropped`
   5961 > budget 0); implementing this patch did not alter host state, the latch or
   any loss budget.
 
