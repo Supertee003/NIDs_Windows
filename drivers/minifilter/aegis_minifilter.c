@@ -119,7 +119,8 @@ extern NTSTATUS DriverEntry(
         /* Non-fatal: filter works without user-mode comm */
     }
 
-    DbgPrint("[AEGIS MF] Loaded (C5 ring %d KB)\n", AEGIS_RING_SIZE / 1024);
+    DbgPrint("[AEGIS MF] Loaded (C5 ring retain %d KB, max %d KB)\n",
+        AEGIS_RING_SIZE / 1024, AEGIS_RING_MAX_SIZE / 1024);
     return STATUS_SUCCESS;
 }
 

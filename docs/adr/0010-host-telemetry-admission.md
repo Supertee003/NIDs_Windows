@@ -169,3 +169,20 @@ went DEGRADED. `AEGIS_RING_SIZE` is now 16 MiB (35,544 records), which is about
 four times the measured overflow. Pacing, the record layout and the
 `READ_EVENTS` contract are unchanged; the non-paged footprint grows by 12 MB.
 Record: `analysis/current-head/PATCH-RING-HEADROOM-001-20261209.md`.
+
+## Amendment - dynamic chunked ring (2026-12-19)
+
+The fixed 16 MiB ring also overflowed on a host-resume storm. In the live
+window `e5-soak-20261217-postboot`, a resume burst after a ~10 h suspend
+exceeded the ring's 35,544-record capacity and refused 5,961 records while
+every other loss counter stayed 0; the daemon went DEGRADED and `soak_24h`
+failed. `AEGIS_RING_SIZE` is now the retained steady-state pool budget for a
+chain of 1024-record chunks grown on demand in `aegis_minifilter_comm.c`;
+spare chunks above the retained budget are freed as the backlog drains and
+owned chunks (active + spare) are capped at `AEGIS_RING_MAX_SIZE` (64 MiB,
+139 chunks = 142,336 records). A cap or non-paged pool exhaustion still
+increments `DroppedEvents`; record layout, `READ_EVENTS` and `GET_STATS`
+contracts are unchanged. The ring still has no suspend/power callback and a
+future storm larger than the cap would still be counted loss; host E5 and a
+fresh 24 h window are required before claiming the fix. Record:
+`analysis/current-head/PATCH-RING-DYNAMIC-001-20261219.md`.

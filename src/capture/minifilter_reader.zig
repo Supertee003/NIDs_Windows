@@ -4,10 +4,11 @@
 //! (drivers/minifilter/). PULL model, deliberately:
 //!
 //!   - The driver records file-create (PostCreate) and process create/exit
-//!     events into a 16 MiB kernel ring (AEGIS_RING_SIZE in aegis_minifilter.h,
-//!     aegis_minifilter_comm.c) inside the file-system callbacks. It never
-//!     calls FltSendMessage from a callback, so a slow or absent reader can
-//!     never stall file I/O.
+//!     events into a kernel ring of 1024-record chunks grown on demand
+//!     (AEGIS_RING_SIZE retained steady-state budget, AEGIS_RING_MAX_SIZE
+//!     burst ceiling; aegis_minifilter.h / aegis_minifilter_comm.c) inside
+//!     the file-system callbacks. It never calls FltSendMessage from a
+//!     callback, so a slow or absent reader can never stall file I/O.
 //!   - This thread connects to \AegisMinifilterPort (filter communication
 //!     port) and drains the ring with bounded FilterSendMessage(READ_EVENTS)
 //!     pulls (256 KiB per pull = up to 554 fixed 472-byte records), then
@@ -199,11 +200,13 @@ const AEGIS_MSG_READ_EVENTS: u32 = 1;
 const AEGIS_MSG_GET_STATS: u32 = 2;
 
 // ====== Loop pacing ======
-// EVT-230 hardening: 256 KiB pull buffer (554 records per pull; the kernel
-// ring is 16 MiB so a saturated ring drains in ~64 pulls) and a 50 ms idle
-// wake (was 250 ms - the old cadence left burst capacity on the table and
-// widened the ring's overflow window). Grounded in measured queue.stats
-// data from the EVT-230 incident, not guessed.
+// EVT-230 hardening: 256 KiB pull buffer (554 records per pull) and a 50 ms
+// idle wake (was 250 ms - the old cadence left burst capacity on the table
+// and widened the ring's overflow window). Grounded in measured queue.stats
+// data from the EVT-230 incident, not guessed. RING-DYNAMIC-001 (2026-12-19):
+// the ring is no longer fixed at 16 MiB; 16 MiB is its retained budget and
+// 64 MiB its hard ceiling, so a saturated backlog drains in bounded pulls
+// while the core loop keeps serving records.
 //
 // BOOT-RING-LOSS-001: the connect retry was 10 s. When the boot task starts
 // the minifilter after the daemon (so the ring starts empty), a 10 s retry
@@ -214,10 +217,12 @@ const AEGIS_MSG_GET_STATS: u32 = 2;
 // DRAIN-CADENCE-001 (2026-12-09): the 50 ms idle wake was itself a ceiling.
 // The reader drains the ring, finds it empty, and sleeps; under steady trickle
 // each pull returns ~10 records, so 20 pulls/s x 10 rows = ~200 rows/s. The
-// 2026-12-09 window measured exactly that: 226 rows/s drained while the 16 MiB
-// ring still filled (~14 min) and then dropped 41,349 records with zero queue
-// or pipeline loss. A 5 ms idle wake raises the ceiling 10x; after 20 empty
-// pulls in a row it backs off to 50 ms, so an idle host still costs nothing.
+// 2026-12-09 window measured exactly that: 226 rows/s drained while the then
+// 16 MiB ring still filled (~14 min) and then dropped 41,349 records with zero
+// queue or pipeline loss. A 5 ms idle wake raises the ceiling 10x; after 20
+// empty pulls in a row it backs off to 50 ms, so an idle host still costs
+// nothing. (RING-DYNAMIC-001 later replaced the fixed ring with dynamically
+// grown chunks; this pacing remains the steady-state cadence.)
 const READ_BUF_SIZE: usize = 256 * 1024; // 554 records per pull
 const IDLE_SLEEP_MS: u64 = 5;
 const IDLE_BACKOFF_STREAK: u64 = 20;

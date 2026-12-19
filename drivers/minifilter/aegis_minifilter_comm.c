@@ -30,81 +30,129 @@ static KSPIN_LOCK g_RingLock;
 static BOOLEAN g_RingLockReady = FALSE;   /* set once, DriverEntry context */
 static BOOLEAN g_RingActive = FALSE;
 
-/* Write bytes to ring with wrap-around */
-static VOID RingWriteBytes(PAEGIS_RING_BUFFER r, PUCHAR data, ULONG size)
+/* ================================================================
+   Ring storage helpers (RING-DYNAMIC-001)
+
+   All helpers run under g_RingLock. A chunk is allocated only when the
+   tail is full; finished head chunks are recycled through FreeList and
+   any excess above the retained budget is returned to non-paged pool.
+   ================================================================ */
+static AEGIS_RING_CHUNK *RingAcquireChunkLocked(PAEGIS_RING_BUFFER ring)
 {
-    ULONG first;
-    first = (size < r->Size - r->Head) ? size : (r->Size - r->Head);
-    RtlCopyMemory(r->Data + r->Head, data, first);
-    if (first < size)
-        RtlCopyMemory(r->Data, data + first, size - first);
-    r->Head = (r->Head + size) % r->Size;
+    AEGIS_RING_CHUNK *chunk;
+
+    if (ring->FreeList) {
+        chunk = ring->FreeList;
+        ring->FreeList = chunk->Next;
+        ring->FreeChunks--;
+    } else {
+        if (ring->AllocatedChunks >= ring->MaxChunks)
+            return NULL;
+        chunk = (PAEGIS_RING_CHUNK)ExAllocatePool2(
+            POOL_FLAG_NON_PAGED, sizeof(AEGIS_RING_CHUNK), 'gcEA');
+        if (!chunk)
+            return NULL;
+        ring->AllocatedChunks++;
+    }
+    chunk->Next = NULL;
+    chunk->Count = 0;
+    chunk->ReadIndex = 0;
+    return chunk;
 }
 
-/* Read bytes from ring with wrap-around */
-static VOID RingReadBytes(PAEGIS_RING_BUFFER r, PUCHAR data, ULONG size)
+static VOID RingReleaseChunkLocked(PAEGIS_RING_BUFFER ring,
+    PAEGIS_RING_CHUNK chunk)
 {
-    ULONG first;
-    first = (size < r->Size - r->Tail) ? size : (r->Size - r->Tail);
-    RtlCopyMemory(data, r->Data + r->Tail, first);
-    if (first < size)
-        RtlCopyMemory(data + first, r->Data, size - first);
-    r->Tail = (r->Tail + size) % r->Size;
+    chunk->Next = ring->FreeList;
+    ring->FreeList = chunk;
+    ring->FreeChunks++;
+
+    /* Keep at most RetainedChunks spare chunks (the old fixed-ring budget);
+     * anything above that was burst headroom and returns to the pool. */
+    while (ring->FreeChunks > ring->RetainedChunks) {
+        AEGIS_RING_CHUNK *victim = ring->FreeList;
+        ring->FreeList = victim->Next;
+        ring->FreeChunks--;
+        ring->AllocatedChunks--;
+        ExFreePoolWithTag(victim, 'gcEA');
+    }
 }
 
 NTSTATUS AegisRingInitialize(ULONG size)
 {
+    PAEGIS_RING_BUFFER ring;
+    ULONG chunkPayload;
+    ULONG retained;
+    ULONG maxChunks;
+
+    if (size == 0)
+        return STATUS_INVALID_PARAMETER;
+
     if (!g_RingLockReady) {
         /* DriverEntry context: single-threaded, no concurrent access yet. */
         KeInitializeSpinLock(&g_RingLock);
         g_RingLockReady = TRUE;
     }
-    g_EventRing = (PAEGIS_RING_BUFFER)ExAllocatePool2(
+
+    chunkPayload = AEGIS_RING_CHUNK_RECORDS * (ULONG)sizeof(AEGIS_EVENT_RECORD);
+    retained = (size + chunkPayload - 1) / chunkPayload;
+    if (retained == 0)
+        retained = 1;
+    maxChunks = (AEGIS_RING_MAX_SIZE + chunkPayload - 1) / chunkPayload;
+    if (maxChunks < retained)
+        maxChunks = retained;
+
+    ring = (PAEGIS_RING_BUFFER)ExAllocatePool2(
         POOL_FLAG_NON_PAGED, sizeof(AEGIS_RING_BUFFER), 'giEA');
-    if (!g_EventRing)
+    if (!ring)
         return STATUS_INSUFFICIENT_RESOURCES;
-    RtlZeroMemory(g_EventRing, sizeof(AEGIS_RING_BUFFER));
+    RtlZeroMemory(ring, sizeof(AEGIS_RING_BUFFER));
+    ring->RetainedChunks = retained;
+    ring->MaxChunks = maxChunks;
 
-    g_EventRing->Data = (PUCHAR)ExAllocatePool2(
-        POOL_FLAG_NON_PAGED, size, 'gdEA');
-    if (!g_EventRing->Data) {
-        ExFreePoolWithTag(g_EventRing, 'giEA');
-        g_EventRing = NULL;
-        return STATUS_INSUFFICIENT_RESOURCES;
-    }
-
-    g_EventRing->Size = size;
-    KeInitializeSpinLock(&g_EventRing->Lock);
+    g_EventRing = ring;
     g_RingActive = TRUE;
-    DbgPrint("[AEGIS MF] Ring buffer %u bytes\n", size);
+    DbgPrint("[AEGIS MF] Ring buffer dynamic: retain %u KB, max %u KB\n",
+        size / 1024, (maxChunks * chunkPayload) / 1024);
     return STATUS_SUCCESS;
 }
 
 VOID AegisRingDestroy(void)
 {
     PAEGIS_RING_BUFFER ring;
-    PUCHAR data;
+    PAEGIS_RING_CHUNK chunk;
+    PAEGIS_RING_CHUNK next;
     KIRQL oldIrql;
 
     if (!g_RingLockReady)
         return;   /* never initialized: nothing to free */
 
-    /* Take the ring out of service under the ring lock. Every writer,
-     * reader and stats caller checks g_RingActive inside that same lock,
-     * so once this critical section completes no in-flight callback can
-     * still be touching the ring memory, and none can start a new one. */
+    /* Take the ring out of service under the lock. Every writer, reader and
+     * stats caller checks g_RingActive inside that same lock, so once this
+     * critical section completes no in-flight callback can still be touching
+     * the ring memory, and none can start a new one. */
     KeAcquireSpinLock(&g_RingLock, &oldIrql);
     g_RingActive = FALSE;
     ring = g_EventRing;
-    data = ring ? ring->Data : NULL;
     g_EventRing = NULL;
     KeReleaseSpinLock(&g_RingLock, oldIrql);
 
-    if (ring) {
-        if (data)
-            ExFreePoolWithTag(data, 'gdEA');
-        ExFreePoolWithTag(ring, 'giEA');
+    if (!ring)
+        return;
+
+    chunk = ring->Head;
+    while (chunk) {
+        next = chunk->Next;
+        ExFreePoolWithTag(chunk, 'gcEA');
+        chunk = next;
     }
+    chunk = ring->FreeList;
+    while (chunk) {
+        next = chunk->Next;
+        ExFreePoolWithTag(chunk, 'gcEA');
+        chunk = next;
+    }
+    ExFreePoolWithTag(ring, 'giEA');
 }
 
 NTSTATUS AegisRingWriteEvent(ULONG type, ULONG pid, ULONG parentPid,
@@ -113,7 +161,8 @@ NTSTATUS AegisRingWriteEvent(ULONG type, ULONG pid, ULONG parentPid,
     KIRQL oldIrql;
     AEGIS_EVENT_RECORD evt;
     ULONG evtSize = sizeof(AEGIS_EVENT_RECORD);
-    ULONG used, freeSpace;
+    PAEGIS_RING_BUFFER ring;
+    AEGIS_RING_CHUNK *chunk;
 
     if (!g_RingLockReady)
         return STATUS_NOT_FOUND;
@@ -141,18 +190,27 @@ NTSTATUS AegisRingWriteEvent(ULONG type, ULONG pid, ULONG parentPid,
         KeReleaseSpinLock(&g_RingLock, oldIrql);
         return STATUS_NOT_FOUND;
     }
+    ring = g_EventRing;
 
-    used = AEGIS_RING_USED(g_EventRing);
-    freeSpace = g_EventRing->Size - used - 1;
-
-    if (freeSpace < evtSize) {
-        g_EventRing->DroppedEvents++;
-        KeReleaseSpinLock(&g_RingLock, oldIrql);
-        return STATUS_INSUFFICIENT_RESOURCES;
+    /* Grow by whole chunks only while a burst actually needs headroom. */
+    if (!ring->Tail || ring->Tail->Count >= AEGIS_RING_CHUNK_RECORDS) {
+        chunk = RingAcquireChunkLocked(ring);
+        if (!chunk) {
+            ring->DroppedEvents++;
+            KeReleaseSpinLock(&g_RingLock, oldIrql);
+            return STATUS_INSUFFICIENT_RESOURCES;
+        }
+        if (ring->Tail)
+            ring->Tail->Next = chunk;
+        else
+            ring->Head = chunk;
+        ring->Tail = chunk;
     }
 
-    RingWriteBytes(g_EventRing, (PUCHAR)&evt, evtSize);
-    g_EventRing->TotalEvents++;
+    RtlCopyMemory(&ring->Tail->Records[ring->Tail->Count], &evt, evtSize);
+    ring->Tail->Count++;
+    ring->UsedRecords++;
+    ring->TotalEvents++;
 
     KeReleaseSpinLock(&g_RingLock, oldIrql);
     return STATUS_SUCCESS;
@@ -163,6 +221,8 @@ ULONG AegisRingReadEvents(PUCHAR outBuf, ULONG outSize)
     KIRQL oldIrql;
     ULONG copied = 0;
     ULONG evtSize = sizeof(AEGIS_EVENT_RECORD);
+    PAEGIS_RING_BUFFER ring;
+    AEGIS_RING_CHUNK *head;
 
     if (!outBuf || outSize == 0)
         return 0;
@@ -173,11 +233,23 @@ ULONG AegisRingReadEvents(PUCHAR outBuf, ULONG outSize)
         KeReleaseSpinLock(&g_RingLock, oldIrql);
         return 0;
     }
+    ring = g_EventRing;
 
-    while (AEGIS_RING_USED(g_EventRing) >= evtSize &&
-           (outSize - copied) >= evtSize) {
-        RingReadBytes(g_EventRing, outBuf + copied, evtSize);
-        copied += evtSize;
+    while (ring->Head && (outSize - copied) >= evtSize) {
+        head = ring->Head;
+        if (head->ReadIndex < head->Count) {
+            RtlCopyMemory(outBuf + copied,
+                &head->Records[head->ReadIndex], evtSize);
+            copied += evtSize;
+            head->ReadIndex++;
+            ring->UsedRecords--;
+        }
+        if (head->ReadIndex >= head->Count) {
+            ring->Head = head->Next;
+            if (!ring->Head)
+                ring->Tail = NULL;
+            RingReleaseChunkLocked(ring, head);
+        }
     }
 
     KeReleaseSpinLock(&g_RingLock, oldIrql);
@@ -188,6 +260,8 @@ VOID AegisRingGetStats(PULONG totalEvents, PULONG droppedEvents,
     PULONG usedBytes, PULONG capacity)
 {
     KIRQL oldIrql;
+    PAEGIS_RING_BUFFER ring;
+
     if (!g_RingLockReady) return;
 
     KeAcquireSpinLock(&g_RingLock, &oldIrql);
@@ -195,10 +269,12 @@ VOID AegisRingGetStats(PULONG totalEvents, PULONG droppedEvents,
         KeReleaseSpinLock(&g_RingLock, oldIrql);
         return;
     }
-    if (totalEvents)   *totalEvents   = g_EventRing->TotalEvents;
-    if (droppedEvents) *droppedEvents = g_EventRing->DroppedEvents;
-    if (usedBytes)     *usedBytes     = AEGIS_RING_USED(g_EventRing);
-    if (capacity)      *capacity      = g_EventRing->Size;
+    ring = g_EventRing;
+    if (totalEvents)   *totalEvents   = ring->TotalEvents;
+    if (droppedEvents) *droppedEvents = ring->DroppedEvents;
+    if (usedBytes)     *usedBytes     = AEGIS_RING_USED(ring);
+    if (capacity)      *capacity      =
+        ring->MaxChunks * AEGIS_RING_CHUNK_RECORDS * (ULONG)sizeof(AEGIS_EVENT_RECORD);
     KeReleaseSpinLock(&g_RingLock, oldIrql);
 }
 
@@ -249,6 +325,7 @@ NTSTATUS AegisFilterMessageNotify(
     }
 }
 
+#ifndef AEGIS_RING_HOST_TEST
 NTSTATUS AegisFilterConnectNotify(
     PFLT_PORT clientPort,
     PVOID portCookie,
@@ -325,3 +402,4 @@ VOID AegisFilterDisconnect(void)
         g_ServerPort = NULL;
     }
 }
+#endif /* !AEGIS_RING_HOST_TEST */
