@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:49:29.470641+00:00",
+  "generated_at": "2026-12-19T07:59:34.167404+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2618,
+  "total_files": 2619,
   "by_class": {
-    "canonical-docs": 928,
+    "canonical-docs": 929,
     "canonical-build": 496,
     "canonical-source": 776,
     "unclassified": 31,
@@ -4743,6 +4743,12 @@
       "size": 2780
     },
     {
+      "path": "analysis/current-head/SCORE-ASSESSMENT-TO-100-20261219.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 7647
+    },
+    {
       "path": "analysis/current-head/SENSOR-COVERAGE-E1-AUDIT-AA3B7B0-20261128.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -7584,7 +7590,7 @@
       "path": "docs/PHASE-PLAN-STATUS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5981
+      "size": 6426
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -8088,7 +8094,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5623
+      "size": 5715
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -8676,7 +8682,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 414689
+      "size": 415050
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8970,7 +8976,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 338165
+      "size": 338459
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",

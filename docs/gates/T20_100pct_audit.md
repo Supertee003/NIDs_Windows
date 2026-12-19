@@ -6,7 +6,7 @@
 
 - Component audit: **INCOMPLETE**
 - Release: **NOT SHIPPABLE** — open gates: component_audit, release_signature, clean_host_e5, soak_24h
-- Commit: `c3c15f4`
+- Commit: `69d60e5`
 - Part I modules: 74/74 pass
 - Part I production failures: 0
 - Part II holds: 4/5

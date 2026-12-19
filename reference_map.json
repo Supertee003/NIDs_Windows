@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:49:29.477963+00:00",
+  "generated_at": "2026-12-19T07:59:34.174965+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2618,
+  "total_files": 2619,
   "by_role": {
-    "documentation": 913,
+    "documentation": 914,
     "build-config": 485,
     "source": 471,
     "other": 31,
@@ -3482,6 +3482,10 @@
       "role": "documentation"
     },
     "analysis/current-head/S4-SOURCE-PATCH-DECLARATION-20261126.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/SCORE-ASSESSMENT-TO-100-20261219.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },

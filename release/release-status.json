@@ -59,7 +59,7 @@
   "soak_24h": "FAILED",
   "current_head_windows_e5": "NOT_PROVEN",
   "phase_1_component_census": "PASS",
-  "soak_24h_note": "Window e5-soak-20261217-postboot (deployed bundle 02f1f19c from 9c7ff59) latched FAILED at 2026-12-18T14:59:05+07:00 (failure-latch.json). Latest recorded check-20261219-141902.json: FAIL at 47.33/24.0 h, daemon DEGRADED (services RUNNING), minifilter_ring_dropped 5961 > loss budget 0. final_audit.py reads check-*.json and the sticky failure-latch.json fail-closed. RING-DYNAMIC-001 (dynamic chunked ring, 64 MiB hard cap, counted drops) is implemented at source 73dfa91 with an E2 host harness only; WDK rebuild, clean-host deploy/preflight, owner signature and a fresh 24 h window are still required.",
+  "soak_24h_note": "Window e5-soak-20261217-postboot (deployed bundle 02f1f19c from 9c7ff59) latched FAILED at 2026-12-18T14:59:05+07:00 (failure-latch.json). Latest recorded check-20261219-143902.json: FAIL at 47.66/24.0 h, daemon DEGRADED (services RUNNING), minifilter_ring_dropped 5961 > loss budget 0. final_audit.py reads check-*.json and the sticky failure-latch.json fail-closed. RING-DYNAMIC-001 (dynamic chunked ring, 64 MiB hard cap, counted drops) is implemented at source 73dfa91 with an E2 host harness only; WDK rebuild, clean-host deploy/preflight, owner signature and a fresh 24 h window are still required.",
   "release_signature_note": "OPEN - the only owner signature covers the 02f1f19c bundle built from 9c7ff59; signed tree predates current source 73dfa91. Earlier owner-signed 2026-12-16 record (ed25519 over SHA256SUMS, digest D339D772, verified exit 0) remains historical, not a signature over the current runtime.",
   "current_head_windows_e5_note": "NOT_PROVEN at current source - deployed 02f1f19c bundle is from 9c7ff59; no deploy or clean-host preflight from 73dfa91 exists. E5-18 rollback, E5-19 uninstall/cleanup and E5-21 browser proof also remain NOT_PROVEN."
  },
@@ -144,7 +144,7 @@
   "build_source": "73dfa9104204a0ddcdb744f5ef8feb1473eb1148",
   "gates_passed": 2,
   "gates_total": 6,
-  "soak_24h": "FAILED — live window e5-soak-20261217-postboot latched FAILED at 2026-12-18T14:59:05+07:00; latest recorded check-20261219-141902.json FAIL at 47.33/24.0 h: daemon DEGRADED, minifilter_ring_dropped 5961 (budget 0); evidence admin-evidence/e5-soak-20261217-postboot/failure-latch.json",
+  "soak_24h": "FAILED — live window e5-soak-20261217-postboot latched FAILED at 2026-12-18T14:59:05+07:00; latest recorded check-20261219-143902.json FAIL at 47.66/24.0 h: daemon DEGRADED, minifilter_ring_dropped 5961 (budget 0); evidence admin-evidence/e5-soak-20261217-postboot/failure-latch.json",
   "shippable": false,
   "release_signature": "OPEN — owner signature covers the 02f1f19c bundle from source 9c7ff59; the signed tree predates current source 73dfa91, so no signature is claimed over the current runtime.",
   "clean_host_e5": "OPEN — only the 02f1f19c bundle from 9c7ff59 has a recorded deploy and preflight; current source 73dfa91 has no Windows host qualification.",

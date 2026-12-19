@@ -18,6 +18,8 @@
 | Release | 10 | **0 current** | **NOT SHIPPABLE at current source 73dfa91 (2/6 PASS, 4/6 OPEN)**; soak window `e5-soak-20261217-postboot` FAILED/latched (latest recorded check-20261219-143902.json FAIL 47.66/24.0 h, daemon DEGRADED, ring dropped 5961 > budget 0); RING-DYNAMIC-001 ring fix is E2 host-harness only; earlier 24.33 h PASS / owner-signed 02f1f19c bundle is HISTORICAL at 9c7ff59, not current |
 | **Total** | **100** | **HISTORICAL** | Earlier 100/100 row applied to the historical 02f1f19c soak-PASS snapshot only; current release state is **NOT SHIPPABLE** per `release/release-status.json` |
 
+> **Current strict reassessment (2026-12-19, source `73dfa91`):** provisional engineering score **77/100** (Release 0/10; 2/6 release gates PASS = 33.3% gate completion) under the same weights, with the 23-point gap and dependency-ordered path to 100/100 recorded in [`analysis/current-head/SCORE-ASSESSMENT-TO-100-20261219.md`](../analysis/current-head/SCORE-ASSESSMENT-TO-100-20261219.md). Scores above are historical and not current claims.
+
 ## 10/10 Acceptance Checklist (plan §5)
 
 - [x] **Architecture** (13/15) — every component's data flow + execution path proven

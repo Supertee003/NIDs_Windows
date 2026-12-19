@@ -14,7 +14,7 @@ This page is an onboarding index, not evidence. Do not promote test or host resu
 3. [`SCOPE.md`](SCOPE.md) and [`release-status.json`](../release/release-status.json) — current product authority and release disposition.
 4. [`PROJECT-COMPLETION-PLAN.md`](PROJECT-COMPLETION-PLAN.md) — dependency-ordered phases and completion gates, plus [`PHASE-1-CLOSEOUT-20261210.md`](../analysis/current-head/PHASE-1-CLOSEOUT-20261210.md) and [`PHASE-2-CLOSEOUT-20261210.md`](../analysis/current-head/PHASE-2-CLOSEOUT-20261210.md) for current-head closeouts and [`gates/PHASE-GATES-20261209.md`](gates/PHASE-GATES-20261209.md) for the historical executed gate record. Phase 1 gate: PASS at census level. Phase 2: repository proof PASS at E2/E3; Windows file-sink qualification remains open under Phase 6. Phases 3–5: historical source-level records only. Phase 6: partial. Phases 7–9: not complete.
 5. [`COMPONENT_MATRIX.md`](runtime/COMPONENT_MATRIX.md) and [`OPERATOR-SURFACE-MATRIX.md`](OPERATOR-SURFACE-MATRIX.md) — current component roles and operator view-to-runtime edges. The component matrix explicitly supersedes older launch tables.
-6. [`PRODUCTION_READINESS.md`](gates/PRODUCTION_READINESS.md), [`truth.py`](../tools/truth.py), and [`check_summary.py`](../scripts/check_summary.py) — evidence and verification rules.
+6. [`PRODUCTION_READINESS.md`](gates/PRODUCTION_READINESS.md), [`truth.py`](../tools/truth.py), and [`check_summary.py`](../scripts/check_summary.py) - evidence and verification rules. Current strict score and plan to 100/100: [`SCORE-ASSESSMENT-TO-100-20261219.md`](../analysis/current-head/SCORE-ASSESSMENT-TO-100-20261219.md).
 7. [`SOAK-WINDOW-20261208.md`](../analysis/current-head/SOAK-WINDOW-20261208.md) — owner-maintained active soak record and its exact conditions. Do not replace its candidate, alter its thresholds, or change the host runtime during its window.
 
 ## Current development state
@@ -30,7 +30,7 @@ At build source `73dfa91`, the following checks were run in the current round:
 
 - `python tools/truth.py verify` → `TRUTH_VALID`.
 - `python scripts/check_summary.py` → `SUMMARY_VALID` (historical or missing evidence pointers remain explicitly classified; see `EVIDENCE_INDEX.json` for the current count).
-- `python -X utf8 -m pytest tests/release/test_minifilter_ring.py tests/release/test_driver_sources.py tests/release/test_release_board.py tests/release/test_vr_truth.py -q` → 55 passed.
+- `python -X utf8 -m pytest tests/release tests/docs -q` → 305 passed (includes ring/driver/release-board/vr/truth/truth-source tests).
 - `python tools/final_audit.py --release-check` (with owner trust anchor) → NOT SHIPPABLE, 2/6 PASS, 4/6 OPEN (`truth_artifacts`, `evidence_debt` PASS; `component_audit`, `release_signature`, `clean_host_e5`, `soak_24h` OPEN).
 
 These are truth/documentation regression checks only. They do not establish full-suite, Windows E5, E6, E7, signing, or soak completion.
