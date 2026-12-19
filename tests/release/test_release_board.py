@@ -498,6 +498,44 @@ def test_truth_failure_opens_a_gate() -> None:
     assert "TRUTH_STALE" in opened["truth_artifacts"]["detail"]
 
 
+def test_windows_verified_requires_recorded_current_source_preflight() -> None:
+    """BOARD-WORKTREE-INDEPENDENCE: ignored build/x64/*.sys files are not evidence."""
+    base = facts()
+    ok = TOOL_MOD.evaluate_windows_verified(
+        base["preflights"], base["deploys"], base["runtime_commit"])
+    assert ok["ok"] is True
+    missing = TOOL_MOD.evaluate_windows_verified([], base["deploys"], "def5678")
+    assert missing["ok"] is False
+    assert "not Windows verification evidence" in missing["detail"]
+    stale = TOOL_MOD.evaluate_windows_verified(
+        base["preflights"], base["deploys"], "9999999")
+    assert stale["ok"] is False
+    stale_tree = TOOL_MOD.evaluate_windows_verified(
+        base["preflights"],
+        [{"path": "admin-evidence/old/deploy.json", "source_commit": "9999999",
+          "runtime_sha256": "a" * 64}],
+        "def5678")
+    assert stale_tree["ok"] is False
+
+
+def test_windows_verified_fails_closed_without_hash_binding() -> None:
+    base = facts()
+    unbound = [dict(base["preflights"][0], binding_checks={})]
+    result = TOOL_MOD.evaluate_windows_verified(
+        unbound, base["deploys"], base["runtime_commit"])
+    assert result["ok"] is False
+    missing_runtime = [dict(base["preflights"][0], runtime_sha256="")]
+    result = TOOL_MOD.evaluate_windows_verified(
+        missing_runtime, base["deploys"], base["runtime_commit"])
+    assert result["ok"] is False
+
+
+def test_windows_verified_no_longer_reads_ignored_build_paths() -> None:
+    source = TOOL.read_text(encoding="utf-8")
+    assert '"x64" / "wfp"' not in source
+    assert '"x64" / "minifilter"' not in source
+
+
 def test_verify_sums_passes_both_digest_spellings(tmp_path) -> None:
     """DEEP-AUDIT-20261127 #52: the packager writes uppercase digests and the
     `sha256sum` tool writes lowercase, each with an optional binary `*`.

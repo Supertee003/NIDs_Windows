@@ -584,6 +584,35 @@ def evaluate_clean_host(artifacts: list[dict],
     }
 
 
+def evaluate_windows_verified(preflights: list[dict] | None,
+                              deploys: list[dict] | None,
+                              runtime_commit: str | None) -> dict:
+    """Windows-Verified requires recorded host evidence at the current source.
+
+    Existence of ignored `build/x64/**/*.sys` files is not evidence: a local
+    build output varies by worktree, may predate the current source, and
+    proves no install or load. The hold reuses the strict clean-host
+    preflight binding: a PASS artifact with the runtime/driver/installer
+    hash checks bound to a deploy artifact from the current runtime source
+    commit. Without that record the hold fails closed (owner: host rerun).
+    """
+    clean_host = evaluate_clean_host(preflights or [], deploys, runtime_commit)
+    if clean_host.get("ok") is True:
+        return {
+            "ok": True,
+            "detail": str(clean_host.get("detail") or "recorded host preflight PASS"),
+        }
+    if not preflights:
+        reason = "no Windows host preflight artifact is recorded"
+    else:
+        reason = str(clean_host.get("detail") or "host preflight did not pass")
+    return {
+        "ok": False,
+        "detail": (f"{reason}; ignored build/x64/*.sys files are not "
+                   "Windows verification evidence"),
+    }
+
+
 def _soak_latch_notes(latches: list[dict], window_start) -> list[str]:
     """Return failure notes for latches that bind the window being judged.
 
@@ -1102,6 +1131,7 @@ def main() -> int:
                           "the exit code; waived gates are still printed as WAIVED, never PASS"))
     args = ap.parse_args()
     eng = AuditEngine()
+    facts = collect_release_facts(REPO)
 
     rows = {}
     part_i_fail = []
@@ -1125,11 +1155,12 @@ def main() -> int:
     part_ii = {}
     gp_steps_real = any(m.get("golden_path") and m.get("status") == "REAL"
                         for m in eng.modules.values())
-    # REL-AUDIT-WDK-PATH-001: WDK outputs are generated under build/x64;
-    # drivers/ holds sources and must not be treated as a shipped binary dir.
-    part_ii["Windows-Verified"] = bool(
-        (REPO / "build" / "x64" / "wfp" / "aegis_wfp.sys").exists() or
-        (REPO / "build" / "x64" / "minifilter" / "aegis_minifilter.sys").exists())
+    # RING/BOARD-WORKTREE-INDEPENDENCE: Windows-Verified is a recorded-artifact
+    # property, never the presence of ignored local build outputs.
+    windows_verified = evaluate_windows_verified(
+        facts.get("preflights") or [], facts.get("deploys"),
+        facts.get("runtime_commit"))
+    part_ii["Windows-Verified"] = windows_verified["ok"] is True
     part_ii["Real-Telemetry-Verified"] = bool(
         any(("npcap_capture" in k or "etw" in k or "noise" in k) for k in eng.modules) or
         (REPO / "core" / "npcap_capture.zig").exists())
@@ -1146,13 +1177,14 @@ def main() -> int:
     all_part_ii = all(part_ii.values())
     component_complete = bool(all_part_i and all_part_ii and gp_steps_real)
 
-    facts = collect_release_facts(REPO)
     facts["component"] = {
         "ok": component_complete,
         "detail": (
             f"modules {sum(1 for r in rows.values() if r['pass'])}/{len(rows)}, "
             f"prod failures {len(part_i_fail)}, part_ii {sum(part_ii.values())}/5, "
             f"golden path declared={gp_steps_real}"
+            + ("" if windows_verified["ok"]
+               else f"; Windows-Verified open: {windows_verified['detail']}")
         ),
     }
     gates = apply_waivers(release_gates(facts), load_waivers())
