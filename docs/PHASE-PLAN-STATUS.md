@@ -1,8 +1,9 @@
 # PHASE-PLAN-STATUS.md — the 8-phase plan ledger (Lead's plan §1-5)
 
-**Build source:** `9c7ff598419f23833fe1a90774cd0420562a0465` · **Ledger date:** 2026-12-15
+**Build source:** `4bbac968290790b723f19e6a51a4b1960476ea3f` · **Ledger date:** 2026-12-19
 **Deliverables:** all 32 named documents now exist (29 created this cycle; THREAT_MODEL + PERFORMANCE_REPORT pre-dated, cross-linked)
 **Scoring basis:** phase-level evidence per the plan's own rule ("การติ๊กใน Checklist ไม่ได้ตรวจสอบ Source Code โดยอัตโนมัติ") — every score below cites its artifacts.
+**Current release state (2026-12-19):** NOT SHIPPABLE at `4bbac96` — current-head board 2/6 PASS, 4/6 OPEN; live soak window `e5-soak-20261217-postboot` is FAILED and latched (see `release/release-status.json` and `analysis/current-head/SOAK-FAIL-20261219.md` if present). Scores below are HISTORICAL at their cited source/board and are not current release claims.
 
 ## Scorecard
 
@@ -14,8 +15,8 @@
 | Security | 15 | **15** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns, **Dependabot automation wired (pip/npm/gomod/cargo)** |
 | Testing | 15 | **15** | 1,729 tests, coverage measured honestly (new modules 93-100%, Go 45.7% in CI), ratchets, **fuzz CI smoke wired (FUZZ-SMOKE-001)**; Zig core test strength PROVEN by mutation testing 3/3 (MUT-TEST-001 adds the linkage-only tamper test the surviving mutant exposed; FNV-prime + drop-counter mutants caught by existing pins) |
 | Performance | 10 | **10** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared, **latency percentile table MEASURED (11 stages x p50/p95/max over 7.48M events) + process resources (131.9 MB WS / ~4% CPU / 6.44 GB I/O)** |
-| Release | 10 | **10** | **24h soak PASS on the current bundle 02f1f19c (24.33h, zero problems, zero drops, 30-rule config)** + reproducible build + guides; only EV signature (-1) |
-| **Total** | **100** | **100/100** | ALL PASS — owner signed the soak-PASS bundle (ed25519 over SHA256SUMS, verified exit 0, 2026-12-16); release-status.json → shippable |
+| Release | 10 | **0 current** | **NOT SHIPPABLE at current source 4bbac96 (2/6 PASS, 4/6 OPEN)**; soak window `e5-soak-20261217-postboot` FAILED/latched (latest check-20261219-135902.json FAIL 47.0/24.0 h, daemon DEGRADED, ring dropped 5961); earlier 24.33 h PASS / owner-signed 02f1f19c bundle is HISTORICAL at 9c7ff59, not current |
+| **Total** | **100** | **HISTORICAL** | Earlier 100/100 row applied to the historical 02f1f19c soak-PASS snapshot only; current release state is **NOT SHIPPABLE** per `release/release-status.json` |
 
 ## 10/10 Acceptance Checklist (plan §5)
 

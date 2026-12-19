@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-18T13:16:19.094342+00:00",
+  "generated_at": "2026-12-19T07:10:54.493414+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2599,
+  "total_files": 2601,
   "by_role": {
-    "documentation": 905,
+    "documentation": 906,
     "build-config": 478,
     "source": 470,
     "other": 31,
     "lockfile": 6,
     "rust-build": 4,
     "architecture-decision": 13,
-    "test-artifact": 312,
+    "test-artifact": 313,
     "config-data": 38,
     "step-document": 2,
     "go-source": 8,
@@ -2250,6 +2250,10 @@
       "role": "build-config"
     },
     "analysis/current-head/EXTERNAL-REVIEW-CHATGPT-WEB-PLAN-20261218.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/EXTERNAL-REVIEW-ROUNDS-20261218.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -9989,6 +9993,10 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/tools/test_aegisctl_snapshot_contract.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
     "tests/tools/test_analysis_helpers.py": {
       "class": "canonical-test",
       "role": "test-artifact"
@@ -10730,5 +10738,5 @@
       "role": "other"
     }
   },
-  "source_commit": "de2b47c"
+  "source_commit": "4bbac96"
 }

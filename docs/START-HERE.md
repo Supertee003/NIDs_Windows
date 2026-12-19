@@ -1,8 +1,8 @@
 # Start here — AEGIS NIDS Windows
 
-**Current repository build source:** `de2b47c097f30eae67d5059dab71720bcce9ab17` (ADR-0008; verify live with `python tools/truth.py verify`).
+**Current repository build source:** `4bbac968290790b723f19e6a51a4b1960476ea3f` (ADR-0008; verify live with `python tools/truth.py verify`).
 **Records tip:** read `git rev-parse HEAD`; records-only commits can move without changing the build source.
-**Release:** **NOT SHIPPABLE**. `release_signature`, current-source Windows E5 qualification, and `soak_24h` remain open.
+**Release:** **NOT SHIPPABLE** (head board 2/6 PASS, 4/6 OPEN). `component_audit`, `release_signature`, `clean_host_e5` are open at this source and `soak_24h` is **FAILED** (window `e5-soak-20261217-postboot` latched 2026-12-18T14:59:05+07:00; latest check FAIL 47.0/24.0 h, daemon DEGRADED, minifilter ring dropped 5961).
 **Authority:** detection-only / observe-only; no component authorizes a production host effect.
 
 This page is an onboarding index, not evidence. Do not promote test or host results from older source commits to current proof. The active soak/T20 records are owner-maintained; preserve their contents and follow their stated boundaries. Final soak remains the last qualification stage after code, integration, Windows qualification, packaging and signing.

@@ -11,7 +11,7 @@ operator control, and forensic evidence in one supervised runtime. Production be
 is detection-only: findings are recorded and explained, not applied as host blocking
 or quarantine.
 
-> **Release status:** v6.0.0 SHIPPABLE (owner-signed 2026-12-16; soak checker-PASS 24.33/32.33 h; official fail-closed re-qualification window armed). Production-fleet qualification remains explicitly NOT claimed. Product scope permits development, qualification, and observe-only evaluation. Enforcement activation is outside production scope; historical IPS/WFP proof material is retained only as historical or lab evidence.
+> **Release status:** **NOT SHIPPABLE** at current build source `4bbac96` — head board **2/6 PASS, 4/6 OPEN**: `component_audit` (no Windows qualification at this source), `release_signature` (owner-signed `02f1f19c` tree from `9c7ff59` predates this source), `clean_host_e5` (no deploy/preflight from this source), and `soak_24h` **FAILED** (live window `e5-soak-20261217-postboot` latched failure 2026-12-18T14:59:05+07:00; latest check FAIL 47.0/24.0 h, daemon DEGRADED, `minifilter_ring_dropped` 5961 > loss budget 0). Production-fleet qualification remains explicitly NOT claimed. Product scope permits development, qualification, and observe-only evaluation. Enforcement activation is outside production scope; historical IPS/WFP proof material is retained only as historical or lab evidence.
 >
 > **Canonical scope lock:** [`docs/SCOPE.md`](docs/SCOPE.md) — **AEGIS Kernel NIDS, detection-only / observe-only**, no production fleet deployment before qualification, no automatic blocking, no process termination, no host isolation, no IPS claim. It applies to this README, runtime, capability manifest, operations guide, demo and release notes. Status always comes from [`release/release-status.json`](release/release-status.json), never from a copied gate count.
 
@@ -40,20 +40,22 @@ subsystems report `RUNNING` and the console shows authoritative daemon data.*
 
 > **Current source vs published release.** The `v1.1` proof row above is the immutable published
 > release identity (`466a226` / `a53eda8`) and is HISTORICAL relative to current development. The
-> current build source is `9c7ff598419f23833fe1a90774cd0420562a0465` (records HEAD: `git rev-parse HEAD`;
-> runtime exe SHA-256 `d0e4f152…`, byte-reproducible across consecutive builds).
+> current build source is `4bbac968290790b723f19e6a51a4b1960476ea3f` (records HEAD: `git rev-parse HEAD`;
+> runtime exe SHA-256 of the currently deployed bundle is `02F1F19C…4684EC`, built from `9c7ff59`).
 > Current-source work since `v1.1`: ETW pacing + WFP startup cleanup, minifilter client-port and
 > ring-teardown race fixes (#50), production network-parity wiring (#51), bounded SCM stop (#72,
-> proven live), LEN length predicates (R9100), an HMAC-keyed forensic evidence chain option,
-> attack-graph (kill-chain escalation) XDR scoring, six MITRE-mapped lab validation rules
-> (R9110–R9115), and ring-based crypto primitives.
-> The previous 24 h window closed PASS (`e5-soak-20261212`, 34+ h zero problems); a fresh window
-> `e5-soak-20261215` qualifies the current `d0e4f152` bundle. An earlier window was honestly VOIDED
-> after a host reboot (`analysis/current-head/SOAK-VOID-REBOOT-20261212.md`).
-> `release_signature` PASSes on the owner-signed Ed25519 signature over the `02f1f19c` bundle (digest `D339D772…`; the earlier `bc213cc`
-> SHA256SUMS; owner production EV signing is a separate owner decision. The release remains
-> tree is superseded); anchor registration is owner-only and pending. The prior status read: NOT SHIPPABLE until the current window closes PASS and the owner signs a tree containing the
-> current runtime. See [current completion plan](docs/PROJECT-COMPLETION-PLAN.md) and
+> proven live), LEN length predicates, HMAC-keyed forensic evidence chain option, attack-graph
+> (kill-chain escalation) XDR scoring, MITRE-mapped lab validation rules, and ring-based crypto primitives.
+> The `e5-soak-20261215` window is dispositioned CONTRACT-VOID; live window `e5-soak-20261217-postboot`
+> (deployed `9c7ff59` bundle) **FAILED and latched** at 2026-12-18T14:59:05+07:00: latest
+> check-20261219-135902.json is FAIL at 47.0/24.0 h (47.12 h uptime, services RUNNING, daemon
+> `DEGRADED`, `minifilter_ring_dropped` 5961 > loss budget 0) after a host hibernate/fast-resume
+> burst overflowed the 16 MiB minifilter ring. The earlier `e5-soak-20261212` PASS and the owner-signed
+> 2026-12-16 Ed25519 signature over the `02f1f19c` bundle (digest `D339D772…`) are HISTORICAL; the
+> signed tree predates current source and `release_signature` is OPEN at this source. Anchor
+> registration is owner-only and pending. A fixed source, fresh deploy/preflight, owner signature
+> over the new bundle and a fresh 24 h soak are required. See
+> [current completion plan](docs/PROJECT-COMPLETION-PLAN.md) and
 > [current status](release/release-status.json).
 
 ## Why AEGIS exists

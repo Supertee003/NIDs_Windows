@@ -4,28 +4,28 @@
 > content, not the path). A complete component audit is **not** a shippable
 > release; the two are reported separately and never merged.
 
-- Component audit: **COMPLETE**
-- Release: **NOT SHIPPABLE** — open gates: soak_24h
-- Commit: `d4dc0f5`
+- Component audit: **INCOMPLETE**
+- Release: **NOT SHIPPABLE** — open gates: component_audit, release_signature, clean_host_e5, soak_24h
+- Commit: `4bbac96`
 - Part I modules: 74/74 pass
 - Part I production failures: 0
-- Part II holds: 5/5
+- Part II holds: 4/5
 - Golden path declared: True
 
 ## Release gates
 
 | Gate | State | Owner | Evidence |
 |---|---|---|---|
-| `truth_artifacts` | PASS | none | TRUTH_VALID — artifacts carry build source 9c7ff59 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries |
-| `component_audit` | PASS | none | modules 74/74, prod failures 0, part_ii 5/5, golden path declared=True |
-| `release_signature` | PASS | owner | release\aegis-nids-windows-6.0.0-20261216_02f1f19c\signatures.json cryptographically signs SHA256SUMS (D339D7722BD8104C...) with a ed25519 key; commit 9c7ff59 contains runtime 9c7ff59 |
-| `clean_host_e5` | PASS | owner | admin-evidence\e5-soak-20261217-fresh\preflight-postboot.json PASS with the loader under C:\Program Files\AEGIS NIDS, bound to the installer/runtime/driver hashes and to deploy admin-evidence\e5-soak-20261215\deploy-bundle-20261215-163327\deploy.json from source 9c7ff598419f (current) |
-| `soak_24h` | OPEN | time | admin-evidence\e5-soak-20261217-postboot\soak-first-pass.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\e5-soak-20261212\soak-24h-final.json at 35.68 h) predates the current source commit and does not close this gate |
+| `truth_artifacts` | PASS | none | TRUTH_VALID � artifacts carry build source 4bbac96 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries |
+| `component_audit` | OPEN | none | modules 74/74, prod failures 0, part_ii 4/5, golden path declared=True |
+| `release_signature` | OPEN | owner | release\aegis-nids-windows-6.0.0-20261216_02f1f19c\signatures.json was built from 9c7ff598419f23833fe1a90774cd0420562a0465, which does not contain the current runtime commit 4bbac968290790b723f19e6a51a4b1960476ea3f; the signed tree predates the shipped runtime |
+| `clean_host_e5` | OPEN | owner | admin-evidence\e5-soak-20261217-fresh\preflight-postboot.json PASS measured runtime 02f1f19ca8df..., but the deploy from the current source 4bbac9682907 installed nothing on record; the preflight describes a different bundle |
+| `soak_24h` | OPEN | time | soak window FAILED: failure latch admin-evidence\e5-soak-20261217-postboot\failure-latch.json recorded at 2026-12-18T14:59:05+07:00 for window start 2026-12-17T14:59:17 (reasons: IN_PROGRESS report elapsed_hours reached required_hours); newest artifact admin-evidence\e5-soak-20261217-postboot\check-20261219-135902.json is FAIL at 47.0/24.0 h, problems ['daemon reports DEGRADED (state=DEGRADED, runtime_state=RUNNING)', 'minifilter_ring_dropped grew by 5961 inside the window (baseline 0, now 5961) exceeding the loss budget 0'] |
 | `evidence_debt` | PASS | none | unnamed product files 0 <= baseline 0 |
 
 ## Part II - specialized holds
 
-- Windows-Verified: PASS
+- Windows-Verified: FAIL
 - Real-Telemetry-Verified: PASS
 - Authorization-Verified: PASS
 - Rollback-Verified: PASS

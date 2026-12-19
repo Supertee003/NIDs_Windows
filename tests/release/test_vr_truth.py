@@ -291,11 +291,12 @@ def test_release_status_separates_repository_source_from_active_soak_artifact() 
     # Coherent-state pin (see release-status.json repository_worktree_disposition):
     # at the branch source the owner-signed tree predates this runtime, so
     # the signature gate is OPEN until a fresh tree is signed over the new
-    # runtime; soak_24h stays OPEN until its own window closes on the new
-    # candidate. Re-pin these values only together with a final_audit run
-    # that recomputes them at the then-current source.
+    # runtime; the live soak window failed and is latched FAILED (sticky in
+    # admin-evidence/e5-soak-20261217-postboot/failure-latch.json). Re-pin these
+    # values only together with a final_audit run that recomputes them at the
+    # then-current source.
     assert repo["release_signature"] == "OPEN"
-    assert repo["soak_24h"] == "OPEN"
+    assert repo["soak_24h"] == "FAILED"
     assert repo["current_head_windows_e5"] == "NOT_PROVEN"
 
     scope = _read("docs/SCOPE.md")

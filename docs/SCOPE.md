@@ -47,8 +47,8 @@ lab evidence only; it does not describe production behavior.
 | Term | Meaning | Current value |
 |---|---|---|
 | Published release identity | Immutable `v1.1` / signed candidate `466a226` / build source `a53eda8` | SHIPPABLE, 6/6 gates PASS, `open=0` — **HISTORICAL relative to current source** |
-| Current repository build source | `de2b47c097f30eae67d5059dab71720bcce9ab17` | **NOT SHIPPABLE** until `soak_24h` closes; current-head board 5/6 PASS (truth, component audit, release_signature owner-delegated ed25519, clean_host_e5, evidence_debt); `soak_24h` OPEN on the armed `e5-soak-20261211` window; E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65) NOT_PROVEN; CONTRACT-11 Brain wire is v2 (versioned, strict refusal, shared vectors) at E2 |
-| Active deployed soak candidate | `9c7ff598419f23833fe1a90774cd0420562a0465` | deployed bundle exe `02F1F19C…` from source `9c7ff59`; postboot soak window `e5-soak-20261217-postboot` armed 2026-12-17 (the `bc213cc`-era voided window history is in git log) |
+| Current repository build source | `4bbac968290790b723f19e6a51a4b1960476ea3f` | **NOT SHIPPABLE** — current-head board 2/6 PASS (truth_artifacts, evidence_debt), 4/6 OPEN: `component_audit` (Windows-Verified 4/5 at this source), `release_signature` (signed 02f1f19c tree from `9c7ff59` predates this source), `clean_host_e5` (no deploy/preflight from this source), `soak_24h` **FAILED** (live window `e5-soak-20261217-postboot` latched at 2026-12-18T14:59:05+07:00; latest check FAIL 47.0/24.0 h, daemon DEGRADED, minifilter_ring_dropped 5961 > budget 0); E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof (issue #65) NOT_PROVEN |
+| Active deployed soak candidate | `9c7ff598419f23833fe1a90774cd0420562a0465` | deployed bundle exe `02F1F19C…` from source `9c7ff59`; window `e5-soak-20261217-postboot` FAILED and latched (the `bc213cc`-era voided window history is in git log) |
 | Product scope | Detection-only / Observe-only | unchanged by either board |
 
 `open=0` on the published release means zero gates remain open; it does **not**

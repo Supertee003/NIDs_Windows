@@ -1,9 +1,17 @@
-# Production Readiness — v1.1 branch (build source `a53eda8`)
+# Production Readiness — v1.1 branch (historical build source `a53eda8`)
 
 > **Document status: HISTORICAL (pre-release snapshot).** v1.1 was subsequently published with
 > 6/6 gates PASS (0 open) — see `V1.1-RELEASE-CLOSEOUT-20261122.md` and
 > `T20_100pct_audit.md`. The FAIL / NOT SHIPPABLE language below records the earlier candidate
 > only and is not the current release state.
+>
+> **Current release state (2026-12-19, supersedes the historical notes below):** at build source
+> `4bbac968290790b723f19e6a51a4b1960476ea3f` the current-head board is **2/6 PASS, 4/6 OPEN —
+> NOT SHIPPABLE**: `component_audit`, `release_signature` and `clean_host_e5` are open at this
+> source, and `soak_24h` is **FAILED** (live window `e5-soak-20261217-postboot` latched
+> 2026-12-18T14:59:05+07:00; latest check-20261219-135902.json FAIL 47.0/24.0 h, daemon
+> DEGRADED, minifilter ring dropped 5961 > budget 0). The authoritative board is
+> `release/release-status.json`; verify with `python tools/final_audit.py --release-check`.
 
 > **Reading rule.** The conditions below are the historical definition, not the gate board.  
 > Current product scope: [`docs/SCOPE.md`](../SCOPE.md); current board and per-gate status: [`release/release-status.json`](../../release/release-status.json).

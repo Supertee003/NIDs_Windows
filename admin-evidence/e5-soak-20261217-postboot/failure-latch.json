@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "soak_start": "2026-12-17T14:59:17",
+  "first_failure_at": "2026-12-18T14:59:05+07:00",
+  "first_failure": {
+    "reasons": [
+      "IN_PROGRESS report elapsed_hours reached required_hours"
+    ]
+  }
+}

@@ -1,8 +1,8 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "d4dc0f5",
+  "commit": "4bbac96",
   "declaration": {
-    "component_audit": "COMPLETE",
+    "component_audit": "INCOMPLETE",
     "release": "NOT SHIPPABLE"
   },
   "part_i": {
@@ -12,25 +12,32 @@
     "prod_failures": []
   },
   "part_ii": {
-    "Windows-Verified": true,
+    "Windows-Verified": false,
     "Real-Telemetry-Verified": true,
     "Authorization-Verified": true,
     "Rollback-Verified": true,
     "Fail-Safe-Verified": true
   },
   "part_iii_golden_path_declared": true,
-  "component_audit_complete": true,
+  "component_audit_complete": false,
   "release": {
     "shippable": false,
     "shippable_with_waiver": false,
     "open": [
+      "component_audit",
+      "release_signature",
+      "clean_host_e5",
       "soak_24h"
     ],
     "waived": [],
     "unwaived": [
+      "component_audit",
+      "release_signature",
+      "clean_host_e5",
       "soak_24h"
     ],
     "owners": [
+      "owner",
       "time"
     ],
     "gates": [
@@ -38,31 +45,31 @@
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID — artifacts carry build source 9c7ff59 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID � artifacts carry build source 4bbac96 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
-        "ok": true,
+        "ok": false,
         "owner": "none",
-        "detail": "modules 74/74, prod failures 0, part_ii 5/5, golden path declared=True"
+        "detail": "modules 74/74, prod failures 0, part_ii 4/5, golden path declared=True"
       },
       {
         "id": "release_signature",
-        "ok": true,
+        "ok": false,
         "owner": "owner",
-        "detail": "release\\aegis-nids-windows-6.0.0-20261216_02f1f19c\\signatures.json cryptographically signs SHA256SUMS (D339D7722BD8104C...) with a ed25519 key; commit 9c7ff59 contains runtime 9c7ff59"
+        "detail": "release\\aegis-nids-windows-6.0.0-20261216_02f1f19c\\signatures.json was built from 9c7ff598419f23833fe1a90774cd0420562a0465, which does not contain the current runtime commit 4bbac968290790b723f19e6a51a4b1960476ea3f; the signed tree predates the shipped runtime"
       },
       {
         "id": "clean_host_e5",
-        "ok": true,
+        "ok": false,
         "owner": "owner",
-        "detail": "admin-evidence\\e5-soak-20261217-fresh\\preflight-postboot.json PASS with the loader under C:\\Program Files\\AEGIS NIDS, bound to the installer/runtime/driver hashes and to deploy admin-evidence\\e5-soak-20261215\\deploy-bundle-20261215-163327\\deploy.json from source 9c7ff598419f (current)"
+        "detail": "admin-evidence\\e5-soak-20261217-fresh\\preflight-postboot.json PASS measured runtime 02f1f19ca8df..., but the deploy from the current source 4bbac9682907 installed nothing on record; the preflight describes a different bundle"
       },
       {
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "admin-evidence\\e5-soak-20261217-postboot\\soak-first-pass.json is IN_PROGRESS at 0.0/24.0 h; an older PASS (admin-evidence\\e5-soak-20261212\\soak-24h-final.json at 35.68 h) predates the current source commit and does not close this gate"
+        "detail": "soak window FAILED: failure latch admin-evidence\\e5-soak-20261217-postboot\\failure-latch.json recorded at 2026-12-18T14:59:05+07:00 for window start 2026-12-17T14:59:17 (reasons: IN_PROGRESS report elapsed_hours reached required_hours); newest artifact admin-evidence\\e5-soak-20261217-postboot\\check-20261219-135902.json is FAIL at 47.0/24.0 h, problems ['daemon reports DEGRADED (state=DEGRADED, runtime_state=RUNNING)', 'minifilter_ring_dropped grew by 5961 inside the window (baseline 0, now 5961) exceeding the loss budget 0']"
       },
       {
         "id": "evidence_debt",
