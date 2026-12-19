@@ -6,11 +6,13 @@
 > only and is not the current release state.
 >
 > **Current release state (2026-12-19, supersedes the historical notes below):** at build source
-> `4bbac968290790b723f19e6a51a4b1960476ea3f` the current-head board is **2/6 PASS, 4/6 OPEN —
-> NOT SHIPPABLE**: `component_audit`, `release_signature` and `clean_host_e5` are open at this
-> source, and `soak_24h` is **FAILED** (live window `e5-soak-20261217-postboot` latched
-> 2026-12-18T14:59:05+07:00; latest check-20261219-135902.json FAIL 47.0/24.0 h, daemon
-> DEGRADED, minifilter ring dropped 5961 > budget 0). The authoritative board is
+> `73dfa9104204a0ddcdb744f5ef8feb1473eb1148` the current-head board is **2/6 PASS, 4/6 OPEN —
+> NOT SHIPPABLE**: `component_audit` (no recorded current-source preflight/deploy), `release_signature`
+> and `clean_host_e5` are open at this source, and `soak_24h` is **FAILED** (live window
+> `e5-soak-20261217-postboot` latched 2026-12-18T14:59:05+07:00; latest recorded
+> check-20261219-141902.json FAIL 47.33/24.0 h, daemon DEGRADED, minifilter ring dropped 5961 >
+> budget 0). `RING-DYNAMIC-001` dynamic chunked ring fix is E2 host-harness only; no driver
+> rebuild/load, deploy or soak PASS is claimed. The authoritative board is
 > `release/release-status.json`; verify with `python tools/final_audit.py --release-check`.
 
 > **Reading rule.** The conditions below are the historical definition, not the gate board.  

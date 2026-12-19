@@ -1,9 +1,9 @@
 # PHASE-PLAN-STATUS.md — the 8-phase plan ledger (Lead's plan §1-5)
 
-**Build source:** `4bbac968290790b723f19e6a51a4b1960476ea3f` · **Ledger date:** 2026-12-19
+**Build source:** `73dfa9104204a0ddcdb744f5ef8feb1473eb1148` · **Ledger date:** 2026-12-19
 **Deliverables:** all 32 named documents now exist (29 created this cycle; THREAT_MODEL + PERFORMANCE_REPORT pre-dated, cross-linked)
 **Scoring basis:** phase-level evidence per the plan's own rule ("การติ๊กใน Checklist ไม่ได้ตรวจสอบ Source Code โดยอัตโนมัติ") — every score below cites its artifacts.
-**Current release state (2026-12-19):** NOT SHIPPABLE at `4bbac96` — current-head board 2/6 PASS, 4/6 OPEN; live soak window `e5-soak-20261217-postboot` is FAILED and latched (see `release/release-status.json` and `analysis/current-head/SOAK-FAIL-20261219.md` if present). Scores below are HISTORICAL at their cited source/board and are not current release claims.
+**Current release state (2026-12-19):** NOT SHIPPABLE at `73dfa91` — current-head board 2/6 PASS, 4/6 OPEN; live soak window `e5-soak-20261217-postboot` is FAILED and latched (see `release/release-status.json` and `analysis/current-head/SOAK-FAIL-20261219.md`). `RING-DYNAMIC-001` dynamic chunked ring fix is implemented at E2 host-harness level only; WDK rebuild, deploy/preflight, owner signature and a fresh 24 h window remain required. Scores below are HISTORICAL at their cited source/board and are not current release claims.
 
 ## Scorecard
 
@@ -15,7 +15,7 @@
 | Security | 15 | **15** | threat model, IPC negatives, crypto per-primitive audit, SBOM, 0 vulns, **Dependabot automation wired (pip/npm/gomod/cargo)** |
 | Testing | 15 | **15** | 1,729 tests, coverage measured honestly (new modules 93-100%, Go 45.7% in CI), ratchets, **fuzz CI smoke wired (FUZZ-SMOKE-001)**; Zig core test strength PROVEN by mutation testing 3/3 (MUT-TEST-001 adds the linkage-only tamper test the surviving mutant exposed; FNV-prime + drop-counter mutants caught by existing pins) |
 | Performance | 10 | **10** | E2-STRESS benchmark, soak 24h, capacity/drop policy declared, **latency percentile table MEASURED (11 stages x p50/p95/max over 7.48M events) + process resources (131.9 MB WS / ~4% CPU / 6.44 GB I/O)** |
-| Release | 10 | **0 current** | **NOT SHIPPABLE at current source 4bbac96 (2/6 PASS, 4/6 OPEN)**; soak window `e5-soak-20261217-postboot` FAILED/latched (latest check-20261219-135902.json FAIL 47.0/24.0 h, daemon DEGRADED, ring dropped 5961); earlier 24.33 h PASS / owner-signed 02f1f19c bundle is HISTORICAL at 9c7ff59, not current |
+| Release | 10 | **0 current** | **NOT SHIPPABLE at current source 73dfa91 (2/6 PASS, 4/6 OPEN)**; soak window `e5-soak-20261217-postboot` FAILED/latched (latest recorded check-20261219-141902.json FAIL 47.33/24.0 h, daemon DEGRADED, ring dropped 5961 > budget 0); RING-DYNAMIC-001 ring fix is E2 host-harness only; earlier 24.33 h PASS / owner-signed 02f1f19c bundle is HISTORICAL at 9c7ff59, not current |
 | **Total** | **100** | **HISTORICAL** | Earlier 100/100 row applied to the historical 02f1f19c soak-PASS snapshot only; current release state is **NOT SHIPPABLE** per `release/release-status.json` |
 
 ## 10/10 Acceptance Checklist (plan §5)
@@ -45,7 +45,7 @@
 | 5 Testing & verification | strategy, coverage, E2E, fuzz, regression | **DONE** (docs/testing/*; fuzz CI smoke open) |
 | 6 Performance & reliability | methodology, benchmarks, limits | **DONE** (docs/performance/*; latency + resources measured live) |
 | 7 Documentation & release | guides, readiness, limitations | **DONE** (docs/release/*; Shippable = owner gates) |
-| 8 Final soak (repo plan) | 24h window on current bundle | **ARMED-READY** — waits owner deploy |
+| 8 Final soak (repo plan) | 24h window on current bundle | **FAILED/latched** — fresh fixed deploy + fresh window required |
 
 ## Remaining to 100 (in cost order)
 DONE this cycle: fuzz CI smoke (+1 Testing), Dependabot (+1 Security), measured latency/resources (+2 Performance) → 88 → 92.

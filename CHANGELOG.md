@@ -32,6 +32,11 @@ PASS at build source 9c7ff59, soak window e5-soak-20261215 CLOSED PASS
 
 ## [Unreleased]
 
+### Fixed — 2026-12-19 (source `73dfa91`)
+- **Minifilter resume-storm data loss (RING-DYNAMIC-001):** replaced the fixed 16 MiB ring with a lock-protected chain of 1024-record chunks grown on demand: 16 MiB retained steady-state budget, 64 MiB hard ceiling (139 chunks / 142,336 records, ~3.4x the measured 41,505-record burst), spare chunks trimmed as backlog drains, cap/pool exhaustion still increments `DroppedEvents`; record layout and `READ_EVENTS`/`GET_STATS` unchanged. Host E2 harness compiles the real storage functions and passes 5 cases (45,000-record storm zero drops, 143,000-write hard cap with counted drops, interleaved recycle, allocation failure, basic FIFO/stats). Still E2 only: no WDK rebuild, driver load, deploy or soak PASS is claimed; no suspend/power callback and the ring remains capacity-capped.
+- **Worktree-independent component audit (`c9632e5`):** `Windows-Verified` no longer becomes true because an ignored local `build/x64/*.sys` file exists; it now requires a recorded PASS clean-host preflight bound to a deploy artifact from the current runtime source (fail-closed; tests added). Current board stays 2/6 PASS, 4/6 OPEN.
+- **Live soak evidence:** window `e5-soak-20261217-postboot` remains FAILED/latched; latest recorded `check-20261219-141902.json` is FAIL at 47.33/24.0 h (daemon DEGRADED, services RUNNING, `minifilter_ring_dropped` 5961 > loss budget 0, all other loss/shed counters 0). No threshold, budget, verdict or latch rule was relaxed.
+
 ### Fixed — 2026-12-19 (source `4bbac96`)
 - **External review remediation:** W1-01 dashboard rule mutation now reports partial
   success with HTTP 409 when reload fails; W3-02/03/04 Mouth JSON parser strictness

@@ -1,15 +1,15 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:15:30.639289+00:00",
+  "generated_at": "2026-12-19T07:39:20.076731+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2610,
+  "total_files": 2616,
   "by_class": {
-    "canonical-docs": 927,
-    "canonical-build": 492,
-    "canonical-source": 775,
+    "canonical-docs": 928,
+    "canonical-build": 494,
+    "canonical-source": 776,
     "unclassified": 31,
-    "canonical-test": 313,
+    "canonical-test": 315,
     "canonical-config": 38,
     "legacy": 34
   },
@@ -2193,6 +2193,12 @@
       "size": 2368
     },
     {
+      "path": "admin-evidence/e5-soak-20261217-postboot/check-20261219-141902.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 2369
+    },
+    {
       "path": "admin-evidence/e5-soak-20261217-postboot/failure-latch.json",
       "class": "canonical-build",
       "role": "build-config",
@@ -2218,6 +2224,12 @@
     },
     {
       "path": "admin-evidence/e5-soak-20261217-postboot/guard-20261219-135902.json",
+      "class": "canonical-build",
+      "role": "build-config",
+      "size": 461
+    },
+    {
+      "path": "admin-evidence/e5-soak-20261217-postboot/guard-20261219-141902.json",
       "class": "canonical-build",
       "role": "build-config",
       "size": 461
@@ -2268,7 +2280,7 @@
       "path": "AGENTS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 16028
+      "size": 16411
     },
     {
       "path": "AI_CONTEXT.md",
@@ -3771,6 +3783,12 @@
       "size": 2562
     },
     {
+      "path": "analysis/current-head/PATCH-RING-DYNAMIC-001-20261219.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 5346
+    },
+    {
       "path": "analysis/current-head/PATCH-RING-HEADROOM-001-20261209.md",
       "class": "canonical-docs",
       "role": "documentation",
@@ -4836,7 +4854,7 @@
       "path": "analysis/current-head/SOAK-FAIL-20261219.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3646
+      "size": 4715
     },
     {
       "path": "analysis/current-head/SOAK-GATE-002-20261110.md",
@@ -6048,7 +6066,7 @@
       "path": "CHANGELOG.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 6413
+      "size": 7903
     },
     {
       "path": "ci_coverage.json",
@@ -6348,7 +6366,7 @@
       "path": "DEVELOPMENT_LOG.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4277
+      "size": 7883
     },
     {
       "path": "docs/adr/0001-architecture-lock.md",
@@ -6408,7 +6426,7 @@
       "path": "docs/adr/0010-host-telemetry-admission.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9472
+      "size": 10542
     },
     {
       "path": "docs/adr/0011-build-optimization-mode.md",
@@ -7086,7 +7104,7 @@
       "path": "docs/gates/PRODUCTION_READINESS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 14611
+      "size": 14796
     },
     {
       "path": "docs/gates/RELEASE_TRUST_ANCHOR.md",
@@ -7104,13 +7122,13 @@
       "path": "docs/gates/T20_100pct_audit.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 64937
+      "size": 65257
     },
     {
       "path": "docs/gates/T20_100pct_audit.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 2416
+      "size": 2734
     },
     {
       "path": "docs/gates/T20_final_regression.json",
@@ -7554,7 +7572,7 @@
       "path": "docs/PHASE-PLAN-STATUS.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5715
+      "size": 5981
     },
     {
       "path": "docs/phases/phase-g-through-x-plan.md",
@@ -8004,7 +8022,7 @@
       "path": "docs/SCOPE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 4099
+      "size": 4330
     },
     {
       "path": "docs/security/DEPENDENCY_SECURITY_REPORT.md",
@@ -8058,7 +8076,7 @@
       "path": "docs/START-HERE.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 5223
+      "size": 5667
     },
     {
       "path": "docs/STEP06_completion_report.md",
@@ -8154,13 +8172,13 @@
       "path": "drivers/minifilter/aegis_minifilter.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 4941
+      "size": 4995
     },
     {
       "path": "drivers/minifilter/aegis_minifilter.h",
       "class": "canonical-source",
       "role": "source",
-      "size": 4731
+      "size": 7043
     },
     {
       "path": "drivers/minifilter/aegis_minifilter.inf",
@@ -8172,7 +8190,7 @@
       "path": "drivers/minifilter/aegis_minifilter_comm.c",
       "class": "canonical-source",
       "role": "source",
-      "size": 10342
+      "size": 12665
     },
     {
       "path": "drivers/minifilter/aegis_minifilter_file.c",
@@ -8646,7 +8664,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 412354
+      "size": 414328
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8922,7 +8940,7 @@
       "path": "PROJECT_PLAN.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 7735
+      "size": 9069
     },
     {
       "path": "pytest.ini",
@@ -8934,13 +8952,13 @@
       "path": "README.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 48781
+      "size": 49328
     },
     {
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 336339
+      "size": 337871
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
@@ -9096,7 +9114,7 @@
       "path": "release/release-status.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 14377
+      "size": 14822
     },
     {
       "path": "release/T20-final/7234d7a/brain/__init__.py",
@@ -11484,7 +11502,7 @@
       "path": "src/capture/minifilter_reader.zig",
       "class": "canonical-source",
       "role": "production-source",
-      "size": 28781
+      "size": 29178
     },
     {
       "path": "src/capture/nose_contract.zig",
@@ -13314,7 +13332,7 @@
       "path": "TECHNICAL_SPECIFICATION.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 9041
+      "size": 9812
     },
     {
       "path": "tests/__init__.py",
@@ -13857,6 +13875,18 @@
       "size": 12837
     },
     {
+      "path": "tests/release/minifilter_ring_host_test.c",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 11263
+    },
+    {
+      "path": "tests/release/minifilter_ring_stub/fltKernel.h",
+      "class": "canonical-source",
+      "role": "source",
+      "size": 2760
+    },
+    {
       "path": "tests/release/test_boot_model_packaging.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -13953,6 +13983,12 @@
       "size": 4359
     },
     {
+      "path": "tests/release/test_minifilter_ring.py",
+      "class": "canonical-test",
+      "role": "test-artifact",
+      "size": 2151
+    },
+    {
       "path": "tests/release/test_native_build_and_scripts.py",
       "class": "canonical-test",
       "role": "test-artifact",
@@ -13974,7 +14010,7 @@
       "path": "tests/release/test_release_board.py",
       "class": "canonical-test",
       "role": "test-artifact",
-      "size": 21130
+      "size": 22760
     },
     {
       "path": "tests/release/test_release_candidate_packaging.py",
@@ -14958,7 +14994,7 @@
       "path": "TODO.md",
       "class": "canonical-docs",
       "role": "documentation",
-      "size": 3152
+      "size": 3846
     },
     {
       "path": "tools/aegisctl/__init__.py",
@@ -15114,7 +15150,7 @@
       "path": "tools/final_audit.py",
       "class": "canonical-source",
       "role": "source",
-      "size": 59136
+      "size": 60589
     },
     {
       "path": "tools/final_regression.py",
@@ -15675,5 +15711,5 @@
       "size": 6
     }
   ],
-  "source_commit": "4bbac96"
+  "source_commit": "73dfa91"
 }

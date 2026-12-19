@@ -60,7 +60,10 @@ write-intent records before the reader drained them. See
 
 - `python -X utf8 -m pytest tests/release/test_minifilter_ring.py
   tests/release/test_driver_sources.py tests/release/test_vr_truth.py -q`
-  -> 21 passed. The ring harness compiles the real
+  -> 21 passed (ring/driver/truth subset); after the `Windows-Verified` rule (`c9632e5`)
+  the combined target `tests/release/test_minifilter_ring.py
+  tests/release/test_driver_sources.py tests/release/test_release_board.py
+  tests/release/test_vr_truth.py -q` -> 55 passed. The ring harness compiles the real
   `aegis_minifilter_comm.c` storage functions with `-DAEGIS_RING_HOST_TEST`
   against a minimal host `<fltKernel.h>` stub and passes 5 cases: basic
   FIFO/stats; 45,000-record resume-storm burst with zero drops; interleaved
@@ -79,6 +82,17 @@ write-intent records before the reader drained them. See
   counted, failing the 0-loss budget.
 - Host E5, clean-host preflight, owner signature and a fresh 24 h soak are
   required before claiming the fix or closing `soak_24h`.
+
+## Rebaseline
+
+- Source commit `73dfa9104204a0ddcdb744f5ef8feb1473eb1148` is the build source;
+  `python tools/rebuild_truth.py` re-stamped the truth maps at `73dfa91` and
+  `python tools/truth.py verify` reports `TRUTH_VALID`.
+- The live soak window `e5-soak-20261217-postboot` remains FAILED/latched on the
+  deployed `9c7ff59`/`02f1f19c` bundle (latest recorded
+  `check-20261219-141902.json`: FAIL at 47.33/24.0 h, `minifilter_ring_dropped`
+  5961 > budget 0); implementing this patch did not alter host state, the latch or
+  any loss budget.
 
 ## Rollback
 

@@ -1,6 +1,6 @@
 {
   "step": "T20 AC4 (Steps 63-64) + release readiness",
-  "commit": "4bbac96",
+  "commit": "c9632e5",
   "declaration": {
     "component_audit": "INCOMPLETE",
     "release": "NOT SHIPPABLE"
@@ -45,31 +45,31 @@
         "id": "truth_artifacts",
         "ok": true,
         "owner": "none",
-        "detail": "TRUTH_VALID � artifacts carry build source 4bbac96 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
+        "detail": "TRUTH_VALID � artifacts carry build source 73dfa91 (ancestor of HEAD; source history and worktree clean); SUMMARY_VALID: summary and artifact/scope markers match the entries"
       },
       {
         "id": "component_audit",
         "ok": false,
         "owner": "none",
-        "detail": "modules 74/74, prod failures 0, part_ii 4/5, golden path declared=True"
+        "detail": "modules 74/74, prod failures 0, part_ii 4/5, golden path declared=True; Windows-Verified open: admin-evidence\\e5-soak-20261217-fresh\\preflight-postboot.json PASS measured runtime 02f1f19ca8df..., but the deploy from the current source 73dfa9104204 installed nothing on record; the preflight describes a different bundle; ignored build/x64/*.sys files are not Windows verification evidence"
       },
       {
         "id": "release_signature",
         "ok": false,
         "owner": "owner",
-        "detail": "release\\aegis-nids-windows-6.0.0-20261216_02f1f19c\\signatures.json was built from 9c7ff598419f23833fe1a90774cd0420562a0465, which does not contain the current runtime commit 4bbac968290790b723f19e6a51a4b1960476ea3f; the signed tree predates the shipped runtime"
+        "detail": "release\\aegis-nids-windows-6.0.0-20261216_02f1f19c\\signatures.json was built from 9c7ff598419f23833fe1a90774cd0420562a0465, which does not contain the current runtime commit 73dfa9104204a0ddcdb744f5ef8feb1473eb1148; the signed tree predates the shipped runtime"
       },
       {
         "id": "clean_host_e5",
         "ok": false,
         "owner": "owner",
-        "detail": "admin-evidence\\e5-soak-20261217-fresh\\preflight-postboot.json PASS measured runtime 02f1f19ca8df..., but the deploy from the current source 4bbac9682907 installed nothing on record; the preflight describes a different bundle"
+        "detail": "admin-evidence\\e5-soak-20261217-fresh\\preflight-postboot.json PASS measured runtime 02f1f19ca8df..., but the deploy from the current source 73dfa9104204 installed nothing on record; the preflight describes a different bundle"
       },
       {
         "id": "soak_24h",
         "ok": false,
         "owner": "time",
-        "detail": "soak window FAILED: failure latch admin-evidence\\e5-soak-20261217-postboot\\failure-latch.json recorded at 2026-12-18T14:59:05+07:00 for window start 2026-12-17T14:59:17 (reasons: IN_PROGRESS report elapsed_hours reached required_hours); newest artifact admin-evidence\\e5-soak-20261217-postboot\\check-20261219-135902.json is FAIL at 47.0/24.0 h, problems ['daemon reports DEGRADED (state=DEGRADED, runtime_state=RUNNING)', 'minifilter_ring_dropped grew by 5961 inside the window (baseline 0, now 5961) exceeding the loss budget 0']"
+        "detail": "soak window FAILED: failure latch admin-evidence\\e5-soak-20261217-postboot\\failure-latch.json recorded at 2026-12-18T14:59:05+07:00 for window start 2026-12-17T14:59:17 (reasons: IN_PROGRESS report elapsed_hours reached required_hours); newest artifact admin-evidence\\e5-soak-20261217-postboot\\check-20261219-141902.json is FAIL at 47.33/24.0 h, problems ['daemon reports DEGRADED (state=DEGRADED, runtime_state=RUNNING)', 'minifilter_ring_dropped grew by 5961 inside the window (baseline 0, now 5961) exceeding the loss budget 0']"
       },
       {
         "id": "evidence_debt",

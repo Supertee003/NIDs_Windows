@@ -1,17 +1,17 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:15:30.650932+00:00",
+  "generated_at": "2026-12-19T07:39:20.084626+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2610,
+  "total_files": 2616,
   "by_role": {
-    "documentation": 912,
-    "build-config": 481,
-    "source": 470,
+    "documentation": 913,
+    "build-config": 483,
+    "source": 471,
     "other": 31,
     "lockfile": 6,
     "rust-build": 4,
     "architecture-decision": 13,
-    "test-artifact": 313,
+    "test-artifact": 315,
     "config-data": 38,
     "step-document": 2,
     "go-source": 8,
@@ -1785,6 +1785,10 @@
       "class": "canonical-build",
       "role": "build-config"
     },
+    "admin-evidence/e5-soak-20261217-postboot/check-20261219-141902.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
     "admin-evidence/e5-soak-20261217-postboot/failure-latch.json": {
       "class": "canonical-build",
       "role": "build-config"
@@ -1802,6 +1806,10 @@
       "role": "build-config"
     },
     "admin-evidence/e5-soak-20261217-postboot/guard-20261219-135902.json": {
+      "class": "canonical-build",
+      "role": "build-config"
+    },
+    "admin-evidence/e5-soak-20261217-postboot/guard-20261219-141902.json": {
       "class": "canonical-build",
       "role": "build-config"
     },
@@ -2834,6 +2842,10 @@
       "role": "documentation"
     },
     "analysis/current-head/PATCH-REPOSITORY-PHASE-2-4-5-CURRENT-001-20261211.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
+    },
+    "analysis/current-head/PATCH-RING-DYNAMIC-001-20261219.md": {
       "class": "canonical-docs",
       "role": "documentation"
     },
@@ -9561,6 +9573,14 @@
       "class": "canonical-test",
       "role": "test-artifact"
     },
+    "tests/release/minifilter_ring_host_test.c": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/release/minifilter_ring_stub/fltKernel.h": {
+      "class": "canonical-source",
+      "role": "source"
+    },
     "tests/release/test_boot_model_packaging.py": {
       "class": "canonical-test",
       "role": "test-artifact"
@@ -9622,6 +9642,10 @@
       "role": "test-artifact"
     },
     "tests/release/test_manifest_selection_rule.py": {
+      "class": "canonical-test",
+      "role": "test-artifact"
+    },
+    "tests/release/test_minifilter_ring.py": {
       "class": "canonical-test",
       "role": "test-artifact"
     },
@@ -10774,5 +10798,5 @@
       "role": "other"
     }
   },
-  "source_commit": "4bbac96"
+  "source_commit": "73dfa91"
 }

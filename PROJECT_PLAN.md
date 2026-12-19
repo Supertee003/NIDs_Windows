@@ -1,10 +1,10 @@
 # PROJECT_PLAN — AEGIS NIDS Windows
 
 **As of:** 2026-12-19
-**Current build source:** `4bbac968290790b723f19e6a51a4b1960476ea3f` (branch `dev/fresh-eyes-100`; verify live with `git rev-parse HEAD` and `python tools/truth.py verify`)
+**Current build source:** `73dfa9104204a0ddcdb744f5ef8feb1473eb1148` (branch `dev/fresh-eyes-100`; verify live with `git rev-parse HEAD` and `python tools/truth.py verify`)
 **Current release state:** **NOT SHIPPABLE** — `python tools/final_audit.py --release-check` at this source: **2/6 PASS, 4/6 OPEN**
 - PASS: `truth_artifacts`, `evidence_debt`
-- OPEN: `component_audit` (Part II Windows-Verified 4/5 at this source), `release_signature` (owner-signed `02f1f19c` tree from `9c7ff59` predates this source), `clean_host_e5` (no deploy/preflight from this source), `soak_24h` **FAILED** (live window `e5-soak-20261217-postboot` latched at `2026-12-18T14:59:05+07:00`; latest `check-20261219-135902.json` FAIL 47.0/24.0 h, daemon DEGRADED, `minifilter_ring_dropped` 5961 > loss budget 0)
+- OPEN: `component_audit` (Part II Windows-Verified 4/5: no recorded current-source preflight/deploy; ignored `build/x64/*.sys` files are not evidence), `release_signature` (owner-signed `02f1f19c` tree from `9c7ff59` predates this source), `clean_host_e5` (no deploy/preflight from this source), `soak_24h` **FAILED** (live window `e5-soak-20261217-postboot` latched at `2026-12-18T14:59:05+07:00`; latest recorded `check-20261219-141902.json` FAIL 47.33/24.0 h, daemon DEGRADED, `minifilter_ring_dropped` 5961 > loss budget 0). `RING-DYNAMIC-001` is implemented at E2 (host harness only); no driver load, deploy or soak PASS is claimed.
 
 > This is the working plan. The technical contract lives in [`TECHNICAL_SPECIFICATION.md`](TECHNICAL_SPECIFICATION.md), the work log in [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md), and active tasks in [`TODO.md`](TODO.md). Authoritative gate state is always [`release/release-status.json`](release/release-status.json) plus live `tools/final_audit.py`.
 
@@ -44,9 +44,10 @@ Canonical phase numbering lives in [`docs/PROJECT-COMPLETION-PLAN.md`](docs/PROJ
 
 ## 4. Current work rounds (approved audit remediation)
 
-### Round 1 — Context baseline & review fixes (this round)
+### Round 1 — Context baseline & review fixes (complete)
 
-- [x] Establish live truth snapshot across worktrees (source `4bbac96`, board 2/6, soak FAILED/latched).
+- [x] Establish live truth snapshot across worktrees (source `73dfa91`, board 2/6, soak FAILED/latched).
+- [x] Make `Windows-Verified` independent of local ignored `build/x64/*.sys` files: requires a recorded PASS clean-host preflight bound to a deploy artifact from the current runtime source; regression tests added (`c9632e5`).
 - [x] Verify and fix external review findings with tests:
   - W1-01 rules mutation partial-success / HTTP 409 (`tools/aegisctl/web_dashboard/app.py`, tests)
   - W3-02..04 Mouth JSON parser strictness + precedence (`mouth/windows_sec_monitor.rs`, Rust unit tests)
@@ -57,13 +58,14 @@ Canonical phase numbering lives in [`docs/PROJECT-COMPLETION-PLAN.md`](docs/PROJ
 - [x] Align `release/release-status.json` and top-level truth docs to NOT SHIPPABLE (2/6 PASS, 4/6 OPEN).
 - [x] Maintain GitHub continuity docs (`PROJECT_PLAN.md`, `TECHNICAL_SPECIFICATION.md`, `DEVELOPMENT_LOG.md`, `TODO.md`, `ARCHITECTURE.md`, `CHANGELOG.md`).
 
-### Round 2 — Fix minifilter resume-storm data loss (top priority blocker)
+### Round 2 — Fix minifilter resume-storm data loss (E2 implementation complete; host qualification open)
 
-Root-cause problem: the 16 MiB minifilter ring (`AEGIS_RING_SIZE` in `drivers/minifilter/aegis_minifilter_comm.c`, enlarged in `0954086`) overflowed during a host hibernate/fast-resume burst on 2026-12-19 (ring dropped 5961 then stabilized; daemon degraded). A real fix must survive suspend/resume without weakening the zero-loss budget or soak verdict. Candidate directions (choose after code audit, with tests):
-- suspend/power-aware driver ring handling or wake-time drain coordination;
-- decoupled ring drain / larger effective buffering with backpressure/shedding policy proven safe;
-- capture continuity across sleep/resume with fail-honest accounting (never hide drops).
-- Add regression tests at unit/integration level; rebuild driver/runtime; record evidence.
+Root-cause problem: the 16 MiB minifilter ring (`AEGIS_RING_SIZE` in `drivers/minifilter/aegis_minifilter_comm.c`, enlarged in `0954086`) overflowed during a host hibernate/fast-resume burst on 2026-12-19 (ring dropped 5961 then stabilized; daemon degraded). A real fix must survive suspend/resume without weakening the zero-loss budget or soak verdict.
+
+- [x] Implement `RING-DYNAMIC-001` (`drivers/minifilter/aegis_minifilter.h`, `aegis_minifilter_comm.c`): chain of 1024-record chunks grown on demand under the existing file-scope spinlock; 16 MiB retained steady-state pool budget, 64 MiB hard ceiling (139 chunks / 142,336 records, ~3.4x the measured burst); spare chunks returned to the pool as backlog drains; true cap/pool exhaustion still increments `DroppedEvents`; record layout and `READ_EVENTS`/`GET_STATS` unchanged. Host E2 harness compiles the real storage functions and passes 5 cases (basic FIFO/stats, 45,000-record storm with zero drops, interleaved recycle FIFO, 143,000-write hard cap with counted drops, allocation-failure counted drop). Recorded in `analysis/current-head/PATCH-RING-DYNAMIC-001-20261219.md`.
+- [ ] Rebuild/test-sign WFP + minifilter drivers and runtime from the fixed source on the Windows host.
+- [ ] Deploy on clean host, record deploy artifact, obtain owner signature over the new bundle tree, rerun elevated `clean_host_e5` preflight, and run a fresh 24 h soak window with the fail-closed guard/monitor.
+- Remaining risk: the ring still has no suspend/power callback and remains capacity-capped; a storm larger than 64 MiB will still fail honestly with counted drops and a failed soak, not silent loss.
 
 ### Round 3 — Re-qualify release on fixed source
 

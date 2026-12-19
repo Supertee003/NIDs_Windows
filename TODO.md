@@ -1,11 +1,12 @@
 # TODO — AEGIS NIDS Windows
 
-**As of:** 2026-12-19 · **Source:** `4bbac96` · **Release:** NOT SHIPPABLE (2/6 PASS, 4/6 OPEN; soak FAILED/latched)
+**As of:** 2026-12-19 · **Source:** `73dfa91` · **Release:** NOT SHIPPABLE (2/6 PASS, 4/6 OPEN; soak FAILED/latched at 47.33/24.0 h on the deployed 9c7ff59 bundle)
 
 ## P0 — Blocking release (must fix and re-qualify)
 
-- [ ] **Fix minifilter resume-storm data loss** (root cause of failed soak): redesign ring/capture handling for host sleep/hibernate resume without relaxing loss budget/verdict; add unit/integration regression tests in `drivers/minifilter/aegis_minifilter_comm.c` / `src/capture/minifilter_reader.zig` (or chosen design); record evidence. Do not just enlarge the 16 MiB ring without proof.
-- [ ] **Rebuild affected runtime/drivers** from fixed source (source commit will move; rebuild truth maps).
+- [x] **Implement minifilter ring fix (`RING-DYNAMIC-001`):** replace the fixed 16 MiB ring with a lock-protected chain of 1024-record chunks grown on demand (16 MiB retained budget, 64 MiB hard ceiling = 139 chunks / 142,336 records, spare chunks trimmed as the backlog drains, cap/pool exhaustion still counted in `DroppedEvents`; record layout and `READ_EVENTS`/`GET_STATS` unchanged). E2 host harness compiles the real storage code and passes 5 cases (45,000-record storm with zero drops, 143,000-write hard cap with counted drops, recycle FIFO, allocation failure, basic FIFO/stats); WDK syntax parse passed. **Still not host-qualified** — no suspend/power callback and a >64 MiB storm would fail honestly with counted drops.
+- [x] **Make `Windows-Verified` worktree-independent (`c9632e5`):** Part II now reuses the strict recorded clean-host binding (PASS preflight + deploy artifact from the current runtime source); ignored `build/x64/*.sys` files are not evidence; fail-closed tests added.
+- [ ] **Rebuild affected runtime/drivers** from fixed source `73dfa91` on the Windows host (WDK test-sign; no build/load/install claimed yet).
 - [ ] **Deploy fixed bundle on clean host** and record deploy artifact.
 - [ ] **Owner action:** sign new release bundle tree with owner Ed25519 key (offline custody; only public anchor recorded) and verify with `tools/sign_release.py`.
 - [ ] **Re-run elevated clean-host preflight** (`clean_host_e5`) bound to the new deployed bundle and current source.

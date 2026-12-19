@@ -1,6 +1,6 @@
 # TECHNICAL_SPECIFICATION — AEGIS NIDS Windows
 
-**As of:** 2026-12-19 · **Build source:** `4bbac968290790b723f19e6a51a4b1960476ea3f`
+**As of:** 2026-12-19 · **Build source:** `73dfa9104204a0ddcdb744f5ef8feb1473eb1148`
 **Scope authority:** [`docs/SCOPE.md`](docs/SCOPE.md) · **Status authority:** [`release/release-status.json`](release/release-status.json)
 
 This document is the working technical specification index. Detailed canonical contracts live in the linked repository documents; where they disagree with current source at HEAD or live runtime behavior, source/runtime wins and the discrepancy is a defect.
@@ -56,7 +56,7 @@ cargo test --manifest-path mouth/Cargo.toml
 | Gate | Meaning |
 |---|---|
 | `truth_artifacts` | `truth.py verify` TRUTH_VALID + `check_summary.py` SUMMARY_VALID |
-| `component_audit` | Component audit complete, Part I modules/prod failures, Part II holds (Windows-Verified requires host evidence at current source), golden path declared |
+| `component_audit` | Component audit complete, Part I modules/prod failures, Part II holds (Windows-Verified requires a recorded current-source clean-host preflight bound to a deploy artifact; ignored `build/x64/*.sys` files are not evidence), golden path declared |
 | `release_signature` | Owner Ed25519 signature over release bundle SHA256SUMS; signed tree must contain the current runtime commit |
 | `clean_host_e5` | Clean-host preflight PASS bound to deployed bundle + deploy artifact from current source |
 | `soak_24h` | Newest soak `check-*.json`/`soak-*.json` PASS ≥24 h with no problems AND no sticky `failure-latch.json` for that window; unreadable/orphan latch fails closed |
@@ -66,16 +66,16 @@ cargo test --manifest-path mouth/Cargo.toml
 
 ## 5. Current source/release state (snapshot)
 
-- Board at `4bbac96`: **2/6 PASS, 4/6 OPEN — NOT SHIPPABLE**.
-- `component_audit` OPEN (Part II Windows-Verified 4/5 at this source).
+- Board at `73dfa91`: **2/6 PASS, 4/6 OPEN — NOT SHIPPABLE**.
+- `component_audit` OPEN (Part II Windows-Verified 4/5: requires recorded current-source host preflight/deploy; ignored `build/x64/*.sys` files are not evidence).
 - `release_signature` OPEN (signed `02f1f19c` tree from `9c7ff59` predates current source).
 - `clean_host_e5` OPEN (no deploy/preflight from current source).
-- `soak_24h` **FAILED** — window `e5-soak-20261217-postboot` latched `2026-12-18T14:59:05+07:00`; latest `check-20261219-135902.json` FAIL at 47.0/24.0 h: daemon `DEGRADED`, services RUNNING, `minifilter_ring_dropped` 5961 > loss budget 0. See `analysis/current-head/SOAK-FAIL-20261219.md`.
+- `soak_24h` **FAILED** — window `e5-soak-20261217-postboot` latched `2026-12-18T14:59:05+07:00`; latest recorded `check-20261219-141902.json` FAIL at 47.33/24.0 h: daemon `DEGRADED`, services RUNNING, `minifilter_ring_dropped` 5961 > loss budget 0. See `analysis/current-head/SOAK-FAIL-20261219.md`.
 - `evidence_debt` PASS.
 
 ## 6. Known limitations / open technical items
 
-- Minifilter ring overflow on host suspend/hibernate resume storm (leading cause of current soak failure); driver has no power/suspend handling; ring was already enlarged once from 4 MiB to 16 MiB.
+- Minifilter ring overflow on host suspend/hibernate resume storm (leading cause of current soak failure). `RING-DYNAMIC-001` (build source `73dfa91`) replaces the fixed 16 MiB ring with a lock-protected chain of 1024-record chunks: 16 MiB retained steady-state budget, 64 MiB hard ceiling (139 chunks / 142,336 records), spare chunks trimmed as backlog drains, cap or pool exhaustion still counted in `DroppedEvents`; record layout and `READ_EVENTS`/`GET_STATS` unchanged. Evidence is an E2 host harness compiling the real storage functions (5 cases including a 45,000-record storm and hard-cap counted drops) plus WDK syntax parse; no WDK rebuild, driver load, host E5 or fresh soak PASS is claimed yet. The design has no suspend/power callback and remains capacity-capped.
 - F-01: forensic chain HMAC key not provisioned on installed host; provisioning script prepared but not executed.
 - E5 residuals: E5-18 rollback re-execution, E5-19 uninstall/cleanup, E5-21 browser proof NOT_PROVEN.
 - Additional curriculum/architecture gaps tracked in `TODO.md` and deep audit records under `analysis/current-head/`.
