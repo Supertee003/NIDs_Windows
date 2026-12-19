@@ -1089,7 +1089,7 @@
     {
       "path": "runtime_manifest.json",
       "size": 25778,
-      "sha256": "27859ec700aa593b780195978f5cb1ae536dc9c4333cdefbcc154e693cf21c41",
+      "sha256": "8b3eb58821dcf09dbd0a94bd0e1a7c3deb594c206c97e0af3f2efd3a60614b8b",
       "language": "json"
     },
     {
@@ -2006,8 +2006,8 @@
     },
     {
       "path": "src/capture/minifilter_reader.zig",
-      "size": 28781,
-      "sha256": "7c7e1b25998b107457ca432e0ebac880e600bb880389ea6e9ec4642dfc611a8d",
+      "size": 29178,
+      "sha256": "5ff49ba6b60d760268bb47411050654062a22638a82972934b207ef5e34cd526",
       "language": "zig"
     },
     {
@@ -3836,8 +3836,8 @@
     },
     {
       "path": "tools/aegisctl.py",
-      "size": 136558,
-      "sha256": "11697bbecfb926ea73653d7fbdbe19a193ec7eacbbfaa31e85bd607a151b37da",
+      "size": 138163,
+      "sha256": "cbd17d4bb2da3942b8c5822f621e595362fd5a1368b85a9357655241a527f849",
       "language": "python/cython"
     },
     {
@@ -3920,8 +3920,8 @@
     },
     {
       "path": "tools/aegisctl/web_dashboard/app.py",
-      "size": 113014,
-      "sha256": "9e4c7fa30d5251fb2b5cf8235de8e50de275575bb6ed0499c2c14380eb62944e",
+      "size": 113857,
+      "sha256": "e7e2daa7107c6c59e049a53e0bba731c89e387902162128854d5e479ec8bc34e",
       "language": "python/cython"
     },
     {
@@ -3986,8 +3986,8 @@
     },
     {
       "path": "tools/final_audit.py",
-      "size": 55225,
-      "sha256": "7cfb93bdaaf521acc02c9e291842fb333cf8e17f5262051e35e7e91f515c22be",
+      "size": 60589,
+      "sha256": "0db06eb0d69b43210b4d7fb1d85372119bc61a72010139fa70ee7ac244a800db",
       "language": "python/cython"
     },
     {
