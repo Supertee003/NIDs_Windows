@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:59:34.174965+00:00",
+  "generated_at": "2026-12-19T08:32:14.848989+00:00",
   "generator": "generate_truth_artifacts.py",
-  "total_files": 2619,
+  "total_files": 2620,
   "by_role": {
-    "documentation": 914,
+    "documentation": 915,
     "build-config": 485,
     "source": 471,
     "other": 31,
@@ -6136,6 +6136,10 @@
     "Makefile": {
       "class": "canonical-build",
       "role": "makefile"
+    },
+    "MASTER_DEVELOPMENT_PROMPT.md": {
+      "class": "canonical-docs",
+      "role": "documentation"
     },
     "mouth/.gitignore": {
       "class": "canonical-build",

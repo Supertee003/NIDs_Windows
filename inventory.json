@@ -1,11 +1,11 @@
 {
   "schema_version": "1.1",
-  "generated_at": "2026-12-19T07:59:34.167404+00:00",
+  "generated_at": "2026-12-19T08:32:14.843498+00:00",
   "generator": "generate_truth_artifacts.py",
   "repo_root": "C:\\Users\\User\\.local\\share\\opencode\\worktree\\a6f58a\\rule-coverage-20261119",
-  "total_files": 2619,
+  "total_files": 2620,
   "by_class": {
-    "canonical-docs": 929,
+    "canonical-docs": 930,
     "canonical-build": 496,
     "canonical-source": 776,
     "unclassified": 31,
@@ -8682,7 +8682,7 @@
       "path": "inventory.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 415050
+      "size": 415221
     },
     {
       "path": "lib/bindings/utils.js",
@@ -8719,6 +8719,12 @@
       "class": "canonical-build",
       "role": "makefile",
       "size": 520
+    },
+    {
+      "path": "MASTER_DEVELOPMENT_PROMPT.md",
+      "class": "canonical-docs",
+      "role": "documentation",
+      "size": 53625
     },
     {
       "path": "mouth/.gitignore",
@@ -8976,7 +8982,7 @@
       "path": "reference_map.json",
       "class": "canonical-build",
       "role": "build-config",
-      "size": 338459
+      "size": 338596
     },
     {
       "path": "release/aegis-nids-windows-6.0.0-20260916_223148/configs/policies.json",
