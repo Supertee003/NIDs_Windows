@@ -8,7 +8,7 @@ psutil>=5.9
 Flask>=3.0,<4
 
 # Crypto & TLS
-cryptography>=42.0
+cryptography>=51.0.1
 
 # IPC & RPC
 pywin32>=306 ; sys_platform == "win32"
