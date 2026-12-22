@@ -17,7 +17,7 @@ pywin32>=306 ; sys_platform == "win32"
 prometheus-client>=0.20
 
 # Tests
-pytest>=8.0
+pytest>=9.2.0
 pytest-cov>=5.0
 
 # Build / release
